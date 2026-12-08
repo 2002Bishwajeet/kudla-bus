@@ -102,7 +102,9 @@ function OnTrip({ trip, data, wide, onUpdate, onEnd }: OnTripProps) {
   const loc = useLocation();
   const reachable = useMapReachable();
   const [stale, setStale] = useState(false);
-  const mapFirst = mapSupported() && reachable && !stale;
+  const [shown, setShown] = useState(false);
+  const mapFirst = mapSupported() && !stale && (shown || reachable);
+  if (mapFirst && !shown) setShown(true);
   const [tapped, setTapped] = useState<Stop>();
   useWakeLock();
 
