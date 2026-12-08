@@ -63,10 +63,21 @@ test('route detail shows stops, frequency, fare and a prefilled report link', as
     fill('studentOff', { pct: fare.studentDiscountPct!, note: fare.studentNote }).trim(),
   );
 
-  const stops = main(page).getByRole('list', { name: en['route.stops'] }).getByRole('link');
+  const stopList = main(page).getByRole('list', { name: en['route.stops'] });
+  const stops = stopList.locator('a.list-item');
   await expect(stops).toHaveCount(route.stopIds.length);
   await expect(stops.first()).toHaveAccessibleName(fill('route.planTo', { stop: stopName(route.stopIds[0]) }));
   await expect(stops.last()).toHaveText(stopName(route.stopIds[route.stopIds.length - 1]));
+
+  const first = net.stops.find((s) => s.id === route.stopIds[0])!;
+  const maps = stopList.getByRole('link', { name: new RegExp(`^${en['maps.open']}: `) });
+  await expect(maps).toHaveCount(route.stopIds.length);
+  await expect(maps.first()).toHaveAccessibleName(`${en['maps.open']}: ${stopName(first.id)}`);
+  await expect(maps.first()).toHaveAttribute(
+    'href',
+    `https://www.google.com/maps/search/?api=1&query=${first.lat.toFixed(6)},${first.lon.toFixed(6)}`,
+  );
+  await expect(maps.first()).toHaveAttribute('target', '_blank');
 
   const report = page.getByRole('link', { name: en.report });
   await expect(report).toHaveAttribute(
@@ -99,7 +110,7 @@ test('tapping a stop plans a trip to it; back keeps the filtered list', async ({
   await page.goto('./#/routes');
   await search(page).fill('37');
   await routeLink(page, '37A').click();
-  await main(page).getByRole('list', { name: en['route.stops'] }).getByRole('link').first().click();
+  await main(page).getByRole('list', { name: en['route.stops'] }).locator('a.list-item').first().click();
   await expect(page).toHaveURL(new RegExp(`#/plan\\?to=stop:${route.stopIds[0]}$`));
 
   await page.goBack();

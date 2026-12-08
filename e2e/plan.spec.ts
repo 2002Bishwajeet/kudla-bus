@@ -12,6 +12,7 @@ const fill = (key: string, vars: Record<string, string | number>) =>
 const stopName = (id: string) => net.stops.find((s) => s.id === id)!.name.en;
 
 const BUS_STAND = { latitude: 12.86317, longitude: 74.83735 };
+const NEAR_BUS_STAND = { latitude: 12.8622, longitude: 74.83735 };
 const STATE_BANK = 'state-bank';
 const KAIKAMBA = 'katipalla-kaikamba';
 
@@ -45,7 +46,7 @@ test('State Bank to Katipalla Kaikamba shows a direct 37A first', async ({ page 
     await expect(cards(page)).toHaveCount(count);
 
     const first = cards(page).first();
-    await expect(first.getByRole('link')).toHaveCount(1);
+    await expect(first.locator('a.plate-link')).toHaveCount(1);
     const plate = fill('route.plate', { number: '37A' });
     await expect(first.getByRole('link', { name: plate, exact: true })).toHaveAttribute('href', `#/route/${route!.id}`);
     await expect(first).toContainText(en['plan.changes.0']);
@@ -70,7 +71,7 @@ test('a pair on different routes shows a one-change card naming the change stop'
   const first = cards(page).first();
   await expect(first).toContainText(en['plan.changes.1']);
   await expect(first).toContainText(fill('plan.changeAt', { stop: stopName(change) }));
-  await expect(first.getByRole('link')).toHaveCount(2);
+  await expect(first.locator('a.plate-link')).toHaveCount(2);
   await shot(page, testInfo, 'plan-one-change-light');
 });
 
@@ -157,5 +158,20 @@ test.describe('from my location', () => {
     await expect(fromField).toContainText(stopName(STATE_BANK));
     await expect(page.getByRole('button', { name: new RegExp(`^${en['plan.to']}`) })).toContainText(stopName(KAIKAMBA));
     await expect(cards(page).first()).toBeVisible();
+  });
+});
+
+test.describe('a short walk from my location', () => {
+  test.use({ geolocation: NEAR_BUS_STAND, permissions: ['geolocation'] });
+
+  test('the walk to the first stop links to walking directions', async ({ page }) => {
+    await page.goto(`./#/plan?to=stop:${KAIKAMBA}`);
+    const directions = cards(page).first().getByRole('link', { name: new RegExp(`^${en['maps.directions']}: `) });
+    await expect(directions).toHaveAttribute(
+      'href',
+      /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=-?\d+\.\d{6},-?\d+\.\d{6}&travelmode=walking$/,
+    );
+    await expect(directions).toHaveAttribute('target', '_blank');
+    await expect(directions).toHaveAttribute('rel', 'noopener');
   });
 });

@@ -113,5 +113,7 @@
   "trip.stopsLeft": "ಇನ್ನು {n} ನಿಲ್ದಾಣಗಳು",
   "trip.next": "ಮುಂದಿನದು",
   "trip.passed": "ದಾಟಿದೆ",
-  "getOffSoon": "ಮುಂದಿನ ನಿಲ್ದಾಣದಲ್ಲಿ ಇಳಿಯಿರಿ"
+  "getOffSoon": "ಮುಂದಿನ ನಿಲ್ದಾಣದಲ್ಲಿ ಇಳಿಯಿರಿ",
+  "maps.directions": "Directions",
+  "maps.open": "Open in Maps"
 }
