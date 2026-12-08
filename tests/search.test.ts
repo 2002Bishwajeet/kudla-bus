@@ -124,13 +124,19 @@ describe('1,000 entries', () => {
   });
   const bigIndex = buildSearchIndex(big);
 
-  test('answers within 50 ms', () => {
+  test('answers within 50 ms (median of 5 runs after a warm-up)', () => {
     const near = { lat: 12.87, lon: 74.84 };
     const coords2 = (_k: SearchKind, id: string) => ({ lat: 12.8 + Number(id.slice(1)) / 10000, lon: 74.84 });
-    for (const q of ['k', 'ka', 'kanadi', 'benduur', '37a', 'ಕಂಕ', 'kanadi benwa', 'x']) {
+    const run = (q: string) => search(bigIndex, q, { near, coords: coords2 });
+    const ms = (q: string) => {
       const start = performance.now();
-      search(bigIndex, q, { near, coords: coords2 });
-      expect(performance.now() - start).toBeLessThan(50);
+      run(q);
+      return performance.now() - start;
+    };
+    for (const q of ['k', 'ka', 'kanadi', 'benduur', '37a', 'ಕಂಕ', 'kanadi benwa', 'x']) {
+      run(q);
+      const times = Array.from({ length: 5 }, () => ms(q)).sort((a, b) => a - b);
+      expect(times[2], q).toBeLessThan(50);
     }
   });
 

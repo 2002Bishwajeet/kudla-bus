@@ -148,10 +148,11 @@ test('a route number in the app bar is a plate', async ({ page }) => {
 });
 
 test.describe('evidence screenshots', () => {
-  test.use({ geolocation: { latitude: 12.86317, longitude: 74.83735 }, permissions: ['geolocation'] });
+  test.use({ geolocation: { latitude: 12.86317, longitude: 74.83735 }, permissions: ['geolocation', 'notifications'] });
 
-  test('yellow top field, plates, routes and settings in both themes', async ({ page }, testInfo) => {
+  test('every phone screen in light and dark, for docs/design (docs/DESIGN.md)', async ({ page, context }, testInfo) => {
     test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken at Pixel 5 only');
+    test.slow();
     await page.addInitScript(() =>
       localStorage.setItem(
         'mb:v1:recents',
@@ -162,28 +163,76 @@ test.describe('evidence screenshots', () => {
         ]),
       ),
     );
+    const main = page.getByRole('main');
+    const dialog = page.getByRole('dialog');
+    const shot = (name: string, fullPage = true) =>
+      page.screenshot({ path: testInfo.outputPath(`${name}.png`), fullPage, animations: 'disabled' });
+
+    await context.clearPermissions();
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('./');
+      await expect(main.getByRole('region', { name: en['location.nearbyTitle'] })).toBeVisible();
+      await shot(`nearby-location-${colorScheme}`);
+    }
+    await context.grantPermissions(['geolocation', 'notifications']);
 
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });
+      const themed = (screen: string, fullPage?: boolean) => shot(`${screen}-${colorScheme}`, fullPage);
 
       await page.goto('./');
       await expect(page.getByRole('heading', { level: 1, name: 'Kudla Bus' })).toBeVisible();
       await expect(page.getByRole('search').getByRole('link')).toHaveCount(3);
-      await expect(page.getByRole('main').getByRole('img', { name: /^Bus / }).first()).toBeVisible();
+      await expect(main.getByRole('list', { name: new RegExp('^' + en['nearby.routesAt'].split('{')[0]) })).toHaveCount(3);
       await expect(page.getByText(en['locating'])).toHaveCount(0);
-      await page.screenshot({ path: testInfo.outputPath(`nearby-top-field-${colorScheme}.png`), fullPage: true });
+      await themed('nearby');
+
+      await page.getByRole('button', { name: en['search.hint'] }).click();
+      await dialog.getByRole('searchbox', { name: en['search.hint'] }).fill('kank');
+      await expect(dialog.getByRole('region', { name: en['search.stops'] }).getByRole('button').first()).toBeVisible();
+      await themed('search');
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
+
+      await page.goto('./#/plan');
+      await expect(main.getByText(en['plan.pickTo'])).toBeVisible();
+      await themed('plan');
+
+      await page.goto('./#/plan?to=stop:katipalla-kaikamba&from=stop:state-bank');
+      const option = main.getByRole('article').first();
+      await expect(option).toBeVisible();
+      await themed('plan-options');
+
+      await option.getByRole('button', { name: en['trip.start'] }).click();
+      await expect(page).toHaveURL(/#\/trip$/);
+      const end = main.getByRole('button', { name: en['trip.end'] });
+      await expect(end).toBeVisible();
+      await themed('trip');
+      await end.click();
+      await expect(page).toHaveURL(/#\/plan\?/);
 
       await nav(page).getByRole('link', { name: en['nav.routes'] }).click();
       await expect(nav(page).getByRole('link', { name: en['nav.routes'] })).toHaveAttribute('aria-current', 'page');
-      await page.screenshot({ path: testInfo.outputPath(`routes-${colorScheme}.png`), fullPage: true });
+      await expect(main.getByRole('link').first()).toBeVisible();
+      await themed('routes');
 
-      await page.goto('./#/route/45f');
-      await expect(page.getByRole('heading', { level: 1, name: 'Bus 45F' })).toBeVisible();
-      await page.screenshot({ path: testInfo.outputPath(`route-plate-${colorScheme}.png`), fullPage: true });
+      await page.goto('./#/route/37a');
+      await expect(page.getByRole('heading', { level: 1, name: 'Bus 37A' })).toBeVisible();
+      await themed('route');
+
+      await main.getByRole('button', { name: en['map.show'] }).click();
+      await expect(dialog.locator('canvas')).toBeVisible();
+      await expect(dialog.getByRole('status')).toHaveCount(0, { timeout: 20_000 });
+      await dialog.getByRole('button', { name: en['sheet.handle'] }).click();
+      // Not fullPage: Playwright grows the viewport to the page height, which stretches the full-screen map.
+      await themed('route-map', false);
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
 
       await page.goto('./#/settings');
       await expect(page.getByRole('heading', { level: 1, name: en['nav.settings'] })).toBeVisible();
-      await page.screenshot({ path: testInfo.outputPath(`settings-${colorScheme}.png`) });
+      await themed('settings');
 
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       const last = page.locator('main section').last();
@@ -193,7 +242,7 @@ test.describe('evidence screenshots', () => {
       expect(lastBox, 'last section box').not.toBeNull();
       expect(navBox, 'nav bar box').not.toBeNull();
       expect(lastBox!.y + lastBox!.height, 'last section ends above the nav bar').toBeLessThanOrEqual(navBox!.y);
-      await page.screenshot({ path: testInfo.outputPath(`settings-${colorScheme}-end.png`) });
+      await themed('settings-end', false);
     }
   });
 });

@@ -40,7 +40,7 @@ e2e/                 Playwright specs (CI only)
 
 ## Design (UI work)
 
-**Read `docs/DESIGN.md` before any UI work.** It is the source of truth for colour, type and components, with a reference mock (`docs/design/direction.html`): Kannada-flag yellow route plates (yellow digits on black), ink chrome, a yellow header field, red only for the get-off alert. Every route number renders through `RoutePlate`; shared UI lives once in `src/ui/`.
+**Read `docs/DESIGN.md` before any UI work.** It is the source of truth for colour roles, shape, motion, type and components: Material 3 Expressive built on the brand yellow, with yellow-on-black route plates, a yellow top field and the error colours only for the get-off alert. `docs/design/` holds light and dark screenshots of every phone screen from the e2e evidence test. Every route number renders through `RoutePlate`; shared UI lives once in `src/ui/`.
 
 Skills to load for UI issues (installed in `~/.claude/skills/`; skip any that is missing):
 
