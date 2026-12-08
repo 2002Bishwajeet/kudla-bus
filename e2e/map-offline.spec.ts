@@ -19,13 +19,19 @@ const shootBoth = async (page: Page, testInfo: TestInfo, name: string) => {
   }
 };
 
-/** Streams the first chunk of each map file, then holds the rest until `releaseMap()` so the progress bar stays on screen. */
+/** Streams the first chunk of each map file, then holds the rest until `releaseMap()` so the progress bar stays on screen. Reloads after release are not held. */
 const holdMapDownloads = (page: Page) =>
   page.addInitScript((files) => {
+    if (sessionStorage.getItem('mapReleased')) return;
     const real = window.fetch.bind(window);
     let release!: () => void;
     const gate = new Promise<void>((r) => (release = r));
-    Object.assign(window, { releaseMap: release });
+    Object.assign(window, {
+      releaseMap: () => {
+        sessionStorage.setItem('mapReleased', '1');
+        release();
+      },
+    });
     window.fetch = async (input, init) => {
       const res = await real(input, init);
       const href = input instanceof Request ? input.url : String(input);
