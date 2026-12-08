@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { BUS_STAND, en, FAR_AWAY, net, plate, serviceWorkerReady, stopName } from './helpers';
+import { STATE_BANK_BUS_STAND, en, BENGALURU, net, plate, serviceWorkerReady, stopName } from './helpers';
 
 const route = net.routes.find((r) => r.number === '37A')!;
 
@@ -117,14 +117,14 @@ test.describe('with WebGL', () => {
   });
 
   test.describe('from a Nearby stop card', () => {
-    test.use({ geolocation: BUS_STAND, permissions: ['geolocation'] });
+    test.use({ geolocation: STATE_BANK_BUS_STAND, permissions: ['geolocation'] });
 
     test('the sheet stays open and modal when the card that opened it goes away', async ({ page, context }) => {
       await page.goto('./');
       await showMap(page).first().click();
       await expect(sheet(page)).toBeVisible();
 
-      await context.setGeolocation(FAR_AWAY);
+      await context.setGeolocation(BENGALURU);
       await expect(page.locator('main .stop-card')).toHaveCount(0);
       await expect(sheet(page)).toBeVisible();
       expect(await sheet(page).evaluate((d) => d.matches(':modal') && !d.closest('main'))).toBe(true);

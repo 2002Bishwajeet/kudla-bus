@@ -1,7 +1,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { plan } from '../src/routing/plan';
 import type { Operator } from '../src/types';
-import { BUS_STAND, cards, en, fill, KAIKAMBA, net, planUrl, prefix, STATE_BANK } from './helpers';
+import { STATE_BANK_BUS_STAND, cards, en, fill, KAIKAMBA, net, planUrl, prefix, STATE_BANK } from './helpers';
 
 const runBy = (operator: Operator) => net.routes.filter((r) => r.operator === operator).length;
 
@@ -89,7 +89,7 @@ test('Plan: the planner searches only the chosen buses', async ({ page }, testIn
 });
 
 test.describe('Nearby', () => {
-  test.use({ geolocation: BUS_STAND, permissions: ['geolocation'] });
+  test.use({ geolocation: STATE_BANK_BUS_STAND, permissions: ['geolocation'] });
 
   test('with no KSRTC data yet, KSRTC shows the empty state instead of plates', async ({ page }, testInfo) => {
     test.skip(runBy('ksrtc') > 0, 'ksrtc.json has routes now');

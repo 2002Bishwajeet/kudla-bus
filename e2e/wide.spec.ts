@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
-  BUS_STAND,
+  STATE_BANK_BUS_STAND,
   chooseStop,
   en,
   fill,
@@ -64,7 +64,7 @@ async function expectRailListDetail(page: Page) {
   expect(l!.width).toBeLessThanOrEqual(464);
 }
 
-test.use({ geolocation: BUS_STAND, permissions: ['geolocation'] });
+test.use({ geolocation: STATE_BANK_BUS_STAND, permissions: ['geolocation'] });
 
 for (const viewport of [
   { width: 1440, height: 900 },

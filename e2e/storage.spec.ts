@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { BUS_STAND, cards, en, KAIKAMBA, pickStop, planUrl, searchDialog, STATE_BANK, stopName } from './helpers';
+import { STATE_BANK_BUS_STAND, cards, en, KAIKAMBA, pickStop, planUrl, searchDialog, STATE_BANK, stopName } from './helpers';
 
-test.use({ geolocation: BUS_STAND, permissions: ['geolocation'] });
+test.use({ geolocation: STATE_BANK_BUS_STAND, permissions: ['geolocation'] });
 
 test('the app works with storage blocked', async ({ page }) => {
   const errors: Error[] = [];

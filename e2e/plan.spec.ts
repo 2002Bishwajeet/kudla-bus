@@ -1,6 +1,6 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { plan, type TripOption } from '../src/routing/plan';
-import { BUS_STAND, cards, en, fill, KAIKAMBA, net, pickStop, planEnd, planUrl, plate, STATE_BANK, stopName } from './helpers';
+import { STATE_BANK_BUS_STAND, cards, en, fill, KAIKAMBA, net, pickStop, planEnd, planUrl, plate, STATE_BANK, stopName } from './helpers';
 
 const NEAR_BUS_STAND = { latitude: 12.8622, longitude: 74.83735 };
 
@@ -94,7 +94,7 @@ test('no bus within 2 changes says so and offers another destination', async ({ 
 });
 
 test.describe('from my location', () => {
-  test.use({ geolocation: BUS_STAND, permissions: ['geolocation'] });
+  test.use({ geolocation: STATE_BANK_BUS_STAND, permissions: ['geolocation'] });
 
   test('the destination is remembered, pinned and swapped with my location', async ({ page }) => {
     await page.goto(`./#/plan?to=stop:${KAIKAMBA}`);
