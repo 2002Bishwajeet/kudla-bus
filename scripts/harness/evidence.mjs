@@ -75,13 +75,12 @@ const blobSha = (buf) => createHash('sha1').update(`blob ${buf.length}\0`).updat
 
 async function main([dir]) {
     const { GH_TOKEN, GITHUB_REPOSITORY: repo, PR_NUMBER: pr, GITHUB_SERVER_URL, GITHUB_RUN_ID } = process.env;
-    // A contents write can 409 while another one lands on the branch: retry once.
-    const api = async (path, init = {}, retry = true) => {
+    const api = async (path, init = {}) => {
         const res = await fetch(`https://api.github.com/repos/${repo}/${path}`, {
             ...init,
             headers: { Authorization: `Bearer ${GH_TOKEN}`, Accept: 'application/vnd.github+json' },
         });
-        if (res.status === 409 && retry) return api(path, init, false);
+        if (res.status === 409) return { conflict: true };
         if (res.status === 404 && (init.method ?? 'GET') === 'GET') return null;
         if (!res.ok) throw new Error(`${init.method ?? 'GET'} ${path}: ${res.status} ${await res.text()}`);
         return res.json();
@@ -109,13 +108,21 @@ async function main([dir]) {
     for (const shot of shots) {
         const buf = readFileSync(join(dir, shot.path));
         const path = `contents/${issue}/${shot.name}`;
-        const sha = (await api(`${path}?ref=${BRANCH}`))?.sha;
-        if (sha === blobSha(buf)) continue;
-        await api(path, {
-            method: 'PUT',
-            body: JSON.stringify({ branch: BRANCH, message: `evidence: #${issue} ${shot.name}`, content: buf.toString('base64'), sha }),
-        });
-        console.log(`pushed ${issue}/${shot.name}`);
+        // A write 409s when another run moved the branch since we read the file's sha: read it again and retry.
+        for (let attempt = 1; ; attempt++) {
+            const sha = (await api(`${path}?ref=${BRANCH}`))?.sha;
+            if (sha === blobSha(buf)) break;
+            const put = await api(path, {
+                method: 'PUT',
+                body: JSON.stringify({ branch: BRANCH, message: `evidence: #${issue} ${shot.name}`, content: buf.toString('base64'), sha }),
+            });
+            if (!put.conflict) {
+                console.log(`pushed ${issue}/${shot.name}`);
+                break;
+            }
+            if (attempt === 5) throw new Error(`PUT ${path}: still 409 after 5 attempts`);
+            await new Promise((r) => setTimeout(r, 1000 * attempt));
+        }
     }
 
     const runUrl = GITHUB_RUN_ID ? `${GITHUB_SERVER_URL}/${repo}/actions/runs/${GITHUB_RUN_ID}` : undefined;

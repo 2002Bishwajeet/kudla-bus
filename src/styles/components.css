@@ -510,7 +510,8 @@ fieldset {
   border-radius: var(--corner-large);
   list-style: none;
 }
-.list > * {
+.list > *,
+.list > .list-item {
   border-radius: var(--corner-extra-small);
   background: var(--surface-container-high);
 }
@@ -1580,6 +1581,42 @@ p.map-float {
   from {
     transform: scale(0.9);
   }
+}
+
+.offline-map {
+  display: grid;
+  gap: 12px;
+  margin: 0 var(--margin);
+}
+.offline-map-title {
+  font: var(--title-medium);
+}
+.offline-map-status {
+  color: var(--on-surface-variant);
+  font: var(--body-medium);
+}
+.offline-map progress {
+  width: 100%;
+  height: 4px;
+  appearance: none;
+  border: 0;
+  border-radius: var(--corner-extra-small);
+  background: var(--surface-container-highest);
+  color: var(--primary);
+  overflow: hidden;
+}
+.offline-map progress::-webkit-progress-bar {
+  background: var(--surface-container-highest);
+}
+.offline-map progress::-webkit-progress-value {
+  background: var(--primary);
+}
+.offline-map progress::-moz-progress-bar {
+  background: var(--primary);
+}
+.offline-map .btn,
+.offline-map .btn-secondary {
+  justify-self: start;
 }
 
 @media (min-width: 1024px) {
