@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import type { NetworkState } from '../data';
 import { t, type Lang } from '../i18n/t';
-import { pinned, read, recents, write, type Recent } from '../storage';
+import { pinned, read, recents, write } from '../storage';
 import { Close, History, PushPin } from '../ui/icons';
+import { showSnackbar } from '../ui/Snackbar';
 import { OperatorFilter, useBusFilter } from '../ui/OperatorFilter';
 
 type Theme = 'system' | 'light' | 'dark';
@@ -40,13 +41,6 @@ export function Settings({ lang, onLang, net }: { lang: Lang; onLang: (l: Lang) 
   const [theme, setTheme] = useState(readTheme);
   const [filter, setFilter] = useBusFilter();
   const [pins, setPins] = useState(pinned.get);
-  const [cleared, setCleared] = useState<Recent[] | null>(null);
-
-  useEffect(() => {
-    if (!cleared) return;
-    const id = setTimeout(() => setCleared(null), 8000);
-    return () => clearTimeout(id);
-  }, [cleared]);
 
   const pickTheme = (v: Theme) => {
     setTheme(v);
@@ -56,14 +50,13 @@ export function Settings({ lang, onLang, net }: { lang: Lang; onLang: (l: Lang) 
   };
 
   const clearRecents = () => {
-    setCleared(recents.get());
+    const cleared = recents.get();
     recents.clear();
-  };
-
-  const undo = () => {
-    // add() puts each item first, so replay oldest to newest to keep the order.
-    cleared?.slice().reverse().forEach(recents.add);
-    setCleared(null);
+    showSnackbar({
+      message: 'settings.recentsCleared',
+      actionLabel: 'action.undo',
+      onAction: () => [...cleared].reverse().forEach(recents.add),
+    });
   };
 
   return (
@@ -149,18 +142,6 @@ export function Settings({ lang, onLang, net }: { lang: Lang; onLang: (l: Lang) 
           </a>
         </div>
       </section>
-
-      <div class="visually-hidden" role="status">
-        {cleared ? t('settings.recentsCleared') : ''}
-      </div>
-      <div class="snackbar" hidden={!cleared}>
-        <span aria-hidden="true">{cleared ? t('settings.recentsCleared') : ''}</span>
-        {cleared && (
-          <button class="btn-text" type="button" onClick={undo}>
-            {t('action.undo')}
-          </button>
-        )}
-      </div>
     </div>
   );
 }
