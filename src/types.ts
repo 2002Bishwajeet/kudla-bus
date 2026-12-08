@@ -1,0 +1,66 @@
+// Shape of public/data/network.json (docs/SPEC.md → "Output schema"). Shared by the data build, the routing worker and the UI.
+
+export type Operator = 'private' | 'ksrtc';
+export type Lang = 'en' | 'kn' | 'hi';
+
+export interface Stop {
+  id: string; // stable slug, e.g. "urwa-store"
+  name: { en: string; kn?: string; hi?: string };
+  lat: number;
+  lon: number;
+  aliases: string[];
+}
+
+export interface Departures {
+  fromStopId: string;
+  times: string[]; // "06:40", local time, sorted
+  days: 'daily' | 'weekdays' | 'sundays';
+  source: string;
+  checked: string; // ISO date verified
+}
+
+export interface Route {
+  id: string;
+  number: string; // current number, e.g. "37A"
+  oldNumber?: string;
+  numberConfidence: 'current' | 'old';
+  operator: Operator;
+  from: string; // stop id
+  to: string; // stop id
+  stopIds: string[]; // ordered
+  headwayMin?: number; // absent when irregular
+  headwayText: string; // as published: "Every 30 mins", "Irregular"
+  departures?: Departures[];
+  oneWay: boolean;
+  shape?: string; // encoded polyline, optional
+}
+
+export interface Fare {
+  operator: Operator;
+  minimumInr: number;
+  stages?: { upToStops: number; inr: number }[];
+  studentDiscountPct?: number;
+  studentNote: string;
+  source: string;
+  checked: string;
+}
+
+export interface Place {
+  name: string;
+  lat: number;
+  lon: number;
+  nearStopIds: string[];
+}
+
+/** Prebuilt by scripts/build-data.ts; consumed by src/routing/search.ts. Shape owned by search.ts. */
+export type SearchIndex = unknown;
+
+export interface Network {
+  version: string; // e.g. "2026-12-08"
+  sources: { name: string; url: string; licence: string; fetched: string }[];
+  stops: Stop[];
+  routes: Route[];
+  fares: Fare[];
+  places: Place[];
+  searchIndex: SearchIndex;
+}
