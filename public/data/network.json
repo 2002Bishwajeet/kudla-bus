@@ -1671,7 +1671,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 6,
+     "names": [
+      "MCF colony"
+     ]
+    }
+   ]
   },
   {
    "id": "1a",
@@ -1793,7 +1801,15 @@
    ],
    "headwayMin": 20,
    "headwayText": "Every 20 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 6,
+     "names": [
+      "Shediguri"
+     ]
+    }
+   ]
   },
   {
    "id": "3a",
@@ -1810,7 +1826,15 @@
    ],
    "headwayMin": 20,
    "headwayText": "Every 20 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Lalbag Shediguri"
+     ]
+    }
+   ]
   },
   {
    "id": "3b",
@@ -1852,7 +1876,21 @@
    ],
    "headwayMin": 30,
    "headwayText": "Every 30 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 0,
+     "names": [
+      "Mission Street"
+     ]
+    },
+    {
+     "after": 2,
+     "names": [
+      "Mandi"
+     ]
+    }
+   ]
   },
   {
    "id": "4a",
@@ -1932,7 +1970,15 @@
    ],
    "headwayMin": 15,
    "headwayText": "Every 15 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 0,
+     "names": [
+      "Shedigudde"
+     ]
+    }
+   ]
   },
   {
    "id": "8a",
@@ -1953,7 +1999,18 @@
    ],
    "headwayMin": 15,
    "headwayText": "Every 15 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 4,
+     "names": [
+      "Kudremukh Housing Colony",
+      "Hudco Colony",
+      "Govt. Womens polytechnic",
+      "Govt. Quarters"
+     ]
+    }
+   ]
   },
   {
    "id": "8b",
@@ -1971,7 +2028,15 @@
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 3,
+     "names": [
+      "Kavoor Pachanadi"
+     ]
+    }
+   ]
   },
   {
    "id": "9",
@@ -2003,7 +2068,15 @@
    ],
    "headwayMin": 20,
    "headwayText": "Every 20 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 12,
+     "names": [
+      "Balebail"
+     ]
+    }
+   ]
   },
   {
    "id": "9a",
@@ -2021,7 +2094,15 @@
    ],
    "headwayMin": 20,
    "headwayText": "Every 20 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 3,
+     "names": [
+      "Anandanagar"
+     ]
+    }
+   ]
   },
   {
    "id": "9b",
@@ -2039,7 +2120,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 3,
+     "names": [
+      "Landlinks"
+     ]
+    }
+   ]
   },
   {
    "id": "11",
@@ -2071,7 +2160,27 @@
    ],
    "headwayMin": 30,
    "headwayText": "Every 30 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 12,
+     "names": [
+      "Balebail"
+     ]
+    },
+    {
+     "after": 15,
+     "names": [
+      "Mullakadu"
+     ]
+    },
+    {
+     "after": 16,
+     "names": [
+      "Maravoor"
+     ]
+    }
+   ]
   },
   {
    "id": "11m",
@@ -2138,7 +2247,21 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 13,
+     "names": [
+      "Padavinangadi"
+     ]
+    },
+    {
+     "after": 14,
+     "names": [
+      "Pachanady"
+     ]
+    }
+   ]
   },
   {
    "id": "12b",
@@ -2197,7 +2320,15 @@
    ],
    "headwayMin": 15,
    "headwayText": "Every 15 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 4,
+     "names": [
+      "Padavinangadi"
+     ]
+    }
+   ]
   },
   {
    "id": "13a",
@@ -2222,7 +2353,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 9,
+     "names": [
+      "Padangady"
+     ]
+    }
+   ]
   },
   {
    "id": "14",
@@ -2240,7 +2379,15 @@
    ],
    "headwayMin": 30,
    "headwayText": "Every 30 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 3,
+     "names": [
+      "Kannagudde"
+     ]
+    }
+   ]
   },
   {
    "id": "14a",
@@ -2261,7 +2408,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 5,
+     "names": [
+      "Pedamale"
+     ]
+    }
+   ]
   },
   {
    "id": "14b",
@@ -2575,7 +2730,15 @@
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Adyar L. Jetty"
+     ]
+    }
+   ]
   },
   {
    "id": "21b",
@@ -2637,7 +2800,21 @@
    ],
    "headwayMin": 20,
    "headwayText": "Every 20 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 5,
+     "names": [
+      "Garodi"
+     ]
+    },
+    {
+     "after": 6,
+     "names": [
+      "Faizalnagar"
+     ]
+    }
+   ]
   },
   {
    "id": "23b",
@@ -2654,7 +2831,16 @@
    ],
    "headwayMin": 20,
    "headwayText": "Every 20 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Veeranagara",
+      "Faizalnagar"
+     ]
+    }
+   ]
   },
   {
    "id": "24",
@@ -2693,7 +2879,15 @@
    ],
    "headwayMin": 20,
    "headwayText": "Every 20 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 6,
+     "names": [
+      "Kannurbettu"
+     ]
+    }
+   ]
   },
   {
    "id": "24b",
@@ -2744,7 +2938,15 @@
    ],
    "headwayMin": 20,
    "headwayText": "Every 20 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Padil Bajal"
+     ]
+    }
+   ]
   },
   {
    "id": "26a",
@@ -2764,7 +2966,27 @@
    ],
    "headwayMin": 20,
    "headwayText": "Every 20 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 3,
+     "names": [
+      "Mugeru"
+     ]
+    },
+    {
+     "after": 4,
+     "names": [
+      "Jalligudde Cross"
+     ]
+    },
+    {
+     "after": 5,
+     "names": [
+      "J.M. Road"
+     ]
+    }
+   ]
   },
   {
    "id": "26m",
@@ -2801,7 +3023,21 @@
    ],
    "headwayMin": 20,
    "headwayText": "Every 20 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 3,
+     "names": [
+      "Garodi"
+     ]
+    },
+    {
+     "after": 4,
+     "names": [
+      "Jalligudde"
+     ]
+    }
+   ]
   },
   {
    "id": "27a",
@@ -2818,7 +3054,15 @@
    ],
    "headwayMin": 20,
    "headwayText": "Every 20 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Adyar L. Jetty"
+     ]
+    }
+   ]
   },
   {
    "id": "28",
@@ -2919,7 +3163,33 @@
    ],
    "headwayMin": 30,
    "headwayText": "Every 30 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 3,
+     "names": [
+      "Jeppupatna"
+     ]
+    },
+    {
+     "after": 4,
+     "names": [
+      "Mugeru"
+     ]
+    },
+    {
+     "after": 5,
+     "names": [
+      "Jalligudde Cross"
+     ]
+    },
+    {
+     "after": 6,
+     "names": [
+      "J.M. Road"
+     ]
+    }
+   ]
   },
   {
    "id": "32",
@@ -2960,7 +3230,33 @@
    ],
    "headwayMin": 30,
    "headwayText": "Every 30 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 3,
+     "names": [
+      "Jeppupatna"
+     ]
+    },
+    {
+     "after": 4,
+     "names": [
+      "Mugeru"
+     ]
+    },
+    {
+     "after": 5,
+     "names": [
+      "Jalligudde Cross"
+     ]
+    },
+    {
+     "after": 6,
+     "names": [
+      "J.M. Road"
+     ]
+    }
+   ]
   },
   {
    "id": "34",
@@ -2993,7 +3289,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 1,
+     "names": [
+      "Porkody"
+     ]
+    }
+   ]
   },
   {
    "id": "34b",
@@ -3008,7 +3312,15 @@
     "baikampady"
    ],
    "headwayText": "Irregular",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 1,
+     "names": [
+      "Porkody Bajpe"
+     ]
+    }
+   ]
   },
   {
    "id": "34e",
@@ -3045,7 +3357,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 4,
+     "names": [
+      "Port Temple"
+     ]
+    }
+   ]
   },
   {
    "id": "34g",
@@ -3060,7 +3380,15 @@
     "baikampady"
    ],
    "headwayText": "Irregular",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 1,
+     "names": [
+      "Kodikere"
+     ]
+    }
+   ]
   },
   {
    "id": "36",
@@ -3111,7 +3439,15 @@
     "surathkal"
    ],
    "headwayText": "Irregular",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Kodikere"
+     ]
+    }
+   ]
   },
   {
    "id": "36m",
@@ -3128,7 +3464,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "NITK MUKKA"
+     ]
+    }
+   ]
   },
   {
    "id": "37",
@@ -3145,7 +3489,15 @@
    ],
    "headwayMin": 30,
    "headwayText": "Every 30 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Surathkal Kaikamba"
+     ]
+    }
+   ]
   },
   {
    "id": "37a",
@@ -3194,7 +3546,15 @@
    ],
    "headwayMin": 30,
    "headwayText": "Every 30 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Janatha Colony Kaikamba"
+     ]
+    }
+   ]
   },
   {
    "id": "37c",
@@ -3226,7 +3586,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 17,
+     "names": [
+      "Kuthethoor"
+     ]
+    }
+   ]
   },
   {
    "id": "37d",
@@ -3242,7 +3610,15 @@
     "surathkal"
    ],
    "headwayText": "Irregular",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Katipalla Kaikamba Madya"
+     ]
+    }
+   ]
   },
   {
    "id": "37e",
@@ -3258,7 +3634,15 @@
     "surathkal"
    ],
    "headwayText": "Irregular",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Katipalla Kaikamba Krishnapur"
+     ]
+    }
+   ]
   },
   {
    "id": "37m",
@@ -3310,7 +3694,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Soorinje Shibaroor"
+     ]
+    }
+   ]
   },
   {
    "id": "38e",
@@ -3360,7 +3752,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Kulai Chitrapura"
+     ]
+    }
+   ]
   },
   {
    "id": "41",
@@ -3486,7 +3886,21 @@
    ],
    "headwayMin": 30,
    "headwayText": "Every 30 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 12,
+     "names": [
+      "Balebail"
+     ]
+    },
+    {
+     "after": 15,
+     "names": [
+      "Maravoor"
+     ]
+    }
+   ]
   },
   {
    "id": "42a",
@@ -3515,7 +3929,21 @@
     "kavoor"
    ],
    "headwayText": "Irregular",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 12,
+     "names": [
+      "Balebail"
+     ]
+    },
+    {
+     "after": 15,
+     "names": [
+      "Maravoor"
+     ]
+    }
+   ]
   },
   {
    "id": "42b",
@@ -3544,7 +3972,23 @@
     "kavoor"
    ],
    "headwayText": "Irregular",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 12,
+     "names": [
+      "Balebail"
+     ]
+    },
+    {
+     "after": 15,
+     "names": [
+      "Maravoor",
+      "Bajpe Aerodrome",
+      "Kattalsara"
+     ]
+    }
+   ]
   },
   {
    "id": "42c",
@@ -3560,7 +4004,15 @@
     "adyapadi"
    ],
    "headwayText": "Irregular",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 1,
+     "names": [
+      "Airport"
+     ]
+    }
+   ]
   },
   {
    "id": "42e",
@@ -3597,7 +4049,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 1,
+     "names": [
+      "Airport"
+     ]
+    }
+   ]
   },
   {
    "id": "43",
@@ -3676,7 +4136,15 @@
     "polali"
    ],
    "headwayText": "Irregular",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 11,
+     "names": [
+      "Kolthamajal"
+     ]
+    }
+   ]
   },
   {
    "id": "44e",
@@ -3691,7 +4159,15 @@
     "vamanjoor"
    ],
    "headwayText": "Irregular",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 1,
+     "names": [
+      "Polali Ammunje"
+     ]
+    }
+   ]
   },
   {
    "id": "46a",
@@ -3748,7 +4224,15 @@
    ],
    "headwayMin": 40,
    "headwayText": "Every 40 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 4,
+     "names": [
+      "Ullal Launch Jetty"
+     ]
+    }
+   ]
   },
   {
    "id": "46d",
@@ -3844,7 +4328,15 @@
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 3,
+     "names": [
+      "Mangaladevi Kumpala"
+     ]
+    }
+   ]
   },
   {
    "id": "47e",
@@ -3941,7 +4433,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 3,
+     "names": [
+      "Talapady Kinya"
+     ]
+    }
+   ]
   },
   {
    "id": "43b",
@@ -3983,7 +4483,15 @@
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Talapady Devipura"
+     ]
+    }
+   ]
   },
   {
    "id": "49m",
@@ -4049,7 +4557,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 9,
+     "names": [
+      "Inoli"
+     ]
+    }
+   ]
   },
   {
    "id": "51b",
@@ -4069,7 +4585,21 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 0,
+     "names": [
+      "Kuthar"
+     ]
+    },
+    {
+     "after": 3,
+     "names": [
+      "Fajir"
+     ]
+    }
+   ]
   },
   {
    "id": "51c",
@@ -4087,7 +4617,15 @@
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 3,
+     "names": [
+      "Konaje Mudipu"
+     ]
+    }
+   ]
   },
   {
    "id": "51e",
@@ -4146,7 +4684,15 @@
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Konaje Inoli"
+     ]
+    }
+   ]
   },
   {
    "id": "51h",
@@ -4163,7 +4709,21 @@
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": -1,
+     "names": [
+      "Kana Kottara"
+     ]
+    },
+    {
+     "after": 2,
+     "names": [
+      "Kuttar Konaje"
+     ]
+    }
+   ]
   },
   {
    "id": "51m",
@@ -4218,7 +4778,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 3,
+     "names": [
+      "Ellyarpadav Konaje"
+     ]
+    }
+   ]
   },
   {
    "id": "52b",
@@ -4274,7 +4842,15 @@
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 3,
+     "names": [
+      "Deralakatte Padalikatte"
+     ]
+    }
+   ]
   },
   {
    "id": "53",
@@ -4335,7 +4911,15 @@
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 3,
+     "names": [
+      "Manjanady Narya"
+     ]
+    }
+   ]
   },
   {
    "id": "2c",
@@ -4370,7 +4954,15 @@
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Kudroli Dambel"
+     ]
+    }
+   ]
   },
   {
    "id": "3d",
@@ -4389,7 +4981,15 @@
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 3,
+     "names": [
+      "Shediguri"
+     ]
+    }
+   ]
   },
   {
    "id": "3e",
@@ -4494,7 +5094,15 @@
    ],
    "headwayMin": 30,
    "headwayText": "Every 30 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 7,
+     "names": [
+      "Kodikal Cross"
+     ]
+    }
+   ]
   },
   {
    "id": "13c",
@@ -4521,7 +5129,21 @@
    ],
    "headwayMin": 30,
    "headwayText": "Every 30 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 6,
+     "names": [
+      "Kadri Market"
+     ]
+    },
+    {
+     "after": 11,
+     "names": [
+      "Padangady"
+     ]
+    }
+   ]
   },
   {
    "id": "13d",
@@ -4538,7 +5160,15 @@
    ],
    "headwayMin": 30,
    "headwayText": "Every 30 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Bondel Kavoor"
+     ]
+    }
+   ]
   },
   {
    "id": "14d",
@@ -4555,7 +5185,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Saripalla Kannagudde"
+     ]
+    }
+   ]
   },
   {
    "id": "14e",
@@ -4575,7 +5213,16 @@
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 5,
+     "names": [
+      "Chowki",
+      "Kullikola"
+     ]
+    }
+   ]
   },
   {
    "id": "16c",
@@ -4594,7 +5241,15 @@
    ],
    "headwayMin": 30,
    "headwayText": "Every 30 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 3,
+     "names": [
+      "Muthappagudi"
+     ]
+    }
+   ]
   },
   {
    "id": "17c",
@@ -4635,7 +5290,22 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 4,
+     "names": [
+      "Garodi"
+     ]
+    },
+    {
+     "after": 6,
+     "names": [
+      "Jalligudde Cross",
+      "Jalligudde"
+     ]
+    }
+   ]
   },
   {
    "id": "27d",
@@ -4652,7 +5322,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Jalligudde"
+     ]
+    }
+   ]
   },
   {
    "id": "33",
@@ -4681,7 +5359,15 @@
    ],
    "headwayMin": 30,
    "headwayText": "Every 30 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 4,
+     "names": [
+      "Kadri Market"
+     ]
+    }
+   ]
   },
   {
    "id": "33a",
@@ -4711,7 +5397,21 @@
    ],
    "headwayMin": 30,
    "headwayText": "Every 30 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 4,
+     "names": [
+      "Kadri Market"
+     ]
+    },
+    {
+     "after": 15,
+     "names": [
+      "Kulshekar Kaikamba"
+     ]
+    }
+   ]
   },
   {
    "id": "33a-2",
@@ -4742,7 +5442,15 @@
    ],
    "headwayMin": 30,
    "headwayText": "Every 30 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 4,
+     "names": [
+      "Kadri Market"
+     ]
+    }
+   ]
   },
   {
    "id": "33b",
@@ -4761,7 +5469,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 4,
+     "names": [
+      "Janatha Colony Kaikamba"
+     ]
+    }
+   ]
   },
   {
    "id": "33c",
@@ -4784,7 +5500,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 8,
+     "names": [
+      "Kuthethoor"
+     ]
+    }
+   ]
   },
   {
    "id": "33d",
@@ -4815,7 +5539,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 4,
+     "names": [
+      "Kadri Market"
+     ]
+    }
+   ]
   },
   {
    "id": "33e",
@@ -4853,7 +5585,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 4,
+     "names": [
+      "Surathkal Chelair Colony"
+     ]
+    }
+   ]
   },
   {
    "id": "4e",
@@ -4870,7 +5610,15 @@
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": -1,
+     "names": [
+      "Kankanadi Kavoor"
+     ]
+    }
+   ]
   },
   {
    "id": "13e",
@@ -4894,7 +5642,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 5,
+     "names": [
+      "Padavinangadi"
+     ]
+    }
+   ]
   },
   {
    "id": "13f",
@@ -4910,7 +5666,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": -1,
+     "names": [
+      "Saripalla Kankanadi"
+     ]
+    }
+   ]
   },
   {
    "id": "17e",
@@ -4944,7 +5708,15 @@
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Permanki"
+     ]
+    }
+   ]
   },
   {
    "id": "18f",
@@ -5012,7 +5784,15 @@
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": -1,
+     "names": [
+      "Janatha Colony Kaikamba"
+     ]
+    }
+   ]
   },
   {
    "id": "8e",
@@ -5028,7 +5808,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 1,
+     "names": [
+      "Bondel Yeyyadi"
+     ]
+    }
+   ]
   },
   {
    "id": "17f",
@@ -5044,7 +5832,15 @@
    ],
    "headwayMin": 30,
    "headwayText": "Every 30 mins",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": -1,
+     "names": [
+      "Pachanady"
+     ]
+    }
+   ]
   },
   {
    "id": "17g",
@@ -5061,7 +5857,15 @@
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": -1,
+     "names": [
+      "Janatha Colony Kaikamba"
+     ]
+    }
+   ]
   },
   {
    "id": "17h",
@@ -5078,7 +5882,15 @@
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": -1,
+     "names": [
+      "Kuthethur Surathkal"
+     ]
+    }
+   ]
   },
   {
    "id": "26e",
@@ -5095,7 +5907,15 @@
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "J.M. Road"
+     ]
+    }
+   ]
   },
   {
    "id": "36e",
@@ -5130,7 +5950,21 @@
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": -1,
+     "names": [
+      "Porkody, Baikampady"
+     ]
+    },
+    {
+     "after": 1,
+     "names": [
+      "Soorinje Shibaroor"
+     ]
+    }
+   ]
   },
   {
    "id": "38h",
@@ -5146,7 +5980,21 @@
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": -1,
+     "names": [
+      "Bajpe , Baikampady"
+     ]
+    },
+    {
+     "after": 1,
+     "names": [
+      "Soorinje Shibaroor"
+     ]
+    }
+   ]
   },
   {
    "id": "53e",
@@ -5178,7 +6026,15 @@
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": -1,
+     "names": [
+      "Kankanady Railway Station"
+     ]
+    }
+   ]
   },
   {
    "id": "56",
@@ -5199,7 +6055,21 @@
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 3,
+     "names": [
+      "Museum"
+     ]
+    },
+    {
+     "after": 5,
+     "names": [
+      "Kodikal Cross"
+     ]
+    }
+   ]
   },
   {
    "id": "57",
@@ -5249,7 +6119,15 @@
     "ashoknagar"
    ],
    "headwayText": "Unknown",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Parkodi"
+     ]
+    }
+   ]
   },
   {
    "id": "2f",
@@ -5298,7 +6176,15 @@
     "saripalla"
    ],
    "headwayText": "Unknown",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 4,
+     "names": [
+      "Kannagudde"
+     ]
+    }
+   ]
   },
   {
    "id": "6f",
@@ -5313,7 +6199,15 @@
     "nanthoor"
    ],
    "headwayText": "Unknown",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Preetinagar"
+     ]
+    }
+   ]
   },
   {
    "id": "13-2",
@@ -5348,7 +6242,15 @@
     "surathkal"
    ],
    "headwayText": "Unknown",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 4,
+     "names": [
+      "Khadgeshwari"
+     ]
+    }
+   ]
   },
   {
    "id": "14b-2",
@@ -5371,7 +6273,15 @@
     "bondel"
    ],
    "headwayText": "Unknown",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 9,
+     "names": [
+      "Padangady"
+     ]
+    }
+   ]
   },
   {
    "id": "14e-2",
@@ -5385,7 +6295,15 @@
     "kpt"
    ],
    "headwayText": "Unknown",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 1,
+     "names": [
+      "Pachanady"
+     ]
+    }
+   ]
   },
   {
    "id": "15e",
@@ -5422,7 +6340,15 @@
     "ladyhill"
    ],
    "headwayText": "Unknown",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 5,
+     "names": [
+      "Janatha Colony"
+     ]
+    }
+   ]
   },
   {
    "id": "15h",
@@ -5442,7 +6368,15 @@
     "ladyhill"
    ],
    "headwayText": "Unknown",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 7,
+     "names": [
+      "Narayanaguru ITI"
+     ]
+    }
+   ]
   },
   {
    "id": "15i",
@@ -5490,7 +6424,15 @@
     "nanthoor"
    ],
    "headwayText": "Unknown",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Mungaru"
+     ]
+    }
+   ]
   },
   {
    "id": "17a-2",
@@ -5520,7 +6462,27 @@
     "kunjathbail"
    ],
    "headwayText": "Unknown",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 12,
+     "names": [
+      "Balebail"
+     ]
+    },
+    {
+     "after": 15,
+     "names": [
+      "Mullakadu"
+     ]
+    },
+    {
+     "after": 16,
+     "names": [
+      "Maravoor"
+     ]
+    }
+   ]
   },
   {
    "id": "17b-2",
@@ -5550,7 +6512,27 @@
     "kunjathbail"
    ],
    "headwayText": "Unknown",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 12,
+     "names": [
+      "Balebail"
+     ]
+    },
+    {
+     "after": 15,
+     "names": [
+      "Mullakadu"
+     ]
+    },
+    {
+     "after": 16,
+     "names": [
+      "Maravoor"
+     ]
+    }
+   ]
   },
   {
    "id": "23b-2",
@@ -5566,7 +6548,16 @@
     "padil"
    ],
    "headwayText": "Unknown",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 3,
+     "names": [
+      "Veeranagara",
+      "Faizalnagar"
+     ]
+    }
+   ]
   },
   {
    "id": "29a-2",
@@ -5601,7 +6592,15 @@
     "konaje"
    ],
    "headwayText": "Unknown",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 0,
+     "names": [
+      "Ombathukere"
+     ]
+    }
+   ]
   },
   {
    "id": "44n",
@@ -5615,7 +6614,16 @@
     "pumpwell"
    ],
    "headwayText": "Unknown",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 1,
+     "names": [
+      "Malar School",
+      "Inoli Temple"
+     ]
+    }
+   ]
   },
   {
    "id": "44p",
@@ -5630,7 +6638,15 @@
     "thokkottu"
    ],
    "headwayText": "Unknown",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 2,
+     "names": [
+      "Inoli Padav"
+     ]
+    }
+   ]
   },
   {
    "id": "45a",
@@ -5714,7 +6730,16 @@
     "kaana"
    ],
    "headwayText": "Unknown",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 13,
+     "names": [
+      "Mason Road",
+      "Janatha Colony"
+     ]
+    }
+   ]
   },
   {
    "id": "47f-2",
@@ -5736,7 +6761,15 @@
     "bajpe"
    ],
    "headwayText": "Unknown",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 8,
+     "names": [
+      "Porkodi"
+     ]
+    }
+   ]
   },
   {
    "id": "51d",
@@ -5750,7 +6783,15 @@
     "kankanady"
    ],
    "headwayText": "Unknown",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 1,
+     "names": [
+      "Inoli Padav"
+     ]
+    }
+   ]
   },
   {
    "id": "60b",
@@ -5810,7 +6851,15 @@
     "nanthoor"
    ],
    "headwayText": "Unknown",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 1,
+     "names": [
+      "Janatha Colony"
+     ]
+    }
+   ]
   },
   {
    "id": "bokkapatna",
@@ -5830,7 +6879,15 @@
     "bokkapatna"
    ],
    "headwayText": "Unknown",
-   "oneWay": false
+   "oneWay": false,
+   "missing": [
+    {
+     "after": 5,
+     "names": [
+      "Amrita Vidyalaya"
+     ]
+    }
+   ]
   },
   {
    "id": "state-bank",
@@ -5922,6 +6979,33 @@
      "days": "daily",
      "source": "KSRTC departures from Polali, News Karnataka, 4 Oct 2025: https://newskarnataka.com/karnataka/mangaluru/ksrtc-launches-new-mangaluru-polali-bus-service/04102025/",
      "checked": "2025-10-04"
+    }
+   ],
+   "missing": [
+    {
+     "after": 4,
+     "names": [
+      "Kulashekara Baithurli"
+     ]
+    },
+    {
+     "after": 6,
+     "names": [
+      "Ketthikal"
+     ]
+    },
+    {
+     "after": 9,
+     "names": [
+      "Kalai",
+      "Ammunje"
+     ]
+    },
+    {
+     "after": 10,
+     "names": [
+      "Punchame"
+     ]
     }
    ]
   }

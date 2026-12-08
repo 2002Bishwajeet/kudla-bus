@@ -1,0 +1,55 @@
+import { getLang, t } from '../i18n/t';
+import { useLocation } from '../location';
+import { isRough, stopLocationHref, stopLocationMailto } from '../report';
+import type { Route } from '../types';
+import { LocationHelp } from '../ui/LocationPrompt';
+
+interface HereReportProps {
+  stop: string;
+  route: Route;
+  version: string;
+  online: boolean;
+}
+
+export function HereReport({ stop, route, version, online }: HereReportProps) {
+  const { status, fix, request } = useLocation();
+  if (status !== 'fresh' || !fix) {
+    return (
+      <div class="here">
+        <p role="status">{t(status === 'off' ? 'here.off' : 'here.locating')}</p>
+        {status === 'off' && (
+          <>
+            <LocationHelp />
+            <button class="btn-text" type="button" onClick={request}>
+              {t('action.retry')}
+            </button>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  const accuracy = fix.accuracy ?? Infinity;
+  const rough = isRough(accuracy);
+  const report = { stop, route: route.number, lat: fix.lat, lon: fix.lon, accuracy, version };
+  return (
+    <div class="here">
+      <p role="status">{t(rough ? 'here.rough' : 'here.found', { m: new Intl.NumberFormat(getLang()).format(Math.round(accuracy)) })}</p>
+      {rough && (
+        <button class="btn-text" type="button" onClick={request}>
+          {t('action.retry')}
+        </button>
+      )}
+      {online ? (
+        <a class={rough ? 'btn-text' : 'btn'} href={stopLocationHref(report)} target="_blank" rel="noopener">
+          {t(rough ? 'here.sendAnyway' : 'here.send')}
+        </a>
+      ) : (
+        <p>{t('report.offline')}</p>
+      )}
+      <a class="btn-text" href={stopLocationMailto(report)}>
+        {t('report.email')}
+      </a>
+    </div>
+  );
+}

@@ -87,7 +87,7 @@
   "plan.pickTo": "कौन-सी बस लेनी है, यह देखने के लिए स्टॉप या जगह चुनें।",
   "plan.changeTo": "मंज़िल बदलें",
   "plan.options": "वहाँ पहुँचने के तरीके",
-  "plan.estimates": "समय स्टॉप की गिनती से लगाया गया अनुमान है।",
+  "plan.estimates": "समय अनुमानित हैं।",
   "plan.count": "यात्रा विकल्प: {n}",
   "plan.changes.0": "सीधी",
   "plan.changes.1": "1 बदलाव",
@@ -156,5 +156,15 @@
   "location.help.androidApp": "ऐप आइकन को देर तक दबाएँ, फिर App info → Permissions → Location → Allow.",
   "location.help.iphoneBrowser": "पता बार में “aA” पर टैप करें, फिर Website Settings → Location → Allow. अगर फिर भी बंद रहे: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App.",
   "location.help.iphoneApp": "Settings → Privacy & Security → Location Services → Safari Websites → While Using the App.",
-  "location.help.desktop": "पते के बाईं ओर वाले आइकन पर क्लिक करें, फिर Location → Allow."
+  "location.help.desktop": "पते के बाईं ओर वाले आइकन पर क्लिक करें, फिर Location → Allow.",
+  "route.unlocated": "जगह पता नहीं",
+  "route.approx": "अनुमानित जगह",
+  "here.button": "मैं यहाँ हूँ",
+  "here.privacy": "“मैं यहाँ हूँ” टैप करने पर ही आपकी लोकेशन पढ़ता है, और जब तक आप खुद रिपोर्ट जमा न करें, कुछ नहीं भेजा जाता।",
+  "here.locating": "आपकी लोकेशन ढूँढ रहे हैं…",
+  "here.off": "आपकी लोकेशन नहीं मिली।",
+  "here.found": "लोकेशन मिल गई, {m} मी तक सटीक।",
+  "here.rough": "सिर्फ़ {m} मी तक सटीक। खुली जगह में जाकर फिर कोशिश करें, या ऐसे ही भेजें।",
+  "here.send": "GitHub पर भेजें",
+  "here.sendAnyway": "ऐसे ही भेजें"
 }

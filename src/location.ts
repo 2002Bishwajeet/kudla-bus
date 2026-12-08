@@ -89,7 +89,7 @@ export interface LocationState {
 
 let askNext = false;
 
-/** For a tap that asks for location and then changes screen: the next screen's session asks once on start. */
+/** For a tap that asks for location and then shows a new screen or panel: its session asks once on start. */
 export const askOnNextScreen = (): void => {
   askNext = true;
 };
