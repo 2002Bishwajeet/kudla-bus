@@ -25,8 +25,10 @@ const TRIP_KEY = 'mb:v1:trip';
 
 export const rides = (option: TripOption): Ride[] => option.legs.filter((l): l is Ride => l.kind === 'ride');
 
+const lonScale2 = (p: LatLon): number => Math.cos((p.lat * Math.PI) / 180) ** 2;
+
 function metresToSegment(p: LatLon, a: LatLon, b: LatLon): number {
-  const cos2 = Math.cos((p.lat * Math.PI) / 180) ** 2;
+  const cos2 = lonScale2(p);
   const dLat = b.lat - a.lat;
   const dLon = b.lon - a.lon;
   const len = dLat ** 2 + cos2 * dLon ** 2;
@@ -68,6 +70,11 @@ function pastNextStop(ids: string[], p: LatLon, stops: Stops): boolean {
   );
 }
 
+function pastExit(ids: string[], p: LatLon, stops: Stops): boolean {
+  const [a, b] = [stops.get(ids[ids.length - 2])!, stops.get(ids[ids.length - 1])!];
+  return (p.lat - b.lat) * (b.lat - a.lat) + lonScale2(p) * (p.lon - b.lon) * (b.lon - a.lon) >= 0;
+}
+
 /** The trip after one location fix; returns `trip` itself when nothing changed. */
 export function advance(trip: ActiveTrip, fix: LatLon & { accuracy?: number }, stops: Stops): ActiveTrip {
   if (!usable(fix) || trip.phase === 'arrived') return trip;
@@ -77,8 +84,9 @@ export function advance(trip: ActiveTrip, fix: LatLon & { accuracy?: number }, s
     const boarded = nearestStop(ids, fix, stops, 0, ids.length - 2);
     if (boarded >= 0) return { ...trip, phase: 'onBoard', boarded, passed: boarded };
   }
-  const boarding = trip.phase === 'nearGetOff' ? trip.leg + 1 : trip.leg;
-  if (trip.phase !== 'onBoard' && boarding < all.length && pastNextStop(all[boarding].stopIds, fix, stops))
+  const leaving = trip.phase === 'nearGetOff' && pastExit(all[trip.leg].stopIds, fix, stops);
+  const boarding = leaving ? trip.leg + 1 : trip.leg;
+  if ((trip.phase === 'toBoard' || leaving) && boarding < all.length && pastNextStop(all[boarding].stopIds, fix, stops))
     return progress({ ...trip, leg: boarding, phase: 'onBoard', boarded: 0, passed: 0 }, fix, stops);
   return trip.phase === 'toBoard' ? trip : progress(trip, fix, stops);
 }
