@@ -65,6 +65,17 @@ describe('distance-aware ride time', () => {
   });
 });
 
+describe('changes', () => {
+  test('a direct bus ranks above a change that saves 5 min or less', () => {
+    // a → f with a change is 1 to c, then 2 (~37 min). r8 runs straight from a to f, rarely.
+    const direct = (headwayMin: number) => plan(withExtra([], [route('r8', '8', ['a', 'f'], headwayMin)]), s('a'), s('f'));
+    const saves3 = direct(60);
+    expect(saves3.map(routeIds)).toEqual([['r8'], ['r1', 'r2']]);
+    expect(saves3[1].scoreMin).toBeLessThan(saves3[0].scoreMin);
+    expect(direct(70).map(routeIds)).toEqual([['r1', 'r2'], ['r8']]);
+  });
+});
+
 describe('detours', () => {
   test('a loop route that leaves and returns is not offered when a direct route exists', () => {
     // r9 is frequent but goes from a out to m and back to d: ~12 km for a ~3.3 km trip.

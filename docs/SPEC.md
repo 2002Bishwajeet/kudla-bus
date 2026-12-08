@@ -202,8 +202,8 @@ Routing runs entirely in the browser, in a Web Worker so the UI never freezes. W
     - waiting: half the headway of each bus taken (headwayMin / 2, or 20 when irregular or unknown)
     - each change of bus: + 10
 
-6. **Return the top 3**, with no two using the same sequence of route numbers. Show the score only as words ("about 35 min") with a note that it is an estimate.
-7. **Walking** (owner decision 2026-12-08). When the direct walk from start to destination is 2 km or less, it is an option too: one walk leg, scored metres ÷ 75, always among the 3 shown. Drop every bus trip that does not score better than walking, or that walks as far. A walk of 10 min or less goes first unless a bus scores more than 5 min better. Its card says "Walk" with the minutes and distance: no plate, no fare, no "Start trip".
+6. **Return the top 3**, with no two using the same sequence of route numbers, ranked by score plus 5 per change: a trip with a change only goes above one without when it saves more than 5 min (owner decision 2026-12-08). Show the score only as words ("about 35 min") with a note that it is an estimate.
+7. **Walking** (owner decision 2026-12-08). When the direct walk from start to destination is 2 km or less, it is an option too: one walk leg, scored metres ÷ 75, always among the 3 shown. Drop every bus trip that does not score better than walking, or that walks as far. A walk of 10 min or less goes first unless a bus ranks more than 5 min better. Its card says "Walk" with the minutes and distance: no plate, no fare, no "Start trip".
 
 Stop counts and straight lines between stops are a stand-in for ride time because there are no timetables. When routes get traced shapes later, switch the ridden distance to shape length ÷ 15 km/h.
 
