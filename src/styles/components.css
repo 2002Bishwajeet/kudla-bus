@@ -1586,7 +1586,7 @@ p.map-float {
 .offline-map {
   display: grid;
   gap: 12px;
-  margin: 0 var(--margin);
+  margin: 24px var(--margin) 0;
 }
 .offline-map-title {
   font: var(--title-medium);

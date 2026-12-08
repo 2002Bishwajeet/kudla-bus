@@ -5,11 +5,12 @@ import { buildSearchIndex, type SearchEntry } from '../../src/routing/search';
 import type { Departures, Fare, Network, Operator, Place, Route, Stop } from '../../src/types';
 import type { MbusSnapshot } from '../fetch-mangalurubus';
 import type { SlimElement } from '../fetch-raw';
-import { last, sourceDrafts, UNKNOWN_HEADWAY, type Comparison, type Draft, type Sources } from './drafts';
+import { sourceDrafts, type Comparison, type Sources } from './drafts';
 import { keptIds, keptRouteIds, movedIds, record, routeSuccessors, successors, type IdChange } from './ids';
 import { matchTimetable, newerTimings, parseTimetable, type TimetableReport } from './ksrtc-timetable';
 import { createMatcher, isLandmark, SAME_STOP_M, TIERS, type Aliases, type ManualStop, type Match, type Tier } from './match';
 import { parseCsv, parseWikipedia } from './parse';
+import { last, UNKNOWN_HEADWAY, type Draft } from './route-draft';
 import { snapStops } from './snap';
 
 /** Consecutive stops farther apart than this are a likely wrong match (spec → Testing → Data validation). */
