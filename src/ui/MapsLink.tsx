@@ -1,7 +1,7 @@
 import { t } from '../i18n/t';
 import { mapsLink, type MapsMode } from '../maps-link';
 import type { Stop } from '../types';
-import { NearMe } from './icons';
+import { NearMe, OpenInNew } from './icons';
 
 interface MapsLinkProps {
   stop?: Stop;
@@ -15,7 +15,14 @@ function anchor(stop: Stop | undefined, mode: MapsMode, label: string, name: str
   if (!url) return null;
   return (
     <a class={cls} href={url} target="_blank" rel="noopener" aria-label={`${label}: ${name}`}>
-      {icon ? <NearMe /> : label}
+      {icon ? (
+        <NearMe />
+      ) : (
+        <>
+          <OpenInNew />
+          {label}
+        </>
+      )}
     </a>
   );
 }

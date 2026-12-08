@@ -50,6 +50,25 @@ test('the brand yellow is primary-container in both themes, and the plate keeps 
   expect(fixed).toMatchObject({ plate: '#141414', 'plate-ink': BRAND });
 });
 
+test('text and icons on the yellow field are the plate ink in both themes', () => {
+  expect(themes.light['on-primary-container']).toBe(fixed.plate);
+  expect(themes.dark['on-primary-container']).toBe(fixed.plate);
+});
+
+test('the get-off alert is solid red with white text in light, and the error container pair in dark', () => {
+  expect(themes.light).toMatchObject({ alert: '#ba1a1a', 'on-alert': '#ffffff' });
+  expect(themes.dark).toMatchObject({ alert: '#93000a', 'on-alert': '#ffdad6' });
+});
+
+test('text buttons in dark are a yellow, not the cream of body text', () => {
+  expect(themes.dark.primary).toBe('#f4bf1b');
+});
+
+test('route plates get an outline-variant edge in dark only', () => {
+  expect(themes.light['plate-edge']).toBe('transparent');
+  expect(themes.dark['plate-edge']).toBe(themes.dark['outline-variant']);
+});
+
 const onPairs = (colors: Record<string, string>) =>
   Object.keys(colors)
     .filter((k) => /^(inverse-)?on-/.test(k))
@@ -71,7 +90,7 @@ for (const [theme, colors] of Object.entries(themes)) {
     });
 
     test.each([
-      ['error', 'error-container'] as const,
+      ['on-alert', 'alert'] as const,
       ...SURFACES.map((bg) => ['secondary', bg] as const),
       ['outline', 'surface'] as const,
     ])('icon or boundary %s on %s ≥ 3:1', (fg, bg) => {
