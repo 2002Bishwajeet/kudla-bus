@@ -176,7 +176,6 @@ test.describe('Settings', () => {
   });
 
   test.describe('offline map', () => {
-    // Without the service worker, page.route also sees the map downloads.
     test.use({ serviceWorkers: 'block' });
 
     test('a failed download offers Retry', async ({ page }, testInfo) => {

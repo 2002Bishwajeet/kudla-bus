@@ -18,7 +18,6 @@ test('the home-screen banner on a screen other than Nearby', async ({ page }, te
   await evidenceBoth(page, testInfo, 'ios-banner-plan');
 });
 
-/** Walks the trip through boarding, riding and the get-off stop, with a screenshot at each. */
 async function phases(page: Page, context: BrowserContext, testInfo: Parameters<typeof evidenceBoth>[1], name: string, settle?: () => Promise<void>) {
   test.skip(!option || option.changes > 0, 'No direct bus from State Bank to Katipalla Kaikamba');
   const ids = rides(option)[0].stopIds;

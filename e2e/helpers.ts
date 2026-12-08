@@ -85,7 +85,6 @@ export async function evidence(page: Page, testInfo: TestInfo, name: string) {
   await scrollTo(false);
 }
 
-/** `evidence` in light and dark; `prepare` runs first in each scheme, for states that need setting up again. */
 export async function evidenceBoth(page: Page, testInfo: TestInfo, name: string, prepare?: () => Promise<void>) {
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
