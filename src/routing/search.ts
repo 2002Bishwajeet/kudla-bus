@@ -1,0 +1,133 @@
+// Hand-rolled offline live search (docs/SPEC.md → Live search). The index is built at build time into
+// network.json; trigrams are derived once at load time, which keeps the shipped JSON small.
+import { normalise } from './normalise';
+
+export type SearchKind = 'stop' | 'place' | 'route';
+export interface SearchEntry {
+  kind: SearchKind;
+  id: string;
+  names: string[]; // all languages, aliases, route numbers
+}
+export interface SearchResult {
+  kind: SearchKind;
+  id: string;
+  score: number; // 3 exact, 2 prefix, (0, 1] trigram similarity (Dice)
+}
+export interface LatLon {
+  lat: number;
+  lon: number;
+}
+export interface SearchOptions {
+  near?: LatLon;
+  coords?: (kind: SearchKind, id: string) => LatLon | undefined;
+  limit?: number;
+}
+
+/** Compact JSON: `k` has one letter per entry (s/p/r), `t[i]` is entry i's normalised names joined by "|". */
+export interface SearchIndex {
+  k: string;
+  ids: string[];
+  t: string[];
+}
+
+const KINDS: Record<string, SearchKind> = { s: 'stop', p: 'place', r: 'route' };
+const EXACT = 3;
+const PREFIX = 2;
+const MIN_OVERLAP = 0.5; // share of the query's trigrams a fuzzy match must contain
+const MAX_RESULTS = 20;
+
+export function buildSearchIndex(entries: SearchEntry[]): SearchIndex {
+  return {
+    k: entries.map((e) => e.kind[0]).join(''),
+    ids: entries.map((e) => e.id),
+    t: entries.map((e) => Array.from(new Set(e.names.map(normalise).filter(Boolean))).join('|')),
+  };
+}
+
+function trigrams(term: string): Set<string> {
+  const out = new Set<string>();
+  for (const word of term.split(' ')) {
+    const c = Array.from(` ${word} `);
+    for (let i = 0; i + 3 <= c.length; i++) out.add(c[i] + c[i + 1] + c[i + 2]);
+  }
+  return out;
+}
+
+interface Term {
+  text: string;
+  words: string[];
+  entry: number;
+  grams: number;
+}
+interface Prepared {
+  terms: Term[];
+  byGram: Map<string, number[]>;
+}
+
+const cache = new WeakMap<SearchIndex, Prepared>();
+
+function prepare(index: SearchIndex): Prepared {
+  let p = cache.get(index);
+  if (p) return p;
+  p = { terms: [], byGram: new Map() };
+  for (let entry = 0; entry < index.t.length; entry++) {
+    for (const text of index.t[entry] ? index.t[entry].split('|') : []) {
+      const grams = trigrams(text);
+      for (const g of grams) {
+        const list = p.byGram.get(g);
+        if (list) list.push(p.terms.length);
+        else p.byGram.set(g, [p.terms.length]);
+      }
+      p.terms.push({ text, words: text.split(' '), entry, grams: grams.size });
+    }
+  }
+  cache.set(index, p);
+  return p;
+}
+
+/** Equirectangular distance in metres; plenty for ranking within a city. */
+function metres(a: LatLon, b: LatLon): number {
+  const rad = Math.PI / 180;
+  const x = (b.lon - a.lon) * rad * Math.cos(((a.lat + b.lat) / 2) * rad);
+  const y = (b.lat - a.lat) * rad;
+  return Math.sqrt(x * x + y * y) * 6371000;
+}
+
+export function search(index: SearchIndex, text: string, opts: SearchOptions = {}): SearchResult[] {
+  const q = normalise(text);
+  if (!q) return [];
+  const { terms, byGram } = prepare(index);
+
+  // Best (score, matched term length) per entry.
+  const best = new Map<number, { score: number; len: number }>();
+  const offer = (entry: number, score: number, len: number) => {
+    const b = best.get(entry);
+    if (!b || score > b.score || (score === b.score && len < b.len)) best.set(entry, { score, len });
+  };
+
+  terms.forEach((t) => {
+    if (t.text === q) offer(t.entry, EXACT, t.text.length);
+    else if (t.text.startsWith(q) || t.words.some((w) => w.startsWith(q))) offer(t.entry, PREFIX, t.text.length);
+  });
+
+  const qGrams = trigrams(q);
+  if (Array.from(q).length >= 3) {
+    const shared = new Map<number, number>();
+    for (const g of qGrams) for (const ti of byGram.get(g) ?? []) shared.set(ti, (shared.get(ti) ?? 0) + 1);
+    shared.forEach((n, ti) => {
+      const t = terms[ti];
+      if (n / qGrams.size >= MIN_OVERLAP) offer(t.entry, (2 * n) / (qGrams.size + t.grams), t.text.length);
+    });
+  }
+
+  const { near, coords } = opts;
+  const dist = (entry: number) => {
+    const c = near && coords?.(KINDS[index.k[entry]], index.ids[entry]);
+    return near && c ? metres(near, c) : Infinity;
+  };
+  const ranked = Array.from(best, ([entry, b]) => ({ entry, ...b, d: near ? dist(entry) : 0 }));
+  ranked.sort((a, b) => b.score - a.score || a.d - b.d || a.len - b.len || a.entry - b.entry);
+  return ranked
+    .slice(0, Math.min(opts.limit ?? MAX_RESULTS, MAX_RESULTS))
+    .map((r) => ({ kind: KINDS[index.k[r.entry]], id: index.ids[r.entry], score: r.score }));
+}

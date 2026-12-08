@@ -53,7 +53,7 @@ export interface Place {
 }
 
 /** Prebuilt by scripts/build-data.ts; consumed by src/routing/search.ts. Shape owned by search.ts. */
-export type SearchIndex = unknown;
+export type SearchIndex = import('./routing/search').SearchIndex;
 
 export interface Network {
   version: string; // e.g. "2026-12-08"
