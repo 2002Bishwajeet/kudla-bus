@@ -2,7 +2,7 @@ import { expect, test, type BrowserContext, type Locator, type Page, type TestIn
 import { haversine } from '../src/routing/geo';
 import { plan } from '../src/routing/plan';
 import { advance, ALERT_METRES, rides, type ActiveTrip } from '../src/trip';
-import { evidence, cards, en, fill, KAIKAMBA, net, plate, planUrl, serviceWorkerReady, settle, STATE_BANK, stillMap } from './helpers';
+import { evidence, cards, DESKTOP, en, fill, KAIKAMBA, net, noWebGL, plate, planUrl, serviceWorkerReady, settle, STATE_BANK, stillMap } from './helpers';
 
 const stop = (id: string) => net.stops.find((s) => s.id === id)!;
 const coords = (id: string) => ({ latitude: stop(id).lat, longitude: stop(id).lon });
@@ -14,23 +14,12 @@ const toGo = (n: number) => `${n} ${en[n === 1 ? 'trip.stopToGo' : 'trip.stopsTo
 const passedFold = (page: Page) => stopList(page).getByRole('button', { name: new RegExp(fill('trip.stopsPassed', { n: '\\d+' })) });
 const fontPx = (l: Locator) => l.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
 
-const DESKTOP = { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 };
-
 async function startTrip(page: Page) {
   await page.goto(planUrl(STATE_BANK, KAIKAMBA));
   await expect(cards(page).first()).toBeVisible();
   if (await page.locator('.pane-list').count()) await cards(page).first().getByRole('link').first().click();
   await main(page).getByRole('button', { name: en['trip.start'] }).first().click();
   await expect(page).toHaveURL(/#\/trip$/);
-}
-
-function noWebGL(page: Page) {
-  return page.addInitScript(() => {
-    const getContext = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: Parameters<typeof getContext>) {
-      return String(args[0]).startsWith('webgl') ? null : getContext.apply(this, args);
-    } as typeof getContext;
-  });
 }
 
 /** Stops on the ride where the bus is clear of the get-off alert, each at its own spot. */
@@ -296,6 +285,15 @@ test.describe('map first (#78)', () => {
       test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken once, in Chromium');
       test.slow();
       await shootPhases(page, context, testInfo, 'desktop-trip-map');
+    });
+
+    test('offline with no saved map, the list layout opens no modal map (#139)', async ({ page }) => {
+      await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'onLine', { get: () => false }));
+      await startTrip(page);
+      await expect(stopList(page)).toBeVisible();
+      await expect(canvas(page)).toHaveCount(0);
+      await expect(main(page).getByRole('button', { name: en['map.show'] })).toHaveCount(0);
+      await expect(page.getByRole('dialog')).toHaveCount(0);
     });
   });
 });

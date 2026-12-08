@@ -42,6 +42,13 @@ test('in the detail pane the map is drawn in place, with no button to open it (#
   expect(map.props.answer).toBe(answer);
 });
 
+test('the inline map is kept when the same stops come in another order, so GPS jitter does not reload it (#139)', () => {
+  const stop = (id: string) => ({ id, name: { en: id }, lat: 0, lon: 0, aliases: [] });
+  const key = (ids: string[]) => inDetailPane(ShowMap({ answer: { lines: [], stops: ids.map(stop) }, title: 'Nearby' }) as Node, true).key;
+  expect(key(['a', 'b'])).toBe(key(['b', 'a']));
+  expect(key(['a', 'b'])).not.toBe(key(['a', 'c']));
+});
+
 test('the route page shows the map as an outlined button with the map icon (#136)', () => {
   const button = inDetailPane(ShowMap({ answer: { lines: [], stops: [] }, title: 'Route 2', outlined: true }) as Node, false);
   expect(button.props.class).toBe('btn-secondary map-toggle');

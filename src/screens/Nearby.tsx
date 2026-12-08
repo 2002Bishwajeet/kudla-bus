@@ -143,6 +143,7 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
                 </button>
               </StopDetail>
             ) : (
+              !off &&
               !!near?.stops.length &&
               mapSupported() && <ShowMap answer={stopAnswer(...near.stops.map((s) => s.stop))} title={t('nav.nearby')} />
             )

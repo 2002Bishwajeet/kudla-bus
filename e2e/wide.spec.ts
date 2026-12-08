@@ -3,6 +3,7 @@ import {
   STATE_BANK_BUS_STAND,
   chooseStop,
   en,
+  failGeolocation,
   fill,
   KAIKAMBA,
   net,
@@ -360,6 +361,18 @@ for (const viewport of [
       expect(map!.width, 'the detail stops at 640 px').toBeLessThanOrEqual(640);
     });
 
+    test('with location off, the detail pane maps no stops near an old fix (#139)', async ({ page }) => {
+      await failGeolocation(page, 1);
+      await page.addInitScript(
+        (fix) => localStorage.setItem('mb:v1:lastfix', JSON.stringify(fix)),
+        { lat: STATE_BANK_BUS_STAND.latitude, lon: STATE_BANK_BUS_STAND.longitude, t: 0 },
+      );
+      await page.goto('./');
+      await expect(listPane(page).getByRole('region', { name: en['location.offTitle'] })).toBeVisible();
+      await expect(detailPane(page).getByText(en['pane.stop'])).toBeVisible();
+      await expect(detailPane(page).locator('canvas')).toHaveCount(0);
+    });
+
     test('each trip in the list says where to board, so options compare at a glance (#139)', async ({ page }) => {
       await page.goto(PLAN);
       const cards = listPane(page).getByRole('article');
@@ -506,6 +519,11 @@ test.describe('evidence screenshots', () => {
         await shot(`${size}-nearby-${colorScheme}`);
 
         if (wide) {
+          await stopCardLink(listPane(page)).click();
+          await expect(detailPane(page).getByRole('button', { name: en['nearby.planFrom'] })).toBeVisible();
+          await stillMap(detailPane(page));
+          await shot(`${size}-nearby-stop-${colorScheme}`);
+
           await rail(page).getByRole('button', { name: en['search.hint'] }).click();
           await searchDialog(page).getByRole('searchbox', { name: en['search.hint'] }).fill('kank');
           await expect(searchDialog(page).getByRole('region', { name: en['search.stops'] }).getByRole('button').first()).toBeVisible();

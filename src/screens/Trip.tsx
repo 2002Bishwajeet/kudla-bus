@@ -194,18 +194,20 @@ function OnTrip({ trip, data, wide, onUpdate, onEnd }: OnTripProps) {
         {alert}
         <section class="card" aria-labelledby="trip-exit">
           {summary}
-          <ShowMap
-            answer={tripAnswer(data, trip.option)}
-            title={
-              <>
-                {all.map((r, l) => (
-                  <RoutePlate key={`${l}-${r.routeId}`} number={routeNumber(data, r)} />
-                ))}
-                → {exit}
-              </>
-            }
-            follow
-          />
+          {(!wide || !mapSupported()) && (
+            <ShowMap
+              answer={tripAnswer(data, trip.option)}
+              title={
+                <>
+                  {all.map((r, l) => (
+                    <RoutePlate key={`${l}-${r.routeId}`} number={routeNumber(data, r)} />
+                  ))}
+                  → {exit}
+                </>
+              }
+              follow
+            />
+          )}
         </section>
       </div>
       {prompt || keepOpen}

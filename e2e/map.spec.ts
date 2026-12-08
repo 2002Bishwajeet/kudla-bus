@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { haversine } from '../src/routing/geo';
 import type { Stop } from '../src/types';
-import { evidence, STATE_BANK_BUS_STAND, en, BENGALURU, net, plate, searchDialog, serviceWorkerReady, stillMap, stopName } from './helpers';
+import { evidence, STATE_BANK_BUS_STAND, en, BENGALURU, net, noWebGL, plate, searchDialog, serviceWorkerReady, stillMap, stopName } from './helpers';
 
 const route = net.routes.find((r) => r.number === '45C')!;
 
@@ -299,14 +299,7 @@ test.describe('with WebGL', () => {
 });
 
 test.describe('without WebGL', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => {
-      const getContext = HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: Parameters<typeof getContext>) {
-        return String(args[0]).startsWith('webgl') ? null : getContext.apply(this, args);
-      } as typeof getContext;
-    });
-  });
+  test.beforeEach(({ page }) => noWebGL(page));
 
   test('a note replaces the Show map button, the list stays, and the map chunk never loads (#138)', async ({ page, context }, testInfo) => {
     const mapRequests: string[] = [];

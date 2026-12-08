@@ -27,7 +27,7 @@ function InlineMap({ answer, follow }: { answer: MapAnswer; follow: boolean }) {
   );
 }
 
-const answerKey = ({ lines, stops }: MapAnswer) => [...lines.flat(), ...stops].map((s) => s.id).join();
+const answerKey = ({ lines, stops }: MapAnswer) => [...lines.flat().map((s) => s.id), ...stops.map((s) => s.id).sort()].join();
 
 interface MapSheetProps {
   answer: MapAnswer;
