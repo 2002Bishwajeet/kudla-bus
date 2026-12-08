@@ -1,13 +1,14 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { VNode } from 'preact';
+import { featureFilter } from '@maplibre/maplibre-gl-style-spec';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import en from '../src/i18n/en.json';
 import { indexNetwork } from '../src/data';
 import { routeAnswer, stopAnswer, tripAnswer, tripFocus } from '../src/map/answer';
 import { compassHeading } from '../src/map/compass';
 import { collapseOnce } from '../src/map/credits';
-import { AREA_LAYERS, AREA_METRES, approximate, ME_PX, ME_SPACE, TAP_LAYERS, tappedStopId, exitData, frame, meData, nextData, resolveStyle, withAnswer, type Style } from '../src/map/style';
+import { AREA_LAYERS, AREA_METRES, approximate, ME_PX, ME_SPACE, TAP_LAYERS, tappedStopId, exitData, frame, meData, nameFilters, nextData, resolveStyle, withAnswer, type Style } from '../src/map/style';
 import { haversine } from '../src/routing/geo';
 import { loadMap } from '../src/map/load';
 import { plan } from '../src/routing/plan';
@@ -276,6 +277,19 @@ describe('map style', () => {
     test('on the dark map the ring is the light on-alert tone, since the dark alert fill would vanish on the dark ground', () => {
       const dark = withAnswer(resolved, stopAnswer(stop('a')), undefined, ink, true);
       expect(layerOf(dark, 'exit-ring').paint).toMatchObject({ 'circle-stroke-color': ink.onAlert });
+    });
+
+    test('is named once: the answer and next-stop names leave it to the exit name, since movable labels no longer hide a twin (#138)', () => {
+      const named = (filter: ReturnType<typeof nameFilters>['answer-names'], id: string) =>
+        featureFilter(filter ?? undefined, 'filter').filter({ zoom: 14 }, { type: 1, properties: { id } });
+      const ids = ['b', 'c', 'd'];
+      const both = nameFilters('b', 'c');
+      expect(ids.filter((id) => named(both['answer-names'], id))).toEqual(['d']);
+      expect(ids.filter((id) => named(both['next-name'], id))).toEqual(['b', 'd']);
+      const nearExit = nameFilters('c', 'c');
+      expect(ids.filter((id) => named(nearExit['answer-names'], id))).toEqual(['b', 'd']);
+      expect(ids.filter((id) => named(nearExit['next-name'], id))).toEqual(['b', 'd']);
+      expect(nameFilters()).toEqual({ 'answer-names': null, 'next-name': null });
     });
 
     test("is tappable like any drawn stop, so a tap on it never opens a neighbour's area", () => {

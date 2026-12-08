@@ -7,7 +7,7 @@ import type { LatLon } from '../routing/geo';
 import type { Stop } from '../types';
 import type { MapAnswer } from './answer';
 import { collapseOnce } from './credits';
-import { BEAM, bounds, exitData, frame, ME_PX, ME_SPACE, meData, nextData, resolveStyle, TAP_LAYERS, tappedStopId, withAnswer, type Style } from './style';
+import { BEAM, bounds, exitData, frame, ME_PX, ME_SPACE, meData, nameFilters, nextData, resolveStyle, TAP_LAYERS, tappedStopId, withAnswer, type Style } from './style';
 import { theme } from './theme';
 
 export { MapControls } from './MapControls';
@@ -77,6 +77,10 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
   const space = Math.round(ME_PX * devicePixelRatio);
   map.addImage(ME_SPACE, new ImageData(space, space), { pixelRatio: devicePixelRatio });
   const stops = new Map([...answer.stops, ...(answer.along || [])].map((s) => [s.id, s]));
+  const named: { next?: string; exit?: string } = {};
+  const nameOnce = () => {
+    for (const [layer, filter] of Object.entries(nameFilters(named.next, named.exit))) map.setFilter(layer, filter);
+  };
   const collapseCredits = () => el.querySelector('.maplibregl-compact-show')?.classList.remove('maplibregl-compact-show');
   return {
     loaded: map.once('load').then(async () => {
@@ -97,8 +101,16 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
       if (zoom >= minZoom) map.fitBounds(bounds(points), FIT);
       else map.easeTo({ center: [points[0].lon, points[0].lat], zoom: minZoom, padding: EDGES });
     },
-    markNext: (stop) => map.getSource<GeoJSONSource>('next')?.setData(nextData(stop)),
-    markExit: (stop, soon) => map.getSource<GeoJSONSource>('exit')?.setData(exitData(stop, soon)),
+    markNext: (stop) => {
+      map.getSource<GeoJSONSource>('next')?.setData(nextData(stop));
+      named.next = stop?.id;
+      nameOnce();
+    },
+    markExit: (stop, soon) => {
+      map.getSource<GeoJSONSource>('exit')?.setData(exitData(stop, soon));
+      named.exit = stop?.id;
+      nameOnce();
+    },
     onPan: (cb) => {
       const sub = map.on('dragstart', cb);
       return () => sub.unsubscribe();

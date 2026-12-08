@@ -91,6 +91,14 @@ export const exitData = (exit?: Stop, soon?: boolean) => ({
   features: exit ? [point(exit, { id: exit.id, name: exit.name.en, ...(exit.approx && { approx: true }), ...(soon && { soon: true }) })] : [],
 });
 
+const without = (...ids: (string | undefined)[]): FilterSpecification | null => {
+  const hidden = ids.filter((id) => id !== undefined);
+  return hidden.length ? ['!', ['in', ['get', 'id'], ['literal', hidden]]] : null;
+};
+
+/** Each stop is named once: the exit's name outranks the next stop's, which outranks the plain answer name. */
+export const nameFilters = (next?: string, exit?: string) => ({ 'answer-names': without(next, exit), 'next-name': without(exit) });
+
 export const BEAM = 'beam';
 /** An invisible stand-in for my dot that stop names collide with, since a circle layer takes no part in label placement. */
 export const ME_SPACE = 'me-space';
