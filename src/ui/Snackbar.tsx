@@ -4,8 +4,6 @@ import { tripActive } from '../pwa';
 
 type Item = { id: number; message: string; actionLabel: string; onAction: () => void; sticky: boolean };
 
-/** Message and action are translation keys, resolved when rendered so a language switch applies. */
-
 const DISMISS_MS = 8000;
 let queue: Item[] = [];
 let nextId = 0;
@@ -29,6 +27,16 @@ export const dismiss = (id: number) => setQueue(queue.filter((i) => i.id !== id)
 
 export const queued = (): Item[] => queue;
 
+export function activate(item: Item): void {
+  dismiss(item.id);
+  item.onAction();
+}
+
+export function autoDismiss(id: number): () => void {
+  const timer = setTimeout(() => dismiss(id), DISMISS_MS);
+  return () => clearTimeout(timer);
+}
+
 /** The app's single snackbar and live region; mounted once in the shell. */
 export function SnackbarHost() {
   const [, rerender] = useState(0);
@@ -46,8 +54,7 @@ export function SnackbarHost() {
   const id = item && !item.sticky ? item.id : undefined;
   useEffect(() => {
     if (id === undefined) return;
-    const timer = setTimeout(() => dismiss(id), DISMISS_MS);
-    return () => clearTimeout(timer);
+    return autoDismiss(id);
   }, [id]);
 
   return (
@@ -58,10 +65,7 @@ export function SnackbarHost() {
           <button
             class="btn-text"
             type="button"
-            onClick={() => {
-              dismiss(item.id);
-              item.onAction();
-            }}
+            onClick={() => activate(item)}
           >
             {t(item.actionLabel)}
           </button>
