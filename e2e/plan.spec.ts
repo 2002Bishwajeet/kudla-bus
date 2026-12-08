@@ -74,6 +74,27 @@ test('a pair on different routes shows a one-change card naming the change stop'
   await shot(page, testInfo, 'plan-one-change-light');
 });
 
+test('a destination a short walk away shows a Walk card first: no plate, no fare, no Start trip', async ({ page }, testInfo) => {
+  const pair = findPair((options) => !!options[0]?.legs.every((l) => l.kind === 'walk'));
+  test.skip(!pair, 'No two stops are within walking distance');
+  const buses = pair!.options.length - 1;
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.goto(planUrl(pair!.from, pair!.to));
+    await expect(cards(page)).toHaveCount(pair!.options.length);
+
+    const first = cards(page).first();
+    await expect(first).toContainText(en['plan.walk']);
+    await expect(first.getByRole('heading', { level: 3 })).toHaveText(/\d/);
+    await expect(first.getByRole('link')).toHaveCount(0);
+    await expect(first).not.toContainText('₹');
+    await expect(first.getByRole('button', { name: en['trip.start'] })).toHaveCount(0);
+    await expect(page.getByRole('main').getByRole('button', { name: en['trip.start'] })).toHaveCount(buses);
+    await shot(page, testInfo, `plan-walk-${colorScheme}`);
+  }
+});
+
 test('no bus within 2 changes says so and offers another destination', async ({ page }, testInfo) => {
   const pair = findPair((options) => options.length === 0);
   test.skip(!pair, 'Every pair of stops connects within 2 changes');
