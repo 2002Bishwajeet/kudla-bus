@@ -206,6 +206,7 @@ test.describe('with WebGL', () => {
         await page.goto('./#/plan?to=stop:katipalla-kaikamba&from=stop:state-bank');
         await main(page).getByRole('article').first().getByRole('button', { name: en['trip.start'] }).click();
         await expect(page).toHaveURL(/#\/trip$/);
+        await expect(main(page).getByRole('button', { name: en['trip.end'] })).toBeVisible();
         await showMap(page).click();
         await expect(control(page, 'map.showDirection')).toBeVisible({ timeout: 20_000 });
       }
@@ -237,6 +238,7 @@ test.describe('with WebGL', () => {
           await page.keyboard.press('Escape');
           await expect(sheet(page)).toHaveCount(0);
           await main(page).getByRole('button', { name: en['trip.end'] }).click();
+          await expect(page).not.toHaveURL(/#\/trip$/);
         }
       });
     });
