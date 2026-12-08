@@ -7,7 +7,6 @@ import { jaroWinkler } from './jaro-winkler';
 export const FUZZY_MIN = 0.92;
 /** Same-name OSM nodes closer than this are one stop (both sides of a road); farther apart they are flagged. */
 export const SAME_STOP_M = 150;
-/** Same-name junctions, landmarks and places closer than this are one area; farther apart they are flagged. */
 const SAME_AREA_M = 1500;
 
 export type Aliases = Record<string, string>;
@@ -15,27 +14,21 @@ export interface ManualStop {
   name: string;
   lat: number;
   lon: number;
-  /** The OSM feature the coordinates come from: "osm node 123", "osm way 456" or "osm relation 789". */
   source: string;
   comment?: string;
 }
 
-/** In the order the matcher tries them. */
 export const TIERS = ['manual', 'bus stop', 'platform', 'junction/landmark', 'place', 'railway station', 'fuzzy stop', 'fuzzy place'] as const;
 export type Tier = (typeof TIERS)[number];
-/** Tiers that place a stop at the area or landmark it is named after rather than at a mapped stop. */
 const APPROX_TIERS: readonly Tier[] = ['junction/landmark', 'place', 'railway station', 'fuzzy place'];
 export type Match =
   | { kind: 'matched'; tier: Tier; approx: boolean; lat: number; lon: number; elements: SlimElement[]; manual?: ManualStop }
   | { kind: 'ambiguous'; tier: Tier; elements: SlimElement[] }
   | { kind: 'unmatched' };
 
-/** "k s rao road" → "ks rao road", so "K.S. Rao Road" and "KS Rao Road" are one name. */
 const joinInitials = (s: string) => s.replace(/(?<=(?:^| )[a-z]) (?=[a-z](?: |$))/g, '');
-/** A source spelling naming a facility at a place, not the place (#50): "Kadri Market" is not the Kadri suburb. */
 const FACILITY = /\b(market|circle|cross|junction|stand)\W*$/i;
 const PLACE_TIERS: readonly Tier[] = ['place', 'fuzzy place'];
-/** Facility words a key keeps ("… Bus Stand" keys as "… bus"); the name without them can still reach a manual pin. */
 const SUFFIX = /(^| )(cross|market|bus)(?= |$)/g;
 const bare = (key: string): string | undefined => {
   const b = key.replace(SUFFIX, ' ').replace(/\s+/g, ' ').trim();

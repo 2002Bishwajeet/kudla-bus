@@ -29,7 +29,6 @@ export interface UnlocatedStop {
 }
 export interface Correction {
   routeId: string;
-  /** Where the correction comes from. */
   source?: string;
   drop?: boolean;
   set?: Partial<Omit<Route, 'id' | 'from' | 'to'>>;
