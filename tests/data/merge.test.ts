@@ -68,6 +68,7 @@ const manual: ManualData = {
   corrections: [{ routeId: '7', set: { oneWay: true } }],
   timings: [{ routeId: '45c', fromStopId: 'state-bank', times: ['10:40', '06:40'], days: 'daily', source: 'test board', checked: '2026-12-01' }],
   fares: [{ operator: 'private', minimumInr: 13, studentNote: '', source: 'test', checked: '2026-06-13' }],
+  idHistory: [],
 };
 
 const { network, report } = buildNetwork(raw, manual);
@@ -76,8 +77,8 @@ const route = (id: string) => network.routes.find((r) => r.id === id);
 describe('buildNetwork', () => {
   test('takes MangaluruBus routes under their own numbers, with their stops in order', () => {
     expect(network.routes.map((r) => r.id)).toEqual(['14', '43a', '45c', '7', '1', 'kaikamba']);
-    expect(route('14')).toMatchObject({ number: '14', numberConfidence: 'current', operator: 'private', stopIds: ['state-bank', 'urva-store', 'bondel'], headwayText: UNKNOWN_HEADWAY, oneWay: false });
-    expect(route('45c')).toMatchObject({ number: '45C', numberConfidence: 'current', stopIds: ['state-bank', 'urva-store', 'surathkal', 'kaikamba'] });
+    expect(route('14')).toMatchObject({ number: '14', numberConfidence: 'current', operator: 'private', stopIds: ['state-bank', 'urwa-store', 'bondel'], headwayText: UNKNOWN_HEADWAY, oneWay: false });
+    expect(route('45c')).toMatchObject({ number: '45C', numberConfidence: 'current', stopIds: ['state-bank', 'urwa-store', 'surathkal', 'kaikamba'] });
   });
 
   test('runs a government MangaluruBus route as KSRTC, and one not marked both ways as one-way', () => {
@@ -90,7 +91,7 @@ describe('buildNetwork', () => {
   });
 
   test('keeps a Wikipedia route MangaluruBus lacks under its old number, with its CSV sequence turned to Wikipedia’s direction', () => {
-    expect(route('7')).toMatchObject({ number: '7', numberConfidence: 'old', headwayMin: 15, stopIds: ['state-bank', 'ladyhill', 'urva-store'] });
+    expect(route('7')).toMatchObject({ number: '7', numberConfidence: 'old', headwayMin: 15, stopIds: ['state-bank', 'ladyhill', 'urwa-store'] });
   });
 
   test('keeps a CSV route with no Wikipedia or MangaluruBus match under its number', () => {
@@ -123,7 +124,7 @@ describe('buildNetwork', () => {
   test('fills a gap from gaps.json in whichever direction the route runs', () => {
     const gaps = [{ between: ['Ladyhill', 'State Bank'] as [string, string], via: ['Town Hall'], source: 'test' }];
     const bridged = buildNetwork(raw, { ...manual, gaps }).network;
-    expect(bridged.routes.find((r) => r.id === '7')!.stopIds).toEqual(['state-bank', 'town-hall', 'ladyhill', 'urva-store']);
+    expect(bridged.routes.find((r) => r.id === '7')!.stopIds).toEqual(['state-bank', 'town-hall', 'ladyhill', 'urwa-store']);
   });
 
   test('keeps the unlocated stop names of a route in their place, after the stop before them', () => {
@@ -141,7 +142,7 @@ describe('buildNetwork', () => {
     const correct = (stopIds: string[]) =>
       buildNetwork(raw, { ...manual, ksrtc, corrections: [{ routeId: 'k1', set: { stopIds } }] }).network.routes.find((r) => r.id === 'k1')!.missing;
     expect(correct(['state-bank', 'ladyhill', 'kunjathbail'])).toEqual([{ after: 2, names: ['Inoli'] }]);
-    expect(correct(['state-bank', 'ladyhill', 'urva-store', 'kunjathbail'])).toEqual([{ after: 3, names: ['Inoli'] }]);
+    expect(correct(['state-bank', 'ladyhill', 'urwa-store', 'kunjathbail'])).toEqual([{ after: 3, names: ['Inoli'] }]);
   });
 
   test('drops a stop more than 5 km from its neighbours and reports it as a likely wrong match', () => {
@@ -161,9 +162,9 @@ describe('buildNetwork', () => {
     expect(route('7')!.oneWay).toBe(true);
   });
 
-  test('names stops by their commonest source spelling and ids them by the OSM name, keeps OSM spellings as aliases and kn/hi from OSM only', () => {
-    const urwa = network.stops.find((s) => s.id === 'urva-store')!;
-    expect(urwa).toEqual({ id: 'urva-store', name: { en: 'Urwa Store' }, lat: 12.88, lon: 74.84, aliases: ['Urva Store'] });
+  test('names stops by their commonest source spelling, keeps OSM spellings as aliases and kn/hi from OSM only', () => {
+    const urwa = network.stops.find((s) => s.id === 'urwa-store')!;
+    expect(urwa).toEqual({ id: 'urwa-store', name: { en: 'Urwa Store' }, lat: 12.88, lon: 74.84, aliases: ['Urva Store'] });
     expect(network.stops.find((s) => s.id === 'ladyhill')!.name).toEqual({ en: 'Ladyhill', kn: 'ಲೇಡಿಹಿಲ್' });
   });
 
@@ -222,12 +223,12 @@ describe('buildNetwork', () => {
   });
 
   test('keeps places within 800 m of a stop, with their nearby stops', () => {
-    expect(network.places).toEqual([{ name: 'Town Hall', lat: 12.861, lon: 74.841, nearStopIds: ['state-bank'] }]);
+    expect(network.places).toEqual([{ id: 'town-hall', name: 'Town Hall', lat: 12.861, lon: 74.841, nearStopIds: ['state-bank'] }]);
   });
 
-  test('indexes stops, places (by index) and route numbers for live search', () => {
-    expect(search(network.searchIndex, 'urva')[0]).toMatchObject({ kind: 'stop', id: 'urva-store' });
-    expect(search(network.searchIndex, 'ಪುರಭವನ')[0]).toMatchObject({ kind: 'place', id: '0' });
+  test('indexes stops, places and route numbers for live search', () => {
+    expect(search(network.searchIndex, 'urva')[0]).toMatchObject({ kind: 'stop', id: 'urwa-store' });
+    expect(search(network.searchIndex, 'ಪುರಭವನ')[0]).toMatchObject({ kind: 'place', id: 'town-hall' });
     expect(search(network.searchIndex, '45C')[0]).toMatchObject({ kind: 'route', id: '45c' });
   });
 
@@ -248,86 +249,94 @@ describe('buildNetwork', () => {
   });
 });
 
-describe('stable ids', () => {
-  const withMbus = (routes: MbusRoute[], places: MbusSnapshot['places'] = [], elements: SlimElement[] = []) =>
+describe('stable ids and the id history', () => {
+  const build = (extra: { routes?: MbusRoute[]; places?: MbusSnapshot['places']; elements?: SlimElement[] }, more: Partial<ManualData> = {}) =>
     buildNetwork(
-      { ...raw, overpass: { elements: [...raw.overpass.elements, ...elements] }, mangalurubus: { places: [...mbus.places, ...places], routes: [...routes, ...mbus.routes] } },
-      manual,
-    ).network;
+      {
+        ...raw,
+        overpass: { elements: [...raw.overpass.elements, ...(extra.elements ?? [])] },
+        mangalurubus: { places: [...mbus.places, ...(extra.places ?? [])], routes: [...(extra.routes ?? []), ...mbus.routes] },
+      },
+      { ...manual, ...more },
+      network,
+    );
   const keepsEveryId = (after: typeof network) => {
     expect(after.stops.map((s) => s.id)).toEqual(expect.arrayContaining(network.stops.map((s) => s.id)));
     for (const r of network.routes) expect(after.routes.find((x) => x.id === r.id), r.id).toMatchObject({ number: r.number, stopIds: r.stopIds });
+    for (const p of network.places) expect(after.places.find((x) => x.id === p.id), p.id).toMatchObject({ name: p.name, lat: p.lat, lon: p.lon });
   };
 
-  test('adding an unrelated stop and route leaves every existing id unchanged', () => {
+  test('adding an unrelated stop and route leaves every existing id unchanged and the history as it was', () => {
     const places = [
       { id: 'p-aa', name: 'Aardvark', slug: 'aardvark' },
       { id: 'p-ab', name: 'Abbey', slug: 'abbey' },
     ];
     const elements = [node(20, 12.84, 74.84, { name: 'Aardvark', highway: 'bus_stop' }), node(21, 12.85, 74.84, { name: 'Abbey', highway: 'bus_stop' })];
-    const after = withMbus([mbusRoute('0', ['p-aa', 'p-ab'], { id: 'r-0' })], places, elements);
-    expect(after.stops.map((s) => s.id)).toEqual(expect.arrayContaining(['aardvark', 'abbey']));
-    keepsEveryId(after);
+    const after = build({ routes: [mbusRoute('0', ['p-aa', 'p-ab'], { id: 'r-0' })], places, elements });
+    expect(after.network.stops.map((s) => s.id)).toEqual(expect.arrayContaining(['aardvark', 'abbey']));
+    keepsEveryId(after.network);
+    expect(after.idHistory).toEqual([]);
   });
 
-  test('a stop keeps its id when another spelling of it becomes the commonest', () => {
-    const places = [{ id: 'p-lh', name: 'Lady Hill', slug: 'lady-hill' }];
+  test('adding a landmark whose name sorts first leaves every existing place id unchanged', () => {
+    const after = build({ elements: [node(22, 12.862, 74.842, { name: 'Aardvark College', amenity: 'college' })] });
+    expect(after.network.places.map((p) => p.id)).toEqual(['aardvark-college', 'town-hall']);
+    keepsEveryId(after.network);
+  });
+
+  test('gives namesake places farther apart than one stop -2, -3 from south to north', () => {
+    const elements = [node(23, 12.9, 74.841, { name: 'Town Hall', amenity: 'townhall' }), node(24, 12.866, 74.841, { name: 'Town Hall', amenity: 'townhall' })];
+    expect(build({ elements }).network.places.map((p) => `${p.id} ${p.lat}`)).toEqual(['town-hall 12.861', 'town-hall-2 12.866', 'town-hall-3 12.9']);
+  });
+
+  test('a stop renamed by a new commonest spelling takes the new id, and the history sends the old one there', () => {
     const routes = ['90', '91', '92'].map((n) => mbusRoute(n, ['p-sur', 'p-lh'], { id: `r-${n}` }));
-    const after = withMbus(routes, places);
-    expect(after.stops.find((s) => s.id === 'ladyhill')!.name.en).toBe('Lady Hill');
-    keepsEveryId(after);
+    const after = build({ routes, places: [{ id: 'p-lh', name: 'Lady Hill', slug: 'lady-hill' }] });
+    expect(after.network.stops.find((s) => s.id === 'lady-hill')!.name.en).toBe('Lady Hill');
+    expect(after.idHistory).toEqual([{ kind: 'stop', from: 'ladyhill', to: 'lady-hill' }]);
+    expect(after.network.moved.stop).toEqual({ ladyhill: 'lady-hill' });
   });
 
-  test('a stop matched by a misspelling takes its id from the OSM name, so an earlier-sorting spelling does not rename it', () => {
-    const places = [
-      { id: 'p-hk', name: 'Hampankata', slug: 'hampankata' },
-      { id: 'p-hk2', name: 'Hampan Katta', slug: 'hampan-katta' },
-    ];
-    const elements = [node(22, 12.93, 74.84, { name: 'Hampankatta', highway: 'bus_stop' })];
-    const stopIds = (routes: MbusRoute[]) => withMbus(routes, places, elements).routes.flatMap((r) => (r.number.startsWith('H') ? r.stopIds : []));
-    const one = mbusRoute('H1', ['p-kai', 'p-hk'], { id: 'r-h1' });
-    expect(stopIds([one])).toEqual(['kaikamba', 'hampankatta']);
-    expect(stopIds([one, mbusRoute('H2', ['p-kai', 'p-hk2'], { id: 'r-h2' })])).toEqual(['kaikamba', 'hampankatta', 'kaikamba', 'hampankatta']);
+  test('a stop no route keeps never takes the id of one a route keeps', () => {
+    const places = [{ id: 'p-bo', name: 'BOndél', slug: 'bo' }];
+    const after = build({ routes: [mbusRoute('B1', ['p-bank', 'p-bo'])], places }, { stops: [{ name: 'BOndél', lat: 13.05, lon: 74.84, source: 'test' }] });
+    expect(after.network.stops.filter((s) => s.id.startsWith('bondel')).map((s) => `${s.id} ${s.name.en}`)).toEqual(['bondel Bondel']);
+    expect(after.idHistory).toEqual([]);
   });
 
-  test('a stop id keeps the facility word of its OSM name and drops a trailing "Bus stop"', () => {
-    const places = [{ id: 'p-pw', name: 'Pumpwell', slug: 'pumpwell' }];
-    const elements = [node(23, 12.93, 74.84, { name: 'Pumpwell Circle', highway: 'bus_stop' })];
-    const after = withMbus([mbusRoute('P1', ['p-kai', 'p-pw'], { id: 'r-p1' })], places, elements);
-    expect(after.routes.find((r) => r.number === 'P1')!.stopIds).toEqual(['kaikamba', 'pumpwell-circle']);
-  });
-
-  test('a stop keeps its id when the sources switch from its alt_name to its name', () => {
-    const elements = [node(24, 12.93, 74.84, { name: 'Mangaluru Junction', alt_name: 'Mangalore Junction', highway: 'bus_stop' })];
-    const stopIds = (spelling: string) =>
-      withMbus([mbusRoute('J1', ['p-kai', 'p-j'], { id: 'r-j1' })], [{ id: 'p-j', name: spelling, slug: 'j' }], elements).routes.find((r) => r.number === 'J1')!.stopIds;
-    expect(stopIds('Mangalore Junction')).toEqual(['kaikamba', 'mangaluru-junction']);
-    expect(stopIds('Mangaluru Junction')).toEqual(stopIds('Mangalore Junction'));
+  test('when a second route takes its number, every namesake carries its ends and the bare id leads to the one with the same ends', () => {
+    const corrections = [{ routeId: '45c', set: { headwayText: 'Every 20 mins' } }];
+    const after = build({ routes: [mbusRoute('45C', ['p-bondel', 'p-kai'], { id: 'r-45c-2' })] }, { corrections });
+    expect(after.network.routes.filter((r) => r.number === '45C').map((r) => r.id).sort()).toEqual(['45c-bondel-kaikamba', '45c-state-bank-kaikamba']);
+    expect(after.network.moved.route).toEqual({ '45c': '45c-state-bank-kaikamba' });
+    expect(after.network.routes.find((r) => r.id === '45c-state-bank-kaikamba')).toMatchObject({
+      headwayText: 'Every 20 mins',
+      departures: [expect.objectContaining({ fromStopId: 'state-bank', times: ['06:40', '10:40'] })],
+    });
   });
 
   test('namesake routes on the same stops take their suffix by operator, not by source order', () => {
     const a = mbusRoute('60', ['p-bondel', 'p-kai'], { id: 'r-60a' });
     const b = mbusRoute('60', ['p-bondel', 'p-kai'], { id: 'r-60b', govt: true });
     const ids = (routes: MbusRoute[]) =>
-      withMbus(routes)
-        .routes.filter((r) => r.number === '60')
+      build({ routes })
+        .network.routes.filter((r) => r.number === '60')
         .map((r) => `${r.id} ${r.operator}`)
         .sort();
-    expect(ids([a, b])).toHaveLength(2);
+    expect(ids([a, b])).toEqual(['60-bondel-kaikamba ksrtc', '60-bondel-kaikamba-2 private']);
     expect(ids([b, a])).toEqual(ids([a, b]));
   });
 
-  test('routes that share a number carry their ends in the id, whatever order the sources list them in', () => {
-    const a = mbusRoute('50', ['p-bank', 'p-sur'], { id: 'r-50a' });
-    const b = mbusRoute('50', ['p-urwa', 'p-kai'], { id: 'r-50b' });
-    const c = mbusRoute('50', ['p-bank', 'p-urwa', 'p-sur'], { id: 'r-50c' });
-    const ids = (routes: MbusRoute[]) =>
-      withMbus(routes)
-        .routes.filter((r) => r.number === '50')
-        .map((r) => `${r.id} ${r.stopIds.length}`)
-        .sort();
-    expect(ids([a, b, c])).toEqual(['50-state-bank-surathkal 2', '50-state-bank-surathkal-2 3', '50-urva-store-kaikamba 2']);
-    expect(ids([c, b, a])).toEqual(ids([a, b, c]));
+  test('keeps every entry of the id history and resolves timings through it', () => {
+    const idHistory = [
+      { kind: 'stop' as const, from: 'old-bank', to: 'state-bank' },
+      { kind: 'route' as const, from: '37a', to: '45c' },
+    ];
+    const timings = manual.timings.map((t) => ({ ...t, routeId: '37a', fromStopId: 'old-bank' }));
+    const after = build({}, { idHistory, timings });
+    expect(after.idHistory).toEqual(idHistory);
+    expect(after.network.moved).toEqual({ stop: { 'old-bank': 'state-bank' }, place: {}, route: { '37a': '45c' } });
+    expect(after.network.routes.find((r) => r.id === '45c')!.departures).toEqual(network.routes.find((r) => r.id === '45c')!.departures);
   });
 });
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { useNetwork } from './data';
+import { currentId, useNetwork, withCurrentIds } from './data';
 import { getLang, setLang, t, type Lang } from './i18n/t';
 import { autoDownloadOfflineMap } from './map/offline';
 import { lastFix } from './location';
@@ -38,7 +38,7 @@ export function App() {
   const net = useNetwork();
   const wide = useWide();
   const [lang, setLangState] = useState(getLang);
-  const [pins, setPins] = useState(pinned.get);
+  const [savedPins, setPins] = useState(pinned.get);
   const [searching, setSearching] = useState(false);
   const searchBar = useRef<HTMLButtonElement>(null);
 
@@ -91,9 +91,11 @@ export function App() {
   };
   const searchOverlay = (near?: LatLon) =>
     searching && net.status === 'ready' && <SearchView data={net.data} near={near} onClose={closeSearch} />;
-  const nearbyData = route.name === 'nearby' && net.status === 'ready' ? net.data : undefined;
+  const ready = net.status === 'ready' ? net.data : undefined;
+  const nearbyData = route.name === 'nearby' ? ready : undefined;
 
-  const routeId = route.name === 'route' ? route.params.id : undefined;
+  const pins = ready ? withCurrentIds(ready, savedPins) : savedPins;
+  const routeId = route.name === 'route' ? (ready && currentId(ready, 'route', route.params.id)) || route.params.id : undefined;
   const body =
     route.name === 'settings' ? (
       <Settings lang={lang} onLang={changeLang} net={net} pins={pins} onPins={setPins} />
@@ -112,7 +114,7 @@ export function App() {
       <Nearby
         data={net.data}
         wide={wide}
-        selected={wide ? route.params.stop : undefined}
+        selected={wide && route.params.stop ? currentId(net.data, 'stop', route.params.stop) : undefined}
         pins={pins}
         onPins={setPins}
         onSearch={openSearch}

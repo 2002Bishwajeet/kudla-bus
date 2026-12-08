@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { NetworkData } from '../data';
+import { withCurrentIds, type NetworkData } from '../data';
 import { distance } from '../format';
 import { getLang, t, type Lang } from '../i18n/t';
 import { href, type Ref } from '../router';
@@ -19,7 +19,7 @@ export function labelOf(data: NetworkData, kind: SearchKind, id: string, lang: L
     const s = data.stopById.get(id);
     return s && stopName(s, lang);
   }
-  if (kind === 'place') return data.network.places[+id]?.name;
+  if (kind === 'place') return data.placeById.get(id)?.name;
   return data.routeById.get(id)?.number;
 }
 
@@ -27,7 +27,7 @@ export const targetOf = (kind: SearchKind, id: string, from?: Ref): string =>
   kind === 'route' ? href({ name: 'route', params: { id } }) : href({ name: 'plan', params: { to: { kind, id }, from } });
 
 function coordsOf(data: NetworkData, kind: SearchKind, id: string): LatLon | undefined {
-  return kind === 'stop' ? data.stopById.get(id) : kind === 'place' ? data.network.places[+id] : undefined;
+  return kind === 'stop' ? data.stopById.get(id) : kind === 'place' ? data.placeById.get(id) : undefined;
 }
 
 interface Item {
@@ -54,7 +54,7 @@ export function SearchView({ data, near, from, onHere, onClose }: SearchViewProp
   const lang = getLang();
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
-  const [saved] = useState(recents.get);
+  const [saved] = useState(() => withCurrentIds(data, recents.get()));
   const input = useRef<HTMLInputElement>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -105,7 +105,7 @@ export function SearchView({ data, near, from, onHere, onClose }: SearchViewProp
     }
     const at = coordsOf(data, kind, id);
     const away = near && at ? distance(walkMetres(near, at), lang) : undefined;
-    const stopId = kind === 'place' ? data.network.places[+id]?.nearStopIds[0] : undefined;
+    const stopId = kind === 'place' ? data.placeById.get(id)?.nearStopIds[0] : undefined;
     const by = stopId && t('search.near', { name: labelOf(data, 'stop', stopId, lang) || stopId });
     return [by, away].filter(Boolean).join(' · ') || undefined;
   };

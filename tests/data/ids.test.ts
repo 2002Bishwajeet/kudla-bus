@@ -1,0 +1,61 @@
+import { describe, expect, test } from 'vitest';
+import { movedIds, record, routeSuccessors, successors, type IdChange } from '../../scripts/data/ids';
+import type { Route } from '../../src/types';
+
+const stop = (from: string, to: string): IdChange => ({ kind: 'stop', from, to });
+const current = (stops: string[], routes: string[] = []) => ({ stop: new Set(stops), place: new Set<string>(), route: new Set(routes) });
+const route = (id: string, number: string, stopIds: string[]) => ({ id, number, stopIds }) as Route;
+
+describe('movedIds', () => {
+  test('follows later moves to the id in use now', () => {
+    expect(movedIds([stop('a', 'b'), stop('b', 'c')], current(['c'])).stop).toEqual({ a: 'c', b: 'c' });
+  });
+
+  test('takes the latest move of an id', () => {
+    expect(movedIds([stop('a', 'gone'), stop('a', 'c')], current(['c'])).stop).toEqual({ a: 'c' });
+  });
+
+  test('leaves out an id in use again, one that leads nowhere, and a loop', () => {
+    expect(movedIds([stop('c', 'x'), stop('d', 'gone'), stop('p', 'q'), stop('q', 'p')], current(['c', 'x'])).stop).toEqual({});
+  });
+
+  test('keeps stops, places and routes apart', () => {
+    expect(movedIds([stop('a', 'b'), { kind: 'route', from: 'r', to: 'b' }], current(['b']))).toEqual({ stop: { a: 'b' }, place: {}, route: {} });
+  });
+});
+
+describe('record', () => {
+  test('appends the changes, never drops an entry, and skips a change the history already ends on', () => {
+    const history = [stop('a', 'b'), stop('x', 'y')];
+    expect(record(history, [stop('x', 'y'), stop('b', 'c'), stop('a', 'd')])).toEqual([...history, stop('b', 'c'), stop('a', 'd')]);
+  });
+});
+
+describe('successors', () => {
+  const at = (id: string, lat: number, name: string) => ({ id, lat, lon: 74.84, name });
+  const names = (x: { name: string }) => [x.name];
+
+  test('a gone id goes to the nearest new namesake within 800 m, ignoring case and punctuation', () => {
+    const after = [at('a-far', 12.865, 'St. Agnes'), at('a-near', 12.861, 'st agnes'), at('b', 12.86, 'Bejai')];
+    expect(successors('place', [at('0', 12.86, 'St Agnes')], after, names)).toEqual([{ kind: 'place', from: '0', to: 'a-near' }]);
+  });
+
+  test('no change for an id still in use, nor for a namesake farther than 800 m', () => {
+    expect(successors('stop', [at('a', 12.86, 'Bejai'), at('b', 12.86, 'Kadri')], [at('a', 12.9, 'Bejai'), at('b2', 12.87, 'Kadri')], names)).toEqual([]);
+  });
+});
+
+describe('routeSuccessors', () => {
+  test('a gone route goes to the route with its number and ends, through the stops’ new ids', () => {
+    const before = [route('45c', '45C', ['bank', 'urwa', 'kai'])];
+    const after = [route('45c-bondel-kai', '45C', ['bondel', 'kai']), route('45c-bank2-kai', '45C', ['kai', 'bank2'])];
+    expect(routeSuccessors(before, after, (id) => (id === 'bank' ? 'bank2' : id))).toEqual([{ kind: 'route', from: '45c', to: '45c-bank2-kai' }]);
+  });
+
+  test('else to a renumbering of it: the same ends and at least 70% of its stops in order', () => {
+    const before = [route('9', '9', ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'])];
+    const renumbered = (stopIds: string[]) => routeSuccessors(before, [route('8', '8', stopIds)], (id) => id);
+    expect(renumbered(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'x', 'y', 'j'])).toEqual([{ kind: 'route', from: '9', to: '8' }]);
+    expect(renumbered(['a', 'b', 'c', 'd', 'e', 'w', 'x', 'y', 'z', 'j'])).toEqual([]);
+  });
+});

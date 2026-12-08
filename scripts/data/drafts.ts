@@ -62,6 +62,12 @@ function longestCommonRun<T>(a: T[], b: T[], same: Same<T>): number {
 export const shareInOrder = <T>(a: T[], b: T[], same: Same<T>) =>
   Math.max(longestCommonRun(a, b, same), longestCommonRun(a, [...b].reverse(), same)) / a.length;
 
+/** Stop id sequences of one route, whatever its number: the same ends and SAME_ROUTE_SHARE of `a` in order. */
+export const sameRoute = (a: string[], b: string[]) => {
+  const eq = (x: string, y: string) => x === y;
+  return sameEnds(a, b, eq) && shareInOrder(a, b, eq) >= SAME_ROUTE_SHARE;
+};
+
 /**
  * Merge rule 3: names "roughly match" when the shorter is a run of words in the longer ("Mukka" in "NITK Mukka",
  * "J.M. Road" in "Bajal J M Road"), or when they are close ignoring spaces ("Eliyar Padavu").

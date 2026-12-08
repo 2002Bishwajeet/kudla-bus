@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { useNetwork, type NetworkData } from '../data';
+import { currentId, useNetwork, type NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
 import { askOnNextScreen, liveFix, useLocation } from '../location';
 import { href, parseRoute, useRoute, type Ref } from '../router';
@@ -53,7 +53,10 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
   const fields = { from: useRef<HTMLButtonElement>(null), to: useRef<HTMLButtonElement>(null) };
 
   const name = (r: Ref) => labelOf(data, r.kind, r.id, lang);
-  const known = (r?: Ref) => (r && name(r) ? r : undefined);
+  const known = (r?: Ref): Ref | undefined => {
+    const id = r && currentId(data, r.kind, r.id);
+    return r && id ? { kind: r.kind, id } : undefined;
+  };
   const params = route.name === 'plan' ? route.params : {};
   const ends: Ends = { from: known(params.from), to: known(params.to) };
   const dest = ends.to;
@@ -63,7 +66,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
   const toName = dest ? name(dest)! : hereEnd === 'to' && !idle ? t('plan.here') : '';
 
   const fix = liveFix(loc);
-  const point = (r: Ref): Endpoint => (r.kind === 'stop' ? { stopId: r.id } : data.network.places[+r.id]);
+  const point = (r: Ref): Endpoint => (r.kind === 'stop' ? { stopId: r.id } : data.placeById.get(r.id)!);
   const from = ends.from ? point(ends.from) : fix;
   const to = dest ? point(dest) : hereEnd === 'to' ? fix : undefined;
   const refs = `${refKey(ends.from)}>${refKey(dest)}|${filter}`;
@@ -92,7 +95,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
 
   const pin = dest && pins.find((p) => refKey(p) === toId);
   const togglePin = (r: Ref) => {
-    const at = r.kind === 'stop' ? data.stopById.get(r.id)! : data.network.places[+r.id];
+    const at = r.kind === 'stop' ? data.stopById.get(r.id)! : data.placeById.get(r.id)!;
     if (pin) pinned.remove(pin.name);
     else if (!pinned.add({ name: toName, kind: r.kind, id: r.id, lat: at.lat, lon: at.lon })) setPinsFullAt(refKey(r));
     onPins(pinned.get());

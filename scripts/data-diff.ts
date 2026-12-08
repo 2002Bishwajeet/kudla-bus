@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { haversine } from '../src/routing/geo';
 import type { Network, Route, Stop } from '../src/types';
-import { SAME_ROUTE_SHARE, sameEnds, shareInOrder } from './data/drafts';
+import { sameRoute } from './data/drafts';
 
 export type NetworkLike = Pick<Network, 'stops' | 'routes'>;
 
@@ -21,9 +21,7 @@ export const MAX_BODY = 60000;
 const MAX_ITEMS = 50;
 
 const byId = <T extends { id: string }>(xs: T[]) => new Map(xs.map((x) => [x.id, x]));
-const eq = (a: string, b: string) => a === b;
-const renumbered = (old: Route, now: Route) =>
-  old.number !== now.number && sameEnds(old.stopIds, now.stopIds, eq) && shareInOrder(old.stopIds, now.stopIds, eq) >= SAME_ROUTE_SHARE;
+const renumbered = (old: Route, now: Route) => old.number !== now.number && sameRoute(old.stopIds, now.stopIds);
 
 export function diffNetworks(before: NetworkLike, after: NetworkLike): Diff {
   const oldRoutes = byId(before.routes);

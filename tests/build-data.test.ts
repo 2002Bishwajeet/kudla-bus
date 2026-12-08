@@ -149,15 +149,15 @@ describe('npm run data:build', () => {
 
   test('runs 42 and 43 on to Kotekar, Beeri and Talapady and 43 to Kinya, and ends no route numbered 48 at Talapady', () => {
     const { routes } = build().network;
-    const via = ['thokkottu', 'kotekar', 'beeri', 'talapadi'];
+    const via = ['thokkottu', 'kotekar', 'beeri', 'talapady'];
     expect(routes.find((r) => r.number === '42')!.stopIds).toEqual(expect.arrayContaining(via));
     expect(routes.find((r) => r.number === '43')!.stopIds).toEqual(expect.arrayContaining([...via, 'kinya']));
-    expect(routes.filter((r) => r.number === '48' && [r.from, r.to].includes('talapadi'))).toEqual([]);
+    expect(routes.filter((r) => r.number === '48' && [r.from, r.to].includes('talapady'))).toEqual([]);
   });
 
   test('offers 42 and 43 from Talapady to Kankanady, never 48: the buses carry the old numbers', () => {
     const { network } = build();
-    const talapady = network.stops.find((s) => s.id === 'talapadi')!;
+    const talapady = network.stops.find((s) => s.id === 'talapady')!;
     const numbers = plan(network, talapady, { stopId: 'kankanady' }).flatMap((t) =>
       t.legs.flatMap((l) => (l.kind === 'ride' ? [network.routes.find((r) => r.id === l.routeId)!.number] : [])),
     );
