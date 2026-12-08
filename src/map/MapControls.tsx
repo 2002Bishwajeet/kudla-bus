@@ -5,7 +5,6 @@ import type { LatLon } from '../routing/geo';
 import type { Stop } from '../types';
 import { MyLocation, NearMe } from '../ui/icons';
 import { LocationPrompt } from '../ui/LocationPrompt';
-import { ApproxStop } from './ApproxStop';
 import type { TripFocus } from './answer';
 import { compassHeading } from './compass';
 import type { MapView } from './index';
@@ -93,9 +92,7 @@ export function MapControls({ view, loc, follow: followFromStart, focus = {}, ta
           : '';
   return (
     <>
-      {tapped ? (
-        <ApproxStop key={tapped.id} stop={tapped} onClose={() => onStopTap()} />
-      ) : asked && loc.status === 'off' ? (
+      {tapped ? null : asked && loc.status === 'off' ? (
         <div class="map-float">
           <LocationPrompt title={t('map.centre')} why={t('location.mapWhy')} off onUse={loc.request} />
         </div>

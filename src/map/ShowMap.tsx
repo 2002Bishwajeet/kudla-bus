@@ -5,6 +5,7 @@ import { useLocation } from '../location';
 import { stopName } from '../names';
 import type { Stop } from '../types';
 import { BottomSheet } from '../ui/BottomSheet';
+import { MapIcon } from '../ui/icons';
 import type { MapAnswer } from './answer';
 import { MapStage, type MapStageProps } from './MapStage';
 import { mapSupported } from './support';
@@ -78,6 +79,7 @@ export function ShowMap({ answer, title, follow = false }: ShowMapProps) {
   return (
     <>
       <button class="btn-text map-toggle" type="button" aria-haspopup="dialog" onClick={show}>
+        <MapIcon />
         {t('map.show')}
       </button>
       {unsupported && (
