@@ -71,11 +71,9 @@ for (const [theme, colors] of Object.entries(themes)) {
     });
 
     test.each([
-      ['error', 'error-container'],
-      ['secondary', 'surface'],
-      ['secondary', 'surface-container'],
-      ['secondary', 'surface-container-high'],
-      ['outline', 'surface'],
+      ['error', 'error-container'] as const,
+      ...SURFACES.map((bg) => ['secondary', bg] as const),
+      ['outline', 'surface'] as const,
     ])('icon or boundary %s on %s ≥ 3:1', (fg, bg) => {
       expect(contrast(colors[fg], colors[bg])).toBeGreaterThanOrEqual(3);
     });

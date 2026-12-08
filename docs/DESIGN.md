@@ -18,7 +18,7 @@ At a Mangalore bus stop, everyone looks for the route number, so it stays the on
 npx tsx scripts/gen-tokens.ts
 ```
 
-`tests/tokens.test.ts` fails if the file and the generator drift apart. It also checks contrast in both themes: 4.5:1 for every `on-*` role on its pair, for `on-surface`, `on-surface-variant` and `primary` on every surface, and for `inverse-primary` on `inverse-surface`; 3:1 for `error` on `error-container`, `secondary` on the surfaces and `outline` on `surface`.
+`tests/tokens.test.ts` fails if the file and the generator drift apart. It also checks contrast in both themes: 4.5:1 for every `on-*` role on its pair, for `on-surface`, `on-surface-variant` and `primary` on every surface, and for `inverse-primary` on `inverse-surface`; 3:1 for `error` on `error-container`, `secondary` on every surface and `outline` on `surface`.
 
 ### Colour
 
@@ -78,7 +78,7 @@ Every transition and animation uses a spring token. The only exception is the in
 
 ### Type
 
-The phone's system fonts (`--font`) with the M3 type scale. No web fonts: Kannada and Devanagari use the phone's own fonts. Figures are tabular on distances, times, fares and plates. Text is sentence case, with no tracked capitals.
+The phone's system fonts (`--font`) with the M3 type scale. No web fonts: Kannada and Devanagari use the phone's own fonts. Figures are tabular on distances, times, fares and plates. Text is sentence case, with no tracked capitals. Comments and copy use plain words of the trade ("Get off at", "Board at", "every 10 min"), never generic nouns.
 
 | Token | Size / line | Used for |
 |---|---|---|
