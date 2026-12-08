@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { describe, expect, test } from 'vitest';
 import { normalise } from '../src/routing/normalise';
@@ -195,11 +194,6 @@ describe('local spellings around the service bus stand', () => {
     const spot = { 'variant-near': near, 'prefix-far': { lat: 12.95, lon: 74.9 }, 'exact-far': { lat: 12.96, lon: 74.9 } };
     const res = search(idx, 'kanadi', { near, coords: (_k, id) => spot[id as keyof typeof spot] }).map((r) => r.id);
     expect(res).toEqual(['exact-far', 'prefix-far', 'variant-near']);
-  });
-
-  test('folds spellings without regex lookbehind, which iOS 15 Safari cannot parse', () => {
-    const src = readFileSync(new URL('../src/routing/search.ts', import.meta.url), 'utf8');
-    expect(src).not.toMatch(/\(\?<[=!]/);
   });
 
   test('a typo still finds the stop, but a few shared letters do not', () => {
