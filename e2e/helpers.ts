@@ -152,7 +152,6 @@ export function quietStops(ids: string[]) {
     .filter((s) => s.unique && ids.slice(-2).every((o) => haversine(stop(s.id), stop(o)) > ALERT_METRES));
 }
 
-/** Screenshots the map-first trip in light and dark, each once the map is redrawn in that scheme and at rest. */
 /** The direct State Bank to Kaikamba ride and its quiet stops; skips the test when there is none. */
 export function directRide() {
   const [option] = plan(net, { stopId: STATE_BANK }, { stopId: KAIKAMBA });
@@ -163,6 +162,7 @@ export function directRide() {
   return { option, ids, quiet };
 }
 
+/** Screenshots the map-first trip in light and dark, each once the map is redrawn in that scheme and at rest. */
 export async function shootPhases(
   page: Page,
   context: BrowserContext,

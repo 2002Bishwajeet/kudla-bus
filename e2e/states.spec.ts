@@ -206,6 +206,10 @@ test.describe('Plan', () => {
   });
 
   test('a timing that may have changed', async ({ page }, testInfo) => {
+    const departure = net.routes.flatMap((r) => r.departures ?? []).find((d) => d.fromStopId === 'ksrtc-bus-stand');
+    test.skip(!departure, 'No timetable from the KSRTC bus stand');
+    const [y, m, d] = departure!.checked.split('-').map(Number);
+    await page.clock.setFixedTime(new Date(Date.UTC(y, m - 1 + 7, d, 4)));
     await page.goto(planUrl('ksrtc-bus-stand', 'polali'));
     await expect(cards(page).filter({ hasText: en.mayHaveChanged }).first()).toBeVisible();
     await evidenceBoth(page, testInfo, 'plan-may-have-changed');
