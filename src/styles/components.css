@@ -948,7 +948,7 @@ button.search-bar:focus-visible {
   bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   z-index: 1;
 }
-body:has(.snackbar) .nearby-fab {
+body[data-snackbar] .nearby-fab {
   bottom: calc(152px + env(safe-area-inset-bottom, 0px));
 }
 

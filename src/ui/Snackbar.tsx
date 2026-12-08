@@ -54,6 +54,12 @@ export function SnackbarHost() {
     return autoDismiss(id);
   }, [id]);
 
+  const visible = item !== undefined;
+  useEffect(() => {
+    document.body.toggleAttribute('data-snackbar', visible);
+    return () => document.body.removeAttribute('data-snackbar');
+  }, [visible]);
+
   return (
     <div role="status">
       {item && (
