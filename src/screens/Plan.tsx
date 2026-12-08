@@ -11,6 +11,7 @@ import { PushPin, SwapVert } from '../ui/icons';
 import { Loading } from '../ui/Loading';
 import { OperatorFilter, useBusFilter } from '../ui/OperatorFilter';
 import { TripCard, WalkCard } from '../ui/TripCard';
+import { TwoPane } from '../ui/TwoPane';
 import { labelOf, SearchView } from './SearchView';
 
 interface Ends {
@@ -19,7 +20,8 @@ interface Ends {
 }
 
 const refKey = (r?: { kind: string; id: string }) => (r ? `${r.kind}:${r.id}` : 'here');
-const planHref = (ends: Ends) => href({ name: 'plan', params: ends });
+const planHref = (ends: Ends & { trip?: string }) => href({ name: 'plan', params: ends });
+const tripKey = (o: TripOption) => o.legs.flatMap((l) => (l.kind === 'ride' ? [l.routeId] : [])).join('>');
 
 let persistAsked = false;
 function persistStorageOnce() {
@@ -28,12 +30,12 @@ function persistStorageOnce() {
   navigator.storage?.persist?.().catch(() => {});
 }
 
-export function Plan() {
+export function Plan({ wide }: { wide: boolean }) {
   const net = useNetwork();
-  return net.status === 'ready' ? <PlanScreen data={net.data} /> : null;
+  return net.status === 'ready' ? <PlanScreen data={net.data} wide={wide} /> : null;
 }
 
-function PlanScreen({ data }: { data: NetworkData }) {
+function PlanScreen({ data, wide }: { data: NetworkData; wide: boolean }) {
   const lang = getLang();
   const route = useRoute();
   const loc = useLocation();
@@ -119,6 +121,15 @@ function PlanScreen({ data }: { data: NetworkData }) {
   const current = result && result.refs === refs ? result : undefined;
   const options = current?.options;
   const firstBus = options?.find((o) => rides(o).length);
+  const start = (o: TripOption, primary: boolean) => (
+    <button
+      class={primary ? 'btn trip-start' : 'btn-secondary trip-start'}
+      type="button"
+      onClick={() => startTrip(o).then(() => (location.hash = href({ name: 'trip', params: {} })))}
+    >
+      {t('trip.start')}
+    </button>
+  );
   const noFix = t(loc.status === 'off' ? 'state.locationOff' : 'locating');
   let body;
   if (!chosen) body = emptyState(t('plan.pickTo'), t('nearby.search'), () => setSearching('to'));
@@ -137,19 +148,20 @@ function PlanScreen({ data }: { data: NetworkData }) {
         <p class="plan-note">{t('plan.estimates')}</p>
         <ol class="trip-cards">
           {options.map((o) => (
-            <li key={o.legs.flatMap((l) => (l.kind === 'ride' ? [l.routeId] : [])).join('>')}>
-              {rides(o).length ? (
-                <TripCard option={o} data={data} toName={toName}>
-                  <button
-                    class={o === firstBus ? 'btn trip-start' : 'btn-secondary trip-start'}
-                    type="button"
-                    onClick={() => startTrip(o).then(() => (location.hash = href({ name: 'trip', params: {} })))}
-                  >
-                    {t('trip.start')}
-                  </button>
-                </TripCard>
-              ) : (
+            <li key={tripKey(o)}>
+              {!rides(o).length ? (
                 <WalkCard metres={o.walkMetres} />
+              ) : wide ? (
+                <TripCard
+                  option={o}
+                  data={data}
+                  toName={toName}
+                  select={{ href: planHref({ ...ends, trip: tripKey(o) }), current: tripKey(o) === params.trip }}
+                />
+              ) : (
+                <TripCard option={o} data={data} toName={toName}>
+                  {start(o, o === firstBus)}
+                </TripCard>
               )}
             </li>
           ))}
@@ -157,7 +169,7 @@ function PlanScreen({ data }: { data: NetworkData }) {
       </section>
     );
 
-  return (
+  const page = (
     <div class="page">
       <div class="card plan-ends">
         <div class="plan-end">
@@ -207,5 +219,22 @@ function PlanScreen({ data }: { data: NetworkData }) {
       {body}
       {searching && <SearchView data={data} near={fix} onClose={closeSearch} />}
     </div>
+  );
+  if (!wide) return page;
+
+  const picked = options?.find((o) => rides(o).length && tripKey(o) === params.trip);
+  return (
+    <TwoPane
+      list={page}
+      detail={
+        picked && (
+          <TripCard option={picked} data={data} toName={toName}>
+            {start(picked, true)}
+          </TripCard>
+        )
+      }
+      selected={picked && params.trip}
+      empty={t('pane.trip')}
+    />
   );
 }

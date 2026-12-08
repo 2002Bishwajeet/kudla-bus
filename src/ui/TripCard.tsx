@@ -58,10 +58,12 @@ interface TripCardProps {
   option: TripOption;
   data: NetworkData;
   toName: string;
+  /** Wide screens: the card becomes a link that shows the trip in the detail pane, its head alone. */
+  select?: { href: string; current: boolean };
   children?: ComponentChildren;
 }
 
-export function TripCard({ option, data, toName, children }: TripCardProps) {
+export function TripCard({ option, data, toName, select, children }: TripCardProps) {
   const lang = getLang();
   const now = new Date();
   const stop = (id: string) => labelOf(data, 'stop', id, lang) || id;
@@ -98,24 +100,38 @@ export function TripCard({ option, data, toName, children }: TripCardProps) {
     return fare ? [{ key: rideKey(r), label, ...fare }] : [];
   });
 
+  const about = t('aboutMin', { min: num(aboutMinutes(option.scoreMin)) });
+  const head = (
+    <div class="trip-head">
+      <p class="trip-routes">
+        {tripRides.map((r, i) => (
+          <Fragment key={rideKey(r)}>
+            {i > 0 && <span class="plate-more">{t('plan.then')}</span>}
+            <a class="plate-link" href={href({ name: 'route', params: { id: r.routeId } })}>
+              <RoutePlate number={routeOf(r.routeId).number} size="large" />
+            </a>
+          </Fragment>
+        ))}
+      </p>
+      <div class="trip-time">
+        <h3 class="card-title">
+          {select ? (
+            <a class="card-link" href={select.href} aria-current={select.current ? 'true' : undefined}>
+              {about}
+            </a>
+          ) : (
+            about
+          )}
+        </h3>
+        <p class="card-meta">{meta.join(' · ')}</p>
+      </div>
+    </div>
+  );
+  if (select) return <article class="card">{head}</article>;
+
   return (
     <article class="card">
-      <div class="trip-head">
-        <p class="trip-routes">
-          {tripRides.map((r, i) => (
-            <Fragment key={rideKey(r)}>
-              {i > 0 && <span class="plate-more">{t('plan.then')}</span>}
-              <a class="plate-link" href={href({ name: 'route', params: { id: r.routeId } })}>
-                <RoutePlate number={routeOf(r.routeId).number} size="large" />
-              </a>
-            </Fragment>
-          ))}
-        </p>
-        <div class="trip-time">
-          <h3 class="card-title">{t('aboutMin', { min: num(aboutMinutes(option.scoreMin)) })}</h3>
-          <p class="card-meta">{meta.join(' · ')}</p>
-        </div>
-      </div>
+      {head}
       <RideStrip>
         {steps(option).map((s) => {
           const [text, detail] = row(s);

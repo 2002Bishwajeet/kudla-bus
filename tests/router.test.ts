@@ -34,6 +34,19 @@ describe('parseRoute', () => {
     expect(parseRoute('#/plan?to=urwa')).toEqual({ name: 'plan', params: {} })
   })
 
+  it('parses the selected stop on Nearby', () => {
+    expect(parseRoute('#/nearby?stop=urwa-store')).toEqual({ name: 'nearby', params: { stop: 'urwa-store' } })
+    expect(parseRoute('#/nearby?stop=')).toEqual({ name: 'nearby', params: {} })
+  })
+
+  it('parses the selected trip on Plan', () => {
+    expect(parseRoute('#/plan?to=stop:urwa&trip=13%3E45f')).toEqual({
+      name: 'plan',
+      params: { to: { kind: 'stop', id: 'urwa' }, trip: '13>45f' },
+    })
+    expect(parseRoute('#/plan?trip=')).toEqual({ name: 'plan', params: {} })
+  })
+
   it('accepts a hash without the leading slash or #', () => {
     expect(parseRoute('routes')).toEqual({ name: 'routes', params: {} })
     expect(parseRoute('#settings')).toEqual({ name: 'settings', params: {} })
@@ -44,6 +57,7 @@ describe('href', () => {
   it('builds hashes that parse back to the same route', () => {
     const routes = [
       { name: 'nearby', params: {} },
+      { name: 'nearby', params: { stop: 'urwa & co' } },
       { name: 'routes', params: {} },
       { name: 'settings', params: {} },
       { name: 'trip', params: {} },
@@ -51,6 +65,7 @@ describe('href', () => {
       { name: 'plan', params: {} },
       { name: 'plan', params: { to: { kind: 'place', id: 'Forum Fiza & Mall' } } },
       { name: 'plan', params: { to: { kind: 'stop', id: 'urwa' }, from: { kind: 'stop', id: 'state-bank' } } },
+      { name: 'plan', params: { to: { kind: 'stop', id: 'urwa' }, trip: '13>45f&x' } },
     ] as const
     for (const r of routes) expect(parseRoute(href(r))).toEqual(r)
   })
@@ -61,6 +76,10 @@ describe('href', () => {
     expect(
       href({ name: 'plan', params: { to: { kind: 'stop', id: 'urwa' }, from: { kind: 'stop', id: 'state-bank' } } }),
     ).toBe('#/plan?to=stop:urwa&from=stop:state-bank')
+    expect(href({ name: 'nearby', params: { stop: 'urwa' } })).toBe('#/nearby?stop=urwa')
+    expect(href({ name: 'plan', params: { to: { kind: 'stop', id: 'urwa' }, trip: '13>45f' } })).toBe(
+      '#/plan?to=stop:urwa&trip=13%3E45f',
+    )
   })
 })
 

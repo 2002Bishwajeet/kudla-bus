@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
 import { mayHaveChanged, nextDepartures } from '../departures';
@@ -34,7 +35,7 @@ function byStop(departures: Departures[]): Departures[][] {
   return Array.from(groups.values());
 }
 
-export function RouteDetail({ id, data }: { id: string; data: NetworkData }) {
+export function RouteDetail({ id, data, children }: { id: string; data: NetworkData; children?: ComponentChildren }) {
   const route = data.routeById.get(id);
   const online = useOnline();
 
@@ -72,6 +73,7 @@ export function RouteDetail({ id, data }: { id: string; data: NetworkData }) {
   return (
     <article class="route-detail">
       <header class="route-head">
+        {children}
         <h2 class="title">
           {name(route.from)} → {name(route.to)}
         </h2>

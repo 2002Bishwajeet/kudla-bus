@@ -99,7 +99,7 @@ button.list-item:focus-visible::before {
   display: flex;
   align-items: center;
   min-height: calc(64px + env(safe-area-inset-top, 0px));
-  padding: env(safe-area-inset-top, 0px) 4px 0;
+  padding: env(safe-area-inset-top, 0px) max(4px, calc(50% - 356px)) 0;
 }
 .top-title {
   flex: 1;
@@ -120,7 +120,7 @@ button.list-item:focus-visible::before {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 8px var(--margin) 16px;
+  padding: 8px max(var(--margin), calc(50% - 360px + var(--margin))) 16px;
 }
 .top-field .search-bar {
   border-color: var(--on-brand);
@@ -296,6 +296,7 @@ button.list-item:focus-visible::before {
 }
 
 .card {
+  position: relative;
   display: block;
   padding: 16px;
   border: 1px solid var(--border);
@@ -466,6 +467,9 @@ fieldset {
 .list-item:focus-visible {
   outline-offset: -3px;
 }
+a.list-item[aria-current='true'] {
+  background: var(--raised);
+}
 .list-item > svg {
   flex: none;
   color: var(--muted);
@@ -606,6 +610,9 @@ label.list-item:active::before {
 .route-head {
   padding: 24px var(--margin) 8px;
 }
+.route-head > .plate {
+  margin-bottom: 12px;
+}
 .route-meta {
   display: flex;
   flex-wrap: wrap;
@@ -694,11 +701,16 @@ label.list-item:active::before {
   flex: 1 1 100%;
 }
 
+.rail {
+  display: contents;
+}
 .nav-bar {
   position: sticky;
   bottom: 0;
+  z-index: 1;
+  order: 1;
   display: flex;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding: 0 max(0px, calc(50% - 360px)) env(safe-area-inset-bottom, 0px);
   border-top: 1px solid var(--border);
   background: var(--surface);
 }
@@ -792,6 +804,9 @@ label.list-item:active::before {
 }
 .shell-main {
   flex: 1;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
   padding-bottom: 24px;
 }
 
@@ -905,7 +920,6 @@ button.search-bar:focus-visible {
   gap: var(--gap);
 }
 .stop-card {
-  position: relative;
   padding: 4px 4px 16px 16px;
 }
 .stop-card-head {
@@ -917,10 +931,12 @@ button.search-bar:focus-visible {
   flex: 1;
   min-width: 0;
   padding-top: 12px;
+}
+.card-link {
   text-decoration: none;
 }
-.stop-card-link::before,
-.stop-card-link::after {
+.card-link::before,
+.card-link::after {
   content: '';
   position: absolute;
   top: 0;
@@ -929,25 +945,28 @@ button.search-bar:focus-visible {
   left: 0;
   border-radius: var(--radius-card);
 }
-.stop-card-link::before {
+.card-link::before {
   background: currentColor;
   opacity: 0;
   pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .stop-card-link:hover::before {
+  .card-link:hover::before {
     opacity: 0.08;
   }
 }
-.stop-card-link:active::before {
+.card-link:active::before {
   opacity: 0.1;
 }
-.stop-card-link:focus {
+.card-link:focus {
   outline: none;
 }
-.stop-card-link:focus-visible::after {
+.card-link:focus-visible::after {
   outline: 3px solid var(--text);
   outline-offset: 2px;
+}
+.card-link[aria-current='true']::after {
+  border: 2px solid var(--text);
 }
 .stop-card > .btn-text {
   margin: 4px 0 -12px -12px;
@@ -999,7 +1018,7 @@ button.search-bar:focus-visible {
 }
 .nearby-fab {
   position: fixed;
-  right: max(16px, calc(50% - 284px));
+  right: max(16px, calc(50% - 344px));
   bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   z-index: 1;
 }
@@ -1295,5 +1314,119 @@ body[data-snackbar] .nearby-fab {
 @keyframes sheet-rise {
   from {
     transform: translateY(100%);
+  }
+}
+
+/* Desktop (docs/DESIGN.md → Wide screens): left rail, list pane, detail pane. useWide() in src/ui/TwoPane.tsx matches it. */
+@media (min-width: 1024px) {
+  #app {
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    align-items: start;
+  }
+  .rail {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .rail .search-bar span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nav-bar {
+    position: static;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    border-top: 0;
+  }
+  .nav-item {
+    flex: none;
+    flex-direction: row;
+    gap: 12px;
+    min-height: 56px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .nav-item:last-child {
+    margin-top: auto;
+  }
+  .nav-indicator {
+    position: static;
+    width: auto;
+    height: auto;
+  }
+  .nav-item[aria-current='page'] {
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+  .nav-item[aria-current='page'] .nav-indicator {
+    background: none;
+  }
+
+  .shell-main {
+    max-width: none;
+    margin: 0;
+    padding: 0 12px 24px;
+  }
+  .shell-main > :not(.two-pane) {
+    max-width: 720px;
+    margin-right: auto;
+    margin-left: auto;
+  }
+  .two-pane {
+    --margin: 0px;
+    display: grid;
+    grid-template-columns: clamp(424px, 40%, 464px) minmax(0, 1fr);
+    align-items: start;
+  }
+  .pane {
+    min-width: 0;
+    padding: 0 12px;
+  }
+  .pane-list {
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    max-height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 24px;
+  }
+  .pane-list > .screen-search,
+  .pane-detail > .card {
+    margin-top: 24px;
+  }
+  .pane-empty {
+    padding-top: 24px;
+    color: var(--muted);
+  }
+  .nearby {
+    padding-bottom: 0;
+  }
+  .nearby-fab {
+    position: sticky;
+    right: auto;
+    bottom: 24px;
+    display: grid;
+    margin: 12px 0 0 auto;
+  }
+
+  .trip-pinned {
+    top: 0;
+  }
+  .snackbar {
+    left: 280px;
+    bottom: 24px;
   }
 }

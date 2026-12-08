@@ -38,11 +38,41 @@ export const OperatorBadge = ({ operator }: { operator: Operator }) => (
   <span class={`badge badge-${operator}`}>{t(`operator.${operator}`)}</span>
 );
 
-export function Routes({ data }: { data: NetworkData }) {
+interface RouteListProps {
+  routes: Route[];
+  data: NetworkData;
+  selected?: string;
+  label?: string;
+}
+
+export function RouteList({ routes, data, selected, label }: RouteListProps) {
+  const lang = getLang();
+  const end = (stopId: string) => labelOf(data, 'stop', stopId, lang) || stopId;
+  return (
+    <ul class="list" aria-label={label}>
+      {routes.map((r) => (
+        <li key={r.id}>
+          <a
+            class="list-item"
+            href={href({ name: 'route', params: { id: r.id } })}
+            aria-current={r.id === selected ? 'true' : undefined}
+          >
+            <RoutePlate number={r.number} />
+            <span class="list-item-text">
+              {end(r.from)} → {end(r.to)}
+            </span>
+            <OperatorBadge operator={r.operator} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Routes({ data, selected }: { data: NetworkData; selected?: string }) {
   const [query, setQuery] = useState(lastQuery);
   const [filter, setFilter] = useBusFilter();
   const input = useRef<HTMLInputElement>(null);
-  const lang = getLang();
   const matches = filterRoutes(data.network.routes, data.stopById, query);
   const list = matches.filter((r) => busFilter.shows(filter, r.operator));
 
@@ -87,19 +117,7 @@ export function Routes({ data }: { data: NetworkData }) {
       </div>
       <OperatorFilter value={filter} onChange={setFilter} />
       {list.length ? (
-        <ul class="list">
-          {list.map((r) => (
-            <li key={r.id}>
-              <a class="list-item" href={href({ name: 'route', params: { id: r.id } })}>
-                <RoutePlate number={r.number} />
-                <span class="list-item-text">
-                  {labelOf(data, 'stop', r.from, lang) || r.from} → {labelOf(data, 'stop', r.to, lang) || r.to}
-                </span>
-                <OperatorBadge operator={r.operator} />
-              </a>
-            </li>
-          ))}
-        </ul>
+        <RouteList routes={list} data={data} selected={selected} />
       ) : matches.length ? (
         empty(t('filter.noRoutes', { operator: t(`operator.${filter}`) }), t('filter.showAll'), () => setFilter('all'))
       ) : (
