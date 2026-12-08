@@ -8,6 +8,7 @@ import { RouteDetail } from './screens/RouteDetail';
 import { Routes } from './screens/Routes';
 import { Settings } from './screens/Settings';
 import { ArrowBack, DirectionsBus, NearMe, Route, Settings as SettingsIcon } from './ui/icons';
+import { Loading } from './ui/Loading';
 import { RoofEdge } from './ui/RoofEdge';
 
 const BRAND = 'Kudla Bus';
@@ -73,6 +74,8 @@ export function App() {
       <RouteDetail id={route.params.id} data={net.data} />
     ) : Screen ? (
       <Screen />
+    ) : Screen ? (
+      <Loading />
     ) : null;
 
   return (
