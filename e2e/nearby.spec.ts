@@ -1,8 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import type { Network } from '../src/types';
 
-const en: Record<string, string> = JSON.parse(readFileSync(join(process.cwd(), 'src/i18n/en.json'), 'utf8'));
+const read = <T>(path: string): T => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8'));
+const en = read<Record<string, string>>('src/i18n/en.json');
+const kn = read<Record<string, string>>('src/i18n/kn.json');
+const net = read<Network>('public/data/network.json');
 const prefix = (key: string) => new RegExp('^' + en[key].split('{')[0]);
 
 // The service bus stand at State Bank, Hampankatta.
@@ -90,6 +94,40 @@ test.describe('near the service bus stand', () => {
     await expect(dialog.getByRole('region', { name: en['search.recent'] }).getByRole('button')).toHaveCount(1);
   });
 
+  test('the search dialog keeps keyboard focus inside and Escape still closes it', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Focus is checked once, in Chromium');
+    await page.goto('./');
+    const open = page.getByRole('button', { name: en['search.hint'] });
+    await open.click();
+    const dialog = page.getByRole('dialog', { name: en['search.hint'] });
+    await expect(dialog.getByRole('searchbox', { name: en['search.hint'] })).toBeFocused();
+    for (const behind of ['.rail', '.nav-bar', '.nearby-fab']) {
+      await expect(page.locator(behind)).toHaveJSProperty('inert', true);
+    }
+
+    await page.keyboard.press('Shift+Tab');
+    await expect(dialog.getByRole('button', { name: en['action.back'] })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(page.locator('.rail')).toHaveJSProperty('inert', false);
+    await expect(open).toBeFocused();
+  });
+
+  test('search results keep their order and distances while the fix moves', async ({ page, context }) => {
+    await page.goto('./');
+    await expect(stopCards(page)).toHaveCount(3);
+    await page.getByRole('button', { name: en['search.hint'] }).click();
+    const dialog = page.getByRole('dialog', { name: en['search.hint'] });
+    await dialog.getByRole('searchbox', { name: en['search.hint'] }).fill('k');
+    const rows = dialog.getByRole('region', { name: en['search.stops'] }).getByRole('button');
+    await expect(rows.first()).toContainText(/\d\s?k?m\b/);
+    const before = await rows.allTextContents();
+
+    await context.setGeolocation(FAR_AWAY);
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('mb:v1:lastfix'))).toContain(String(FAR_AWAY.longitude));
+    expect(await rows.allTextContents()).toEqual(before);
+  });
+
   test('a route result opens the route', async ({ page }) => {
     await page.goto('./');
     await page.getByRole('button', { name: en['search.hint'] }).click();
@@ -140,6 +178,58 @@ test.describe('location not allowed yet', () => {
     await page.getByRole('dialog').getByRole('button', { name: new RegExp(`^${en['plan.here']}`) }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect.poll(() => geoCalls(page)).toBeGreaterThan(0);
+  });
+});
+
+test.describe('a pinned stop in Kannada', () => {
+  const stop = net.stops.find((s) => s.name.kn && s.name.kn !== s.name.en);
+
+  test('is labelled in Kannada, not in the language it was pinned in', async ({ page }) => {
+    test.skip(!stop, 'No stop has a Kannada name');
+    const pin = { name: stop!.name.en, kind: 'stop', id: stop!.id, lat: stop!.lat, lon: stop!.lon };
+    await page.addInitScript((p) => {
+      localStorage.setItem('mb:v1:lang', 'kn');
+      localStorage.setItem('mb:v1:pinned', JSON.stringify([p]));
+    }, pin);
+    await page.goto('./');
+    await expect(page.getByRole('list', { name: kn['nearby.shortcuts'] }).getByRole('link')).toHaveText(stop!.name.kn!);
+  });
+});
+
+test.describe('location allowed but no fix', () => {
+  test.use({ permissions: ['geolocation'] });
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const errors = { n: 0 };
+      Object.assign(window, { geoErrors: errors });
+      const unavailable = (_ok: unknown, err?: (e: { code: number; message: string }) => void) => {
+        setTimeout(() => {
+          err?.({ code: 2, message: 'Position unavailable' });
+          errors.n++;
+        });
+        return 1;
+      };
+      Object.defineProperty(navigator, 'geolocation', {
+        configurable: true,
+        value: { watchPosition: unavailable, getCurrentPosition: unavailable, clearWatch() {} },
+      });
+      localStorage.setItem('mb:v1:locationOk', 'true');
+    });
+  });
+  const geoErrors = (page: Page) => page.evaluate(() => (window as unknown as { geoErrors: { n: number } }).geoErrors.n);
+
+  test('Nearby never says location is off', async ({ page }) => {
+    await page.goto('./');
+    await expect.poll(() => geoErrors(page)).toBeGreaterThan(0);
+    await expect(page.getByRole('region', { name: en['location.offTitle'] })).toHaveCount(0);
+    await expect(page.getByText(en['locating'])).toBeVisible();
+  });
+
+  test('Plan says it could not get a fix, not that location is off', async ({ page }) => {
+    await page.goto('./#/plan?to=stop:state-bank');
+    await expect.poll(() => geoErrors(page)).toBeGreaterThan(0);
+    await expect(page.getByText(en['here.off'])).toBeVisible();
+    await expect(page.getByText(en['state.locationOff'])).toHaveCount(0);
   });
 });
 

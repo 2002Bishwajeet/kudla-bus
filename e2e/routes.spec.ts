@@ -60,9 +60,7 @@ test('route detail shows stops, frequency, fare and a prefilled report link', as
   await expect(main(page)).toContainText(fill('route.formerly', { number: route.oldNumber! }));
   await expect(main(page)).toContainText(fill('everyMin', { min: route.headwayMin! }));
   await expect(main(page)).toContainText(fill('fareFrom', { inr: fare.minimumInr }));
-  await expect(main(page)).toContainText(
-    fill('studentOff', { pct: fare.studentDiscountPct!, note: fare.studentNote }).trim(),
-  );
+  await expect(main(page)).toContainText(fill(fare.studentNote || 'studentOff', { pct: fare.studentDiscountPct! }));
 
   const stopList = main(page).getByRole('list', { name: en['route.stops'] });
   const stops = stopList.locator('a.list-item');
@@ -123,6 +121,8 @@ test('tapping a stop plans a trip to it; back keeps the filtered list', async ({
 test('an unknown route says so and links back to the list', async ({ page }) => {
   await page.goto('./#/route/no-such-route');
   await expect(main(page)).toContainText(en['route.notFound']);
+  await expect(page.getByRole('img', { name: plate('no-such-route') })).toHaveCount(0);
+  await expect(page).toHaveTitle('Kudla Bus');
   await main(page).getByRole('link', { name: en['route.all'] }).click();
   await expect(page).toHaveURL(/#\/routes$/);
 });

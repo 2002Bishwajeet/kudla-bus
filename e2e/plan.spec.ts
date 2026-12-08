@@ -54,7 +54,7 @@ test('State Bank to Katipalla Kaikamba shows a direct 37A first', async ({ page 
     await expect(first).toContainText(fill('plan.getOff', { stop: stopName(KAIKAMBA) }));
     await expect(first).toContainText(fill('fareFrom', { inr: fare.minimumInr }));
     if (fare.studentDiscountPct) {
-      await expect(first).toContainText(fill('studentOff', { pct: fare.studentDiscountPct, note: fare.studentNote }).trim());
+      await expect(first).toContainText(fill(fare.studentNote || 'studentOff', { pct: fare.studentDiscountPct }));
     }
     await expect(first.getByRole('heading', { level: 3 })).toHaveText(/\d/);
     await expect(page.getByRole('main')).toContainText(en['plan.estimates']);
@@ -132,7 +132,34 @@ test.describe('from my location', () => {
     await page.getByRole('button', { name: en['plan.swap'] }).click();
     await expect(page).toHaveURL(new RegExp(`#/plan\\?from=stop:${KAIKAMBA}$`));
     await expect(fromField).toContainText(stopName(KAIKAMBA));
-    await expect(toField).toContainText(en['plan.here']);
+    await expect(toField).toContainText(en['plan.whereTo']);
+    await expect(toField).not.toContainText(en['plan.here']);
+    await expect(page.getByText(en['plan.pickTo'])).toBeVisible();
+    await expect(cards(page)).toHaveCount(0);
+  });
+
+  test('with only From chosen, the destination is never my location', async ({ page }) => {
+    await page.goto(`./#/plan?from=stop:${STATE_BANK}`);
+    const toField = page.getByRole('button', { name: new RegExp(`^${en['plan.to']}`) });
+    await expect(page.getByText(en['plan.pickTo'])).toBeVisible();
+    await expect(toField).toContainText(en['plan.whereTo']);
+    await expect(toField).not.toContainText(en['plan.here']);
+    await expect(cards(page)).toHaveCount(0);
+
+    await toField.click();
+    await expect(page.getByRole('searchbox', { name: en['search.hint'] })).toBeFocused();
+    await expect(page.getByRole('dialog').getByRole('button', { name: new RegExp(`^${en['plan.here']}`) })).toHaveCount(0);
+  });
+
+  test('choosing my location for From keeps the destination', async ({ page }) => {
+    await page.goto(planUrl(STATE_BANK, KAIKAMBA));
+    const fromField = page.getByRole('button', { name: new RegExp(`^${en['plan.from']}`) });
+    await fromField.click();
+    await page.getByRole('dialog').getByRole('button', { name: new RegExp(`^${en['plan.here']}`) }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page).toHaveURL(new RegExp(`#/plan\\?to=stop:${KAIKAMBA}$`));
+    await expect(fromField).toContainText(en['plan.here']);
+    await expect(page.getByRole('button', { name: new RegExp(`^${en['plan.to']}`) })).toContainText(stopName(KAIKAMBA));
     await expect(cards(page).first()).toBeVisible();
   });
 

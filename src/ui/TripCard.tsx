@@ -39,6 +39,17 @@ export const aboutMinutes = (scoreMin: number): number => Math.max(5, Math.round
 
 const num = (n: number) => new Intl.NumberFormat(getLang()).format(n);
 
+const aboutText = (option: TripOption) => t('aboutMin', { min: num(aboutMinutes(option.scoreMin)) });
+
+export const tripName = (option: TripOption, data: NetworkData): string =>
+  [
+    rides(option)
+      .map((r) => t('route.plate', { number: data.routeById.get(r.routeId)!.number }))
+      .join(` ${t('plan.then')} `),
+    aboutText(option),
+    t(`plan.changes.${option.changes}`),
+  ].join(', ');
+
 export function timing(route: Route, stopId: string, now: Date): string {
   const at = (route.departures || []).filter((d) => d.fromStopId === stopId);
   const times = nextDepartures(at, now);
@@ -99,7 +110,7 @@ export function TripCard({ option, data, toName, select, children }: TripCardPro
     return fare ? [{ key: rideKey(r), label, ...fare }] : [];
   });
 
-  const about = t('aboutMin', { min: num(aboutMinutes(option.scoreMin)) });
+  const about = aboutText(option);
   const head = (
     <div class="trip-head">
       <p class="trip-routes">
@@ -122,7 +133,12 @@ export function TripCard({ option, data, toName, select, children }: TripCardPro
       <div class="trip-time">
         <h3 class="card-title">
           {select ? (
-            <a class="card-link" href={select.href} aria-current={select.current ? 'true' : undefined}>
+            <a
+              class="card-link"
+              href={select.href}
+              aria-label={tripName(option, data)}
+              aria-current={select.current ? 'true' : undefined}
+            >
               {about}
             </a>
           ) : (

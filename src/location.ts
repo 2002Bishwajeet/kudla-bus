@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { isIos } from './pwa';
 import { stopsWithin, type LatLon } from './routing/geo';
 import { read, write } from './storage';
 import type { Network, Route, Stop } from './types';
@@ -83,7 +84,7 @@ export function watchLocation(onFix: (f: Fix) => void, onError: (denied: boolean
 }
 
 export interface LocationState {
-  status: 'idle' | 'locating' | 'fresh' | 'off';
+  status: 'idle' | 'locating' | 'fresh' | 'unavailable' | 'off';
   fix?: Fix;
 }
 
@@ -100,7 +101,7 @@ export const initialLocation = (): LocationState => ({
 });
 
 export const liveFix = ({ status, fix }: LocationState): Fix | undefined =>
-  status === 'locating' || status === 'fresh' ? fix : undefined;
+  status === 'idle' || status === 'off' ? undefined : fix;
 
 export function trackLocation(onState: (s: LocationState) => void): { request: () => void; stop: () => void } {
   let state = initialLocation();
@@ -121,8 +122,10 @@ export function trackLocation(onState: (s: LocationState) => void): { request: (
         set({ status: 'fresh', fix });
       },
       (denied) => {
-        if (denied) write(LOCATION_OK, false);
-        if (denied || state.status !== 'fresh') set({ status: 'off' });
+        if (denied) {
+          write(LOCATION_OK, false);
+          set({ status: 'off' });
+        } else if (state.status !== 'fresh') set({ status: 'unavailable' });
       },
     );
   };
@@ -161,8 +164,8 @@ export function trackLocation(onState: (s: LocationState) => void): { request: (
 
 export type HelpPlatform = 'androidBrowser' | 'androidApp' | 'iphoneBrowser' | 'iphoneApp' | 'desktop';
 
-export function locationHelp(userAgent: string, standalone: boolean): HelpPlatform {
-  const os = /Android/i.test(userAgent) ? 'android' : /iPhone|iPad|iPod/.test(userAgent) ? 'iphone' : undefined;
+export function locationHelp(userAgent: string, touchPoints: number, standalone: boolean): HelpPlatform {
+  const os = /Android/i.test(userAgent) ? 'android' : isIos(userAgent, touchPoints) ? 'iphone' : undefined;
   return os ? `${os}${standalone ? 'App' : 'Browser'}` : 'desktop';
 }
 
