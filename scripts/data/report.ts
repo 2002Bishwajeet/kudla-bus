@@ -1,5 +1,6 @@
 // Render data/report.md: what the build could not match or trust, ordered by impact (docs/SPEC.md → Stop matching 5).
 import type { Report } from './merge';
+import { CORRIDOR_M, SNAP_RADIUS_M } from './snap';
 
 const cell = (s: string | number) => String(s).replace(/\|/g, '\\|');
 function table(head: string[], rows: (string | number)[][], empty: string): string {
@@ -37,7 +38,7 @@ export function renderReport(r: Report): string {
         [`Stop names matched (${pct(c.stopNamesMatched, c.stopNames)})`, c.stopNamesMatched],
         ['Stop names unmatched', c.stopNames - c.stopNamesMatched],
         ['… of which ambiguous', c.stopNamesAmbiguous],
-        ['Stop names located approximately', c.stopNamesApprox],
+        ['Stop names matched to an area or landmark', c.stopNamesApprox],
         ['Route-stop references (stop names counted once per route)', c.stopRefs],
         [`Route-stop references matched (${pct(c.stopRefsMatched, c.stopRefs)})`, c.stopRefsMatched],
         [`Route-stop references located: matched and kept by the 5 km check (${pct(c.stopRefsLocated, c.stopRefs)})`, c.stopRefsLocated],
@@ -55,6 +56,31 @@ export function renderReport(r: Report): string {
       'ending in Market, Circle, Cross, Junction or Stand never matches a place: Kadri Market is not the Kadri suburb.',
     '',
     table(['Tier', 'Stop names', 'Route-stop references'], r.tiers.map((t) => [t.tier, t.names, t.routes]), 'none'),
+    '## Snapped to the real bus stop',
+    '',
+    `Stops matched to an area, a landmark or a manual pin not marked \`exact\` move to an OSM bus stop, platform or bus station ` +
+      `within ${SNAP_RADIUS_M} m: one with the stop's name if there is one, else the one nearest the straight line between the ` +
+      `stop's neighbours on its routes (then nearest the stop), if that is within ${CORRIDOR_M} m of the line. ` +
+      "A stop named after another stop is that stop's, and two stops never share one: the one that moves less keeps it. " +
+      'Shares are of the located route-stop references.',
+    '',
+    table(
+      ['On a real OSM stop, platform or bus station', 'Route-stop references'],
+      [
+        [`Matched by name to one (before #76, ${pct(c.stopRefsOnStopByName, c.stopRefsLocated)})`, c.stopRefsOnStopByName],
+        [`… plus manual pins marked exact (${pct(c.stopRefsOnStopBefore, c.stopRefsLocated)})`, c.stopRefsOnStopBefore],
+        [`… plus snapped stops (${pct(c.stopRefsOnStop, c.stopRefsLocated)})`, c.stopRefsOnStop],
+      ],
+      '',
+    ),
+    table(['Stop', 'Routes', 'From', 'To', 'Metres moved', 'Reason'], r.snaps.map((x) => [x.name, x.routes, x.from, x.to, x.metres, x.reason]), 'none'),
+    '## Approximate stops',
+    '',
+    'No real stop to snap to, so these stay at the area or landmark they are named after; network.json marks them ' +
+      '`approx` and the app links them to a Google Maps search for "<name> bus stop Mangaluru" instead of coordinates. ' +
+      'Pin the real stop in `data/manual/stops.json` with `exact: true` to fix one.',
+    '',
+    table(['Stop', 'Routes', 'Located by'], r.approx.map((x) => [x.name, x.routes, x.from]), 'none'),
     '## Needs a hand-collected location',
     '',
     'No OSM feature carries these names, so their entries in `data/manual/stops.json` have no coordinates yet. ' +

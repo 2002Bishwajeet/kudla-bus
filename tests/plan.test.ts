@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { plan, type TripOption } from '../src/routing/plan';
+import { prune } from '../src/routing/prune';
 import { scoreTrip, walkMin } from '../src/routing/score';
 import type { Network, Route, Stop } from '../src/types';
 import { ridden, route, stop, toyNetwork } from './fixtures/toy-network';
@@ -66,13 +67,20 @@ describe('distance-aware ride time', () => {
 });
 
 describe('changes', () => {
-  test('a direct bus ranks above a change that saves 5 min or less', () => {
+  test('a direct bus ranks above a change that saves less than 10 min', () => {
     // a → f with a change is 1 to c, then 2 (~37 min). r8 runs straight from a to f, rarely.
     const direct = (headwayMin: number) => plan(withExtra([], [route('r8', '8', ['a', 'f'], headwayMin)]), s('a'), s('f'));
-    const saves3 = direct(60);
-    expect(saves3.map(routeIds)).toEqual([['r8'], ['r1', 'r2']]);
-    expect(saves3[1].scoreMin).toBeLessThan(saves3[0].scoreMin);
-    expect(direct(70).map(routeIds)).toEqual([['r1', 'r2'], ['r8']]);
+    const saves9 = direct(72);
+    expect(saves9.map(routeIds)).toEqual([['r8'], ['r1', 'r2']]);
+    expect(saves9[0].scoreMin - saves9[1].scoreMin).toBeGreaterThan(9);
+    expect(direct(76).map(routeIds)).toEqual([['r1', 'r2'], ['r8']]);
+  });
+
+  test('by score: direct 88.9 beats one change at 87.4 and direct 95 one at 87; one change at 85 beats direct 100', () => {
+    const trip = (scoreMin: number, changes: number): TripOption => ({ legs: [], changes, walkMetres: 0, scoreMin });
+    expect(prune([trip(87.4, 1), trip(88.9, 0)]).map((o) => o.changes)).toEqual([0, 1]);
+    expect(prune([trip(87, 1), trip(95, 0)]).map((o) => o.changes)).toEqual([0, 1]);
+    expect(prune([trip(85, 1), trip(100, 0)]).map((o) => o.changes)).toEqual([1, 0]);
   });
 });
 

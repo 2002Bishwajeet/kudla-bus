@@ -1,16 +1,16 @@
 import { t } from '../i18n/t';
 import { mapsLink, type MapsMode } from '../maps-link';
-import type { LatLon } from '../routing/geo';
+import type { Stop } from '../types';
 import { NearMe } from './icons';
 
 interface MapsLinkProps {
-  stop?: LatLon;
+  stop?: Stop;
   name: string;
 }
 
 const LABEL = { directions: 'maps.directions', place: 'maps.open' } as const;
 
-function anchor(stop: LatLon | undefined, mode: MapsMode, name: string, cls: string, icon?: boolean) {
+function anchor(stop: Stop | undefined, mode: MapsMode, name: string, cls: string, icon?: boolean) {
   const url = mapsLink(stop, mode);
   if (!url) return null;
   const label = t(LABEL[mode]);

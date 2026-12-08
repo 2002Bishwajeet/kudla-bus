@@ -4,9 +4,12 @@ import type { TripOption } from './plan';
 const MAX_OPTIONS = 3;
 const WALK_FIRST_MIN = 10;
 const WALK_LEAD_MIN = 5;
-const CHANGE_LEAD_MIN = 5;
+const CHANGE_LEAD_MIN = 10;
 
-/** Score plus 5 min per change: a trip with a change only goes above one without when it saves more than 5 min. */
+/**
+ * Score plus 10 min per change: a trip with more changes only goes above one with fewer when it saves 10 min,
+ * since every change is another wait (owner decision on #76).
+ */
 const rank = (o: TripOption) => o.scoreMin + CHANGE_LEAD_MIN * o.changes;
 
 /**

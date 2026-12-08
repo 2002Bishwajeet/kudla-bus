@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { build, buildData, ROOT } from '../scripts/build-data';
-import type { ManualStop } from '../scripts/data/match';
+import { SAME_STOP_M, type ManualStop } from '../scripts/data/match';
 import type { Correction, ManualData, ManualRoute } from '../scripts/data/merge';
-import { sha256, type SlimElement } from '../scripts/fetch-raw';
-import { haversine } from '../src/routing/geo';
+import { busStopFilter, sha256, type SlimElement } from '../scripts/fetch-raw';
+import { haversine, type LatLon } from '../src/routing/geo';
 
 const read = (file: string) => JSON.parse(readFileSync(path.join(ROOT, file), 'utf8'));
 const manualStops = read('data/manual/stops.json') as ManualData['stops'];
@@ -34,6 +34,29 @@ describe('npm run data:build', () => {
     const { stops } = build().network;
     const close = stops.flatMap((a, i) => stops.slice(i + 1).filter((b) => haversine(a, b) < 50).map((b) => `${a.id} ~ ${b.id}`));
     expect(close).toEqual([]);
+  });
+
+  test('puts at least 45% of located route-stop references on a real OSM stop, platform or bus station', () => {
+    const { counts } = build().report;
+    expect(counts.stopRefsOnStop / counts.stopRefsLocated).toBeGreaterThanOrEqual(0.45);
+  });
+
+  test('puts every stop not marked approx on an OSM bus stop, platform or bus station, moving none more than 600 m', () => {
+    const { elements } = read('data/raw/overpass.json') as { elements: SlimElement[] };
+    const isBusOrPlatform = busStopFilter(elements);
+    const real = elements.filter((e) => e.lat !== undefined && (e.tags.amenity === 'bus_station' || isBusOrPlatform(e))) as (SlimElement & LatLon)[];
+    const { network, report } = build();
+    // A stop matched by name sits at the centroid of same-name features up to 150 m apart.
+    for (const s of network.stops.filter((x) => !x.approx)) expect(Math.min(...real.map((e) => haversine(s, e))), s.id).toBeLessThanOrEqual(SAME_STOP_M / 2);
+    expect(report.snaps.length).toBeGreaterThan(0);
+    for (const snap of report.snaps) expect(snap.metres, snap.name).toBeLessThanOrEqual(600);
+  });
+
+  test('marks exact only the manual pins that cite an OSM bus stop, platform or bus station', () => {
+    const { elements } = read('data/raw/overpass.json') as { elements: SlimElement[] };
+    const isBusOrPlatform = busStopFilter(elements);
+    const real = new Set(elements.filter((e) => e.tags.amenity === 'bus_station' || isBusOrPlatform(e)).map((e) => `osm ${e.type} ${e.id}`));
+    for (const s of manualStops.filter(pinned)) expect(!!s.exact, s.name).toBe(real.has(s.source));
   });
 
   test('takes every manual coordinate from an OSM feature it cites by id', () => {
