@@ -50,6 +50,8 @@ function beamImage(color: string): ImageData {
   return c.getImageData(0, 0, size, size);
 }
 
+const SETTLE_MS = 3000;
+
 export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | undefined, attribution: string[]): Promise<MapView> {
   const res = await fetch(`${MAP_DIR}style-${theme()}.json`);
   const css = getComputedStyle(el);
@@ -71,6 +73,8 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
     loaded: map.once('load').then(() => {
       map.resize();
       map.fitBounds(frame(answer, me), { ...FIT, animate: false });
+      map.triggerRepaint();
+      return Promise.race([map.once('idle'), new Promise((done) => setTimeout(done, SETTLE_MS))]);
     }),
     locate: (p, heading, walkTo) => map.getSource<GeoJSONSource>('me')?.setData(meData(p, heading, walkTo)),
     centre: (p, street) =>
