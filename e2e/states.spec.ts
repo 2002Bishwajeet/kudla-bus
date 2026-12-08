@@ -124,13 +124,16 @@ test.describe('Nearby', () => {
       await evidenceBoth(page, testInfo, 'nearby-pinned');
     });
 
-    test('the update snackbar with the Locate me button lifted', async ({ page }, testInfo) => {
-      await page.route(/\/assets\/map-[^/]+\.js$/, (r) => r.fulfill({ status: 404 }));
-      await evidenceBoth(page, testInfo, 'nearby-update-snackbar', async () => {
+    test.describe('update snackbar', () => {
+      test.use({ serviceWorkers: 'block' });
+
+      test('the update snackbar with the Locate me button lifted', async ({ page }, testInfo) => {
+        await page.route(/\/assets\/map-[^/]+\.js$/, (r) => r.fulfill({ status: 404 }));
         await page.goto('./');
         await main(page).getByRole('button', { name: en['map.show'] }).first().click();
         await expect(snackbar(page)).toContainText(en['pwa.updated']);
         await expect(page.getByRole('button', { name: en['nearby.locate'] })).toBeVisible();
+        await evidenceBoth(page, testInfo, 'nearby-update-snackbar');
       });
     });
 

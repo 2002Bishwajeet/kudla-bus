@@ -1,9 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { plan } from '../src/routing/plan';
-import { rides } from '../src/trip';
-import { coords, en, evidenceBoth, KAIKAMBA, net, noWebGL, quietStops, saved, shootPhases, startTrip, STATE_BANK, stop } from './helpers';
-
-const [option] = plan(net, { stopId: STATE_BANK }, { stopId: KAIKAMBA });
+import { coords, directRide, en, evidenceBoth, noWebGL, saved, shootPhases, startTrip, STATE_BANK, stop } from './helpers';
 
 test.use({ permissions: ['geolocation', 'notifications'], geolocation: coords(STATE_BANK) });
 
@@ -16,10 +12,7 @@ test('the home-screen banner on a screen other than Nearby', async ({ page }, te
 });
 
 async function phases(page: Page, context: BrowserContext, testInfo: Parameters<typeof evidenceBoth>[1], name: string) {
-  test.skip(!option || option.changes > 0, 'No direct bus from State Bank to Katipalla Kaikamba');
-  const ids = rides(option)[0].stopIds;
-  const quiet = quietStops(ids);
-  test.skip(!quiet.length, 'Every stop on the ride is within the alert radius');
+  const { ids, quiet } = directRide();
   const exit = stop(ids[ids.length - 1]);
 
   await context.setGeolocation({ latitude: exit.lat + 0.05, longitude: exit.lon });

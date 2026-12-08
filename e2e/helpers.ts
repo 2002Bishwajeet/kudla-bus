@@ -153,6 +153,16 @@ export function quietStops(ids: string[]) {
 }
 
 /** Screenshots the map-first trip in light and dark, each once the map is redrawn in that scheme and at rest. */
+/** The direct State Bank to Kaikamba ride and its quiet stops; skips the test when there is none. */
+export function directRide() {
+  const [option] = plan(net, { stopId: STATE_BANK }, { stopId: KAIKAMBA });
+  test.skip(!option || option.changes > 0, 'No direct bus from State Bank to Katipalla Kaikamba');
+  const ids = rides(option)[0].stopIds;
+  const quiet = quietStops(ids);
+  test.skip(!quiet.length, 'Every stop on the ride is within the alert radius');
+  return { option, ids, quiet };
+}
+
 export async function shootPhases(
   page: Page,
   context: BrowserContext,
@@ -160,11 +170,7 @@ export async function shootPhases(
   name: string,
   after?: (colorScheme: 'light' | 'dark') => Promise<void>,
 ) {
-  const [option] = plan(net, { stopId: STATE_BANK }, { stopId: KAIKAMBA });
-  test.skip(!option || option.changes > 0, 'No direct bus from State Bank to Katipalla Kaikamba');
-  const ids = rides(option)[0].stopIds;
-  const quiet = quietStops(ids);
-  test.skip(!quiet.length, 'Every stop on the ride is within the alert radius');
+  const { option, ids, quiet } = directRide();
 
   const stops = new Map(net.stops.map((s) => [s.id, s]));
   const begin: ActiveTrip = { option, leg: 0, phase: 'toBoard', boarded: -1, passed: -1 };
