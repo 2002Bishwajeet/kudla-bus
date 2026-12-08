@@ -6,6 +6,7 @@
   "state.locationOff": "Turn on location, or search for a stop.",
   "state.noStopNearby": "No bus stop nearby. Nearest is {name}, {distance} away.",
   "state.noRoute": "No bus connects these within 2 changes. Try a nearby landmark.",
+  "state.loading": "Loading…",
   "state.offlineFirst": "Open once with internet to save the app for offline use.",
   "settings.language": "Language",
   "settings.theme": "Theme",

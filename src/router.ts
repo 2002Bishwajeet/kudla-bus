@@ -53,14 +53,34 @@ export function href(r: AppRoute): string {
   return q ? `#/plan?${q}` : '#/plan'
 }
 
-// Set once the app has changed hash itself, so back() stays inside the app on a cold deep link.
-let moved = false
+let depth = 0
+let replacing = false
+
+export function nextDepth(state: unknown, prev: number, own: boolean): number {
+  const d = (state as { d?: unknown } | null)?.d
+  if (typeof d === 'number') return d
+  return own ? 0 : prev + 1
+}
+
+export function backTarget(d: number, current: AppRoute, fallback: AppRoute): AppRoute | null {
+  if (d > 0) return null
+  return href(current) === href(fallback) ? HOME : fallback
+}
+
+function sync(state: unknown, own: boolean) {
+  depth = nextDepth(state, depth, own)
+  if ((state as { d?: unknown } | null)?.d !== depth) history.replaceState({ d: depth }, '')
+}
+
+if (typeof history !== 'undefined') sync(history.state, true)
 
 export function useRoute(): AppRoute {
   const [route, setRoute] = useState(() => parseRoute(location.hash))
   useEffect(() => {
     const on = () => {
-      moved = true
+      const own = replacing
+      replacing = false
+      sync(history.state, own)
       setRoute(parseRoute(location.hash))
     }
     addEventListener('hashchange', on)
@@ -70,6 +90,9 @@ export function useRoute(): AppRoute {
 }
 
 export function back(fallback: AppRoute): void {
-  if (moved) history.back()
-  else location.replace(href(fallback))
+  const to = backTarget(depth, parseRoute(location.hash), fallback)
+  if (!to) return history.back()
+  const h = href(to)
+  replacing = h !== location.hash
+  location.replace(h)
 }
