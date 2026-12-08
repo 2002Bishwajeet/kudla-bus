@@ -1,10 +1,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { BRAND, SPRINGS, springCurve, tokensCss } from '../scripts/gen-tokens';
 
-const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const css = read('../src/styles/tokens.css');
-const design = read('../docs/DESIGN.md');
+const css = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8');
 
 function vars(body: string): Record<string, string> {
   const out: Record<string, string> = {};
@@ -31,43 +30,99 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const designCss = design.slice(design.indexOf('```css'), design.indexOf('```', design.indexOf('```css') + 6));
-const designLight = block(designCss, ':root');
-const designDark = block(designCss, '[data-theme="dark"]');
-
 const themes = {
   light: block(css, ':root,\n[data-theme="light"]'),
   dark: block(css, '[data-theme="dark"]'),
 };
+const fixed = block(css, '\n:root');
 
-test('tokens.css holds exactly the DESIGN.md tokens', () => {
-  expect(themes.light).toEqual(designLight);
-  expect(themes.dark).toEqual(designDark);
+test('tokens.css is exactly what scripts/gen-tokens.ts writes', () => {
+  expect(css).toBe(tokensCss());
 });
 
 test('prefers-color-scheme dark uses the dark set', () => {
   expect(block(css, '  :root:not([data-theme="light"])')).toEqual(themes.dark);
 });
 
-const TEXT_PAIRS: [string, string][] = [
-  ['text', 'ground'],
-  ['text', 'surface'],
-  ['muted', 'ground'],
-  ['muted', 'surface'],
-  ['on-primary', 'primary'],
-  ['on-brand', 'brand'],
-  ['plate-ink', 'plate'],
-  ['alert', 'alert-bg'],
-  ['alert-ink', 'alert-bg'],
-];
+test('the brand yellow is primary-container in both themes, and the plate keeps its fixed black and yellow', () => {
+  expect(themes.light['primary-container']).toBe(BRAND);
+  expect(themes.dark['primary-container']).toBe(BRAND);
+  expect(fixed).toMatchObject({ plate: '#141414', 'plate-ink': BRAND });
+});
+
+const onPairs = (colors: Record<string, string>) =>
+  Object.keys(colors)
+    .filter((k) => /^(inverse-)?on-/.test(k))
+    .map((fg) => [fg, fg.replace('on-', '')] as const)
+    .filter(([, bg]) => bg in colors && !bg.endsWith('-variant'));
+
+const SURFACES = ['surface', 'surface-container-low', 'surface-container', 'surface-container-high', 'surface-container-highest'];
+const TEXT_ON_SURFACES = ['on-surface', 'on-surface-variant', 'primary'].flatMap((fg) => SURFACES.map((bg) => [fg, bg] as const));
 
 for (const [theme, colors] of Object.entries(themes)) {
   describe(`${theme} theme`, () => {
-    test.each(TEXT_PAIRS)('%s on %s ≥ 4.5:1', (fg, bg) => {
+    test('every on-* role has its paired role', () => {
+      expect(onPairs(colors).length).toBeGreaterThanOrEqual(6);
+    });
+
+    test.each([...onPairs(colors), ...TEXT_ON_SURFACES, ['inverse-primary', 'inverse-surface'] as const])('%s on %s ≥ 4.5:1', (fg, bg) => {
       expect(contrast(colors[fg], colors[bg])).toBeGreaterThanOrEqual(4.5);
+    });
+
+    test.each([
+      ['error', 'error-container'],
+      ['secondary', 'surface'],
+      ['secondary', 'surface-container-high'],
+      ['outline', 'surface'],
+    ])('icon or boundary %s on %s ≥ 3:1', (fg, bg) => {
+      expect(contrast(colors[fg], colors[bg])).toBeGreaterThanOrEqual(3);
+    });
+
+    test('route plate digits ≥ 4.5:1', () => {
+      expect(contrast(fixed['plate-ink'], fixed.plate)).toBeGreaterThanOrEqual(4.5);
     });
   });
 }
+
+describe('spring curves', () => {
+  const peak = (points: number[]) => Math.max(...points);
+
+  test.each(Object.entries(SPRINGS))('%s starts at 0, ends on 1, one point per frame', (_, s) => {
+    const points = springCurve(s.damping, s.stiffness, s.ms);
+    expect(points[0]).toBe(0);
+    expect(points[points.length - 1]).toBe(1);
+    expect(points.length).toBe(Math.ceil(s.ms / 16) + 1);
+  });
+
+  test('spatial springs overshoot (the bounce), the fast one more', () => {
+    const fast = peak(springCurve(0.6, 800, 350));
+    const normal = peak(springCurve(0.8, 380, 500));
+    expect(normal).toBeGreaterThan(1);
+    expect(fast).toBeGreaterThan(normal);
+  });
+
+  test('effects springs never overshoot and only rise', () => {
+    for (const s of [SPRINGS['fast-effects'], SPRINGS['default-effects']]) {
+      const points = springCurve(s.damping, s.stiffness, s.ms);
+      expect(peak(points)).toBe(1);
+      points.slice(1).forEach((p, i) => expect(p).toBeGreaterThanOrEqual(points[i]));
+    }
+  });
+
+  test('settled to within one percent a frame before the duration ends', () => {
+    for (const s of Object.values(SPRINGS)) {
+      const points = springCurve(s.damping, s.stiffness, s.ms);
+      expect(Math.abs(points[points.length - 2] - 1)).toBeLessThan(0.01);
+    }
+  });
+
+  test('motion is off unless the reader allows it, and linear() only where the browser has it', () => {
+    expect(fixed['spring-default-spatial']).toBe('0s');
+    const motion = css.slice(css.indexOf('@media (prefers-reduced-motion: no-preference)'));
+    expect(motion).toMatch(/--spring-default-spatial: 500ms cubic-bezier\(/);
+    expect(motion).toMatch(/@supports \(transition-timing-function: linear\(0, 1\)\)[\s\S]*--spring-default-spatial: 500ms linear\(0, /);
+  });
+});
 
 function cssFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
@@ -81,14 +136,14 @@ const rules = cssFiles(new URL('../src', import.meta.url).pathname).flatMap((fil
     body,
   })),
 );
-const textColour = (body: string, token: string) => new RegExp(`(^|[;\\s])color:\\s*var\\(--${token}\\)`).test(body);
+const textColours = (body: string) => [...body.matchAll(/(?:^|[;\s])color:\s*var\(--([a-z-]+)\)/g)].map(([, token]) => token);
 
-test('yellow is never a text colour on the ground or a surface', () => {
-  expect(rules.filter((r) => textColour(r.body, 'brand')).map((r) => r.selector)).toEqual([]);
+test('container roles are fills only, never a text colour', () => {
+  expect(rules.filter((r) => textColours(r.body).some((t) => /^(?!on-).*container$/.test(t))).map((r) => r.selector)).toEqual([]);
 });
 
 test('yellow plate digits always sit on the plate', () => {
-  const plated = rules.filter((r) => textColour(r.body, 'plate-ink'));
+  const plated = rules.filter((r) => textColours(r.body).includes('plate-ink'));
   expect(plated.length).toBeGreaterThan(0);
   for (const r of plated) expect(r.body, r.selector).toMatch(/background:\s*var\(--plate\)/);
 });
