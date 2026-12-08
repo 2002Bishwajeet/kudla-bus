@@ -170,6 +170,12 @@ describe('layout rules in components.css', () => {
     expect(ruleBodies(components, /^\s*\.stops > li\s*$/).join()).toMatch(/overflow:\s*hidden/);
   });
 
+  test('the plate edge is a border, which follows the rounded corners on iOS Safari 15 where an outline does not', () => {
+    const plate = ruleBodies(components, /^\s*\.plate\s*$/).join();
+    expect(plate).toMatch(/border:\s*1px solid var\(--plate-edge\)/);
+    expect(plate).not.toMatch(/outline/);
+  });
+
   test('a stop row clips its overflow, so the focus ring on its I am here and maps buttons sits inside them', () => {
     expect(ruleBodies(components, /^\s*\.stop-actions :focus-visible\s*$/).join()).toMatch(/outline-offset:\s*-3px/);
   });

@@ -1,10 +1,11 @@
 import type { ComponentChildren, VNode } from 'preact';
 import { afterEach, describe, expect, test } from 'vitest';
 import { setLang } from '../src/i18n/t';
+import type { MapsMode } from '../src/maps-link';
 import { BrandMark } from '../src/ui/BrandMark';
 import { EmptyState } from '../src/ui/EmptyState';
-import { Check } from '../src/ui/icons';
-import { FindInMaps, MapsIconLink, MapsLink } from '../src/ui/MapsLink';
+import { Check, OpenInNew } from '../src/ui/icons';
+import { MapsIconLink, MapsLink } from '../src/ui/MapsLink';
 import { OperatorBadge } from '../src/ui/OperatorBadge';
 import { OperatorFilter } from '../src/ui/OperatorFilter';
 import { RideStop, RideStrip } from '../src/ui/RideStrip';
@@ -140,17 +141,26 @@ describe('OperatorFilter', () => {
   });
 });
 
-test('FindInMaps names the search for an approximate stop by its name, where the plain link says "Open in Maps" (#101)', () => {
-  const stop = { id: 'kadri', name: { en: 'Kadri Temple' }, lat: 12.88, lon: 74.86, aliases: [], approx: true as const };
-  const find = FindInMaps({ stop, name: 'Kadri Temple' }) as Node;
-  expect(find.props).toMatchObject({
+test('MapsLink in place mode says "Find it in Google Maps" for an approximate stop and "Open in Maps" for an exact one (#116)', () => {
+  const exact = { id: 'kadri', name: { en: 'Kadri Temple' }, lat: 12.88, lon: 74.86, aliases: [] };
+  const link = (mode: MapsMode, approx?: true) => MapsLink({ stop: { ...exact, approx }, name: 'Kadri Temple', mode }) as Node;
+  expect(link('place', true).props).toMatchObject({
     class: 'btn-text',
     href: 'https://www.google.com/maps/search/?api=1&query=Kadri+Temple+bus+stop+Mangaluru',
     target: '_blank',
     'aria-label': 'Find it in Google Maps: Kadri Temple',
-    children: 'Find it in Google Maps',
   });
-  expect((MapsLink({ stop, name: 'Kadri Temple', mode: 'place' }) as Node).props.children).toBe('Open in Maps');
+  const label = (l: Node) => spoken(l.props.children as ComponentChildren);
+  expect(label(link('place', true))).toBe('Find it in Google Maps');
+  expect(link('place').props['aria-label']).toBe('Open in Maps: Kadri Temple');
+  expect(label(link('place'))).toBe('Open in Maps');
+  expect(label(link('directions', true))).toBe('Directions');
+});
+
+test('Maps text links lead with the open-in-new icon (#133)', () => {
+  const stop = { id: 'kadri', name: { en: 'Kadri Temple' }, lat: 12.88, lon: 74.86, aliases: [] };
+  const link = MapsLink({ stop, name: 'Kadri Temple', mode: 'directions' }) as Node;
+  expect(children(children(link)[0])[0].type).toBe(OpenInNew);
 });
 
 test('the route list\'s maps icon says "Find it in Google Maps" for an approximate stop and "Open in Maps" for an exact one', () => {

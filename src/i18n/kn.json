@@ -48,7 +48,7 @@
   "attr.icons": "ಐಕಾನ್‌ಗಳು: Google ನ Material Symbols (Apache 2.0)",
   "fareExact": "₹{inr}",
   "studentOff": "ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ: {pct}% ರಿಯಾಯಿತಿ",
-  "studentOff.card": "ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ: {pct}% ರಿಯಾಯಿತಿ",
+  "studentOff.card": "ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ: {pct}% ರಿಯಾಯಿತಿ, ವಿದ್ಯಾರ್ಥಿ ಕಾರ್ಡ್ ಇದ್ದರೆ",
   "operator.private": "ಖಾಸಗಿ",
   "operator.ksrtc": "ಕೆಎಸ್ಆರ್‌ಟಿಸಿ",
   "routes.search": "ಸಂಖ್ಯೆ ಅಥವಾ ಸ್ಥಳದಿಂದ ಹುಡುಕಿ",

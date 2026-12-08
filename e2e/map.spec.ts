@@ -251,6 +251,26 @@ test.describe('with WebGL', () => {
       }
     });
 
+    test.describe('when the map cannot draw (#116)', () => {
+      test.use({ serviceWorkers: 'block' });
+
+      test("the sheet's list still explains an approximate stop, and says what I am here does with location", async ({ page }) => {
+        const stop = net.stops.find((s) => s.approx && onRoute.stopIds.includes(s.id))!;
+        await page.route(/\/map\/style-/, (r) => r.fulfill({ status: 503 }));
+        await page.goto(`./#/route/${onRoute.id}`);
+        await showMap(page).click();
+        await expect(sheet(page).getByText(en['map.failed'])).toBeVisible();
+
+        await sheet(page).getByRole('button', { name: en['sheet.handle'] }).click();
+        await sheet(page).locator('.sheet-stops').getByRole('button', { name: stop.name.en, exact: true }).first().click();
+        const explain = sheet(page).getByRole('region', { name: stop.name.en, exact: true });
+        await expect(explain).toBeFocused();
+        await expect(explain).toContainText(en['here.privacy']);
+        await expect(explain.getByRole('button', { name: en['here.button'] })).toHaveAccessibleDescription(en['here.privacy']);
+        await expect(explain.getByRole('link', { name: `${en['maps.find']}: ${stop.name.en}` })).toBeVisible();
+      });
+    });
+
     test('search says about how far to an approximate stop', async ({ page }) => {
       await page.goto('./');
       await expect(main(page).locator('.stop-card').filter({ hasText: lonely.name.en })).toBeVisible();

@@ -48,7 +48,7 @@
   "attr.icons": "आइकन: Google के Material Symbols (Apache 2.0)",
   "fareExact": "₹{inr}",
   "studentOff": "विद्यार्थियों के लिए: {pct}% छूट",
-  "studentOff.card": "विद्यार्थियों के लिए: {pct}% छूट",
+  "studentOff.card": "विद्यार्थियों के लिए: {pct}% छूट, विद्यार्थी कार्ड के साथ",
   "operator.private": "निजी",
   "operator.ksrtc": "केएसआरटीसी",
   "routes.search": "नंबर या जगह से खोजें",
