@@ -20,7 +20,6 @@
   "locating": "Finding you…",
   "aboutMin": "about {min} min",
   "estimate": "estimate",
-  "report": "Report a problem",
   "numberChanged": "number may have changed",
   "mayHaveChanged": "may have changed",
   "fareFrom": "from ₹{inr}",
@@ -172,5 +171,8 @@
   "here.found": "Location found, accurate to {m} m.",
   "here.rough": "Only accurate to {m} m. Step into the open and try again, or send it anyway.",
   "here.send": "Send on GitHub",
-  "here.sendAnyway": "Send anyway"
+  "here.sendAnyway": "Send anyway",
+  "report.wrongBus": "Wrong bus?",
+  "notice.data": "Bus numbers come from community sources and may be out of date. Check the board on the bus.",
+  "notice.fix": "Help fix it"
 }
