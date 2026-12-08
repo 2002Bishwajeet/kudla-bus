@@ -1,4 +1,3 @@
-// Home: where am I, the 3 nearest stops and the buses that stop there (docs/SPEC.md → Nearby).
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useNetwork, type NetworkData } from '../data';
 import { distance, minutes, walkMinutes } from '../format';

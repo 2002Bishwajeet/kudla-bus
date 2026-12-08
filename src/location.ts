@@ -1,4 +1,3 @@
-// Where the phone is, and which stops are near it (docs/SPEC.md → Location).
 import { useEffect, useState } from 'preact/hooks';
 import { stopsWithin, type LatLon } from './routing/geo';
 import { read, write } from './storage';
@@ -15,7 +14,6 @@ export interface NearStop {
 export const NEARBY_RADIUS = 1500;
 const LAST_FIX = 'mb:v1:lastfix';
 
-/** Up to `n` stops within `radius` walking metres, nearest first, plus the nearest stop at any distance. */
 export function nearby(network: Network, point: LatLon, n = 3, radius = NEARBY_RADIUS): { stops: NearStop[]; nearest?: NearStop } {
   const all = stopsWithin(network, point, Infinity);
   return { stops: all.filter((s) => s.metres <= radius).slice(0, n), nearest: all[0] };
@@ -23,7 +21,6 @@ export function nearby(network: Network, point: LatLon, n = 3, radius = NEARBY_R
 
 const byStop = new WeakMap<Network, Map<string, Route[]>>();
 
-/** Routes that call at a stop, ordered by number ("2" before "10", "37" before "37A"). */
 export function routesAt(network: Network, stopId: string): Route[] {
   let m = byStop.get(network);
   if (!m) {
@@ -48,10 +45,6 @@ export function lastFix(): Fix | undefined {
 
 export const saveFix = (f: Fix): void => write(LAST_FIX, f);
 
-/**
- * Watches the position only while the page is visible: the watch is cleared on `visibilitychange`
- * to hidden and restarted on visible. Returns a stop function for unmount. A denial ends the watch.
- */
 export function watchLocation(onFix: (f: Fix) => void, onError: (denied: boolean) => void): () => void {
   const geo = typeof navigator !== 'undefined' ? navigator.geolocation : undefined;
   if (!geo) {
@@ -88,13 +81,11 @@ export function watchLocation(onFix: (f: Fix) => void, onError: (denied: boolean
 }
 
 export interface LocationState {
-  /** locating: waiting for a fresh fix (`fix` may be the last known one); off: denied or unavailable. */
   status: 'locating' | 'fresh' | 'off';
   fix?: Fix;
   refresh: () => void;
 }
 
-/** Live position for a mounted screen; the watch ends when the screen unmounts or the page hides. */
 export function useLocation(): LocationState {
   const [run, setRun] = useState(0);
   const [state, setState] = useState<Omit<LocationState, 'refresh'>>(() => ({ status: 'locating', fix: lastFix() }));
@@ -105,7 +96,6 @@ export function useLocation(): LocationState {
         saveFix(fix);
         setState({ status: 'fresh', fix });
       },
-      // A brief loss of signal keeps a fresh fix on screen; a denial never does.
       (denied) => setState((s) => (denied || s.status !== 'fresh' ? { ...s, status: 'off' } : s)),
     );
   }, [run]);

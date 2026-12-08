@@ -456,7 +456,6 @@ label.list-item:active::before {
   background-color: var(--md-sys-color-primary);
 }
 
-/* Text only screen readers hear. */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -469,7 +468,6 @@ label.list-item:active::before {
   white-space: nowrap;
 }
 
-/* Search bar as the button that opens the search view. */
 button.search-bar {
   position: relative;
   width: 100%;
@@ -508,7 +506,6 @@ button.search-bar:focus-visible {
   outline-offset: 2px;
 }
 
-/* Full-screen search view: its own scroll, the page underneath stays put. */
 .search-view {
   position: fixed;
   top: 0;
@@ -550,7 +547,6 @@ button.search-bar:focus-visible {
   margin-left: auto;
 }
 
-/* Nearby: search bar, shortcut chips, stop cards; the bottom padding clears the FAB. */
 .nearby {
   display: flex;
   flex-direction: column;
@@ -569,7 +565,6 @@ button.search-bar:focus-visible {
   padding: 0;
   list-style: none;
 }
-/* Swipes sideways; the vertical padding keeps the chips' 48 px targets inside the scroller. */
 .chip-row {
   display: flex;
   gap: 8px;
@@ -596,7 +591,6 @@ button.search-bar:focus-visible {
   align-items: flex-start;
   gap: 8px;
 }
-/* The whole card opens Plan; the pin button and route chips sit above that target. */
 .stop-card-link {
   flex: 1;
   min-width: 0;
@@ -655,7 +649,6 @@ button.search-bar:focus-visible {
   width: 18px;
   height: 18px;
 }
-/* Route numbers: tonal chips; rows 16 px apart so the 48 px targets do not overlap. */
 .chip-wrap {
   display: flex;
   flex-wrap: wrap;
@@ -676,7 +669,6 @@ button.search-bar:focus-visible {
   font: var(--md-sys-typescale-label-large);
   letter-spacing: 0.1px;
 }
-/* Locate me: above the navigation bar, inside the 600 px column; lifts over a snackbar. */
 .nearby-fab {
   position: fixed;
   right: max(16px, calc(50% - 284px));

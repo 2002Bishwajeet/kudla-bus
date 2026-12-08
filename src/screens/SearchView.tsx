@@ -1,5 +1,3 @@
-// Full-screen M3 search view (docs/SPEC.md → Live search). Opened over a screen; the phone's back
-// gesture closes it, because opening pushes a history entry.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
 import { distance } from '../format';
@@ -15,7 +13,6 @@ const DEBOUNCE_MS = 80;
 
 export const stopName = (s: Stop, lang: Lang): string => s.name[lang] || s.name.en;
 
-/** Display name of a stop, place or route, or undefined when the id is not in this network. */
 export function labelOf(data: NetworkData, kind: SearchKind, id: string, lang: Lang): string | undefined {
   if (kind === 'stop') {
     const s = data.stopById.get(id);
@@ -25,7 +22,6 @@ export function labelOf(data: NetworkData, kind: SearchKind, id: string, lang: L
   return data.routeById.get(id)?.number;
 }
 
-/** Stops and places open Plan with them as "To"; routes open their detail. */
 export const targetOf = (kind: SearchKind, id: string): string =>
   kind === 'route' ? href({ name: 'route', params: { id } }) : href({ name: 'plan', params: { to: { kind, id } } });
 
@@ -89,7 +85,6 @@ export function SearchView({ data, near, onClose }: { data: NetworkData; near?: 
   };
   const pick = ({ kind, id }: Item) => {
     recents.add({ kind, id, label: labelOf(data, kind, id, lang) || id });
-    // Replaces the entry opening search pushed, so Back from Plan returns to the screen underneath.
     location.replace(targetOf(kind, id));
   };
 
