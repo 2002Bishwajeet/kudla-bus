@@ -57,19 +57,6 @@
    "aliases": []
   },
   {
-   "id": "airport",
-   "name": {
-    "en": "Airport",
-    "kn": "ಮಂಗಳೂರು ಅಂತಾರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣ"
-   },
-   "lat": 12.95485,
-   "lon": 74.88384,
-   "aliases": [
-    "Kenjar Airport",
-    "Mangalore International Airport"
-   ]
-  },
-  {
    "id": "akashabhavan",
    "name": {
     "en": "Akashabhavan"
@@ -658,6 +645,18 @@
    "lat": 12.92535,
    "lon": 74.8577,
    "aliases": []
+  },
+  {
+   "id": "kenjar-airport",
+   "name": {
+    "en": "Kenjar Airport",
+    "kn": "ಮಂಗಳೂರು ಅಂತಾರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣ"
+   },
+   "lat": 12.95485,
+   "lon": 74.88384,
+   "aliases": [
+    "Mangalore International Airport"
+   ]
   },
   {
    "id": "kenjaru",
@@ -3322,7 +3321,6 @@
    "stopIds": [
     "konchadi",
     "kavoor",
-    "airport",
     "adyapadi"
    ],
    "headwayText": "Irregular",
@@ -3356,12 +3354,10 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "konchadi",
-   "to": "bajpe",
+   "to": "kavoor",
    "stopIds": [
     "konchadi",
-    "kavoor",
-    "airport",
-    "bajpe"
+    "kavoor"
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
@@ -4972,12 +4968,12 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "mangalore-jn",
-   "to": "airport",
+   "to": "kenjar-airport",
    "stopIds": [
     "mangalore-jn",
     "nanthoor",
     "kavoor",
-    "airport"
+    "kenjar-airport"
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
@@ -10710,7 +10706,6 @@
    "addoor",
    "adyapadi",
    "adyar",
-   "airport",
    "akashabhavan",
    "akashavani",
    "alake",
@@ -10769,6 +10764,7 @@
    "katipalla",
    "katipalla-kaikamba",
    "kavoor",
+   "kenjar-airport",
    "kenjaru",
    "kodikal",
    "konaje",
@@ -11533,7 +11529,6 @@
    "addoor|ಅಡ್ಡೂರು|adduru",
    "adyapadi|ಅದ್ಯಪಾಡಿ|bajpe adyapadi|bajpe adyapady",
    "adyar|ಅಡ್ಯಾರು",
-   "airport|ಮಂಗಳೂರು ಅಂತಾರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣ|kenjar airport|mangalore international airport",
    "akashabhavan|akashbhavana",
    "akashavani",
    "alake|ಅಳಕೆ",
@@ -11592,6 +11587,7 @@
    "katipalla",
    "katipalla kaikamba|kaikamba",
    "kavoor|ಕಾವೂರು",
+   "kenjar airport|ಮಂಗಳೂರು ಅಂತಾರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣ|mangalore international airport",
    "kenjaru|ಕೇಂಜರ|kenjar",
    "kodikal|ಕೋಡಿಕಲ್|kodical|kodikal cross",
    "konaje|ಕೋಣಾಜೆ",

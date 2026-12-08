@@ -397,5 +397,109 @@
     "lon": 74.8944697,
     "source": "osm way 378249531",
     "comment": "amenity=school \"SDM Mangala Jyothi Integrated School\", between Kudpu Temple (Kudupu) and Moodushedde as in the CSV sequence."
+  },
+  {
+    "name": "Balebail",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Maravoor",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "J.M. Road",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Jalligudde Cross",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Janatha Colony Kaikamba",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Faizalnagar",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Garodi",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Jalligudde",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Janatha Colony",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Mugeru",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Mullakadu",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Pachanady",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Padangady",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Padavinangadi",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Soorinje Shibaroor",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Adyar L. Jetty",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Inoli Padav",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Jeppupatna",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Kannagudde",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Kodikere",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Kulshekar Kaikamba",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Kuthethoor",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Shediguri",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Veeranagara",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Anandanagar",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Inoli",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
   }
 ]

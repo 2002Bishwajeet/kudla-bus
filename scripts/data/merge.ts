@@ -22,6 +22,11 @@ export interface ManualRoute {
   oneWay?: boolean;
 }
 export type Timing = Departures & { routeId: string };
+/** A stops.json entry without coordinates: a stop name no OSM feature carries, waiting for a hand-collected location. */
+export interface UnlocatedStop {
+  name: string;
+  comment?: string;
+}
 export interface Correction {
   routeId: string;
   drop?: boolean;
@@ -29,7 +34,7 @@ export interface Correction {
 }
 export interface ManualData {
   aliases: Aliases;
-  stops: ManualStop[];
+  stops: (ManualStop | UnlocatedStop)[];
   ksrtc: ManualRoute[];
   corrections: Correction[];
   timings: Timing[];
@@ -47,8 +52,10 @@ export interface Report {
   counts: Record<string, number>;
   /** Located stop names and the route-stop references they cover, per matching tier. */
   tiers: { tier: Tier; names: number; routes: number }[];
-  /** Names with no coordinates (ambiguous ones included), most routes first. */
+  /** Names with no coordinates (ambiguous ones included), most routes first, minus those in handCollect. */
   unmatched: { name: string; spellings: string[]; routes: number; ambiguous: boolean }[];
+  /** Unmatched names that stops.json lists without coordinates. */
+  handCollect: { name: string; routes: number }[];
   ambiguous: { name: string; routes: number; candidates: string[] }[];
   fuzzy: { name: string; routes: number; osm: string[] }[];
   unconfirmed: { wiki: string; csv: string }[];
@@ -105,8 +112,9 @@ export function longestChain(pts: LatLon[]): number[] {
 export function buildNetwork(raw: RawData, manual: ManualData): { network: Network; report: Report } {
   const wiki = parseWikipedia(raw.wikipedia);
   const csv = parseCsv(raw.csv);
-  const matcher = createMatcher(raw.overpass.elements, manual.aliases, manual.stops);
+  const matcher = createMatcher(raw.overpass.elements, manual.aliases, manual.stops.filter((s): s is ManualStop => 'lat' in s));
   const { key } = matcher;
+  const unlocated = new Set(manual.stops.filter((s) => !('lat' in s)).map((s) => key(s.name)));
 
   // Merge rule 3: endpoints "roughly match" when the shorter name is a run of words in the longer one ("Mukka" in
   // "NITK Mukka", "J.M. Road" in "Bajal J M Road"), or when the names are close ignoring spaces ("Eliyar Padavu").
@@ -328,11 +336,9 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
   const refs = (ks: string[]) => ks.reduce((n, k) => n + routesUsing.get(k)!, 0);
   const located = keys.filter((k) => matches.get(k)!.kind === 'matched');
   const matchedBy = (k: string) => matches.get(k) as Matched;
+  const unmatchedKeys = keys.filter((k) => matches.get(k)!.kind !== 'matched');
   const unmatched = byImpact(
-    keys.flatMap((k) => {
-      const m = matches.get(k)!;
-      return m.kind === 'matched' ? [] : [{ ...named(k), spellings: commonest([k]), ambiguous: m.kind === 'ambiguous' }];
-    }),
+    unmatchedKeys.filter((k) => !unlocated.has(k)).map((k) => ({ ...named(k), spellings: commonest([k]), ambiguous: matches.get(k)!.kind === 'ambiguous' })),
   );
   const csvUnused = csv.filter((c) => oldNumbers.has(c.busNumber) && !usedCsv.has(c));
   const report: Report = {
@@ -350,8 +356,8 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
       routesDropped: dropped.length,
       routesPartial: partial.length,
       stopNames: keys.length,
-      stopNamesMatched: keys.length - unmatched.length,
-      stopNamesAmbiguous: unmatched.filter((u) => u.ambiguous).length,
+      stopNamesMatched: located.length,
+      stopNamesAmbiguous: keys.filter((k) => matches.get(k)!.kind === 'ambiguous').length,
       stopNamesApprox: located.filter((k) => matchedBy(k).approx).length,
       stopRefs: refs(keys),
       stopRefsMatched: refs(located),
@@ -365,6 +371,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
       return { tier, names: ks.length, routes: refs(ks) };
     }),
     unmatched,
+    handCollect: byImpact(unmatchedKeys.filter((k) => unlocated.has(k)).map(named)),
     ambiguous: byImpact(
       keys.flatMap((k) => {
         const m = matches.get(k)!;

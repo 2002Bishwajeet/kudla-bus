@@ -97,6 +97,14 @@ describe('buildNetwork', () => {
     ]);
   });
 
+  test('lists unmatched names that stops.json leaves without coordinates as needing a hand-collected location', () => {
+    expect(report.handCollect).toEqual([]);
+    const { report: r } = buildNetwork(raw, { ...manual, stops: [{ name: 'Car Street' }, { name: 'Surathkal' }] });
+    expect(r.handCollect).toEqual([{ name: 'Car Street', routes: 2 }]);
+    expect(r.unmatched.map((u) => u.name)).not.toContain('Car Street');
+    expect(r.counts).toMatchObject({ stopNames: report.counts.stopNames, stopNamesMatched: report.counts.stopNamesMatched });
+  });
+
   test('counts located names and route-stop references per matching tier', () => {
     expect(report.tiers.filter((t) => t.names)).toEqual([
       { tier: 'bus stop', names: 4, routes: 11 },

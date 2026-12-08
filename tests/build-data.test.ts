@@ -3,15 +3,31 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { build, buildData, ROOT } from '../scripts/build-data';
 import type { ManualStop } from '../scripts/data/match';
+import type { ManualData } from '../scripts/data/merge';
 import type { SlimElement } from '../scripts/fetch-raw';
 import { haversine } from '../src/routing/geo';
 
 const read = (file: string) => JSON.parse(readFileSync(path.join(ROOT, file), 'utf8'));
+const manualStops = read('data/manual/stops.json') as ManualData['stops'];
+const pinned = (s: ManualData['stops'][number]): s is ManualStop => 'lat' in s;
+/** Routes with 5 or more located stops on main before #50. */
+const ROUTES_FIVE_STOPS_BEFORE = 75;
 
 describe('npm run data:build', () => {
-  test('matches at least 85% of route-stop references to coordinates', () => {
+  test('locates at least 78% of route-stop references: matched and kept by the 5 km check', () => {
     const { counts } = build().report;
-    expect(counts.stopRefsMatched / counts.stopRefs).toBeGreaterThanOrEqual(0.85);
+    expect(counts.stopRefsLocated / counts.stopRefs).toBeGreaterThanOrEqual(0.78);
+  });
+
+  test('keeps at least as many routes with 5 or more located stops as before #50', () => {
+    expect(build().report.counts.routesFiveStops).toBeGreaterThanOrEqual(ROUTES_FIVE_STOPS_BEFORE);
+  });
+
+  test('lists every stops.json entry without coordinates under "Needs a hand-collected location"', () => {
+    const { handCollect } = build().report;
+    const unlocated = manualStops.filter((s) => !pinned(s)).map((s) => s.name);
+    expect(unlocated.length).toBeGreaterThan(0);
+    expect(handCollect.map((h) => h.name).sort()).toEqual(unlocated.sort());
   });
 
   test('puts no two stops within 50 m of each other', () => {
@@ -23,7 +39,7 @@ describe('npm run data:build', () => {
   test('takes every manual coordinate from an OSM feature it cites by id', () => {
     const { elements } = read('data/raw/overpass.json') as { elements: SlimElement[] };
     const snapshot = new Map(elements.map((e) => [`${e.type} ${e.id}`, e]));
-    for (const s of read('data/manual/stops.json') as ManualStop[]) {
+    for (const s of manualStops.filter(pinned)) {
       const id = /^osm ((node|way|relation) \d+)$/.exec(s.source)?.[1];
       expect(id, `${s.name}: source "${s.source}"`).toBeDefined();
       const el = snapshot.get(id!);
