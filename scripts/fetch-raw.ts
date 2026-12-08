@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { haversine, type LatLon } from '../src/routing/geo';
 
 export const USER_AGENT = 'kudla-bus-data/0.1 (+https://github.com/2002Bishwajeet/kudla-bus)';
 
@@ -59,6 +60,9 @@ export const KEPT_TAGS = [
   'public_transport',
   'amenity',
   'bus',
+  'train',
+  'tram',
+  'ferry',
   'place',
   'tourism',
   'shop',
@@ -182,10 +186,23 @@ type ManifestEntry = {
 /** One fetched, validated source, held in memory until every source has succeeded. */
 export type Snapshot = { file: string; content: string; entry: ManifestEntry };
 
-/** SPEC "Sources": OSM stops are highway=bus_stop plus public_transport=platform (bus platforms, not rail ones). */
-export function isBusStop(tags: Record<string, string>): boolean {
-  if (tags.highway === 'bus_stop') return true;
-  return tags.public_transport === 'platform' && (tags.bus === 'yes' || !tags.railway);
+export const NON_BUS_MODE_TAGS = ['train', 'tram', 'ferry', 'railway'] as const;
+export const RAILWAY_STATION_RADIUS_M = 100;
+
+export function isBusStop(el: Pick<SlimElement, 'lat' | 'lon' | 'tags'>, railwayStations: LatLon[]): boolean {
+  const t = el.tags;
+  if (t.highway === 'bus_stop') return true;
+  if (t.public_transport !== 'platform') return false;
+  if (t.bus === 'yes') return true;
+  if (NON_BUS_MODE_TAGS.some((k) => t[k] !== undefined && t[k] !== 'no')) return false;
+  if (el.lat === undefined || el.lon === undefined) return true;
+  const at = { lat: el.lat, lon: el.lon };
+  return !railwayStations.some((s) => haversine(at, s) <= RAILWAY_STATION_RADIUS_M);
+}
+
+export function busStopFilter(elements: SlimElement[]): (el: SlimElement) => boolean {
+  const stations = elements.filter((e): e is SlimElement & LatLon => e.tags.railway === 'station' && e.lat !== undefined && e.lon !== undefined);
+  return (el) => isBusStop(el, stations);
 }
 
 export const MIN_BUS_STOPS = 50;
@@ -199,7 +216,7 @@ export function parseOverpassResponse(json: {
   // A timeout or out-of-memory comes back as HTTP 200 with a `remark` and a truncated element list.
   if (json.remark) throw new Error(`Overpass reported a runtime error: ${json.remark}`);
   const elements = slimOverpassElements(json.elements ?? []);
-  const busStops = elements.filter((e) => isBusStop(e.tags)).length;
+  const busStops = elements.filter(busStopFilter(elements)).length;
   if (busStops < MIN_BUS_STOPS) throw new Error(`Overpass returned only ${busStops} bus stops in the bbox (expected > 100); not saving`);
   return { elements, busStops, payload: { osm_base: json.osm3s?.timestamp_osm_base, bbox: BBOX, elements } };
 }

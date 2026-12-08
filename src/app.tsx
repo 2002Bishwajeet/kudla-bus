@@ -8,6 +8,7 @@ import { Routes } from './screens/Routes';
 import { Settings } from './screens/Settings';
 import { ArrowBack, DirectionsBus, NearMe, Route, Settings as SettingsIcon } from './ui/icons';
 import { IosBanner } from './ui/Banner';
+import { Loading } from './ui/Loading';
 import { RoofEdge } from './ui/RoofEdge';
 import { UpdateSnackbar } from './ui/Snackbar';
 
@@ -71,6 +72,8 @@ export function App() {
       </div>
     ) : net.status === 'ready' && Screen ? (
       <Screen />
+    ) : Screen ? (
+      <Loading />
     ) : null;
 
   return (

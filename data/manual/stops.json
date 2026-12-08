@@ -3,18 +3,133 @@
     "name": "State Bank",
     "lat": 12.8631698,
     "lon": 74.8373538,
+    "evidence": "osm way 258778496",
     "comment": "Service bus stand: OSM way 258778496, amenity=bus_station \"State Bank Bus Stand\" (name:kn ಖಾಸಗಿ ಬಸ್ ನಿಲ್ದಾಣ, private bus stand). City buses start here since April 2023 (spec, merge rule 8)."
   },
   {
     "name": "Katipalla Kaikamba",
     "lat": 12.9939439,
     "lon": 74.8348033,
+    "evidence": "osm node 3357164088",
     "comment": "OSM node 3357164088 \"Kaikamba Bus stop\" beside Mangalapete: Wikipedia's 37A ends at Katipalla Kaikamba, its CSV sequence (old 45C) at Katipalla;Mangalpete;Kaikamba. aliases.json maps both names to this stop."
   },
   {
     "name": "Kuloor",
     "lat": 12.9230007,
     "lon": 74.831304,
+    "evidence": "osm node 2591685097",
     "comment": "OSM node 2591685097, place=suburb \"Kulur\". Its \"Kulur bus stop\" nodes 4771612222 and 4771612647 are 233 m apart, so name matching flags them. Without it 37A breaks at a 6 km gap between Urwa Store and Panambur."
+  },
+  {
+    "name": "Kankanady",
+    "lat": 12.8646481,
+    "lon": 74.8600033,
+    "evidence": "osm node 1700577435",
+    "comment": "place=suburb \"Kankanady\", the city junction. Pinned because the name also hits node 4069651916 \"Kankanadi\" (place=locality near Amblamogaru, ~4.5 km east), a different place; aliases.json keeps kankanady → kankanadi so both spellings land here."
+  },
+  {
+    "name": "Mangaladevi",
+    "lat": 12.8492173,
+    "lon": 74.8452884,
+    "evidence": "osm way 319579311",
+    "comment": "amenity=place_of_worship \"Shri Mangaladevi Temple\", which the place and the terminus are named after. aliases.json maps Mangaldevi and Mangaldevi Temple here."
+  },
+  {
+    "name": "KPT",
+    "lat": 12.8917865,
+    "lon": 74.8540862,
+    "evidence": "osm way 159456153",
+    "comment": "amenity=college \"Karnataka Polytechnic College, KPT\": KPT is the polytechnic's initials. Sits between Nanthoor/Akashavani and Yeyyadi, as in the CSV sequences."
+  },
+  {
+    "name": "KSRTC Bus Stand",
+    "lat": 12.8852444,
+    "lon": 74.8416769,
+    "evidence": "osm way 159454799",
+    "comment": "amenity=bus_station \"KSRTC Mangalore Bus Stand\" at Bejai, between Bejai/Bharat Mall and Lalbagh in the CSV sequences. aliases.json maps KSRTC here."
+  },
+  {
+    "name": "Ballalbagh",
+    "lat": 12.8827016,
+    "lon": 74.8394863,
+    "evidence": "nominatim node 298347528",
+    "comment": "junction=yes \"Ballal Bagh\" on M.G. Road, between Empire Mall and Lalbagh in the CSV sequences."
+  },
+  {
+    "name": "Bunts Hostel",
+    "lat": 12.8764943,
+    "lon": 74.8479289,
+    "evidence": "nominatim way 322815727",
+    "comment": "junction=yes \"Bunts Hostel Circle\", next to Jyothi as in the CSV sequences."
+  },
+  {
+    "name": "PVS",
+    "lat": 12.877418,
+    "lon": 74.8389137,
+    "evidence": "nominatim node 1948202584",
+    "comment": "\"PVS Kalakunj\" (building=public) on PVS Kalakunja Road, the building the PVS junction is named after; between K.S. Rao Road and Empire Mall in the CSV sequences."
+  },
+  {
+    "name": "Morgans Gate",
+    "lat": 12.8456383,
+    "lon": 74.8529483,
+    "evidence": "nominatim way 1493582858",
+    "comment": "junction=roundabout \"Morgan Gate New Circle\" (a 76 m ring), between Mangaladevi/Jeppu and Kankanady/Jeppupatna in the CSV sequences."
+  },
+  {
+    "name": "Valencia",
+    "lat": 12.863795,
+    "lon": 74.860663,
+    "evidence": "osm way 991175972",
+    "comment": "amenity=place_of_worship \"Valencia church\", which the locality is named after; between Mangaladevi and Kankanady/Nanthoor in the CSV sequences."
+  },
+  {
+    "name": "Milagres",
+    "lat": 12.8676905,
+    "lon": 74.8434236,
+    "evidence": "osm node 4687117791",
+    "comment": "highway=bus_stop \"Milagres Bus stop\", the one nearer Milagres Church (way 26564565). The other, node 4687120191 \"Milagres Bus Stop\", is 190 m north, too far apart to merge."
+  },
+  {
+    "name": "Akashavani",
+    "lat": 12.8893366,
+    "lon": 74.854306,
+    "evidence": "nominatim way 160264053",
+    "comment": "amenity=public_building \"All India Radio\" (Akashavani is its Kannada name), between Nanthoor and KPT in the CSV sequences."
+  },
+  {
+    "name": "Kottara Chowki",
+    "lat": 12.910302,
+    "lon": 74.8362434,
+    "evidence": "nominatim node 1449308697",
+    "comment": "junction=yes \"Kottara Chowki\" on NH66, between Urwa Store and Kuloor in the CSV sequences."
+  },
+  {
+    "name": "Adyar Padav",
+    "lat": 12.8793823,
+    "lon": 74.924508,
+    "evidence": "osm node 12993137178",
+    "comment": "highway=bus_stop \"Adyarpadav Bustop\", 0.5 km from Merlapadav Bustop as in the CSV sequence Kullikola > Adyar Padav > Merlapadav."
+  },
+  {
+    "name": "Merlapadav",
+    "lat": 12.8788274,
+    "lon": 74.9294333,
+    "evidence": "osm node 12993137181",
+    "comment": "highway=bus_stop \"Merlapadav Bustop\". A second stop, node 12993137172 \"Merlapadav Bustop 2\", is 520 m north-east."
+  },
+  {
+    "name": "Neermarga",
+    "lat": 12.8937984,
+    "lon": 74.9095125,
+    "evidence": "osm node 12993137182",
+    "comment": "amenity=bus_station \"Neermarga Junction Bustop\" on the Mangaluru–Solapur highway."
+  },
+  {
+    "name": "Markada",
+    "lat": 12.9376203,
+    "lon": 74.8560494,
+    "evidence": "osm way 354991377",
+    "comment": "amenity=school \"Marakada Government School\" (Marakada is the same name), between Kavoor and Kunjathbail as in the CSV sequences."
   }
 ]
