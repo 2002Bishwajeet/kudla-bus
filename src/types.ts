@@ -9,6 +9,8 @@ export interface Stop {
   lat: number;
   lon: number;
   aliases: string[];
+  /** Still at the area or landmark it is named after, not on a known bus stop (#76). */
+  approx?: true;
 }
 
 export interface Departures {
