@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { controlledByServiceWorker, en, net } from './helpers';
 
-const route = net.routes.find((r) => r.number === '37A')!;
+const route = net.routes.find((r) => r.number === '45C')!;
 
 const MAP_FILES = /\/map\/|\/assets\/(map|maplibre-gl-worker)-/;
 const sheet = (page: Page) => page.getByRole('dialog');

@@ -1,11 +1,39 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { buildNetwork, longestChain, UNKNOWN_HEADWAY, type ManualData, type RawData } from '../../scripts/data/merge';
+import { UNKNOWN_HEADWAY } from '../../scripts/data/drafts';
+import { buildNetwork, longestChain, type ManualData, type RawData } from '../../scripts/data/merge';
+import type { MbusRoute, MbusSnapshot } from '../../scripts/fetch-mangalurubus';
 import type { SlimElement } from '../../scripts/fetch-raw';
 import { search } from '../../src/routing/search';
 
 const fixture = (name: string) => readFileSync(new URL(`../fixtures/data/${name}`, import.meta.url), 'utf8');
 const node = (id: number, lat: number, lon: number, tags: Record<string, string>): SlimElement => ({ type: 'node', id, lat, lon, tags });
+const mbusRoute = (name: string, placeIds: string[], extra: Partial<MbusRoute> = {}): MbusRoute => ({
+  id: `r-${name}`,
+  name,
+  foundBy: '/all-routes',
+  local: true,
+  govt: false,
+  express: false,
+  direction: 'both',
+  placeIds,
+  ...extra,
+});
+
+const mbus: MbusSnapshot = {
+  places: [
+    { id: 'p-bank', name: 'State Bank', slug: 'state-bank' },
+    { id: 'p-urwa', name: 'Urwa Store', slug: 'urwa-store' },
+    { id: 'p-bondel', name: 'Bondel', slug: 'bondel' },
+    { id: 'p-sur', name: 'Surathkal', slug: 'surathkal', busStop: { lat: 12.9005, lon: 74.8405, description: 'Surathkal Market', twoWay: true } },
+    { id: 'p-kai', name: 'Kaikamba', slug: 'kaikamba' },
+  ],
+  routes: [
+    mbusRoute('14', ['p-bank', 'p-urwa', 'p-bondel']),
+    mbusRoute('43A', ['p-sur', 'p-kai'], { govt: true, direction: 'up', foundBy: '/routes-search/4' }),
+    mbusRoute('45C', ['p-bank', 'p-urwa', 'p-sur', 'p-kai']),
+  ],
+};
 
 // A toy town on a north–south line: 0.01° of latitude ≈ 1.1 km.
 const raw: RawData = {
@@ -24,6 +52,7 @@ const raw: RawData = {
       node(9, 13.05, 74.95, { name: 'Far Fort', historic: 'fort' }),
     ],
   },
+  mangalurubus: mbus,
   manifest: {
     sources: [
       { name: 'Wikipedia', url: 'https://w', licence: 'CC BY-SA 4.0', fetched: '2026-12-07' },
@@ -35,8 +64,9 @@ const manual: ManualData = {
   aliases: {},
   stops: [],
   ksrtc: [{ number: 'Kaikamba', stops: ['Surathkal', 'Kaikamba'], headwayText: 'Every 30 mins', headwayMin: 30, source: 'test news' }],
-  corrections: [{ routeId: '12', set: { oneWay: true } }],
-  timings: [{ routeId: '37a', fromStopId: 'state-bank', times: ['10:40', '06:40'], days: 'daily', source: 'test board', checked: '2026-12-01' }],
+  gaps: [],
+  corrections: [{ routeId: '7', set: { oneWay: true } }],
+  timings: [{ routeId: '45c', fromStopId: 'state-bank', times: ['10:40', '06:40'], days: 'daily', source: 'test board', checked: '2026-12-01' }],
   fares: [{ operator: 'private', minimumInr: 13, studentNote: '', source: 'test', checked: '2026-06-13' }],
 };
 
@@ -44,27 +74,67 @@ const { network, report } = buildNetwork(raw, manual);
 const route = (id: string) => network.routes.find((r) => r.id === id);
 
 describe('buildNetwork', () => {
-  test('joins a CSV sequence onto the Wikipedia route whose old number it carries, confirming the endpoints', () => {
-    expect(route('37a')).toMatchObject({ number: '37A', oldNumber: '45C', numberConfidence: 'current', operator: 'private', stopIds: ['state-bank', 'surathkal', 'kaikamba'], from: 'state-bank', to: 'kaikamba', headwayText: 'Irregular', oneWay: false });
-    expect(route('37a')!.headwayMin).toBeUndefined();
+  test('takes MangaluruBus routes under their own numbers, with their stops in order', () => {
+    expect(network.routes.map((r) => r.id)).toEqual(['14', '43a', '45c', '7', '1', 'kaikamba']);
+    expect(route('14')).toMatchObject({ number: '14', numberConfidence: 'current', operator: 'private', stopIds: ['state-bank', 'urwa-store', 'bondel'], headwayText: UNKNOWN_HEADWAY, oneWay: false });
+    expect(route('45c')).toMatchObject({ number: '45C', numberConfidence: 'current', stopIds: ['state-bank', 'urwa-store', 'surathkal', 'kaikamba'] });
   });
 
-  test('turns a CSV sequence listed end to start round to Wikipedia’s direction', () => {
-    expect(route('1a')).toMatchObject({ oldNumber: '7', headwayMin: 15, stopIds: ['state-bank', 'ladyhill', 'urwa-store'] });
+  test('runs a government MangaluruBus route as KSRTC, and one not marked both ways as one-way', () => {
+    expect(route('43a')).toMatchObject({ operator: 'ksrtc', oneWay: true, stopIds: ['surathkal', 'kaikamba'] });
   });
 
-  test('reports an unconfirmed join and builds the Wikipedia route from start → via → end instead', () => {
+  test('merges a Wikipedia route into the MangaluruBus route with its old number and the same ends, keeping its frequency', () => {
+    expect(route('45c')!.headwayText).toBe('Irregular');
+    expect(network.routes.some((r) => r.number === '37A')).toBe(false);
+    expect(route('45c')!.oldNumber).toBeUndefined();
+  });
+
+  test('keeps a Wikipedia route MangaluruBus lacks under its old number, with its CSV sequence turned to Wikipedia’s direction', () => {
+    expect(route('7')).toMatchObject({ number: '7', numberConfidence: 'old', headwayMin: 15, stopIds: ['state-bank', 'ladyhill', 'urwa-store'] });
+  });
+
+  test('keeps a CSV route with no Wikipedia or MangaluruBus match under its number', () => {
+    expect(route('1')).toMatchObject({ number: '1', numberConfidence: 'old', headwayText: UNKNOWN_HEADWAY, stopIds: ['state-bank', 'ladyhill'] });
+  });
+
+  test('compares the sources: only in MangaluruBus, kept, merged under another number, and left out for a taken number', () => {
+    expect(report.comparison).toEqual({
+      mbusOnly: ['43A: Surathkal → Kaikamba'],
+      kept: [
+        '7 (Wikipedia 1A, old 7 + CSV row 36): State Bank → Urwa Store',
+        '1 (CSV row 1): State Bank → Kunjathbail',
+        '31B (CSV row 118): State Bank → Dambel',
+      ],
+      differ: [{ mbus: '14: State Bank → Bondel', other: '19 (Wikipedia 12, old 19): State Bank → Bondel', differs: 'number' }],
+      taken: [{ other: '43A (Wikipedia 43A): State Bank → Bajpe Adyapadi', mbus: '43A: Surathkal → Kaikamba' }],
+    });
+    expect(report.counts).toMatchObject({ mbusRoutes: 3, mbusFromSearch: 1, mbusPlaces: 5, mbusBusStops: 1, joined: 2, mergedIntoMbus: 2, numberTaken: 1, secondaryKept: 3 });
+  });
+
+  test('reports an unconfirmed join', () => {
     expect(report.unconfirmed).toEqual([{ wiki: '12 (old 19): State Bank → Bondel', csv: 'row 100 (19): State Bank → Pachanady' }]);
-    expect(route('12')!.stopIds).toEqual(['state-bank', 'bondel']);
-    expect(report.partial).toContainEqual({ route: '12 (Wikipedia, old 19)', missing: ['Carstreet', 'Urwa'] });
     expect(network.routes.some((r) => r.stopIds.includes('pachanady'))).toBe(false);
   });
 
+  test('puts a stop at its MangaluruBus bus stop, exactly, with the bus stop’s description as an alias', () => {
+    expect(network.stops.find((s) => s.id === 'surathkal')).toEqual({ id: 'surathkal', name: { en: 'Surathkal' }, lat: 12.9005, lon: 74.8405, aliases: ['Surathkal Market'] });
+  });
+
+  test('fills a gap from gaps.json in whichever direction the route runs', () => {
+    const gaps = [{ between: ['Ladyhill', 'State Bank'] as [string, string], via: ['Town Hall'], source: 'test' }];
+    const bridged = buildNetwork(raw, { ...manual, gaps }).network;
+    expect(bridged.routes.find((r) => r.id === '7')!.stopIds).toEqual(['state-bank', 'town-hall', 'ladyhill', 'urwa-store']);
+  });
+
   test('keeps the unlocated stop names of a route in their place, after the stop before them', () => {
-    expect(route('12')!.missing).toEqual([{ after: 0, names: ['Carstreet', 'Urwa'] }]);
     expect(route('1')!.missing).toEqual([{ after: 0, names: ['Car Street', 'Mannagudda'] }]);
-    expect(route('37a')!.missing).toEqual([{ after: 1, names: ['Katipalla'] }]);
+    expect(route('45c')!.missing).toBeUndefined();
     expect(route('kaikamba')!.missing).toBeUndefined();
+    const places = [...mbus.places, { id: 'p-kat', name: 'Katipalla', slug: 'katipalla' }];
+    const routes = [...mbus.routes, mbusRoute('2', ['p-bank', 'p-urwa', 'p-kat', 'p-sur'])];
+    const withGap = buildNetwork({ ...raw, mangalurubus: { places, routes } }, manual).network;
+    expect(withGap.routes.find((r) => r.id === '2')!.missing).toEqual([{ after: 1, names: ['Katipalla'] }]);
   });
 
   test('places unlocated names against the corrected stops when a correction extends a route the build cut short', () => {
@@ -75,29 +145,21 @@ describe('buildNetwork', () => {
     expect(correct(['state-bank', 'ladyhill', 'urwa-store', 'kunjathbail'])).toEqual([{ after: 3, names: ['Inoli'] }]);
   });
 
-  test('keeps a CSV route with no Wikipedia match under its old number', () => {
-    expect(route('1')).toMatchObject({ number: '1', numberConfidence: 'old', headwayText: UNKNOWN_HEADWAY, stopIds: ['state-bank', 'ladyhill'] });
-    expect(route('1')!.oldNumber).toBeUndefined();
-  });
-
   test('drops a stop more than 5 km from its neighbours and reports it as a likely wrong match', () => {
     expect(report.wrongMatches).toEqual([{ route: '1 (CSV row 1)', stop: 'Kunjathbail', km: 13.3 }]);
     expect(network.stops.map((s) => s.id)).not.toContain('kunjathbail'); // no route uses it any more
   });
 
-  test('drops routes with fewer than 2 matched stops and reports them', () => {
-    expect(report.dropped).toEqual([
-      { route: '43A (Wikipedia)', matched: 1, total: 5 },
-      { route: '31B (CSV row 118)', matched: 1, total: 3 },
-    ]);
-    expect(network.routes.map((r) => r.id)).toEqual(['1a', '12', '37a', '1', 'kaikamba']);
+  test('drops routes with fewer than 2 matched stops and reports them, and the partial ones', () => {
+    expect(report.dropped).toEqual([{ route: '31B (CSV row 118)', matched: 1, total: 3 }]);
+    expect(report.partial).toContainEqual({ route: '1 (CSV row 1)', missing: ['Car Street', 'Mannagudda'] });
   });
 
   test('adds KSRTC routes from ksrtc.json under their name as written, timings sorted with their source, and corrections last', () => {
     expect(route('kaikamba')).toMatchObject({ number: 'Kaikamba', operator: 'ksrtc', numberConfidence: 'current', headwayMin: 30, stopIds: ['surathkal', 'kaikamba'] });
-    expect(report.counts).toMatchObject({ ksrtcRoutes: 1, ksrtcRoutesOut: 1 });
-    expect(route('37a')!.departures).toEqual([{ fromStopId: 'state-bank', times: ['06:40', '10:40'], days: 'daily', source: 'test board', checked: '2026-12-01' }]);
-    expect(route('12')!.oneWay).toBe(true);
+    expect(report.counts).toMatchObject({ ksrtcRoutes: 1, ksrtcRoutesOut: 2 });
+    expect(route('45c')!.departures).toEqual([{ fromStopId: 'state-bank', times: ['06:40', '10:40'], days: 'daily', source: 'test board', checked: '2026-12-01' }]);
+    expect(route('7')!.oneWay).toBe(true);
   });
 
   test('names stops by their commonest source spelling, keeps OSM spellings as aliases and kn/hi from OSM only', () => {
@@ -115,7 +177,7 @@ describe('buildNetwork', () => {
   test('lists unmatched names by the number of routes using them', () => {
     expect(report.unmatched.slice(0, 2)).toEqual([
       { name: 'Car Street', spellings: ['Car Street'], routes: 2, ambiguous: false },
-      { name: 'Bajpe Adyapadi', spellings: ['Bajpe Adyapadi'], routes: 1, ambiguous: false },
+      { name: 'Dambel', spellings: ['Dambel'], routes: 1, ambiguous: false },
     ]);
   });
 
@@ -129,15 +191,16 @@ describe('buildNetwork', () => {
 
   test('counts located names and route-stop references per matching tier', () => {
     expect(report.tiers.filter((t) => t.names)).toEqual([
-      { tier: 'bus stop', names: 4, routes: 11 },
+      { tier: 'MangaluruBus', names: 1, routes: 3 },
+      { tier: 'bus stop', names: 3, routes: 9 },
       { tier: 'place', names: 2, routes: 3 },
-      { tier: 'fuzzy stop', names: 1, routes: 1 },
+      { tier: 'fuzzy stop', names: 1, routes: 3 },
     ]);
-    expect(report.counts).toMatchObject({ stopRefs: 26, stopRefsMatched: 15, stopNamesApprox: 2, routesFiveStops: 0 });
+    expect(report.counts).toMatchObject({ stopRefs: 22, stopRefsMatched: 18, stopNamesApprox: 2, routesFiveStops: 0 });
   });
 
   test('counts a route-stop reference as located only when its stop stays in an output route', () => {
-    expect(report.counts.stopRefsLocated).toBe(12);
+    expect(report.counts.stopRefsLocated).toBe(16);
   });
 
   test('marks the stops left at an area approximate, and only those', () => {
@@ -146,7 +209,7 @@ describe('buildNetwork', () => {
       { name: 'Ladyhill', routes: 2, from: 'place: node 2 "Ladyhill" (12.8700, 74.8400)' },
       { name: 'Bondel', routes: 1, from: 'place: node 5 "Bondel" (12.9000, 74.8500)' },
     ]);
-    expect(report.counts).toMatchObject({ stopRefsOnStopByName: 9, stopRefsOnStopBefore: 9, stopRefsOnStop: 9 });
+    expect(report.counts).toMatchObject({ stopRefsOnStopByName: 10, stopRefsOnStopBefore: 10, stopRefsOnStopMbus: 13, stopRefsOnStop: 13, stopsOnStop: 4, stopsOnMbus: 1 });
   });
 
   test('snaps an area stop to the unnamed bus stop on its route and reports the move', () => {
@@ -156,7 +219,7 @@ describe('buildNetwork', () => {
     expect(snapped.report.snaps).toEqual([
       { name: 'Ladyhill', routes: 2, from: 'place: node 2 "Ladyhill" (12.8700, 74.8400)', to: 'node 10 (12.8702, 74.8402)', metres: 31, reason: 'nearest on its routes, 22 m off the line' },
     ]);
-    expect(snapped.report.counts).toMatchObject({ stopRefsOnStopBefore: 9, stopRefsOnStop: 11 });
+    expect(snapped.report.counts).toMatchObject({ stopRefsOnStopMbus: 13, stopRefsOnStop: 15 });
   });
 
   test('keeps places within 800 m of a stop, with their nearby stops', () => {
@@ -166,7 +229,14 @@ describe('buildNetwork', () => {
   test('indexes stops, places (by index) and route numbers for live search', () => {
     expect(search(network.searchIndex, 'urva')[0]).toMatchObject({ kind: 'stop', id: 'urwa-store' });
     expect(search(network.searchIndex, 'ಪುರಭವನ')[0]).toMatchObject({ kind: 'place', id: '0' });
-    expect(search(network.searchIndex, '37A')[0]).toMatchObject({ kind: 'route', id: '37a' });
+    expect(search(network.searchIndex, '45C')[0]).toMatchObject({ kind: 'route', id: '45c' });
+  });
+
+  test('finds a route by its Wikipedia new number unless another route has that number', () => {
+    expect(search(network.searchIndex, '37A')[0]).toMatchObject({ kind: 'route', id: '45c' });
+    expect(search(network.searchIndex, '1A')[0]).toMatchObject({ kind: 'route', id: '7' });
+    const taken = buildNetwork({ ...raw, mangalurubus: { ...mbus, routes: [...mbus.routes, mbusRoute('1A', ['p-sur', 'p-kai'])] } }, manual).network;
+    expect(search(taken.searchIndex, '1A').map((r) => r.id)).toEqual(['1a']);
   });
 
   test('takes the version from the newest snapshot and the sources from the manifest', () => {

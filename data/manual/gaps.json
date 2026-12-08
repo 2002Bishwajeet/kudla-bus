@@ -1,0 +1,12 @@
+[
+  {
+    "between": ["Pumpwell", "Thokkottu"],
+    "via": ["Moger"],
+    "source": "Wikipedia routes 47A, 48 and 49 (old 44, 42 and 43) run Kankanadi > Moger > Thokkottu: Moger (Jeppinamogaru) is on NH66 between Pumpwell and Thokkottu, which MangaluruBus 42, 43, 44A–44D, 51, 51A, 54, 54A and 55 and the CSV list one after the other, 5.7 km apart."
+  },
+  {
+    "between": ["Ashoknagar", "Baikampady"],
+    "via": ["Kuloor"],
+    "source": "MangaluruBus 15, 41A and 59 and Wikipedia 34A (old 2C) run Kuloor > Baikampady: Kuloor is on NH66 between Ashoknagar and Baikampady, which MangaluruBus 2, 2A and 2C–2F list one after the other, 7.1 km apart."
+  }
+]

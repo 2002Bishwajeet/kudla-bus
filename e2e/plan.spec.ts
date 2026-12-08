@@ -19,9 +19,9 @@ async function shot(page: Page, testInfo: TestInfo, name: string) {
   await page.screenshot({ path: testInfo.outputPath(`${name}.png`), fullPage: true });
 }
 
-test('State Bank to Katipalla Kaikamba shows a direct 37A first', async ({ page }, testInfo) => {
-  const route = net.routes.find((r) => r.number === '37A');
-  test.skip(!route, 'The data has no 37A');
+test('State Bank to Katipalla Kaikamba shows a direct 45C first', async ({ page }, testInfo) => {
+  const route = net.routes.find((r) => r.number === '45C');
+  test.skip(!route, 'The data has no 45C');
   const fare = net.fares.find((f) => f.operator === route!.operator)!;
   const count = plan(net, { stopId: STATE_BANK }, { stopId: KAIKAMBA }).length;
 
@@ -32,7 +32,7 @@ test('State Bank to Katipalla Kaikamba shows a direct 37A first', async ({ page 
 
     const first = cards(page).first();
     await expect(first.locator('a.plate-link')).toHaveCount(1);
-    await expect(first.getByRole('link', { name: plate('37A'), exact: true })).toHaveAttribute('href', `#/route/${route!.id}`);
+    await expect(first.getByRole('link', { name: plate('45C'), exact: true })).toHaveAttribute('href', `#/route/${route!.id}`);
     await expect(first).toContainText(en['plan.changes.0']);
     await expect(first).toContainText(fill('plan.board', { stop: stopName(STATE_BANK) }));
     await expect(first).toContainText(fill('plan.getOff', { stop: stopName(KAIKAMBA) }));

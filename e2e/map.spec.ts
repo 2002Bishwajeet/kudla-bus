@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { STATE_BANK_BUS_STAND, en, BENGALURU, net, plate, serviceWorkerReady, stopName } from './helpers';
 
-const route = net.routes.find((r) => r.number === '37A')!;
+const route = net.routes.find((r) => r.number === '45C')!;
 
 const main = (page: Page) => page.getByRole('main');
 const showMap = (page: Page) => main(page).getByRole('button', { name: en['map.show'] });
@@ -188,7 +188,7 @@ test.describe('with WebGL', () => {
     });
 
     test.describe('on a trip', () => {
-      test.use({ geolocation: { ...BUS_STAND, accuracy: 40 }, permissions: ['geolocation'] });
+      test.use({ geolocation: { ...STATE_BANK_BUS_STAND, accuracy: 40 }, permissions: ['geolocation'] });
 
       async function openTripMap(page: Page) {
         await page.goto('./#/plan?to=stop:katipalla-kaikamba&from=stop:state-bank');
@@ -243,7 +243,7 @@ test.describe('with WebGL', () => {
           const withoutHalo = await stillMap(page);
           // Chromium hands an emulated fix only to the watches open when it is set. The trip screen's watch
           // took it, so the map's own watch draws the accuracy halo only from the next fix.
-          await context.setGeolocation({ ...BUS_STAND, accuracy: 40 });
+          await context.setGeolocation({ ...STATE_BANK_BUS_STAND, accuracy: 40 });
           await expect.poll(async () => (await mapPixels(page)).equals(withoutHalo), { timeout: 10_000 }).toBe(false);
           await page.screenshot({ path: testInfo.outputPath(`map-trip-follow-${colorScheme}.png`) });
           await page.keyboard.press('Escape');
