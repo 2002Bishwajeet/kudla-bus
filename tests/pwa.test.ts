@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import type { RegisterSWOptions } from 'vite-plugin-pwa/types'
+import type { ActiveTrip } from '../src/trip'
 
 const sw = vi.hoisted(() => ({ options: {} as RegisterSWOptions, update: vi.fn(async () => {}) }))
 vi.mock('virtual:pwa-register', () => ({
@@ -34,7 +35,9 @@ beforeEach(() => {
 })
 
 const load = () => import('../src/pwa')
-const startTrip = () => store.set('mb:v1:trip', JSON.stringify({ id: 'x' }))
+const trip: ActiveTrip = { option: { legs: [], changes: 0, walkMetres: 0, scoreMin: 0 }, leg: 0, phase: 'toBoard', boarded: -1, passed: -1 }
+const startTrip = async () => (await import('../src/trip')).saveTrip(trip)
+const endTrip = async () => (await import('../src/trip')).endTrip()
 
 describe('update prompt', () => {
   it('shows the prompt and activates the new version on tap', async () => {
@@ -63,7 +66,7 @@ describe('update prompt', () => {
   it('never reloads while a trip is active', async () => {
     const { startPwa, applyUpdate, tripActive } = await load()
     startPwa(() => {})
-    startTrip()
+    await startTrip()
     expect(tripActive()).toBe(true)
 
     applyUpdate()
@@ -73,10 +76,31 @@ describe('update prompt', () => {
     expect(reload).not.toHaveBeenCalled()
 
     // After the trip, the tap reloads straight away (the new version already controls the page).
-    store.delete('mb:v1:trip')
+    await endTrip()
     applyUpdate()
     expect(reload).toHaveBeenCalledOnce()
     expect(sw.update).not.toHaveBeenCalled()
+  })
+})
+
+describe('an active trip', () => {
+  it('counts when only this page holds it, with storage blocked', async () => {
+    const blocked = () => {
+      throw new Error('blocked')
+    }
+    vi.stubGlobal('localStorage', { getItem: blocked, setItem: blocked })
+    const { startPwa, tripActive } = await load()
+    startPwa(() => {})
+    expect(tripActive()).toBe(false)
+    await startTrip()
+    expect(tripActive()).toBe(true)
+    sw.options.onNeedReload!()
+    expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('counts a trip saved by an earlier page', async () => {
+    store.set('mb:v1:trip', JSON.stringify(trip))
+    expect((await load()).tripActive()).toBe(true)
   })
 })
 

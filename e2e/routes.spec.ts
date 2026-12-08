@@ -1,18 +1,9 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import type { Network } from '../src/types';
+import { en, fill, net, plate, read, stopName } from './helpers';
 
-const read = <T>(path: string): T => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8'));
-const en = read<Record<string, string>>('src/i18n/en.json');
 const kn = read<Record<string, string>>('src/i18n/kn.json');
-const net = read<Network>('public/data/network.json');
-const fill = (key: string, vars: Record<string, string | number>) =>
-  en[key].replace(/\{(\w+)\}/g, (_, k) => String(vars[k]));
-const plate = (number: string) => fill('route.plate', { number });
 
-const route = net.routes.find((r) => r.number === '37A')!;
-const stopName = (id: string) => net.stops.find((s) => s.id === id)!.name.en;
+const route = net.routes.find((r) => r.number === '45C')!;
 const fare = net.fares.find((f) => f.operator === route.operator)!;
 
 const main = (page: Page) => page.getByRole('main');
@@ -43,21 +34,20 @@ test('the list shows every route and the search narrows it by number', async ({ 
 test('a place name finds the routes that call there', async ({ page }) => {
   await page.goto('./#/routes');
   await search(page).fill('katipalla');
-  await expect(routeLink(page, '37A')).toBeVisible();
+  await expect(routeLink(page, '45C')).toBeVisible();
 });
 
 test('route detail shows stops, frequency, fare and a prefilled report link', async ({ page }) => {
   await page.goto('./#/routes');
-  await search(page).fill('37');
-  await routeLink(page, '37A').click();
+  await search(page).fill('45C');
+  await routeLink(page, '45C').click();
 
   await expect(page).toHaveURL(new RegExp(`#/route/${route.id}$`));
-  await expect(page.getByRole('heading', { level: 1, name: plate('37A') })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: plate('45C') })).toBeVisible();
   await expect(main(page).getByRole('heading', { level: 2 }).first()).toHaveText(
     `${stopName(route.from)} → ${stopName(route.to)}`,
   );
   await expect(main(page)).toContainText(en['operator.private']);
-  await expect(main(page)).toContainText(fill('route.formerly', { number: route.oldNumber! }));
   await expect(main(page)).toContainText(fill('everyMin', { min: route.headwayMin! }));
   await expect(main(page)).toContainText(fill('fareFrom', { inr: fare.minimumInr }));
   await expect(main(page)).toContainText(
@@ -86,14 +76,14 @@ test('route detail shows stops, frequency, fare and a prefilled report link', as
     /^https:\/\/github\.com\/2002Bishwajeet\/kudla-bus\/issues\/new\?labels=data&title=[^&]+&body=/,
   );
   const url = new URL((await report.getAttribute('href'))!);
-  expect(url.searchParams.get('title')).toContain('37A');
-  expect(url.searchParams.get('body')).toContain('Route: 37A');
+  expect(url.searchParams.get('title')).toContain('45C');
+  expect(url.searchParams.get('body')).toContain('Route: 45C');
   expect(url.searchParams.get('body')).toContain(`Data version: ${net.version}`);
   await expect(page.getByRole('link', { name: en['report.email'] })).toHaveAttribute('href', /^mailto:\?subject=.+&body=/);
 
   await expect
     .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('mb:v1:recents') || '[]')))
-    .toContainEqual({ kind: 'route', id: route.id, label: '37A' });
+    .toContainEqual({ kind: 'route', id: route.id, label: '45C' });
 });
 
 test('report is disabled with a hint while offline', async ({ page, context }) => {
@@ -101,7 +91,7 @@ test('report is disabled with a hint while offline', async ({ page, context }) =
   await expect(rows(page)).toHaveCount(net.routes.length);
 
   await context.setOffline(true);
-  await routeLink(page, '37A').click();
+  await routeLink(page, '45C').click();
   await expect(page.getByRole('button', { name: en.report })).toBeDisabled();
   await expect(page.getByRole('link', { name: en.report })).toHaveCount(0);
   await expect(main(page)).toContainText(en['report.offline']);
@@ -109,15 +99,15 @@ test('report is disabled with a hint while offline', async ({ page, context }) =
 
 test('tapping a stop plans a trip to it; back keeps the filtered list', async ({ page }) => {
   await page.goto('./#/routes');
-  await search(page).fill('37');
-  await routeLink(page, '37A').click();
+  await search(page).fill('45C');
+  await routeLink(page, '45C').click();
   await main(page).getByRole('list', { name: en['route.stops'] }).locator('a.list-item').first().click();
   await expect(page).toHaveURL(new RegExp(`#/plan\\?to=stop:${route.stopIds[0]}$`));
 
   await page.goBack();
   await page.getByRole('button', { name: en['action.back'] }).click();
   await expect(page).toHaveURL(/#\/routes$/);
-  await expect(search(page)).toHaveValue('37');
+  await expect(search(page)).toHaveValue('45C');
 });
 
 test('an unknown route says so and links back to the list', async ({ page }) => {
@@ -132,12 +122,12 @@ test('evidence screenshots: routes list and route detail', async ({ page }, test
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
     await page.goto('./#/routes');
-    await search(page).fill('37');
-    await expect(routeLink(page, '37A')).toBeVisible();
+    await search(page).fill('45C');
+    await expect(routeLink(page, '45C')).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath(`routes-list-${colorScheme}.png`), fullPage: true });
 
-    await routeLink(page, '37A').click();
-    await expect(page.getByRole('heading', { level: 1, name: plate('37A') })).toBeVisible();
+    await routeLink(page, '45C').click();
+    await expect(page.getByRole('heading', { level: 1, name: plate('45C') })).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath(`route-detail-${colorScheme}.png`), fullPage: true });
   }
 });

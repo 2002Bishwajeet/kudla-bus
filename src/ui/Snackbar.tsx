@@ -18,6 +18,7 @@ export const pickItem = (items: Item[], trip: boolean): Item | undefined =>
   items.find((i) => !i.sticky) ?? (trip ? undefined : items[0]);
 
 export function showSnackbar(item: Omit<Item, 'id' | 'sticky'> & { sticky?: boolean }): void {
+  if (queue.some((i) => i.message === item.message)) return;
   setQueue([...queue, { sticky: false, ...item, id: nextId++ }]);
 }
 

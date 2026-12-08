@@ -8,9 +8,6 @@ import type { MapAnswer } from './answer';
 import { MapStage } from './MapStage';
 import { mapSupported } from './support';
 
-let supported: boolean | undefined;
-export const canDrawMap = (): boolean => (supported ??= mapSupported());
-
 function SheetMap(props: { answer: MapAnswer; follow: boolean; onStale: () => void }) {
   return <MapStage {...props} loc={useLocation()} />;
 }
@@ -47,7 +44,7 @@ interface ShowMapProps {
 
 export function ShowMap({ answer, title, follow = false }: ShowMapProps) {
   const [unsupported, setUnsupported] = useState(false);
-  const show = () => (canDrawMap() ? openMap(answer, title, follow) : setUnsupported(true));
+  const show = () => (mapSupported() ? openMap(answer, title, follow) : setUnsupported(true));
 
   return (
     <>

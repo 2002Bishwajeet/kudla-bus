@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { MBUS_FILE } from './fetch-mangalurubus';
 import { FILES } from './fetch-raw';
 import type { Network } from '../src/types';
 import { buildNetwork, type ManualData, type RawData, type Report } from './data/merge';
@@ -13,13 +14,13 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const NETWORK_FILE = 'public/data/network.json';
 export const REPORT_FILE = 'data/report.md';
 
-const MANUAL = ['aliases', 'stops', 'ksrtc', 'corrections', 'timings', 'fares'] as const;
+const MANUAL = ['aliases', 'stops', 'ksrtc', 'gaps', 'corrections', 'timings', 'fares'] as const;
 
 function read(root: string, file: string): string {
   try {
     return readFileSync(path.join(root, file), 'utf8');
   } catch {
-    throw new Error(`${file} is missing; run npm run data:fetch first`);
+    throw new Error(`${file} is missing; run npm run data:fetch and npm run data:fetch:mbus first`);
   }
 }
 
@@ -29,6 +30,7 @@ export function build(root: string = ROOT): { network: Network; report: Report }
     wikipedia: read(root, `data/raw/${FILES.wikipedia}`),
     csv: read(root, `data/raw/${FILES.csv}`),
     overpass: JSON.parse(read(root, `data/raw/${FILES.overpass}`)),
+    mangalurubus: JSON.parse(read(root, `data/raw/${MBUS_FILE}`)),
     manifest: JSON.parse(read(root, `data/raw/${FILES.manifest}`)),
   };
   const manual = Object.fromEntries(MANUAL.map((m) => [m, JSON.parse(read(root, `data/manual/${m}.json`))])) as unknown as ManualData;

@@ -1,16 +1,9 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { haversine } from '../src/routing/geo';
 import { plan } from '../src/routing/plan';
 import { advance, ALERT_METRES, rides, type ActiveTrip } from '../src/trip';
-import type { Network } from '../src/types';
+import { cards, en, fill, KAIKAMBA, net, planUrl, serviceWorkerReady, settle, STATE_BANK } from './helpers';
 
-const read = <T>(path: string): T => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8'));
-const en = read<Record<string, string>>('src/i18n/en.json');
-const net = read<Network>('public/data/network.json');
-const fill = (key: string, vars: Record<string, string | number>) =>
-  en[key].replace(/\{(\w+)\}/g, (_, k) => String(vars[k]));
 const stop = (id: string) => net.stops.find((s) => s.id === id)!;
 const coords = (id: string) => ({ latitude: stop(id).lat, longitude: stop(id).lon });
 const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('mb:v1:trip')!));
@@ -19,8 +12,8 @@ const handle = (page: Page) => page.getByRole('button', { name: en['sheet.handle
 const stopList = (page: Page) => page.getByRole('region', { name: en['trip.progress'] });
 
 async function startTrip(page: Page) {
-  await page.goto(`./#/plan?to=stop:${KAIKAMBA}&from=stop:${STATE_BANK}`);
-  await main(page).getByRole('article').first().getByRole('button', { name: en['trip.start'] }).click();
+  await page.goto(planUrl(STATE_BANK, KAIKAMBA));
+  await cards(page).first().getByRole('button', { name: en['trip.start'] }).click();
   await expect(page).toHaveURL(/#\/trip$/);
 }
 
@@ -29,7 +22,7 @@ function quietStops(ids: string[]) {
   const unique = (id: string, i: number) => ids.every((o, j) => j === i || haversine(stop(o), stop(id)) > 0);
   return ids
     .slice(0, -2)
-    .map((id, i) => ({ id, left: ids.length - 1 - i, unique: unique(id, i) }))
+    .map((id, i) => ({ id, passed: i, left: ids.length - 1 - i, unique: unique(id, i) }))
     .filter((s) => s.unique && ids.slice(-2).every((o) => haversine(stop(s.id), stop(o)) > ALERT_METRES));
 }
 
@@ -39,8 +32,6 @@ async function showStops(page: Page) {
   await expect(stopList(page)).toBeVisible();
 }
 
-const STATE_BANK = 'state-bank';
-const KAIKAMBA = 'katipalla-kaikamba';
 const MAP_FILES = /\/assets\/(map|maplibre-gl-worker)-|\/map\/style-/;
 
 test.use({ permissions: ['geolocation', 'notifications'], geolocation: coords(STATE_BANK) });
@@ -54,6 +45,7 @@ test('a trip started far from the route waits for boarding: nothing passed, no a
   const number = net.routes.find((r) => r.id === ride.routeId)!.number;
   await expect(page.getByText(fill('trip.toBoard', { stop: stop(ride.boardStopId).name.en, route: number }))).toBeVisible();
   await expect(page.getByText(new RegExp(fill('trip.fromRoute', { distance: '.+' })))).toBeVisible();
+  await settle(page);
 
   await expect(page.getByText(en['trip.passed'], { exact: true })).toHaveCount(0);
   await expect(page.getByRole('alert')).toHaveCount(0);
@@ -119,9 +111,9 @@ test('the get-off alert fires one stop before the exit, and only once', async ({
   });
   const alerts = () => page.evaluate(() => (window as unknown as { alerts: unknown[][] }).alerts);
 
-  await page.goto(`./#/plan?to=stop:${KAIKAMBA}&from=stop:${STATE_BANK}`);
-  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
-  await page.getByRole('main').getByRole('article').first().getByRole('button', { name: en['trip.start'] }).click();
+  await page.goto(planUrl(STATE_BANK, KAIKAMBA));
+  await serviceWorkerReady(page);
+  await cards(page).first().getByRole('button', { name: en['trip.start'] }).click();
   await expect(page).toHaveURL(/#\/trip$/);
   const exit = page.getByRole('heading', { level: 2, name: fill('plan.getOff', { stop: stop(KAIKAMBA).name.en }) });
   await expect(exit).toBeVisible();
@@ -129,11 +121,11 @@ test('the get-off alert fires one stop before the exit, and only once', async ({
 
   for (const s of [quiet[0], quiet[quiet.length - 1]]) {
     await context.setGeolocation(coords(s.id));
+    await expect.poll(() => saved(page)).toMatchObject({ phase: 'onBoard', passed: s.passed });
     await expect(page.getByText(fill('trip.stopsLeft', { n: s.left }), { exact: true })).toBeVisible();
     expect(await alerts()).toEqual([]);
     await expect(page.getByRole('alert')).toHaveCount(0);
   }
-  expect(await saved(page)).toMatchObject({ phase: 'onBoard' });
 
   await context.setGeolocation(coords(beforeExit));
   await expect(page.getByRole('alert')).toContainText(en.getOffSoon);
@@ -154,7 +146,9 @@ test('the get-off alert fires one stop before the exit, and only once', async ({
   await page.reload();
   await expect(exit).toBeVisible();
   await expect(page.getByText(fill('trip.stopsLeft', { n: 0 }), { exact: true })).toBeVisible();
+  await settle(page);
   expect(await alerts()).toEqual([]);
+  await expect(page.getByRole('alert')).toHaveCount(0);
 
   await page.getByRole('button', { name: en['trip.end'] }).click();
   await expect(page).toHaveURL(/#\/plan\?/);
@@ -291,6 +285,6 @@ test('without WebGL the trip keeps its list layout and never loads the map (#78)
       await page.screenshot({ path: testInfo.outputPath(`trip-list-${colorScheme}.png`), fullPage: true });
     }
   }
-  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await serviceWorkerReady(page);
   expect(mapRequests).toEqual([]);
 });

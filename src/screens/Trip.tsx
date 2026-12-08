@@ -6,7 +6,8 @@ import { useLocation } from '../location';
 import { tripAnswer, tripFocus } from '../map/answer';
 import { MapStage } from '../map/MapStage';
 import { mapReachable } from '../map/offline';
-import { canDrawMap, ShowMap } from '../map/ShowMap';
+import { ShowMap } from '../map/ShowMap';
+import { mapSupported } from '../map/support';
 import { back, href } from '../router';
 import { walkMetres } from '../routing/geo';
 import {
@@ -32,7 +33,7 @@ import { RidePlates, routeNumber, stopLabel } from '../ui/TripCard';
 const PLAN = { name: 'plan', params: {} } as const;
 
 export function Trip({ data }: { data: NetworkData }) {
-  const [trip, setTrip] = useState(loadTrip);
+  const [trip, setTrip] = useState(() => loadTrip(data));
   if (!trip)
     return (
       <div class="page">
@@ -90,7 +91,7 @@ interface OnTripProps {
 function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
   const lang = getLang();
   const loc = useLocation();
-  const [mapFirst, setMapFirst] = useState(() => canDrawMap() && mapReachable());
+  const [mapFirst, setMapFirst] = useState(() => mapSupported() && mapReachable());
   useWakeLock();
 
   const fix = loc.status === 'fresh' && loc.fix && usable(loc.fix) ? loc.fix : undefined;

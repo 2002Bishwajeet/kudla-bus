@@ -7,7 +7,6 @@ import { compassHeading } from '../src/map/compass';
 import { approximate, frame, meData, nextData, resolveStyle, withAnswer, type Style } from '../src/map/style';
 import { haversine } from '../src/routing/geo';
 import { loadMap } from '../src/map/load';
-import { mapSupported } from '../src/map/support';
 import { plan } from '../src/routing/plan';
 import type { ActiveTrip } from '../src/trip';
 import { dismiss, queued } from '../src/ui/Snackbar';
@@ -31,21 +30,35 @@ describe('mapSupported', () => {
     vi.stubGlobal('document', { createElement: () => ({ getContext }) });
     return getContext;
   };
+  const fresh = async () => {
+    vi.resetModules();
+    return (await import('../src/map/support')).mapSupported;
+  };
 
-  test('needs a WebGL2 context', () => {
+  test('needs a WebGL2 context', async () => {
     const getContext = withCanvas({});
-    expect(mapSupported()).toBe(true);
+    expect((await fresh())()).toBe(true);
     expect(getContext).toHaveBeenCalledWith('webgl2');
     withCanvas(null);
-    expect(mapSupported()).toBe(false);
+    expect((await fresh())()).toBe(false);
+  });
+
+  test('makes a WebGL2 context only once', async () => {
+    const getContext = withCanvas({});
+    const mapSupported = await fresh();
+    mapSupported();
+    withCanvas(null);
+    expect(mapSupported()).toBe(true);
+    expect(getContext).toHaveBeenCalledOnce();
   });
 
   test.each([
     ['Object.hasOwn', Object, 'hasOwn'],
     ['Array#at', Array.prototype, 'at'],
     ['String#replaceAll', String.prototype, 'replaceAll'],
-  ] as const)('needs %s, and then never asks for WebGL', (_, owner, key) => {
+  ] as const)('needs %s, and then never asks for WebGL', async (_, owner, key) => {
     const getContext = withCanvas({});
+    const mapSupported = await fresh();
     const saved = Object.getOwnPropertyDescriptor(owner, key)!;
     Reflect.deleteProperty(owner, key);
     try {
