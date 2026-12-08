@@ -1,8 +1,10 @@
-import { readFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { build, buildData, NETWORK_FILE, ROOT } from '../scripts/build-data';
-import { TIMETABLE_SOURCE, type ManualSources } from '../scripts/data/ksrtc-timetable';
+import { TIMETABLE_SOURCE, TIMETABLE_URL, type ManualSources } from '../scripts/data/ksrtc-timetable';
+import { KSRTC_FILE } from '../scripts/fetch-ksrtc';
 import { SAME_STOP_M, type ManualStop } from '../scripts/data/match';
 import { ISO_DATE, type Correction, type Gap, type ManualData, type ManualRoute, type Timing } from '../scripts/data/merge';
 import { MBUS_FILE, MBUS_SOURCE, type MbusSnapshot } from '../scripts/fetch-mangalurubus';
@@ -178,6 +180,21 @@ describe('npm run data:build', () => {
       expect(build().report.timetable).toBeUndefined();
     },
   );
+
+  test('leaves a fetched KSRTC timetable out of sources and version while the flag is false (#142)', () => {
+    const root = mkdtempSync(path.join(os.tmpdir(), 'kb-ksrtc-'));
+    try {
+      cpSync(path.join(ROOT, 'data'), path.join(root, 'data'), { recursive: true });
+      cpSync(path.join(ROOT, NETWORK_FILE), path.join(root, NETWORK_FILE));
+      writeFileSync(path.join(root, 'data/manual/sources.json'), JSON.stringify({ ksrtcTimetable: { permitted: false } }));
+      const before = buildData(root).network;
+      const withEntry = { sources: [...manifest.sources, { name: 'KSRTC', url: TIMETABLE_URL, licence: 'used with permission', fetched: '2099-01-01', sha256: '0', file: KSRTC_FILE }] };
+      writeFileSync(path.join(root, 'data/raw/manifest.json'), JSON.stringify(withEntry));
+      expect(buildData(root).network).toBe(before);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
 
   test('writes the same network.json and report.md on every run', () => {
     const [a, b] = [buildData(), buildData()];

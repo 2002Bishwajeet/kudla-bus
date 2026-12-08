@@ -49,7 +49,7 @@ export function matchTimetable(
   for (const row of rows) {
     const to = stopOf(row.to);
     const via = row.via.split(',').map((v) => stopOf(v.trim()));
-    const toThere = fromStand.filter((r) => !!to && to !== stand && (r.from === to || r.to === to));
+    const toThere = fromStand.filter((r) => !!to && to !== stand && (r.to === to || (!r.oneWay && r.from === to)));
     const fits = toThere.filter((r) => via.every((v) => !!v && r.stopIds.includes(v)));
     if (fits.length === 1) {
       times.set(fits[0], (times.get(fits[0]) ?? new Set()).add(row.time));

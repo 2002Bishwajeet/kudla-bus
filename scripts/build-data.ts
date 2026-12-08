@@ -8,7 +8,7 @@ import { MBUS_FILE } from './fetch-mangalurubus';
 import { FILES } from './fetch-raw';
 import type { Network } from '../src/types';
 import type { IdChange } from './data/ids';
-import type { ManualSources } from './data/ksrtc-timetable';
+import { TIMETABLE_URL, type ManualSources } from './data/ksrtc-timetable';
 import { buildNetwork, type ManualData, type Previous, type RawData, type Report } from './data/merge';
 import { renderReport } from './data/report';
 import { validateNetwork } from './data/validate';
@@ -31,12 +31,13 @@ function read(root: string, file: string): string {
 /** The validated network, the facts behind report.md and the id history, from the inputs and the network.json they replace. */
 export function build(root: string = ROOT): { network: Network; report: Report; idHistory: IdChange[] } {
   const sources: ManualSources = JSON.parse(read(root, 'data/manual/sources.json'));
+  const manifest: RawData['manifest'] = JSON.parse(read(root, `data/raw/${FILES.manifest}`));
   const raw: RawData = {
     wikipedia: read(root, `data/raw/${FILES.wikipedia}`),
     csv: read(root, `data/raw/${FILES.csv}`),
     overpass: JSON.parse(read(root, `data/raw/${FILES.overpass}`)),
     mangalurubus: JSON.parse(read(root, `data/raw/${MBUS_FILE}`)),
-    manifest: JSON.parse(read(root, `data/raw/${FILES.manifest}`)),
+    manifest: { sources: manifest.sources.filter((s) => sources.ksrtcTimetable.permitted || s.url !== TIMETABLE_URL) },
     ...(sources.ksrtcTimetable.permitted && { ksrtcTimetable: read(root, `data/raw/${KSRTC_FILE}`) }),
   };
   const manual = {
