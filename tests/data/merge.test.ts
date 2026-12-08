@@ -1,0 +1,134 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, test } from 'vitest';
+import { buildNetwork, longestChain, UNKNOWN_HEADWAY, type ManualData, type RawData } from '../../scripts/data/merge';
+import type { SlimElement } from '../../scripts/fetch-raw';
+import { search } from '../../src/routing/search';
+
+const fixture = (name: string) => readFileSync(new URL(`../fixtures/data/${name}`, import.meta.url), 'utf8');
+const node = (id: number, lat: number, lon: number, tags: Record<string, string>): SlimElement => ({ type: 'node', id, lat, lon, tags });
+
+// A toy town on a north–south line: 0.01° of latitude ≈ 1.1 km.
+const raw: RawData = {
+  wikipedia: fixture('wikipedia.html'),
+  csv: fixture('bus-data.csv'),
+  overpass: {
+    elements: [
+      node(1, 12.86, 74.84, { name: 'State Bank', highway: 'bus_stop' }),
+      node(2, 12.87, 74.84, { name: 'Ladyhill', 'name:kn': 'ಲೇಡಿಹಿಲ್', place: 'suburb' }),
+      node(3, 12.88, 74.84, { name: 'Urva Store', highway: 'bus_stop' }),
+      node(4, 12.9, 74.84, { name: 'Surathkal', highway: 'bus_stop' }),
+      node(5, 12.9, 74.85, { name: 'Bondel', place: 'village' }),
+      node(6, 12.92, 74.84, { name: 'Kaikamba Bus stop', highway: 'bus_stop' }),
+      node(7, 12.99, 74.84, { name: 'Kunjathbail Bus stop', highway: 'bus_stop' }),
+      node(8, 12.861, 74.841, { name: 'Town Hall', 'name:kn': 'ಪುರಭವನ', amenity: 'townhall' }),
+      node(9, 13.05, 74.95, { name: 'Far Fort', historic: 'fort' }),
+    ],
+  },
+  manifest: {
+    sources: [
+      { name: 'Wikipedia', url: 'https://w', licence: 'CC BY-SA 4.0', fetched: '2026-12-07' },
+      { name: 'OSM', url: 'https://o', licence: 'ODbL 1.0', fetched: '2026-12-08' },
+    ],
+  },
+};
+const manual: ManualData = {
+  aliases: {},
+  stops: [],
+  ksrtc: [{ number: 'K1', stops: ['Surathkal', 'Kaikamba'], headwayText: 'Every 30 mins', headwayMin: 30 }],
+  corrections: [{ routeId: '12', set: { oneWay: true } }],
+  timings: [{ routeId: '37a', fromStopId: 'state-bank', times: ['10:40', '06:40'], days: 'daily', source: 'test board', checked: '2026-12-01' }],
+  fares: [{ operator: 'private', minimumInr: 13, studentNote: '', source: 'test', checked: '2026-06-13' }],
+};
+
+const { network, report } = buildNetwork(raw, manual);
+const route = (id: string) => network.routes.find((r) => r.id === id);
+
+describe('buildNetwork', () => {
+  test('joins a CSV sequence onto the Wikipedia route whose old number it carries, confirming the endpoints', () => {
+    expect(route('37a')).toMatchObject({ number: '37A', oldNumber: '45C', numberConfidence: 'current', operator: 'private', stopIds: ['state-bank', 'surathkal', 'kaikamba'], from: 'state-bank', to: 'kaikamba', headwayText: 'Irregular', oneWay: false });
+    expect(route('37a')!.headwayMin).toBeUndefined();
+  });
+
+  test('turns a CSV sequence listed end to start round to Wikipedia’s direction', () => {
+    expect(route('1a')).toMatchObject({ oldNumber: '7', headwayMin: 15, stopIds: ['state-bank', 'ladyhill', 'urwa-store'] });
+  });
+
+  test('reports an unconfirmed join and builds the Wikipedia route from start → via → end instead', () => {
+    expect(report.unconfirmed).toEqual([{ wiki: '12 (old 19): State Bank → Bondel', csv: 'row 100 (19): State Bank → Pachanady' }]);
+    expect(route('12')!.stopIds).toEqual(['state-bank', 'bondel']);
+    expect(report.partial).toContainEqual({ route: '12 (Wikipedia, old 19)', missing: ['Carstreet', 'Urwa'] });
+    expect(network.routes.some((r) => r.stopIds.includes('pachanady'))).toBe(false);
+  });
+
+  test('keeps a CSV route with no Wikipedia match under its old number', () => {
+    expect(route('1')).toMatchObject({ number: '1', numberConfidence: 'old', headwayText: UNKNOWN_HEADWAY, stopIds: ['state-bank', 'ladyhill'] });
+    expect(route('1')!.oldNumber).toBeUndefined();
+  });
+
+  test('drops a stop more than 5 km from its neighbours and reports it as a likely wrong match', () => {
+    expect(report.wrongMatches).toEqual([{ route: '1 (CSV row 1)', stop: 'Kunjathbail', km: 13.3 }]);
+    expect(network.stops.map((s) => s.id)).not.toContain('kunjathbail'); // no route uses it any more
+  });
+
+  test('drops routes with fewer than 2 matched stops and reports them', () => {
+    expect(report.dropped).toEqual([
+      { route: '43A (Wikipedia)', matched: 1, total: 5 },
+      { route: '31B (CSV row 118)', matched: 1, total: 3 },
+    ]);
+    expect(network.routes.map((r) => r.id)).toEqual(['1a', '12', '37a', '1', 'k1']);
+  });
+
+  test('adds KSRTC routes from ksrtc.json, timings sorted with their source, and corrections last', () => {
+    expect(route('k1')).toMatchObject({ operator: 'ksrtc', numberConfidence: 'current', headwayMin: 30, stopIds: ['surathkal', 'kaikamba'] });
+    expect(route('37a')!.departures).toEqual([{ fromStopId: 'state-bank', times: ['06:40', '10:40'], days: 'daily', source: 'test board', checked: '2026-12-01' }]);
+    expect(route('12')!.oneWay).toBe(true);
+  });
+
+  test('names stops by their commonest source spelling, keeps OSM spellings as aliases and kn/hi from OSM only', () => {
+    const urwa = network.stops.find((s) => s.id === 'urwa-store')!;
+    expect(urwa).toEqual({ id: 'urwa-store', name: { en: 'Urwa Store' }, lat: 12.88, lon: 74.84, aliases: ['Urva Store'] });
+    expect(network.stops.find((s) => s.id === 'ladyhill')!.name).toEqual({ en: 'Ladyhill', kn: 'ಲೇಡಿಹಿಲ್' });
+  });
+
+  test('lists unmatched names by the number of routes using them', () => {
+    expect(report.unmatched.slice(0, 2)).toEqual([
+      { name: 'Car Street', spellings: ['Car Street'], routes: 2, ambiguous: false },
+      { name: 'Bajpe Adyapadi', spellings: ['Bajpe Adyapadi'], routes: 1, ambiguous: false },
+    ]);
+  });
+
+  test('keeps places within 800 m of a stop, with their nearby stops', () => {
+    expect(network.places).toEqual([{ name: 'Town Hall', lat: 12.861, lon: 74.841, nearStopIds: ['state-bank'] }]);
+  });
+
+  test('indexes stops, places (by index) and route numbers for live search', () => {
+    expect(search(network.searchIndex, 'urva')[0]).toMatchObject({ kind: 'stop', id: 'urwa-store' });
+    expect(search(network.searchIndex, 'ಪುರಭವನ')[0]).toMatchObject({ kind: 'place', id: '0' });
+    expect(search(network.searchIndex, '37A')[0]).toMatchObject({ kind: 'route', id: '37a' });
+  });
+
+  test('takes the version from the newest snapshot and the sources from the manifest', () => {
+    expect(network.version).toBe('2026-12-08');
+    expect(network.sources).toEqual(raw.manifest.sources);
+  });
+
+  test('is deterministic', () => {
+    expect(JSON.stringify(buildNetwork(raw, manual))).toBe(JSON.stringify({ network, report }));
+  });
+});
+
+describe('longestChain', () => {
+  const at = (lat: number) => ({ lat, lon: 74.84 });
+
+  test('keeps every stop when no hop is over 5 km', () => {
+    expect(longestChain([at(12.86), at(12.89), at(12.92)])).toEqual([0, 1, 2]);
+  });
+
+  test('drops a lone stop far from both neighbours', () => {
+    expect(longestChain([at(12.86), at(12.89), at(13.05), at(12.91)])).toEqual([0, 1, 3]);
+  });
+
+  test('drops a far first stop', () => {
+    expect(longestChain([at(13.05), at(12.86), at(12.89)])).toEqual([1, 2]);
+  });
+});

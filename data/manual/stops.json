@@ -1,0 +1,20 @@
+[
+  {
+    "name": "State Bank",
+    "lat": 12.8631698,
+    "lon": 74.8373538,
+    "comment": "Service bus stand: OSM way 258778496, amenity=bus_station \"State Bank Bus Stand\" (name:kn ಖಾಸಗಿ ಬಸ್ ನಿಲ್ದಾಣ, private bus stand). City buses start here since April 2023 (spec, merge rule 8)."
+  },
+  {
+    "name": "Katipalla Kaikamba",
+    "lat": 12.9939439,
+    "lon": 74.8348033,
+    "comment": "OSM node 3357164088 \"Kaikamba Bus stop\" beside Mangalapete: Wikipedia's 37A ends at Katipalla Kaikamba, its CSV sequence (old 45C) at Katipalla;Mangalpete;Kaikamba. aliases.json maps both names to this stop."
+  },
+  {
+    "name": "Kuloor",
+    "lat": 12.9230007,
+    "lon": 74.831304,
+    "comment": "OSM node 2591685097, place=suburb \"Kulur\". Its \"Kulur bus stop\" nodes 4771612222 and 4771612647 are 233 m apart, so name matching flags them. Without it 37A breaks at a 6 km gap between Urwa Store and Panambur."
+  }
+]
