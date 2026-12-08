@@ -30,6 +30,13 @@ test.describe('near the service bus stand', () => {
         await expect(chips.getByRole('link').first()).toHaveAttribute('href', /^#\/route\/.+/);
       }
       await expect(page.getByText(en['locating'])).toHaveCount(0);
+      const maps = page.getByRole('main').getByRole('link', { name: new RegExp(`^${en['maps.open']}: `) });
+      await expect(maps).toHaveCount(3);
+      await expect(maps.first()).toHaveAttribute(
+        'href',
+        /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=-?\d+\.\d{6},-?\d+\.\d{6}$/,
+      );
+      await expect(maps.first()).toHaveAttribute('target', '_blank');
       await shot(page, testInfo, `nearby-${colorScheme}`);
     }
 

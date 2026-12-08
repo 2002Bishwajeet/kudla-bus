@@ -7,6 +7,7 @@ import { reportMailto, reportIssueHref } from '../report';
 import { href } from '../router';
 import { recents } from '../storage';
 import type { Departures } from '../types';
+import { MapsIconLink } from '../ui/MapsLink';
 import { OperatorBadge } from './Routes';
 import { labelOf } from './SearchView';
 
@@ -121,6 +122,7 @@ export function RouteDetail({ id, data }: { id: string; data: NetworkData }) {
             >
               {name(stopId)}
             </a>
+            <MapsIconLink stop={data.stopById.get(stopId)} name={name(stopId)} />
           </li>
         ))}
       </ol>

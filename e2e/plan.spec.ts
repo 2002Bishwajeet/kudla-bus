@@ -45,7 +45,7 @@ test('State Bank to Katipalla Kaikamba shows a direct 37A first', async ({ page 
     await expect(cards(page)).toHaveCount(count);
 
     const first = cards(page).first();
-    await expect(first.getByRole('link')).toHaveCount(1);
+    await expect(first.locator('a.plate-link')).toHaveCount(1);
     const plate = fill('route.plate', { number: '37A' });
     await expect(first.getByRole('link', { name: plate, exact: true })).toHaveAttribute('href', `#/route/${route!.id}`);
     await expect(first).toContainText(en['plan.changes.0']);
@@ -70,7 +70,7 @@ test('a pair on different routes shows a one-change card naming the change stop'
   const first = cards(page).first();
   await expect(first).toContainText(en['plan.changes.1']);
   await expect(first).toContainText(fill('plan.changeAt', { stop: stopName(change) }));
-  await expect(first.getByRole('link')).toHaveCount(2);
+  await expect(first.locator('a.plate-link')).toHaveCount(2);
   await shot(page, testInfo, 'plan-one-change-light');
 });
 
@@ -112,6 +112,17 @@ test.describe('from my location', () => {
     await expect(fromField).toContainText(stopName(KAIKAMBA));
     await expect(toField).toContainText(en['plan.here']);
     await expect(cards(page).first()).toBeVisible();
+  });
+
+  test('the walk to the first stop links to walking directions', async ({ page }) => {
+    await page.goto(`./#/plan?to=stop:${KAIKAMBA}`);
+    const directions = cards(page).first().getByRole('link', { name: new RegExp(`^${en['maps.directions']}: `) });
+    await expect(directions).toHaveAttribute(
+      'href',
+      /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=-?\d+\.\d{6},-?\d+\.\d{6}&travelmode=walking$/,
+    );
+    await expect(directions).toHaveAttribute('target', '_blank');
+    await expect(directions).toHaveAttribute('rel', 'noopener');
   });
 
   test('a stop picked in search becomes the destination', async ({ page }) => {

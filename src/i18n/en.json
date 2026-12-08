@@ -112,5 +112,7 @@
   "trip.stopsLeft": "{n} stops to go",
   "trip.next": "next",
   "trip.passed": "passed",
-  "getOffSoon": "Get off at the next stop"
+  "getOffSoon": "Get off at the next stop",
+  "maps.directions": "Directions",
+  "maps.open": "Open in Maps"
 }
