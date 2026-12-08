@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest'
-import { mayHaveChanged, nextDepartures } from '../src/departures'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { frequency, mayHaveChanged, nextDepartures, timing, upcoming } from '../src/departures'
+import { setLang } from '../src/i18n/t'
 import type { Departures } from '../src/types'
+import { route } from './fixtures/toy-network'
+
+beforeAll(() => setLang('en'))
 
 const dep = (days: Departures['days'], times: string[], fromStopId = 'state-bank'): Departures => ({
   fromStopId,
@@ -89,5 +93,60 @@ describe('mayHaveChanged', () => {
   it('counts calendar months across a year end', () => {
     expect(mayHaveChanged('2026-08-31', ist('2027-02-28T12:00'))).toBe(false)
     expect(mayHaveChanged('2026-08-31', ist('2027-03-04T12:00'))).toBe(true)
+  })
+})
+
+describe('frequency', () => {
+  it('says how often a bus comes, else the published text', () => {
+    expect(frequency(route('r1', '1', ['a', 'b'], 10))).toBe('about every 10 min')
+    expect(frequency(route('r3', '3', ['a', 'b']))).toBe('Irregular')
+  })
+})
+
+describe('upcoming', () => {
+  const now = ist('2026-12-07T10:30')
+
+  it('names the next departures and whether they may have changed', () => {
+    expect(upcoming([dep('daily', ['10:40', '10:55'])], now)).toEqual({ next: 'Next: 10:40, 10:55', stale: false })
+    expect(upcoming([{ ...dep('daily', ['10:40', '10:55']), checked: '2026-05-01' }], now)).toEqual({
+      next: 'Next: 10:40, 10:55',
+      stale: true,
+    })
+  })
+
+  it('is undefined when no bus is left to come', () => {
+    expect(upcoming([dep('sundays', ['08:00'])], now)).toBeUndefined()
+    expect(upcoming([], now)).toBeUndefined()
+  })
+})
+
+describe('timing', () => {
+  const now = ist('2026-12-07T10:30')
+  const from = (fromStopId: string, checked = '2026-11-01'): Departures => ({
+    ...dep('daily', ['06:40', '10:40', '10:55'], fromStopId),
+    checked,
+  })
+
+  it('shows the frequency when there is no timetable', () => {
+    expect(timing(route('r1', '1', ['a', 'b'], 10), 'a', now)).toBe('about every 10 min')
+  })
+
+  it('shows the published text for an irregular route', () => {
+    expect(timing(route('r3', '3', ['a', 'b']), 'a', now)).toBe('Irregular')
+  })
+
+  it('shows the next departures from the boarding stop', () => {
+    const r = { ...route('r1', '1', ['a', 'b'], 10), departures: [from('a')] }
+    expect(timing(r, 'a', now)).toBe('Next: 10:40, 10:55')
+  })
+
+  it('ignores departure times from another stop', () => {
+    const r = { ...route('r1', '1', ['a', 'b'], 10), departures: [from('b')] }
+    expect(timing(r, 'a', now)).toBe('about every 10 min')
+  })
+
+  it('marks timings checked more than 6 months ago', () => {
+    const r = { ...route('r1', '1', ['a', 'b'], 10), departures: [from('a', '2026-05-01')] }
+    expect(timing(r, 'a', now)).toBe('Next: 10:40, 10:55 · may have changed')
   })
 })

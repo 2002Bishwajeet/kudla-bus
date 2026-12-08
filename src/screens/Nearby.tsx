@@ -1,14 +1,17 @@
 import type { ComponentChildren } from 'preact';
-import { useMemo, useRef, useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
 import { distance, minutes, walkMinutes } from '../format';
 import { getLang, t } from '../i18n/t';
 import { nearby, routesAt, useLocation } from '../location';
 import { stopAnswer } from '../map/answer';
 import { ShowMap } from '../map/ShowMap';
+import { stopName, targetOf } from '../names';
 import { href } from '../router';
 import type { LatLon } from '../routing/geo';
 import { busFilter, pinned, type Pinned } from '../storage';
+import type { Stop } from '../types';
+import { EmptyState } from '../ui/EmptyState';
 import { DirectionsWalk, MyLocation, PushPin } from '../ui/icons';
 import { LocationPrompt } from '../ui/LocationPrompt';
 import { MapsLink } from '../ui/MapsLink';
@@ -16,7 +19,7 @@ import { useBusFilter } from '../ui/OperatorFilter';
 import { RoutePlate } from '../ui/RoutePlate';
 import { showSnackbar } from '../ui/Snackbar';
 import { TwoPane } from '../ui/TwoPane';
-import { SearchView, stopName, targetOf } from './SearchView';
+import { SearchView } from './SearchView';
 import { StopDetail } from './StopDetail';
 
 const ROUTE_PLATES = 8;
@@ -37,26 +40,15 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
   const [filter, setFilter] = useBusFilter();
   const [planningFrom, setPlanningFrom] = useState(false);
   const planFrom = useRef<HTMLButtonElement>(null);
-  const near = useMemo(() => loc.fix && nearby(data.network, loc.fix), [data, loc.fix]);
+  const near = loc.fix && nearby(data.network, loc.fix);
 
-  const togglePin = (id: string) => {
-    const stop = data.stopById.get(id)!;
-    const pin = pins.find((p) => p.kind === 'stop' && p.id === id);
-    if (pin) pinned.remove(pin.name);
-    else if (!pinned.add({ name: stopName(stop, lang), kind: 'stop', id, lat: stop.lat, lon: stop.lon })) {
+  const togglePin = (stop: Stop) => {
+    if (!pinned.toggle({ name: stopName(stop, lang), kind: 'stop', id: stop.id, lat: stop.lat, lon: stop.lon })) {
       showSnackbar({ message: 'nearby.pinsFull' });
     }
     onPins(pinned.get());
   };
 
-  const empty = (line: string, action = t('nearby.search'), onAction = onSearch) => (
-    <div class="card empty">
-      <p>{line}</p>
-      <button class="btn" type="button" onClick={onAction}>
-        {action}
-      </button>
-    </div>
-  );
   const routesNear = (stopId: string) => routesAt(data.network, stopId).filter((r) => busFilter.shows(filter, r.operator));
 
   const idle = loc.status === 'idle';
@@ -70,11 +62,15 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
       </p>
     );
   else if (!near.stops.length && near.nearest)
-    body = empty(
-      t('state.noStopNearby', {
-        name: stopName(near.nearest.stop, lang),
-        distance: distance(near.nearest.metres, lang),
-      }),
+    body = (
+      <EmptyState
+        message={t('state.noStopNearby', {
+          name: stopName(near.nearest.stop, lang),
+          distance: distance(near.nearest.metres, lang),
+        })}
+        action={t('nearby.search')}
+        onAction={onSearch}
+      />
     );
   else
     body = (
@@ -85,8 +81,13 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
           </p>
         )}
         {filter !== 'all' &&
-          near.stops.every(({ stop }) => !routesNear(stop.id).length) &&
-          empty(t('filter.noStops', { operator: t(`operator.${filter}`) }), t('filter.showAll'), () => setFilter('all'))}
+          near.stops.every(({ stop }) => !routesNear(stop.id).length) && (
+            <EmptyState
+              message={t('filter.noStops', { operator: t(`operator.${filter}`) })}
+              action={t('filter.showAll')}
+              onAction={() => setFilter('all')}
+            />
+          )}
         <ul class="stop-cards">
           {near.stops.map(({ stop, metres }) => {
             const name = stopName(stop, lang);
@@ -113,7 +114,7 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
                     type="button"
                     aria-label={t('nearby.pin', { name })}
                     aria-pressed={pins.some((p) => p.kind === 'stop' && p.id === stop.id)}
-                    onClick={() => togglePin(stop.id)}
+                    onClick={() => togglePin(stop)}
                   >
                     <PushPin />
                   </button>

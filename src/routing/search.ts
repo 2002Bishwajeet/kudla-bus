@@ -92,6 +92,9 @@ function metres(a: LatLon, b: LatLon): number {
   return Math.sqrt(x * x + y * y) * 6371000;
 }
 
+/** Whether a word of `text` starts with `q`; both already normalised. */
+export const atWordStart = (text: string, q: string): boolean => text.startsWith(q) || text.includes(` ${q}`);
+
 export function search(index: SearchIndex, text: string, opts: SearchOptions = {}): SearchResult[] {
   const q = normalise(text);
   if (!q) return [];
@@ -106,7 +109,7 @@ export function search(index: SearchIndex, text: string, opts: SearchOptions = {
 
   terms.forEach((t) => {
     if (t.text === q) offer(t.entry, EXACT, t.text.length);
-    else if (t.text.startsWith(q) || t.text.includes(` ${q}`)) offer(t.entry, PREFIX, t.text.length);
+    else if (atWordStart(t.text, q)) offer(t.entry, PREFIX, t.text.length);
   });
 
   const qGrams = trigrams(q);

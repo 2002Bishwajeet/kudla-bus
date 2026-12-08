@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { NetworkState } from '../data';
+import { longDate, number, unit } from '../format';
 import { t, type Lang } from '../i18n/t';
 import { downloadOfflineMap, removeOfflineMap, watchOfflineMap, type OfflineMap } from '../map/offline';
 import { mapSupported } from '../map/support';
@@ -36,20 +37,17 @@ function dataVersion(version: string | undefined, lang: Lang): string {
   if (!version) return '—';
   const d = /^\d{4}-\d{2}-\d{2}/.test(version) ? new Date(version.slice(0, 10)) : null;
   if (!d || isNaN(+d)) return version;
-  const date = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
-  return `${version} · ${date.format(d)}`;
+  return `${version} · ${longDate(d, lang, 'UTC')}`;
 }
 
 function offlineMapNote(status: OfflineMap, lang: Lang): string {
-  const size = (bytes: number) =>
-    new Intl.NumberFormat(lang, { style: 'unit', unit: 'megabyte', unitDisplay: 'short', maximumFractionDigits: 1 }).format(bytes / 1e6);
+  const size = (bytes: number) => unit(bytes / 1e6, 'megabyte', lang, 1);
   if (status.state === 'none') return t('offlineMap.none', { size: size(status.bytes) });
   if (status.state === 'ready') {
     if (status.date === undefined) return t('offlineMap.readyUndated', { size: size(status.bytes) });
-    const date = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'long', day: 'numeric' }).format(status.date);
-    return t('offlineMap.ready', { size: size(status.bytes), date });
+    return t('offlineMap.ready', { size: size(status.bytes), date: longDate(status.date, lang) });
   }
-  const percent = new Intl.NumberFormat(lang, { style: 'percent' }).format(status.total ? status.done / status.total : 0);
+  const percent = number(status.total ? status.done / status.total : 0, lang, { style: 'percent' });
   return t('offlineMap.downloading', { percent });
 }
 
