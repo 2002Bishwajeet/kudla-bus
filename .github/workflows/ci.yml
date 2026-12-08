@@ -49,6 +49,24 @@ jobs:
             playwright-report/
           retention-days: 7
 
+  # Performance ≥ 0.9 and accessibility ≥ 0.95 on a throttled mobile profile (spec: Acceptance checks).
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npx lhci autorun
+      - if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: lighthouse-report
+          path: lighthouse-report/
+          retention-days: 7
+
   # Posts the screenshots the PR's specs took as one gallery comment (images live on the agent-evidence branch).
   e2e-evidence:
     needs: e2e
