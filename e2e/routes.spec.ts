@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { en, fill, net, plate, read, stopName } from './helpers';
+import { en, failGeolocation, fill, net, plate, read, stopName } from './helpers';
 
 const kn = read<Record<string, string>>('src/i18n/kn.json');
 const hi = read<Record<string, string>>('src/i18n/hi.json');
@@ -63,9 +63,7 @@ test('route detail shows stops, frequency, fare and a prefilled report link', as
   await expect(main(page)).toContainText(en['operator.private']);
   await expect(main(page)).toContainText(fill('everyMin', { min: route.headwayMin! }));
   await expect(main(page)).toContainText(fill('fareFrom', { inr: fare.minimumInr }));
-  await expect(main(page)).toContainText(
-    fill('studentOff', { pct: fare.studentDiscountPct!, note: fare.studentNote }).trim(),
-  );
+  await expect(main(page)).toContainText(fill(fare.studentNote || 'studentOff', { pct: fare.studentDiscountPct! }));
 
   const stopList = main(page).getByRole('list', { name: en['route.stops'] });
   const stops = stopList.locator('a.list-item');
@@ -128,6 +126,8 @@ test('tapping a stop plans a trip to it; back keeps the filtered list', async ({
 test('an unknown route says so and links back to the list', async ({ page }) => {
   await page.goto('./#/route/no-such-route');
   await expect(main(page)).toContainText(en['route.notFound']);
+  await expect(page.getByRole('img', { name: plate('no-such-route') })).toHaveCount(0);
+  await expect(page).toHaveTitle('Kudla Bus');
   await main(page).getByRole('link', { name: en['route.all'] }).click();
   await expect(page).toHaveURL(/#\/routes$/);
 });
@@ -219,18 +219,7 @@ test.describe('stops without a known location', () => {
   });
 
   test.describe('with location denied', () => {
-    test.beforeEach(async ({ page }) => {
-      await page.addInitScript(() => {
-        const deny = (_ok: unknown, err?: (e: { code: number; message: string }) => void) => {
-          setTimeout(() => err?.({ code: 1, message: 'User denied Geolocation' }));
-          return 1;
-        };
-        Object.defineProperty(navigator, 'geolocation', {
-          configurable: true,
-          value: { watchPosition: deny, getCurrentPosition: deny, clearWatch() {} },
-        });
-      });
-    });
+    test.beforeEach(({ page }) => failGeolocation(page, 1));
 
     test('shows how to turn location on next to Try again', async ({ page }, testInfo) => {
       await page.goto(`./#/route/${gapRoute.id}`);
@@ -240,6 +229,19 @@ test.describe('stops without a known location', () => {
       const steps = testInfo.project.name === 'android-chromium' ? 'location.help.androidBrowser' : 'location.help.iphoneBrowser';
       await expect(gapRow(page).getByText(en[steps])).toBeVisible();
       await expect(gapRow(page).getByRole('button', { name: en['action.retry'] })).toBeVisible();
+    });
+  });
+
+  test.describe('with location allowed but no fix', () => {
+    test.use({ permissions: ['geolocation'] });
+    test.beforeEach(({ page }) => failGeolocation(page, 2));
+
+    test('says it could not get a fix and offers Try again, without the turn-on steps', async ({ page }) => {
+      await page.goto(`./#/route/${gapRoute.id}`);
+      await imHere(page).click();
+      await expect(gapRow(page).getByRole('status')).toHaveText(en['here.off']);
+      await expect(gapRow(page).getByRole('button', { name: en['action.retry'] })).toBeVisible();
+      await expect(gapRow(page).getByText(en['location.howOn'])).toHaveCount(0);
     });
   });
 

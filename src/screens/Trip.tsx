@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
-import { distance } from '../format';
+import { distance, number } from '../format';
 import { getLang, t } from '../i18n/t';
 import { useLocation } from '../location';
 import { tripAnswer, tripFocus } from '../map/answer';
@@ -8,6 +8,7 @@ import { MapStage } from '../map/MapStage';
 import { mapReachable } from '../map/offline';
 import { ShowMap } from '../map/ShowMap';
 import { mapSupported } from '../map/support';
+import { stopLabel } from '../names';
 import { back, href } from '../router';
 import { walkMetres } from '../routing/geo';
 import {
@@ -24,11 +25,12 @@ import {
   type ActiveTrip,
 } from '../trip';
 import { StandardSheet } from '../ui/BottomSheet';
+import { EmptyState } from '../ui/EmptyState';
 import { Notifications } from '../ui/icons';
 import { LocationPrompt } from '../ui/LocationPrompt';
 import { RideStop, RideStrip } from '../ui/RideStrip';
 import { RoutePlate } from '../ui/RoutePlate';
-import { RidePlates, routeNumber, stopLabel } from '../ui/TripCard';
+import { RidePlates, routeNumber } from '../ui/TripCard';
 
 const PLAN = { name: 'plan', params: {} } as const;
 
@@ -37,12 +39,7 @@ export function Trip({ data }: { data: NetworkData }) {
   if (!trip)
     return (
       <div class="page">
-        <div class="card empty">
-          <p>{t('trip.none')}</p>
-          <a class="btn" href={href(PLAN)}>
-            {t('trip.plan')}
-          </a>
-        </div>
+        <EmptyState message={t('trip.none')} action={t('trip.plan')} href={href(PLAN)} />
       </div>
     );
   const update = (next: ActiveTrip) => {
@@ -99,14 +96,17 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
   const { leg, phase, passed } = trip;
   const ride = all[leg];
   const last = ride.stopIds.length - 1;
-  const stop = (id: string) => stopLabel(data, id);
+  const stop = (id: string) => stopLabel(data, id, lang);
   const exit = stop(ride.alightStopId);
   const [goTo, andBoard] = t('trip.toBoard', { stop: stop(ride.boardStopId) }).split('{route}');
   const left = last - Math.max(passed, 0);
   const away = fix ? fromRoute(trip, fix, data.stopById) : 0;
   const far = away > OFF_ROUTE_METRES;
+  const lost = loc.status === 'unavailable';
   const meta = !fix
-    ? (loc.status === 'locating' || loc.status === 'fresh') && t('locating')
+    ? lost
+      ? t('here.off')
+      : (loc.status === 'locating' || loc.status === 'fresh') && t('locating')
     : phase === 'toBoard'
       ? far
         ? t('trip.fromRoute', { distance: distance(away, lang) })
@@ -115,7 +115,7 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
         ? t('trip.offRoute')
         : left === 1
           ? t('trip.stopLeft')
-          : t('trip.stopsLeft', { n: new Intl.NumberFormat(lang).format(left) });
+          : t('trip.stopsLeft', { n: number(left, lang) });
 
   useEffect(() => {
     if (!fix) return;
@@ -172,6 +172,11 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
         </p>
       )}
       {meta && <p class="card-meta">{meta}</p>}
+      {lost && (
+        <button class="btn-text" type="button" onClick={loc.request}>
+          {t('action.retry')}
+        </button>
+      )}
     </>
   );
   const help =

@@ -1,19 +1,23 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { currentId, currentTripKey, useNetwork, type NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
-import { askOnNextScreen, liveFix, useLocation } from '../location';
+import { askOnNextScreen, liveFix, useLocation, type LocationState } from '../location';
+import { mapsLink } from '../maps-link';
+import { labelOf } from '../names';
 import { href, parseRoute, useRoute, type Ref } from '../router';
 import { planTrip } from '../routing/client';
 import type { Endpoint, TripOption } from '../routing/plan';
 import { pinned, recents, type Pinned } from '../storage';
 import { rides, startTrip } from '../trip';
+import { EmptyState } from '../ui/EmptyState';
 import { PushPin, SwapVert } from '../ui/icons';
 import { Loading } from '../ui/Loading';
 import { OperatorFilter, useBusFilter } from '../ui/OperatorFilter';
 import { DataNotice } from '../ui/Report';
 import { TripCard, WalkCard } from '../ui/TripCard';
 import { TwoPane } from '../ui/TwoPane';
-import { labelOf, SearchView } from './SearchView';
+import { walkEnds } from '../walk-ends';
+import { SearchView } from './SearchView';
 
 interface Ends {
   from?: Ref;
@@ -22,7 +26,14 @@ interface Ends {
 
 const refKey = (r?: { kind: string; id: string }) => (r ? `${r.kind}:${r.id}` : 'here');
 const planHref = (ends: Ends & { trip?: string }) => href({ name: 'plan', params: ends });
-const tripKey = (o: TripOption) => o.legs.flatMap((l) => (l.kind === 'ride' ? [l.routeId] : [])).join('>');
+const NO_FIX: Record<LocationState['status'], string> = {
+  idle: 'plan.pickHere',
+  locating: 'locating',
+  fresh: 'locating',
+  unavailable: 'here.off',
+  off: 'state.locationOff',
+};
+const tripKey = (o: TripOption) => o.legs.flatMap((l) => (l.kind === 'ride' ? [l.routeId] : [])).join('>') || 'walk';
 
 let persistAsked = false;
 function persistStorageOnce() {
@@ -63,17 +74,16 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
   const trip = params.trip && currentTripKey(data, params.trip);
   const dest = ends.to;
   const chosen = !!(ends.from || dest);
-  const hereEnd: keyof Ends | undefined = !ends.from ? 'from' : !dest ? 'to' : undefined;
   const idle = loc.status === 'idle';
-  const toName = dest ? name(dest)! : hereEnd === 'to' && !idle ? t('plan.here') : '';
+  const toName = dest ? name(dest)! : '';
   const fromName = ends.from ? name(ends.from)! : t('plan.here');
 
   const fix = liveFix(loc);
   const point = (r: Ref): Endpoint => (r.kind === 'stop' ? { stopId: r.id } : data.placeById.get(r.id)!);
   const from = ends.from ? point(ends.from) : fix;
-  const to = dest ? point(dest) : hereEnd === 'to' ? fix : undefined;
+  const to = dest && point(dest);
   const refs = `${refKey(ends.from)}>${refKey(dest)}|${filter}`;
-  const near = hereEnd && fix ? `${fix.lat.toFixed(3)},${fix.lon.toFixed(3)}` : '';
+  const near = !ends.from && fix ? `${fix.lat.toFixed(3)},${fix.lon.toFixed(3)}` : '';
 
   useEffect(() => {
     if (!from || !to) return;
@@ -99,8 +109,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
   const pin = dest && pins.find((p) => refKey(p) === toId);
   const togglePin = (r: Ref) => {
     const at = r.kind === 'stop' ? data.stopById.get(r.id)! : data.placeById.get(r.id)!;
-    if (pin) pinned.remove(pin.name);
-    else if (!pinned.add({ name: toName, kind: r.kind, id: r.id, lat: at.lat, lon: at.lon })) setPinsFullAt(refKey(r));
+    if (!pinned.toggle({ name: toName, kind: r.kind, id: r.id, lat: at.lat, lon: at.lon }, pins)) setPinsFullAt(refKey(r));
     onPins(pinned.get());
   };
 
@@ -121,21 +130,16 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
     setAttempt((n) => n + 1);
   };
 
-  const emptyState = (line: string, action: string, onAction: () => void) => (
-    <div class="card empty">
-      <p role="status">{line}</p>
-      <button class="btn" type="button" onClick={onAction}>
-        {action}
-      </button>
-    </div>
+  const emptyState = (message: string, action: string, onAction: () => void) => (
+    <EmptyState message={message} action={action} onAction={onAction} status />
   );
 
   const current = result && result.refs === refs ? result : undefined;
   const options = current?.options;
-  const firstBus = options?.find((o) => rides(o).length);
+  const action = (primary: boolean) => (primary ? 'btn trip-start' : 'btn-secondary trip-start');
   const start = (o: TripOption, primary: boolean) => (
     <button
-      class={primary ? 'btn trip-start' : 'btn-secondary trip-start'}
+      class={action(primary)}
       type="button"
       onClick={() =>
         startTrip(o).then(() => {
@@ -147,10 +151,25 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
       {t('trip.start')}
     </button>
   );
-  const noFix = t(idle ? 'plan.pickHere' : loc.status === 'off' ? 'state.locationOff' : 'locating');
+  const card = (o: TripOption, primary: boolean, select?: { href: string; current: boolean }) => {
+    if (rides(o).length)
+      return (
+        <TripCard option={o} data={data} fromName={fromName} toName={toName} select={select}>
+          {start(o, primary)}
+        </TripCard>
+      );
+    const walk = walkEnds(data, { ...ends, to: dest! });
+    return (
+      <WalkCard metres={o.walkMetres} from={walk.from} to={walk.to} select={select}>
+        <a class={action(primary)} href={mapsLink(walk.to, 'directions', walk.from)!} target="_blank" rel="noopener">
+          {t('plan.walkDirections')}
+        </a>
+      </WalkCard>
+    );
+  };
   let body;
-  if (!chosen) body = emptyState(t('plan.pickTo'), t('nearby.search'), () => setSearching('to'));
-  else if (!from || !to) body = emptyState(noFix, t('nearby.search'), () => setSearching(hereEnd));
+  if (!to) body = emptyState(t('plan.pickTo'), t('nearby.search'), () => setSearching('to'));
+  else if (!from) body = emptyState(t(NO_FIX[loc.status]), t('nearby.search'), () => setSearching('from'));
   else if (!current) body = <Loading />;
   else if (!options) body = emptyState(t('state.offlineFirst'), t('action.retry'), retry);
   else if (!options.length && filter !== 'all')
@@ -167,20 +186,10 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
         <ol class="trip-cards">
           {options.map((o) => (
             <li key={tripKey(o)}>
-              {!rides(o).length ? (
-                <WalkCard metres={o.walkMetres} />
-              ) : wide ? (
-                <TripCard
-                  option={o}
-                  data={data}
-                  fromName={fromName}
-                  toName={toName}
-                  select={{ href: planHref({ ...ends, trip: tripKey(o) }), current: tripKey(o) === trip }}
-                />
-              ) : (
-                <TripCard option={o} data={data} fromName={fromName} toName={toName}>
-                  {start(o, o === firstBus)}
-                </TripCard>
+              {card(
+                o,
+                o === options[0],
+                wide ? { href: planHref({ ...ends, trip: tripKey(o) }), current: tripKey(o) === trip } : undefined,
               )}
             </li>
           ))}
@@ -231,9 +240,9 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
           {t('nearby.pinsFull')}
         </p>
       )}
-      {hereEnd && from && to && loc.status === 'locating' && (
+      {!ends.from && from && to && (loc.status === 'locating' || loc.status === 'unavailable') && (
         <p class="plan-note" role="status">
-          {t('locating')}
+          {t(NO_FIX[loc.status])}
         </p>
       )}
       <OperatorFilter value={filter} onChange={setFilter} />
@@ -243,27 +252,23 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
       {body}
     </div>
   );
-  const picked = options?.find((o) => rides(o).length && tripKey(o) === trip);
+  const picked = from && to ? options?.find((o) => tripKey(o) === trip) : undefined;
 
   return (
     <>
       {wide ? (
         <TwoPane
           list={page}
-          detail={
-            picked && (
-              <TripCard option={picked} data={data} fromName={fromName} toName={toName}>
-                {start(picked, true)}
-              </TripCard>
-            )
-          }
+          detail={picked && card(picked, true)}
           selected={trip}
           empty={t('pane.trip')}
         />
       ) : (
         page
       )}
-      {searching && <SearchView data={data} near={fix} onHere={loc.request} onClose={closeSearch} />}
+      {searching && (
+        <SearchView data={data} near={fix} onHere={searching === 'from' ? loc.request : undefined} onClose={closeSearch} />
+      )}
     </>
   );
 }

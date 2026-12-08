@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { currentId, currentTripKey, indexNetwork, withCurrentIds } from '../src/data';
 import { parseRoute } from '../src/router';
-import { labelOf, targetOf } from '../src/screens/SearchView';
+import { labelOf, targetOf } from '../src/names';
 import type { Pinned, Recent } from '../src/storage';
 import { stop, toyNetwork } from './fixtures/toy-network';
 

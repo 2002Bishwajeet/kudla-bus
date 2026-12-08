@@ -40,6 +40,33 @@ describe('mapsLink', () => {
     );
   });
 
+  it('starts the walking directions at a known origin', () => {
+    const origin = { lat: 12.87, lon: 74.84, name: { en: 'Kadri Temple' } };
+    expect(mapsLink(stop, 'directions', origin)).toBe(
+      'https://www.google.com/maps/dir/?api=1&origin=12.870000,74.840000&destination=12.863171,74.837346&travelmode=walking',
+    );
+  });
+
+  it('searches for an approximate stop by name at either end', () => {
+    const approx = { ...stop, name: { en: 'Kadri Temple' }, approx: true as const };
+    expect(mapsLink(stop, 'directions', approx)).toBe(
+      'https://www.google.com/maps/dir/?api=1&origin=Kadri+Temple+bus+stop+Mangaluru&destination=12.863171,74.837346&travelmode=walking',
+    );
+    expect(mapsLink(approx, 'directions', stop)).toBe(
+      'https://www.google.com/maps/dir/?api=1&origin=12.863171,74.837346&destination=Kadri+Temple+bus+stop+Mangaluru&travelmode=walking',
+    );
+  });
+
+  it('walks to a place by its coordinates', () => {
+    const place = { lat: 12.8701, lon: 74.8425 };
+    expect(mapsLink(place, 'directions')).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=12.870100,74.842500&travelmode=walking',
+    );
+    expect(mapsLink(place, 'directions', stop)).toBe(
+      'https://www.google.com/maps/dir/?api=1&origin=12.863171,74.837346&destination=12.870100,74.842500&travelmode=walking',
+    );
+  });
+
   it('is null for a stop without coordinates', () => {
     expect(mapsLink(undefined, 'directions')).toBeNull();
     expect(mapsLink({ lat: NaN, lon: 74.8 }, 'place')).toBeNull();

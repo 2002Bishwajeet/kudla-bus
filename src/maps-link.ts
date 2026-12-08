@@ -3,19 +3,23 @@ import type { Stop } from './types';
 
 export type MapsMode = 'directions' | 'place';
 
+type Spot = LatLon & Partial<Pick<Stop, 'name' | 'approx'>>;
+
 const MAPS = 'https://www.google.com/maps';
+
+const at = (spot: Spot) =>
+  spot.approx && spot.name
+    ? encodeURIComponent(`${spot.name.en} bus stop Mangaluru`).replace(/%20/g, '+')
+    : `${spot.lat.toFixed(6)},${spot.lon.toFixed(6)}`;
 
 /**
  * Google Maps URL for a stop. A stop on a known bus stop goes by coordinates (names are ambiguous); an approximate one
- * by a search for "<name> bus stop Mangaluru", so Google finds its own stop (#76). Null when the stop has none.
+ * by a search for "<name> bus stop Mangaluru", so Google finds its own stop (#76). Directions start at `origin` when
+ * given, else at the phone's position. Null when the stop has no coordinates.
  */
-export function mapsLink(stop: (LatLon & Partial<Pick<Stop, 'name' | 'approx'>>) | undefined, mode: MapsMode): string | null {
+export function mapsLink(stop: Spot | undefined, mode: MapsMode, origin?: Spot): string | null {
   if (!stop || !Number.isFinite(stop.lat) || !Number.isFinite(stop.lon)) return null;
-  const at =
-    stop.approx && stop.name
-      ? encodeURIComponent(`${stop.name.en} bus stop Mangaluru`).replace(/%20/g, '+')
-      : `${stop.lat.toFixed(6)},${stop.lon.toFixed(6)}`;
-  return mode === 'directions'
-    ? `${MAPS}/dir/?api=1&destination=${at}&travelmode=walking`
-    : `${MAPS}/search/?api=1&query=${at}`;
+  if (mode === 'place') return `${MAPS}/search/?api=1&query=${at(stop)}`;
+  const from = origin ? `origin=${at(origin)}&` : '';
+  return `${MAPS}/dir/?api=1&${from}destination=${at(stop)}&travelmode=walking`;
 }

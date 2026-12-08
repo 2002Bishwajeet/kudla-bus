@@ -1,4 +1,5 @@
 import type { ComponentChildren } from 'preact';
+import { t } from '../i18n/t';
 
 export interface TopBar {
   start?: ComponentChildren;
@@ -15,7 +16,7 @@ export function TopArea({ start, title, end, children }: TopBar & { children?: C
         {end}
       </header>
       {children && (
-        <div class="top-field" role="search">
+        <div class="top-field" role="search" aria-label={t('search.hint')}>
           {children}
         </div>
       )}

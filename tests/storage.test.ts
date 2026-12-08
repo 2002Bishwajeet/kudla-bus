@@ -56,6 +56,25 @@ describe('storage', () => {
     pinned.clear()
     expect(pinned.get()).toEqual([])
   })
+  it('pinned.toggle: pins, unpins by kind+id, false only when full', () => {
+    const urwa = { name: 'Urwa Store', kind: 'stop', id: 'urwa', lat: 1, lon: 2 } as const
+    expect(pinned.toggle(urwa)).toBe(true)
+    expect(pinned.get()).toEqual([urwa])
+    expect(pinned.toggle({ ...urwa, name: 'ಉರ್ವ ಸ್ಟೋರ್' })).toBe(true)
+    expect(pinned.get()).toEqual([])
+    for (let i = 0; i < 5; i++) pinned.add({ name: `P${i}`, kind: 'place', id: String(i), lat: 0, lon: 0 })
+    expect(pinned.toggle(urwa)).toBe(false)
+    expect(pinned.get().some((p) => p.id === 'urwa')).toBe(false)
+    expect(pinned.toggle({ name: 'P3', kind: 'place', id: '3', lat: 0, lon: 0 })).toBe(true)
+    expect(pinned.get()).toHaveLength(4)
+  })
+  it('pinned.toggle unpins a pin stored under an id that moved, found among the shown pins', () => {
+    const old = { name: 'Kadri Park', kind: 'place', id: '0', lat: 1, lon: 2 } as const
+    pinned.add(old)
+    const shown = [{ ...old, id: 'kadri-park' }]
+    expect(pinned.toggle({ ...old, id: 'kadri-park' }, shown)).toBe(true)
+    expect(pinned.get()).toEqual([])
+  })
   it('bus filter: defaults to all, keeps a valid choice, ignores junk', () => {
     expect(busFilter.get()).toBe('all')
     busFilter.set('ksrtc')

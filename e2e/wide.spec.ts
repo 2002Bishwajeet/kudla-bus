@@ -16,6 +16,7 @@ import {
   stopName,
 } from './helpers';
 
+const TRIP_LINK = new RegExp(fill('aboutMin', { min: '\\d+' }));
 const PLAN = planUrl(STATE_BANK, KAIKAMBA);
 const route = net.routes.find((r) => r.number === '45C')!;
 const ROUTE = `./#/route/${route.id}`;
@@ -158,6 +159,13 @@ for (const viewport of [
       await expectRailListDetail(page);
     });
 
+    test('the rail search and the route filter are two named search landmarks', async ({ page }) => {
+      await page.goto('./#/routes');
+      await expect(page.getByRole('search')).toHaveCount(2);
+      await expect(rail(page).getByRole('search', { name: en['search.hint'] })).toHaveCount(1);
+      await expect(listPane(page).getByRole('search', { name: en['routes.search'] })).toHaveCount(1);
+    });
+
     test('choosing a route fills the detail pane and moves focus there; Escape returns to it', async ({ page }) => {
       await page.goto('./#/routes');
       await page.getByRole('searchbox', { name: en['routes.search'] }).fill('45C');
@@ -223,7 +231,7 @@ for (const viewport of [
       await expect(listPane(page).getByRole('button', { name: en['trip.start'] })).toHaveCount(0);
       await expect(detailPane(page)).toHaveText(en['pane.trip']);
 
-      const pick = first.getByRole('link', { name: prefix('aboutMin') });
+      const pick = first.getByRole('link', { name: TRIP_LINK });
       await pick.click();
       await expect(page).toHaveURL(/#\/plan\?.*trip=.+$/);
       await expect(pick).toHaveAttribute('aria-current', 'true');
@@ -236,6 +244,17 @@ for (const viewport of [
 
       await page.keyboard.press('Escape');
       await expect(pick).toBeFocused();
+    });
+
+    test('each trip link names its buses and changes, so no two read alike', async ({ page }) => {
+      await page.goto(PLAN);
+      const card = tripCard(listPane(page), '45C');
+      await expect(card.getByRole('link', { name: TRIP_LINK })).toHaveAccessibleName(
+        new RegExp(`^${plate('45C')}, ${TRIP_LINK.source}, ${en['plan.changes.0']}$`),
+      );
+      const links = listPane(page).getByRole('article').getByRole('link', { name: TRIP_LINK });
+      const names = await links.evaluateAll((all) => all.map((a) => a.getAttribute('aria-label')));
+      expect(new Set(names).size).toBe(names.length);
     });
 
     test('a trip card in the list is one link; the chosen trip links its routes', async ({ page }) => {
@@ -252,7 +271,7 @@ for (const viewport of [
 
     test('the From and To search draws over the chosen trip', async ({ page }) => {
       await page.goto(PLAN);
-      await listPane(page).getByRole('article').first().getByRole('link', { name: prefix('aboutMin') }).click();
+      await listPane(page).getByRole('article').first().getByRole('link', { name: TRIP_LINK }).click();
       await expect(detailPane(page).getByRole('button', { name: en['trip.start'] })).toBeVisible();
 
       await planEnd(page, 'plan.from').click();
@@ -268,7 +287,7 @@ for (const viewport of [
 
     test('a filter change or a deep-linked trip leaves focus where it was', async ({ page }) => {
       await page.goto(PLAN);
-      await tripCard(listPane(page), '45C').getByRole('link', { name: prefix('aboutMin') }).click();
+      await tripCard(listPane(page), '45C').getByRole('link', { name: TRIP_LINK }).click();
       const start = detailPane(page).getByRole('button', { name: en['trip.start'] });
       await expect(detailPane(page).getByRole('heading', { level: 3 })).toBeFocused();
 
@@ -429,7 +448,7 @@ test.describe('evidence screenshots', () => {
         const first = page.getByRole('main').getByRole('article').first();
         await expect(first).toBeVisible();
         if (wide) {
-          await first.getByRole('link', { name: prefix('aboutMin') }).click();
+          await first.getByRole('link', { name: TRIP_LINK }).click();
           await expect(detailPane(page).getByRole('button', { name: en['trip.start'] })).toBeVisible();
         }
         await shot(`${size}-plan-${colorScheme}`);

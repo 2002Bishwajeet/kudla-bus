@@ -1,3 +1,4 @@
+import { number } from '../format';
 import { getLang, t } from '../i18n/t';
 import { useLocation } from '../location';
 import { canEmail, isRough, stopLocationHref, stopLocationMailto } from '../report';
@@ -14,16 +15,15 @@ interface HereReportProps {
 export function HereReport({ stop, route, version, online }: HereReportProps) {
   const { status, fix, request } = useLocation();
   if (status !== 'fresh' || !fix) {
+    const failed = status === 'off' || status === 'unavailable';
     return (
       <div class="here">
-        <p role="status">{t(status === 'off' ? 'here.off' : 'here.locating')}</p>
-        {status === 'off' && (
-          <>
-            <LocationHelp />
-            <button class="btn-text" type="button" onClick={request}>
-              {t('action.retry')}
-            </button>
-          </>
+        <p role="status">{t(failed ? 'here.off' : 'here.locating')}</p>
+        {status === 'off' && <LocationHelp />}
+        {failed && (
+          <button class="btn-text" type="button" onClick={request}>
+            {t('action.retry')}
+          </button>
         )}
       </div>
     );
@@ -34,7 +34,7 @@ export function HereReport({ stop, route, version, online }: HereReportProps) {
   const report = { stop, route: route.number, lat: fix.lat, lon: fix.lon, accuracy, version };
   return (
     <div class="here">
-      <p role="status">{t(rough ? 'here.rough' : 'here.found', { m: new Intl.NumberFormat(getLang()).format(Math.round(accuracy)) })}</p>
+      <p role="status">{t(rough ? 'here.rough' : 'here.found', { m: number(Math.round(accuracy), getLang()) })}</p>
       {rough && (
         <button class="btn-text" type="button" onClick={request}>
           {t('action.retry')}
