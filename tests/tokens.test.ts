@@ -61,8 +61,9 @@ const TEXT_ON_SURFACES = ['on-surface', 'on-surface-variant', 'primary'].flatMap
 
 for (const [theme, colors] of Object.entries(themes)) {
   describe(`${theme} theme`, () => {
-    test('every on-* role has its paired role', () => {
-      expect(onPairs(colors).length).toBeGreaterThanOrEqual(6);
+    test('every on-* role has its paired role, except on-surface-variant (checked on every surface below)', () => {
+      const unpaired = Object.keys(colors).filter((k) => /^(inverse-)?on-/.test(k) && !(k.replace('on-', '') in colors));
+      expect(unpaired).toEqual(['on-surface-variant']);
     });
 
     test.each([...onPairs(colors), ...TEXT_ON_SURFACES, ['inverse-primary', 'inverse-surface'] as const])('%s on %s ≥ 4.5:1', (fg, bg) => {
@@ -72,6 +73,7 @@ for (const [theme, colors] of Object.entries(themes)) {
     test.each([
       ['error', 'error-container'],
       ['secondary', 'surface'],
+      ['secondary', 'surface-container'],
       ['secondary', 'surface-container-high'],
       ['outline', 'surface'],
     ])('icon or boundary %s on %s ≥ 3:1', (fg, bg) => {

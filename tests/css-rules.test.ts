@@ -82,7 +82,7 @@ function routeNumbersAsText(tsx: string): string[] {
 }
 
 const TOKENS = join(srcDir, 'styles/tokens.css');
-const styled = () => files(srcDir).filter((f) => f !== TOKENS);
+const styled = () => files(srcDir, /\.(css|tsx?)$/).filter((f) => f !== TOKENS);
 const declarations = (text: string, property: RegExp) =>
   [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([\w-]+)\s*:\s*([^;{}]+)/g)]
     .filter(([, name]) => property.test(name))
@@ -122,6 +122,23 @@ describe('design tokens (docs/DESIGN.md): colour, shape and motion come from tok
     expect(rawMotion('a{transition: opacity 200ms ease}b{animation: x 1s linear}')).toHaveLength(2);
     expect(rawMotion('a{transition: transform var(--spring-fast-spatial), opacity var(--spring-fast-effects)}')).toEqual([]);
     expect(rawMotion('a{animation: pulse 1.2s ease-in-out infinite alternate}')).toEqual([]);
+  });
+});
+
+const components = readFileSync(join(srcDir, 'styles/components.css'), 'utf8');
+const ruleBodies = (css: string, selector: RegExp) =>
+  [...css.matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter(([, s]) => selector.test(s)).map(([, s, body]) => `${s.trim()} {${body}}`);
+
+describe('layout rules in components.css', () => {
+  test('the rail draws the focus ring outside the yellow pill that fills the current item', () => {
+    const wide = components.slice(components.indexOf('@media (min-width: 1024px)'));
+    expect(ruleBodies(wide, /^\s*\.nav-item:focus-visible\s*$/).join()).toMatch(/outline-offset:\s*[1-9]/);
+  });
+
+  test('the map credit wraps instead of clipping, so "Map: Protomaps" stays readable at 320 px (SPEC)', () => {
+    const credit = ruleBodies(components, /maplibregl-ctrl-attrib/);
+    expect(credit.length).toBeGreaterThan(0);
+    for (const rule of credit) expect(rule).not.toMatch(/white-space:\s*nowrap|overflow(-x)?:\s*(auto|hidden|scroll)/);
   });
 });
 

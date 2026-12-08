@@ -100,6 +100,13 @@ button.list-item:focus-visible::before {
 }
 .chip,
 .filter-chip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  border: 1px solid var(--outline-variant);
+  font: var(--label-large);
+  white-space: nowrap;
   border-radius: var(--corner-large-increased);
   transition:
     border-radius var(--spring-fast-spatial),
@@ -252,15 +259,8 @@ button.list-item:focus-visible::before {
 }
 
 .chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
   padding: 0 16px 0 12px;
-  border: 1px solid var(--outline-variant);
   color: var(--on-surface);
-  font: var(--label-large);
-  white-space: nowrap;
 }
 .chip::after,
 .plate-link::after {
@@ -586,15 +586,8 @@ label.list-item:active::before {
   user-select: none;
 }
 .filter-chip span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
   padding: 0 16px;
-  border: 1px solid var(--outline-variant);
   color: var(--on-surface-variant);
-  font: var(--label-large);
-  white-space: nowrap;
 }
 .filter-chip input:checked + span {
   padding-left: 8px;
@@ -1270,14 +1263,7 @@ body[data-snackbar] .nearby-fab {
   min-height: 20px;
   max-width: calc(100vw - 80px);
   padding: 6px 40px 6px 16px;
-}
-.sheet-behind .maplibregl-ctrl-attrib-inner {
-  overflow-x: auto;
-  white-space: nowrap;
-  scrollbar-width: none;
-}
-.sheet-behind .maplibregl-ctrl-attrib-inner::-webkit-scrollbar {
-  display: none;
+  border-radius: var(--corner-large);
 }
 .sheet-behind .maplibregl-ctrl-attrib a {
   color: inherit;
@@ -1439,6 +1425,9 @@ body[data-snackbar] .nearby-fab {
   }
   .nav-item:last-child {
     margin-top: auto;
+  }
+  .nav-item:focus-visible {
+    outline-offset: 2px;
   }
   .nav-indicator {
     position: static;
