@@ -8,6 +8,7 @@ import { Check, OpenInNew } from '../src/ui/icons';
 import { MapsIconLink, MapsLink } from '../src/ui/MapsLink';
 import { OperatorBadge } from '../src/ui/OperatorBadge';
 import { OperatorFilter } from '../src/ui/OperatorFilter';
+import { Phrase } from '../src/ui/Phrase';
 import { RideStop, RideStrip } from '../src/ui/RideStrip';
 import { RoutePlate } from '../src/ui/RoutePlate';
 import { TopArea } from '../src/ui/TopArea';
@@ -38,8 +39,9 @@ describe('RoutePlate', () => {
     expect(plate.props.children).toBe('37A');
   });
 
-  test('large size for trip cards', () => {
+  test('large size for trip cards, small inside a chip', () => {
     expect((RoutePlate({ number: '2', size: 'large' }) as Node).props.class).toBe('plate plate-large');
+    expect((RoutePlate({ number: '2', size: 'small' }) as Node).props.class).toBe('plate plate-small');
   });
 
   test('label follows the language, number stays as printed', () => {
@@ -203,4 +205,10 @@ test("OperatorBadge names the operator in the reader's language", () => {
   const badge = OperatorBadge({ operator: 'ksrtc' }) as Node;
   expect(badge.props.class).toBe('badge badge-ksrtc');
   expect(spoken(badge)).toBe('KSRTC');
+});
+
+test('Phrase puts its child where the slot sits in the translated text (#134)', () => {
+  const plate = RoutePlate({ number: '37A' });
+  expect(spoken(Phrase({ text: 'Go to Hampankatta and board {route}', slot: 'route', children: plate }))).toBe('Go to Hampankatta and board Bus 37A');
+  expect(spoken(Phrase({ text: '{route} first', slot: 'route', children: plate }))).toBe('Bus 37A first');
 });

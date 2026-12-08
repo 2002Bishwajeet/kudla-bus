@@ -204,6 +204,16 @@ for (const viewport of [
       await expect(card).toBeFocused();
     });
 
+    test('"All N buses" links to the stop beside the list (#134)', async ({ page }) => {
+      await page.goto('./');
+      const all = listPane(page)
+        .getByRole('link', { name: new RegExp(`^${fill('nearby.allRoutes', { n: '\\d+' })}$`) })
+        .first();
+      await all.click();
+      await expect(page).toHaveURL(/#\/nearby\?stop=.+$/);
+      await expect(detailPane(page).getByRole('button', { name: en['nearby.planFrom'] })).toBeVisible();
+    });
+
     test('Plan from here asks where to, then plans from that stop', async ({ page }) => {
       await page.goto('./');
       const card = stopCardLink(listPane(page));
