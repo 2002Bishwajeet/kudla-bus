@@ -163,10 +163,12 @@ export type FetchDeps = {
   retries?: number;
 };
 
+export const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
 /** One request; retry on 429/5xx (once by default), doubling the pause each time; otherwise throw. */
 export async function fetchWithRetry(url: string, init: { method?: string; headers?: Record<string, string>; body?: string } = {}, deps: FetchDeps = {}): Promise<Response> {
   const doFetch = deps.fetchImpl ?? ((u: string, i: any) => fetch(u, i));
-  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const sleep = deps.sleep ?? wait;
   const full = { ...init, headers: { 'User-Agent': USER_AGENT, ...init.headers } };
   for (let attempt = 0; ; attempt++) {
     const res = await doFetch(url, full);

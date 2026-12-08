@@ -120,55 +120,55 @@ The disagreements riders should check. The app follows MangaluruBus.
 
 | MangaluruBus | Wikipedia or CSV | Differs |
 | --- | --- | --- |
-| 1: Car Street → Kunjathbail | 1 (Wikipedia 1, old 1 + CSV row 1): State Bank → Kunjathbail | ends |
-| 1: Car Street → Kunjathbail | 13S (Wikipedia 1, old 13S): State Bank → KUNJATHBAIL | number, ends |
-| 1B: State Bank → Kodikal | 31A (Wikipedia 3A, old 31A): State Bank → Lalbag Shediguri | number, ends |
-| 1A: State Bank → Tannirbhavi Beach | 1M (Wikipedia 6M, old 1M): State Bank → Panambur Beach | number, ends |
+| 17: State Bank → Kunjathbail | 1 (Wikipedia 1, old 1 + CSV row 1): State Bank → Kunjathbail | number |
+| 17: State Bank → Kunjathbail | 13S (Wikipedia 1, old 13S): State Bank → KUNJATHBAIL | number |
+| 31: State Bank → Shediguri | 31A (Wikipedia 3A, old 31A): State Bank → Lalbag Shediguri | number |
+| 45: State Bank → Katipalla | 1M (Wikipedia 6M, old 1M): State Bank → Panambur Beach | number, ends |
 | 17: State Bank → Kunjathbail | 13B (Wikipedia 7, old 13B + CSV row 54): State Bank → Kunjathbail | number |
-| 13D: State Bank → Pacchanady Beggari Colony | 13D (Wikipedia 8B, old 13D): State Bank → Kavoor Pachanadi | ends |
+| 19: State Bank → Pacchanady | 13D (Wikipedia 8B, old 13D): State Bank → Kavoor Pachanadi | number |
 | 33: State Bank → Akashbhavan | 33 (Wikipedia 9A, old 33): State Bank → Anandanagar | ends |
 | 17: State Bank → Kunjathbail | 33C (Wikipedia 9B, old 33C): State Bank → Landlinks | number, ends |
 | 17: State Bank → Kunjathbail | 13S (Wikipedia 11M, old 13S): State Bank → Kunjathbail | number |
-| 19: State Bank → Pacchanady | 19 (Wikipedia 12, old 19): State Bank → Bondel | ends |
+| 14A: State Bank → Bondel | 19 (Wikipedia 12, old 19): State Bank → Bondel | number |
 | 14A: State Bank → Bondel | 19M (Wikipedia 12M, old 19M): State Bank → Vamanjur | number, ends |
-| 13C: State Bank → Bondel | 14 (Wikipedia 13, old 14 + CSV row 66): State Bank → Bondel | number |
+| 14B: State Bank → Bondel | 14 (Wikipedia 13, old 14 + CSV row 66): State Bank → Bondel | number |
 | 4A: State Bank → Merlapadavu | 4 (Wikipedia 14, old 4): State Bank → Kannagudde | number, ends |
-| 4A: State Bank → Merlapadavu | 6M (Wikipedia 16M, old 6M): State Bank → SHAKTINAGAR | number, ends |
-| 3B: Mangaladevi → Moodushedde | 3B (Wikipedia 17B, old 3B): State Bank → Moodshedde | ends |
+| 6A: State Bank → Shaktinagar | 6M (Wikipedia 16M, old 6M): State Bank → SHAKTINAGAR | number |
+| 3: State Bank → Moodushedde | 3B (Wikipedia 17B, old 3B): State Bank → Moodshedde | number |
 | 3: State Bank → Moodushedde | 3S (Wikipedia 17M, old 3S): State Bank → MOODSHEDDE | number |
 | 4A: State Bank → Merlapadavu | 21A (Wikipedia 19A, old 21A): State Bank → Neermarga Merlapadav | number |
 | 4A: State Bank → Merlapadavu | 21B (Wikipedia 19B, old 21B): State Bank → Neermarga Konimar | number, ends |
-| 30B: State Bank → Adyar Launch Jetty | 30B (Wikipedia 21B, old 30B): State Bank → Adyar Padav | ends |
+| 30A: State Bank → Adyar | 30B (Wikipedia 21B, old 30B): State Bank → Adyar Padav | number |
 | 23: State Bank → Faisalnagar | 23C (Wikipedia 23B, old 23C + CSV row 109): State Bank → Faizalnagar | number |
 | 10A: State Bank → Adyar | 10 (Wikipedia 24, old 10): State Bank → Adyar Padav | number |
 | 4A: State Bank → Merlapadavu | 10B (Wikipedia 24B, old 10B): State Bank → Merlapadav | number |
-| 9: State Bank → Bajal Church | 9 (Wikipedia 26, old 9): State Bank → Padil Bajal | ends |
+| 30: State Bank → Padil | 9 (Wikipedia 26, old 9): State Bank → Padil Bajal | number |
 | 10A: State Bank → Adyar | 11A (Wikipedia 27A, old 11A): State Bank → Adyar L. Jetty | number |
 | 41A: State Bank → Chelairpadavu | 2C (Wikipedia 34A, old 2C): State Bank → Porkody | number, ends |
 | 22: State Bank → Bajpe | 2C (Wikipedia 34B, old 2C): State Bank → Porkody Bajpe | number |
 | 45: State Bank → Katipalla | 45K (Wikipedia 36B, old 45K): State Bank → Kodikere | number, ends |
 | 2: State Bank → Mukka | 2M (Wikipedia 36M, old 2M): State Bank → NITK MUKKA | number |
-| 45: State Bank → Katipalla | 45 (Wikipedia 37, old 45): State Bank → Surathkal Kaikamba | ends |
-| 45B: State Bank → Chokkabettu | 45B (Wikipedia 37B, old 45B): State Bank → Janatha Colony Kaikamba | ends |
-| 45H: State Bank → Madhyapadavu | 45H (Wikipedia 37D, old 45H): State Bank → Katipalla Kaikamba Madya | ends |
-| 45E: State Bank → Kaithakurneri | 45E (Wikipedia 37E, old 45E): State Bank → Katipalla Kaikamba Krishnapur | ends |
-| 41A: State Bank → Chelairpadavu | 45S (Wikipedia 37M, old 45S): State Bank → KATIPALLA | number, ends |
+| 45C: State Bank → Kaikamba | 45 (Wikipedia 37, old 45): State Bank → Surathkal Kaikamba | number |
+| 45C: State Bank → Kaikamba | 45B (Wikipedia 37B, old 45B): State Bank → Janatha Colony Kaikamba | number |
+| 45C: State Bank → Kaikamba | 45H (Wikipedia 37D, old 45H): State Bank → Katipalla Kaikamba Madya | number |
+| 45C: State Bank → Kaikamba | 45E (Wikipedia 37E, old 45E): State Bank → Katipalla Kaikamba Krishnapur | number |
+| 45: State Bank → Katipalla | 45S (Wikipedia 37M, old 45S): State Bank → KATIPALLA | number |
 | 53: State Bank → Tibar | 53 (Wikipedia 38, old 53): State Bank → Katipalla Soorinje | ends |
-| 45: State Bank → Katipalla | 53A (Wikipedia 38A, old 53A): State Bank → Soorinje Shibaroor | number, ends |
+| 53: State Bank → Tibar | 53A (Wikipedia 38A, old 53A): State Bank → Soorinje Shibaroor | number, ends |
 | 53: State Bank → Tibar | 53B (Wikipedia 38E, old 53B): Kankanadi → Katipalla Soorinje | number, ends |
 | 53: State Bank → Tibar | 53E (Wikipedia 38F, old 53E): Kunjathbail → Katipalla Soorinje | number, ends |
 | 45: State Bank → Katipalla | 59 (Wikipedia 39, old 59): State Bank → Kulai Chitrapura | number, ends |
 | 41A: State Bank → Chelairpadavu | 41 (Wikipedia 41, old 41): State Bank → Chelair Padav | number |
 | 41A: State Bank → Chelairpadavu | 41M (Wikipedia 41M, old 41M): State Bank → CHELAIR COLONY | number |
 | 2E: Kankanady → Bajpe | 47D (Wikipedia 42E, old 47D + CSV row 152): Kankanady → Bajpe | number |
-| 22: State Bank → Bajpe | 47K (Wikipedia 42M, old 47K): State Bank → Bajpe | number |
+| 48: State Bank → Bajpe | 47K (Wikipedia 42M, old 47K): State Bank → Bajpe | number |
 | 12A: State Bank → Polali | 22A (Wikipedia 43A, old 22A): State Bank → Bajpe Adyapadi | number, ends |
-| 12A: State Bank → Polali | 12A (Wikipedia 44A, old 12A): State Bank → Someshwar ullal | ends |
+| 44A: State Bank → Someshwar | 12A (Wikipedia 44A, old 12A): State Bank → Someshwar ullal | number |
 | 12A: State Bank → Polali | 12C (Wikipedia 44E, old 12C): Kankanadi → Polali Ammunje | number, ends |
 | 27: State Bank → Mangaladevi | 44 (Wikipedia 47A, old 44): State Bank → Mangaladevi Kumpala | number |
-| 43: State Bank → Kinya | 43 (Wikipedia 49, old 43): State Bank → Talapady | ends |
+| 42: State Bank → Talapady | 43 (Wikipedia 49, old 43): State Bank → Talapady | number |
 | 42: State Bank → Talapady | 43A (Wikipedia 43A, old 43A): State Bank → Talapady Kinya | number |
-| 42: State Bank → Talapady | 43B (Wikipedia 43B, old 43B + CSV row 124): State Bank → Kinya | number, ends |
+| 43: State Bank → Kinya | 43B (Wikipedia 43B, old 43B + CSV row 124): State Bank → Kinya | number |
 | 51: State Bank → Konaje | 51E (Wikipedia 51C, old 51E): State Bank → Konaje Mudipu | number |
 | 51: State Bank → Konaje | 44M (Wikipedia 52A, old 44M): State Bank → Ellyarpadav Konaje | number |
 | 51: State Bank → Konaje | 44G (Wikipedia 52B, old 44G): State Bank → Deralakatte Madaka | number, ends |
@@ -180,7 +180,7 @@ The disagreements riders should check. The app follows MangaluruBus.
 | 15: Mangaladevi → Surathkal | 16B (Wikipedia 4C, old 16B): Mangaladevi → Sulthan Bathery | number, ends |
 | 15: Mangaladevi → Surathkal | 13H (Wikipedia 7D, old 13H): Mangaladevi → Kunjathbail | number, ends |
 | 13E: Mangaladevi → Bondel | 13H (Wikipedia 8C, old 13H + CSV row 62): Mangaldevi → Bondel | number |
-| 13E: Mangaladevi → Bondel | 14D (Wikipedia 13D, old 14D): Mangaladevi → Bondel Kavoor | number |
+| 14C: Mangaladevi → Bondel | 14D (Wikipedia 13D, old 14D): Mangaladevi → Bondel Kavoor | number |
 | 14C: Mangaladevi → Bondel | 4F (Wikipedia 14D, old 4F): Mangaladevi → Saripalla Kannagudde | number, ends |
 | 9: State Bank → Bajal Church | 11D (Wikipedia 27D, old 11D): Kadri → Jalligudde | number, ends |
 | 15A: Mangaladevi → Katipalla | 15A (Wikipedia 33A, old 15A + CSV row 76): Mangaldevi → Kulshekar Kaikamba | ends |
@@ -191,14 +191,14 @@ The disagreements riders should check. The app follows MangaluruBus.
 | 3B: Mangaladevi → Moodushedde | 3K (Wikipedia 17E, old 3K): Kankanadi → Moodshedde | number, ends |
 | 62A: Padil Railway Station → Kaatipalla | 13A (Wikipedia 7F, old 13A): Katipalla Kaikamba → Kunjathabail | number, ends |
 | 62A: Padil Railway Station → Kaatipalla | 13F (Wikipedia 7G, old 13F): Janatha Colony Kaikamba → Kunjathabail | number, ends |
-| 13C: State Bank → Bondel | 14M (Wikipedia 8E, old 14M): Katipalla Kaikamba → Bondel Yeyyadi | number, ends |
+| 62A: Padil Railway Station → Kaatipalla | 14M (Wikipedia 8E, old 14M): Katipalla Kaikamba → Bondel Yeyyadi | number, ends |
 | 62A: Padil Railway Station → Kaatipalla | 3F (Wikipedia 17G, old 3F): Janatha Colony Kaikamba → Moodshedde | number, ends |
 | 55: State Bank → Pavoor | 51T (Wikipedia 53E, old 51T + CSV row 162): Thokottu → Talapady | number, ends |
 | 14C: Mangaladevi → Bondel | 6F (CSV row 35): Morgans Gate → Preetinagar | number, ends |
 | 15A: Mangaladevi → Katipalla | 15I (CSV row 86): Mangaldevi → Kaikamba | number, ends |
 | 15A: Mangaladevi → Katipalla | 15L (CSV row 89): Mallikatte → Katipalla | number, ends |
 | 23: State Bank → Faisalnagar | 23B (CSV row 108): State Bank → Faizalnagar | number |
-| 5: State Bank → Morgans Gate Rd | 29A (CSV row 113): State Bank → Morgans Gate | number |
+| 29: State Bank → Morgans Gate Rd | 29A (CSV row 113): State Bank → Morgans Gate | number |
 | 51A: State Bank → Inoli | 51D (CSV row 158): Kottara → Inoli Padav | number, ends |
 
 ### Left out: the number is a different MangaluruBus route

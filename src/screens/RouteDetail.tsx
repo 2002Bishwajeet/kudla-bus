@@ -79,9 +79,6 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
         </h2>
         <p class="route-meta">
           <OperatorBadge operator={route.operator} />
-          {route.oldNumber && route.oldNumber !== route.number && (
-            <span>{t('route.formerly', { number: route.oldNumber })}</span>
-          )}
           {route.numberConfidence === 'old' && <span>{t('numberChanged')}</span>}
         </p>
         <ShowMap

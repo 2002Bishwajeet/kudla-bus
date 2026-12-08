@@ -257,7 +257,7 @@ mangalore-bus/
   LICENSE (MIT, code)   DATA_LICENSE.md (ODbL + CC BY-SA notes)
 ```
 
-Attribution shown in Settings and on the map: "© OpenStreetMap contributors", "Route data: Wikipedia contributors (CC BY-SA 4.0), Mangalore-Bus-Routes (MIT)", "Map: Protomaps".
+Attribution shown in Settings and on the map: "© OpenStreetMap contributors", "Route data: MangaluruBus (mangaluru-bus.in), Wikipedia contributors (CC BY-SA 4.0), Mangalore-Bus-Routes (MIT)" with a link to https://mangaluru-bus.in/, "Map: Protomaps".
 
 ## Build order
 

@@ -5,7 +5,7 @@ import { buildSearchIndex, type SearchEntry } from '../../src/routing/search';
 import type { Departures, Fare, Network, Place, Route, Stop } from '../../src/types';
 import type { MbusSnapshot } from '../fetch-mangalurubus';
 import type { SlimElement } from '../fetch-raw';
-import { sourceDrafts, UNKNOWN_HEADWAY, type Comparison, type Draft } from './drafts';
+import { last, sourceDrafts, UNKNOWN_HEADWAY, type Comparison, type Draft } from './drafts';
 import { createMatcher, isLandmark, SAME_STOP_M, TIERS, type Aliases, type ManualStop, type Match, type Tier } from './match';
 import { parseCsv, parseWikipedia } from './parse';
 import { snapStops } from './snap';
@@ -81,7 +81,6 @@ export interface Report {
 
 const round5 = (x: number) => Math.round(x * 1e5) / 1e5;
 const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-const last = <T>(a: T[]) => a[a.length - 1];
 export const slug = (s: string) =>
   s
     .normalize('NFKD')
@@ -121,11 +120,9 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
   const matcher = createMatcher(raw.overpass.elements, manual.aliases, manual.stops.filter((s): s is ManualStop => 'lat' in s), mbusStops);
   const { key } = matcher;
   const unlocated = new Set(manual.stops.filter((s) => !('lat' in s)).map((s) => key(s.name)));
-  /** MangaluruBus's description of its bus stop at a place ("Private Bus Stand" at State Bank), by the place's key. */
-  const busStopNames = new Map(raw.mangalurubus.places.flatMap((p) => (p.busStop?.description ? [[key(p.name), p.busStop.description] as const] : [])));
+  const busStopDescriptionByKey = new Map(raw.mangalurubus.places.flatMap((p) => (p.busStop?.description ? [[key(p.name), p.busStop.description] as const] : [])));
 
   const sources = sourceDrafts(parseWikipedia(raw.wikipedia), parseCsv(raw.csv), raw.mangalurubus, key);
-  /** gaps.json, inserted whichever way round a route runs. */
   const bridge = (names: string[]) =>
     names.flatMap((n, i) => {
       const [a, b] = [key(names[i - 1] ?? ''), key(n)];
@@ -201,7 +198,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
       const [kn, hi] = [tag('name:kn'), tag('name:hi')];
       // OSM spellings first, so "Someshwara" wins over the source's "SOMESHWARA".
       const seen = new Set([normalise(en)]);
-      const aliases = [...m.elements.map((e) => e.tags.name ?? ''), ...names, ...ks.map((k) => busStopNames.get(k) ?? '')]
+      const aliases = [...m.elements.map((e) => e.tags.name ?? ''), ...names, ...ks.map((k) => busStopDescriptionByKey.get(k) ?? '')]
         .filter((n) => n && !seen.has(normalise(n)) && seen.add(normalise(n)))
         .sort(byText);
       return { id, name: { en, ...(kn ? { kn } : {}), ...(hi ? { hi } : {}) }, lat: round5(m.lat), lon: round5(m.lon), aliases };

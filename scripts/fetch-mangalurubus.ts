@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { decodeEntities } from './data/parse';
-import { fetchWithRetry, RAW_DIR, sha256, updateManifest, utcDate, type FetchDeps } from './fetch-raw';
+import { fetchWithRetry, RAW_DIR, sha256, updateManifest, utcDate, wait, type FetchDeps } from './fetch-raw';
 
 export const MBUS_URL = 'https://mangaluru-bus.in';
 export const MBUS_FILE = 'mangalurubus/network.json';
@@ -96,7 +96,7 @@ export function compact(pages: { path: string; routes: PageRoute[] }[]): MbusSna
 
 /** Every page in PATHS, one request a second, retrying 429/5xx with a doubling pause; throws on repeated errors. */
 export async function fetchPages(deps: FetchDeps = {}): Promise<{ path: string; routes: PageRoute[] }[]> {
-  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const sleep = deps.sleep ?? wait;
   const pages: { path: string; routes: PageRoute[] }[] = [];
   for (const [i, p] of PATHS.entries()) {
     if (i) await sleep(PAUSE_MS);

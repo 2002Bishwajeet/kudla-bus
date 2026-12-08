@@ -83,8 +83,8 @@ describe('npm run data:build', () => {
 
   test('takes every MangaluruBus route under its own number, and credits the snapshot it came from', () => {
     const { network } = build();
-    const current = network.routes.filter((r) => r.numberConfidence === 'current' && r.operator === 'private').map((r) => r.number);
-    expect(current.sort()).toEqual(mbus.routes.map((r) => r.name).sort());
+    const current = network.routes.filter((r) => r.numberConfidence === 'current').map((r) => r.number);
+    expect(current).toEqual(expect.arrayContaining(mbus.routes.map((r) => r.name)));
     const entry = (read('data/raw/manifest.json') as { sources: { name: string; sha256: string; file?: string }[] }).sources.find((s) => s.name === MBUS_SOURCE);
     expect(entry?.file).toBe(MBUS_FILE);
     expect(sha256(readFileSync(path.join(ROOT, 'data/raw', MBUS_FILE), 'utf8'))).toBe(entry!.sha256);

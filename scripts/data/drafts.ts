@@ -40,7 +40,7 @@ export interface Sources {
   comparison: Comparison;
 }
 
-const last = <T>(a: T[]) => a[a.length - 1];
+export const last = <T>(a: T[]) => a[a.length - 1];
 const ends = (d: Draft) => `${d.names[0]} → ${last(d.names)}`;
 
 /**
@@ -67,8 +67,7 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
   };
   const sameName = (a: string, b: string) => sameKey(key(a), key(b));
   const sameEnds = (a: string[], b: string[]) => (sameKey(a[0], b[0]) && sameKey(last(a), last(b))) || (sameKey(a[0], last(b)) && sameKey(last(a), b[0]));
-  /** How many of a's stops b visits in the same order: their longest common subsequence. */
-  const inOrder = (a: string[], b: string[]) => {
+  const longestCommonRun = (a: string[], b: string[]) => {
     let prev: number[] = new Array(b.length + 1).fill(0);
     for (const x of a) {
       const row = [0];
@@ -77,9 +76,7 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
     }
     return prev[b.length];
   };
-  /** Same ends, or SAME_ROUTE_SHARE of `other`'s stops in `mb`'s order, either way round. */
-  const sameRoute = (other: string[], mb: string[]) =>
-    sameEnds(other, mb) || Math.max(inOrder(other, mb), inOrder(other, [...mb].reverse())) >= SAME_ROUTE_SHARE * other.length;
+  const share = (other: string[], mb: string[]) => Math.max(longestCommonRun(other, mb), longestCommonRun(other, [...mb].reverse())) / other.length;
 
   const place = new Map(mbus.places.map((p) => [p.id, p.name]));
   const primary = mbus.routes.map(
@@ -144,13 +141,17 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
   const kept: Draft[] = [];
   for (const d of secondary) {
     const k = keys(d);
-    const same = primary.filter((_, i) => sameRoute(k, primaryKeys[i]));
-    const into = same.find((p) => p.number === d.number) ?? same[0];
+    const same = primary.flatMap((p, i) => {
+      const fit = [Number(sameEnds(k, primaryKeys[i])), share(k, primaryKeys[i]), Number(p.number === d.number)];
+      return fit[0] || fit[1] >= SAME_ROUTE_SHARE ? [{ p, fit }] : [];
+    });
+    const into = same.sort((a, b) => b.fit[0] - a.fit[0] || b.fit[1] - a.fit[1] || b.fit[2] - a.fit[2])[0]?.p;
     if (into) {
-      for (const p of same) matched.add(p);
-      if (into.number === d.number) {
-        if (into.headwayText === UNKNOWN_HEADWAY) Object.assign(into, { headwayText: d.headwayText }, d.headwayMin ? { headwayMin: d.headwayMin } : {});
-        into.searchNumbers.push(...d.searchNumbers.filter((n) => !into.searchNumbers.includes(n)));
+      for (const { p } of same) matched.add(p);
+      const namesake = same.find(({ p }) => p.number === d.number)?.p;
+      if (namesake) {
+        if (namesake.headwayText === UNKNOWN_HEADWAY) Object.assign(namesake, { headwayText: d.headwayText }, d.headwayMin ? { headwayMin: d.headwayMin } : {});
+        namesake.searchNumbers.push(...d.searchNumbers.filter((n) => !namesake.searchNumbers.includes(n)));
       }
       const differs = [into.number !== d.number && 'number', !sameEnds(k, keys(into)) && 'ends'].filter(Boolean).join(', ');
       if (differs) comparison.differ.push({ mbus: `${into.number}: ${ends(into)}`, other: `${d.label}: ${ends(d)}`, differs });
