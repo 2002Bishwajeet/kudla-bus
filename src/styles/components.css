@@ -924,7 +924,7 @@ button.search-bar:focus-visible {
 }
 
 .nearby {
-  padding-bottom: 88px;
+  padding-bottom: 16px;
 }
 .nearby-status,
 .plan-note {
@@ -1035,13 +1035,7 @@ button.search-bar:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 .nearby-fab {
-  position: fixed;
-  right: max(16px, calc(50% - 344px));
-  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
-  z-index: 1;
-}
-body[data-snackbar] .nearby-fab {
-  bottom: calc(152px + env(safe-area-inset-bottom, 0px));
+  align-self: flex-end;
 }
 
 .loading {
@@ -1185,6 +1179,16 @@ body[data-snackbar] .nearby-fab {
   margin-top: 12px;
   font: var(--headline-medium-em);
 }
+.trip-view {
+  position: fixed;
+  top: calc(64px + env(safe-area-inset-top, 0px));
+  right: env(safe-area-inset-right, 0px);
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  left: env(safe-area-inset-left, 0px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
 
 .map-toggle {
   margin: 8px 0 0 -12px;
@@ -1313,6 +1317,24 @@ p.map-float {
 }
 .closing .sheet {
   transform: translateY(100%);
+}
+.sheet-standard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  max-height: 75%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--margin) 16px;
+}
+.sheet-standard > .sheet-handle {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex: none;
+  width: auto;
+  margin: 0 calc(-1 * var(--margin)) calc(-1 * var(--gap));
+  background: inherit;
 }
 .sheet-handle {
   display: grid;
@@ -1488,16 +1510,15 @@ p.map-float {
   .nearby {
     padding-bottom: 0;
   }
-  .nearby-fab {
-    position: sticky;
-    right: auto;
-    bottom: 24px;
-    display: grid;
-    margin: 12px 0 0 auto;
-  }
 
   .trip-pinned {
     top: 0;
+  }
+  .shell-main > .trip-view {
+    top: 0;
+    bottom: 0;
+    left: 264px;
+    max-width: none;
   }
   .snackbar {
     left: 280px;
