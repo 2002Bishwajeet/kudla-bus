@@ -231,7 +231,6 @@ test.describe('with WebGL', () => {
         test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken at Pixel 5 only');
         test.slow();
         for (const colorScheme of ['light', 'dark'] as const) {
-          // Reduced motion makes the follow ease land at once, so the screenshot shows where it ends.
           await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
           await openTripMap(page);
           await page.screenshot({ path: testInfo.outputPath(`map-trip-follow-${colorScheme}.png`) });
