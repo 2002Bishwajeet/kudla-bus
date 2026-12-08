@@ -60,6 +60,20 @@ describe('buildNetwork', () => {
     expect(network.routes.some((r) => r.stopIds.includes('pachanady'))).toBe(false);
   });
 
+  test('keeps the unlocated stop names of a route in their place, after the stop before them', () => {
+    expect(route('12')!.missing).toEqual([{ after: 0, names: ['Carstreet', 'Urwa'] }]);
+    expect(route('1')!.missing).toEqual([{ after: 0, names: ['Car Street', 'Mannagudda'] }]);
+    expect(route('37a')!.missing).toEqual([{ after: 1, names: ['Katipalla'] }]);
+    expect(route('kaikamba')!.missing).toBeUndefined();
+  });
+
+  test('keeps unlocated names after the same stop when a correction replaces the stops, and drops them with that stop', () => {
+    const corrected = (stopIds: string[]) =>
+      buildNetwork(raw, { ...manual, corrections: [{ routeId: '12', set: { stopIds } }] }).network.routes.find((r) => r.id === '12')!.missing;
+    expect(corrected(['ladyhill', 'state-bank', 'bondel'])).toEqual([{ after: 1, names: ['Carstreet', 'Urwa'] }]);
+    expect(corrected(['ladyhill', 'bondel'])).toBeUndefined();
+  });
+
   test('keeps a CSV route with no Wikipedia match under its old number', () => {
     expect(route('1')).toMatchObject({ number: '1', numberConfidence: 'old', headwayText: UNKNOWN_HEADWAY, stopIds: ['state-bank', 'ladyhill'] });
     expect(route('1')!.oldNumber).toBeUndefined();

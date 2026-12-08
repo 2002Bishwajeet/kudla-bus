@@ -649,8 +649,13 @@ label.list-item {
 .stops > li {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   border-radius: 0;
+}
+.stop-actions {
+  display: flex;
+  margin-left: auto;
 }
 .stops .icon-btn {
   margin-right: 4px;
@@ -671,9 +676,13 @@ label.list-item {
   bottom: 50%;
 }
 .stops .list-item {
-  flex: 1;
+  position: relative;
+  flex: 1 1 192px;
   min-width: 0;
   padding-left: 56px;
+}
+.stops > li.gap .list-item {
+  color: var(--on-surface-variant);
 }
 .stops .list-item::after {
   content: '';
@@ -690,6 +699,28 @@ label.list-item {
 .stops > li:first-child .list-item::after,
 .stops > li:last-child .list-item::after {
   background: var(--on-surface);
+}
+.stops > li.gap .list-item::after,
+.stops > li.approx .list-item::after {
+  border-style: dashed;
+  background: var(--surface-container-high);
+}
+.stops > li.gap .list-item::after {
+  border-color: var(--on-surface-variant);
+}
+.here {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  padding: 0 16px 8px 44px;
+}
+.here > p {
+  flex: 1 1 100%;
+  padding: 0 12px;
+  color: var(--on-surface-variant);
+  font: var(--body-medium);
 }
 
 .report {

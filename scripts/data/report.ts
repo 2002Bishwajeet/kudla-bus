@@ -84,7 +84,9 @@ export function renderReport(r: Report): string {
     '## Needs a hand-collected location',
     '',
     'No OSM feature carries these names, so their entries in `data/manual/stops.json` have no coordinates yet. ' +
-      'Each stays off every route that uses it until someone adds `lat`, `lon` and `source` to its entry.',
+      'The app lists each on its routes as "Location unknown" until someone adds `lat`, `lon` and `source` to its entry. ' +
+      'A rider\'s "I\'m here" report (a `stop-location` issue) gives a survey point: copy its coordinates with ' +
+      '`"source": "survey:#<issue>"` and `"exact": true`. The same works for an approximate stop above.',
     '',
     table(['Name', 'Routes'], r.handCollect.map((h) => [h.name, h.routes]), 'none'),
     '## Unmatched stop names',

@@ -189,7 +189,7 @@ No real stop to snap to, so these stay at the area or landmark they are named af
 
 ## Needs a hand-collected location
 
-No OSM feature carries these names, so their entries in `data/manual/stops.json` have no coordinates yet. Each stays off every route that uses it until someone adds `lat`, `lon` and `source` to its entry.
+No OSM feature carries these names, so their entries in `data/manual/stops.json` have no coordinates yet. The app lists each on its routes as "Location unknown" until someone adds `lat`, `lon` and `source` to its entry. A rider's "I'm here" report (a `stop-location` issue) gives a survey point: copy its coordinates with `"source": "survey:#<issue>"` and `"exact": true`. The same works for an approximate stop above.
 
 | Name | Routes |
 | --- | ---: |

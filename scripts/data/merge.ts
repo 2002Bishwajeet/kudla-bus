@@ -251,6 +251,30 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
   const dropped: Report['dropped'] = [];
   const partial: Report['partial'] = [];
   const dedupe = (ids: string[]) => ids.filter((id, i) => id !== ids[i - 1]);
+  const unlocatedRuns = (names: string[], stopIds: string[]) => {
+    const runs: NonNullable<Route['missing']> = [];
+    let at = -1;
+    for (const n of names) {
+      const id = stopIdByKey.get(key(n));
+      if (id) {
+        if (id === stopIds[at + 1]) at++;
+        continue;
+      }
+      const name = commonest([key(n)])[0];
+      const run = last(runs);
+      if (run?.after !== at) runs.push({ after: at, names: [name] });
+      else if (!run.names.includes(name)) run.names.push(name);
+    }
+    return runs;
+  };
+  const reanchor = (r: Route, stopIds: string[]) => {
+    const runs = (r.missing ?? []).flatMap(({ after, names }) => {
+      const at = after < 0 ? -1 : stopIds.indexOf(r.stopIds[after]);
+      return after >= 0 && at < 0 ? [] : [{ after: at, names }];
+    });
+    if (runs.length) r.missing = runs;
+    else delete r.missing;
+  };
   const takenRoutes = new Set<string>();
   const routeKeys = new Map<Route, string[]>();
   let routes: Route[] = [];
@@ -270,6 +294,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     }
     const missing = Array.from(new Set(d.names.filter((n) => !stopIdByKey.has(key(n)))));
     if (missing.length) partial.push({ route: d.label, missing });
+    const gaps = unlocatedRuns(d.names, stopIds);
     const route: Route = {
       id: claim(takenRoutes, slug(d.number)),
       number: d.number,
@@ -279,6 +304,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
       from: stopIds[0],
       to: last(stopIds),
       stopIds,
+      ...(gaps.length ? { missing: gaps } : {}),
       ...(d.headwayMin ? { headwayMin: d.headwayMin } : {}),
       headwayText: d.headwayText,
       oneWay: d.oneWay,
@@ -297,7 +323,10 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     const r = routes.find((x) => x.id === c.routeId);
     if (!r) throw new Error(`corrections.json: no route "${c.routeId}"`);
     if (c.drop) routes = routes.filter((x) => x !== r);
-    else Object.assign(r, c.set, { from: (c.set?.stopIds ?? r.stopIds)[0], to: last(c.set?.stopIds ?? r.stopIds) });
+    else {
+      if (c.set?.stopIds) reanchor(r, c.set.stopIds);
+      Object.assign(r, c.set, { from: (c.set?.stopIds ?? r.stopIds)[0], to: last(c.set?.stopIds ?? r.stopIds) });
+    }
   }
 
   const used = new Set(routes.flatMap((r) => r.stopIds));

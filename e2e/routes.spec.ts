@@ -140,3 +140,76 @@ test('evidence screenshots: routes list and route detail', async ({ page }, test
     await page.screenshot({ path: testInfo.outputPath(`route-detail-${colorScheme}.png`), fullPage: true });
   }
 });
+
+test.describe('stops without a known location', () => {
+  const HERE = { latitude: 12.88123, longitude: 74.84321 };
+  const gapRoute = net.routes.find((r) => r.missing?.some((m) => m.after >= 0))!;
+  const gapName = gapRoute.missing!.find((m) => m.after >= 0)!.names[0];
+  const gapsAfter = (i: number) => (gapRoute.missing ?? []).filter((m) => m.after === i).flatMap((m) => m.names);
+  const stopList = (page: Page) => main(page).getByRole('list', { name: en['route.stops'] });
+  const gapRow = (page: Page) => stopList(page).getByRole('listitem').filter({ hasText: gapName }).filter({ hasText: en['route.unlocated'] }).first();
+  const imHere = (page: Page) => gapRow(page).getByRole('button', { name: `${en['here.button']}: ${gapName}`, exact: true });
+  const geoCalls = (page: Page) => page.evaluate(() => (window as unknown as { geoCalls: { n: number } }).geoCalls.n);
+
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const geo = navigator.geolocation;
+      const calls = { n: 0 };
+      Object.assign(window, { geoCalls: calls });
+      const watch = geo.watchPosition.bind(geo);
+      const once = geo.getCurrentPosition.bind(geo);
+      geo.watchPosition = (...args: Parameters<Geolocation['watchPosition']>) => (calls.n++, watch(...args));
+      geo.getCurrentPosition = (...args: Parameters<Geolocation['getCurrentPosition']>) => (calls.n++, once(...args));
+    });
+  });
+
+  test.describe('with a good fix', () => {
+    test.use({ geolocation: { ...HERE, accuracy: 12 }, permissions: ['geolocation'] });
+
+    test('route detail lists unlocated stops in place, and I am here drafts a stop-location issue only on a tap', async ({ page }, testInfo) => {
+      await page.goto(`./#/route/${gapRoute.id}`);
+      const expected = [...gapsAfter(-1), ...gapRoute.stopIds.flatMap((id, i) => [stopName(id), ...gapsAfter(i)])];
+      const names = await stopList(page).locator('.list-item-text').allInnerTexts();
+      expect(names.map((n) => n.split('\n')[0])).toEqual(expected);
+      await expect(gapRow(page)).toContainText(en['route.unlocated']);
+      await expect(gapRow(page).getByRole('link')).toHaveCount(0);
+      await expect(main(page)).toContainText(en['here.privacy']);
+      expect(await geoCalls(page)).toBe(0);
+
+      await imHere(page).click();
+      await expect(imHere(page)).toHaveAttribute('aria-expanded', 'true');
+      await expect(gapRow(page).getByRole('status')).toHaveText(fill('here.found', { m: 12 }));
+      expect(await geoCalls(page)).toBeGreaterThan(0);
+
+      const send = gapRow(page).getByRole('link', { name: en['here.send'] });
+      const url = new URL((await send.getAttribute('href'))!);
+      expect(url.origin + url.pathname).toBe('https://github.com/2002Bishwajeet/kudla-bus/issues/new');
+      expect(url.searchParams.get('template')).toBe('stop-location.yml');
+      expect(url.searchParams.get('title')).toBe(`Stop location: ${gapName}`);
+      expect(url.searchParams.get('stop')).toBe(gapName);
+      expect(url.searchParams.get('route')).toBe(gapRoute.number);
+      expect(url.searchParams.get('coordinates')).toBe('12.88123, 74.84321');
+      expect(url.searchParams.get('details')).toContain('Accuracy: 12 m');
+      await expect(send).toHaveAttribute('target', '_blank');
+      await expect(gapRow(page).getByRole('link', { name: en['report.email'] })).toHaveAttribute('href', /^mailto:\?subject=Stop%20location/);
+
+      if (testInfo.project.name !== 'android-chromium') return;
+      for (const colorScheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme });
+        await page.screenshot({ path: testInfo.outputPath(`route-gaps-${colorScheme}.png`), fullPage: true });
+      }
+    });
+  });
+
+  test.describe('with a rough fix', () => {
+    test.use({ geolocation: { ...HERE, accuracy: 200 }, permissions: ['geolocation'] });
+
+    test('says the fix is rough and offers Try again or Send anyway', async ({ page }) => {
+      await page.goto(`./#/route/${gapRoute.id}`);
+      await imHere(page).click();
+      await expect(gapRow(page).getByRole('status')).toHaveText(fill('here.rough', { m: 200 }));
+      await expect(gapRow(page).getByRole('button', { name: en['action.retry'] })).toBeVisible();
+      await expect(gapRow(page).getByRole('link', { name: en['here.sendAnyway'] })).toHaveAttribute('href', /template=stop-location\.yml/);
+    });
+  });
+});
