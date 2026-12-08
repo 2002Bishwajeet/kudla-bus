@@ -809,7 +809,8 @@ button.search-bar:focus-visible {
 .nearby {
   padding-bottom: 88px;
 }
-.nearby-status {
+.nearby-status,
+.plan-note {
   color: var(--muted);
   font-size: 14px;
   line-height: 20px;
@@ -967,4 +968,85 @@ button.search-bar:focus-visible {
     animation: none;
     opacity: 0.6;
   }
+}
+
+.plan-ends {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 0;
+}
+.plan-end {
+  display: flex;
+  align-items: center;
+  grid-column: 1;
+}
+.plan-end + .plan-end {
+  border-top: 1px solid var(--rule);
+}
+.plan-end .list-item {
+  flex: 1;
+  min-width: 0;
+  border-radius: var(--radius-card);
+}
+.plan-end-label {
+  flex: none;
+  min-width: 56px;
+}
+.plan-end-value {
+  font-weight: 600;
+}
+.plan-end-hint {
+  color: var(--muted);
+}
+.plan-swap {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  margin-right: 4px;
+}
+
+.trip-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.trip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.trip-routes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.trip-time {
+  margin-left: auto;
+  text-align: end;
+}
+.trip-cards .ride-stop {
+  flex-wrap: wrap;
+}
+.trip-cards .ride-aside {
+  flex: 0 1 auto;
+  margin-left: auto;
+}
+
+.trip-fares {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--rule);
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+.trip-student {
+  display: block;
 }
