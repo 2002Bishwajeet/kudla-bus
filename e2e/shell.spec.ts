@@ -130,7 +130,20 @@ test('evidence screenshots: settings and navigation bar', async ({ page }, testI
     await page.emulateMedia({ colorScheme });
     await page.goto('./#/settings');
     await expect(page.getByRole('heading', { level: 1, name: en['nav.settings'] })).toBeVisible();
-    await page.screenshot({ path: testInfo.outputPath(`settings-${colorScheme}.png`), fullPage: true });
+    // Viewport captures: a full-page capture paints the sticky nav bar at its first-screen
+    // position, over the middle of the page.
+    await page.screenshot({ path: testInfo.outputPath(`settings-${colorScheme}.png`) });
+
+    // Scrolled to the end, the last section clears the navigation bar.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const last = page.locator('main section').last();
+    await expect(last.getByRole('heading', { level: 2, name: en['settings.attribution'] })).toBeInViewport();
+    const lastBox = await last.boundingBox();
+    const navBox = await nav(page).boundingBox();
+    expect(lastBox, 'last section box').not.toBeNull();
+    expect(navBox, 'nav bar box').not.toBeNull();
+    expect(lastBox!.y + lastBox!.height, 'last section ends above the nav bar').toBeLessThanOrEqual(navBox!.y);
+    await page.screenshot({ path: testInfo.outputPath(`settings-${colorScheme}-end.png`) });
 
     await nav(page).getByRole('link', { name: en['nav.nearby'] }).click();
     await expect(nav(page).getByRole('link', { name: en['nav.nearby'] })).toHaveAttribute('aria-current', 'page');
