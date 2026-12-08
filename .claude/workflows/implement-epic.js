@@ -1,7 +1,7 @@
 export const meta = {
   name: 'implement-epic',
   description: 'Implement → simplify → review + verify → fix → PR → land on green CI, starting each Kudla Bus issue as soon as its dependencies merge',
-  whenToUse: 'Run via /implement; args = { issues: [{number,title,size,area?,model?,effort?,dependsOn?}], repoRoot }',
+  whenToUse: 'Run via /implement; args = { issues: [{number,title,size,area?,model?,effort?,dependsOn?,pr?,branch?}], repoRoot } — rows with pr/branch skip straight to Land',
   phases: [
     { title: 'Implement', detail: 'one worktree per issue, 3 issues at a time; model/effort follow Size' },
     { title: 'Simplify', detail: 'fresh agent trims over-engineering, duplication and comment noise' },
@@ -13,6 +13,7 @@ export const meta = {
 
 const REPO = '2002Bishwajeet/kudla-bus'
 const MAX_FIX_ROUNDS = 2 // each round re-runs the reviewer + verifier; a third failure needs a human
+const OWNER_ISSUE = 30 // owner checklist: unchecked owner-only boxes are copied here instead of blocking
 const MAX_CI_ROUNDS = 2 // CI fix attempts per PR before it is left for the owner
 const LANES = 3 // 16 GB machine; heavy commands are serialised by serial.sh, agents mostly think
 const { issues = [], repoRoot } = args || {}
@@ -219,7 +220,7 @@ function landPrompt(issue, impl, prUrl) {
   const shots = SCREENSHOT_AREAS.test((issue.area || '').toLowerCase())
   return `You land PR ${prUrl} (issue #${issue.number} of ${REPO}, branch ${impl.branch}). Work from ${repoRoot} for gh commands. Never edit code. ${NO_ATTRIBUTION}
 
-1. Hold check: \`gh pr view ${prUrl} --json isDraft,labels,body,mergeable,mergeStateStatus\`. A draft, a \`hold\` label, or an unchecked \`- [ ]\` box in the body that needs the owner (field test, real device, native-speaker review, visual taste) → stop with outcome "held" and name it. Owner boxes about Kannada/Hindi review or real-device/field tests do NOT block: they are tracked for later; list them in reason and continue.
+1. Hold check: \`gh pr view ${prUrl} --json isDraft,labels,body,mergeable,mergeStateStatus\`. Only a draft or a \`hold\` label stops you (outcome "held"). Unchecked owner-only boxes in the body (visual taste, field test, real device, native-speaker review, data quality calls) do NOT block: the owner reviews screenshots and data after merge. Copy each one as a \`- [ ]\` line into a comment on the owner checklist (\`gh issue comment ${OWNER_ISSUE} -R ${REPO} --body-file <file>\`, heading "From ${prUrl}"), then continue.
 2. Wait for CI: \`gh pr checks ${prUrl} --watch --interval 30\` in the foreground with a 600000 ms timeout; repeat until no check is pending (at most 40 minutes in total). Any failed check → outcome "ci-failed": get the log with \`gh run view <run-id> --log-failed | tail -80\` and put the failing job, step and the decisive error lines in reason. Stop there.
 3. ${shots ? `Screenshots: \`gh run download <the CI run id for this PR's head> -n e2e-evidence -D /tmp/kb-land-${issue.number}\` and open every .png under it with the Read tool. Each must show what the issue asks for, rendered properly (not blank, not an error page, no clipped or overlapping text, readable contrast in light and dark). A missing, blank or wrong one → outcome "rejected" with what is wrong.` : 'This issue has no screenshots to check.'}
 4. Read \`gh pr diff ${prUrl}\` once. Reject (outcome "rejected", concrete reason) only for: files outside the issue's Scope (\`gh issue view ${issue.number} -R ${REPO}\`), a broken spec hard constraint (docs/SPEC.md), committed secrets, or attribution lines. Taste is not a reason.
@@ -257,6 +258,11 @@ async function runIssue(issue) {
   const size = issue.size || 'M'
   const effort = issue.effort || EFFORT[size] || 'high'
   const model = issue.model || (size === 'S' ? 'sonnet' : 'opus')
+  if (issue.pr) {
+    const impl = { branch: issue.branch, worktreePath: `${repoRoot}/.claude/worktrees/land-${issue.number}` }
+    const result = await land(issue, impl, issue.pr, model, effort)
+    return { issue: issue.number, merged: result.startsWith('merged'), result }
+  }
   let impl = await agent(implementPrompt(issue), {
     label: `implement ${tag}`, phase: 'Implement', schema: IMPL_SCHEMA, isolation: 'worktree', model, effort,
   })
