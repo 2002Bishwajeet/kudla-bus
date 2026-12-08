@@ -230,7 +230,7 @@ test.describe('location allowed but no fix', () => {
     await page.goto('./#/plan?to=stop:state-bank');
     await expect.poll(() => geoErrors(page)).toBeGreaterThan(0);
     await expect(page.getByRole('button', { name: new RegExp(`^${en['plan.from']}`) })).toContainText(en['plan.here']);
-    await expect(page.locator('.plan-note')).toHaveText(en['here.off']);
+    await expect(page.locator('.plan-note[role="status"]')).toHaveText(en['here.off']);
   });
 
   test('a trip says it could not get a fix and offers Try again', async ({ page }) => {

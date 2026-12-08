@@ -34,9 +34,9 @@ export function MapControls({ view, loc, follow: followFromStart }: MapControlsP
   const [follow, setFollow] = useState(followFromStart);
   const [asked, setAsked] = useState(false);
   const [beam, setBeam] = useState(false);
-  const fresh = loc.status === 'fresh';
-  const direction = follow && fresh && !!me && hasCompass;
-  const beamOn = beam && fresh;
+  const lost = loc.status === 'unavailable';
+  const direction = follow && !lost && !!me && hasCompass;
+  const beamOn = beam && !lost;
   const compass = useCompass(beamOn);
   const heading = beamOn ? (compass ?? me?.heading) : undefined;
   const zoomIn = useRef(followFromStart);
@@ -62,7 +62,7 @@ export function MapControls({ view, loc, follow: followFromStart }: MapControlsP
     if (direction) return beam ? setBeam(false) : showDirection();
     if (me) view.centre(me, true);
     else zoomIn.current = true;
-    if (!me || loc.status === 'unavailable') {
+    if (!me || lost) {
       setAsked(true);
       if (loc.status !== 'locating') loc.request();
     }
@@ -70,7 +70,7 @@ export function MapControls({ view, loc, follow: followFromStart }: MapControlsP
   };
 
   const hint =
-    loc.status === 'unavailable' && (asked || me)
+    lost && (asked || me)
       ? t('here.off')
       : approximate(me)
         ? t('map.approximate')
