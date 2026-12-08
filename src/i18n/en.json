@@ -137,6 +137,7 @@
   "offlineMap.none": "Not downloaded · {size}",
   "offlineMap.downloading": "Downloading… {percent}",
   "offlineMap.ready": "Ready offline · {size} · saved {date}",
+  "offlineMap.readyUndated": "Ready offline · {size}",
   "offlineMap.download": "Download offline map",
   "offlineMap.remove": "Remove offline map",
   "offlineMap.failed": "The map did not download. Try again on Wi-Fi.",

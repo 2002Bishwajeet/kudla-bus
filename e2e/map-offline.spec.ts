@@ -53,3 +53,28 @@ test('after "Download offline map" the map renders in airplane mode with no fail
   }
   expect(failed).toEqual([]);
 });
+
+test('after "Remove offline map" Settings says not downloaded, even once the map is viewed online again', async ({ page }) => {
+  test.slow();
+  const errors: Error[] = [];
+  page.on('pageerror', (e) => errors.push(e));
+  await page.goto('./');
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await page.reload();
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+
+  await page.goto('./#/settings');
+  await offlineSection(page).getByRole('button', { name: en['offlineMap.download'] }).click();
+  await offlineSection(page).getByRole('button', { name: en['offlineMap.remove'] }).click({ timeout: 60_000 });
+  await expect(offlineNote(page)).toContainText(en['offlineMap.none'].split(' ·')[0]);
+
+  await page.goto(`./#/route/${route.id}`);
+  await page.getByRole('main').getByRole('button', { name: en['map.show'] }).click();
+  await expect(sheet(page).getByRole('status')).toHaveCount(0, { timeout: 20_000 });
+  await page.keyboard.press('Escape');
+
+  await page.goto('./#/settings');
+  await expect(offlineNote(page)).toContainText(en['offlineMap.none'].split(' ·')[0]);
+  await expect(offlineSection(page).getByRole('button', { name: en['offlineMap.download'] })).toBeVisible();
+  expect(errors).toEqual([]);
+});
