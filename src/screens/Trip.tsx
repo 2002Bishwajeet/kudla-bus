@@ -6,6 +6,7 @@ import { useLocation } from '../location';
 import { back, href } from '../router';
 import { alertDue, alertGetOff, endTrip, loadTrip, progress, rides, saveTrip, type ActiveTrip } from '../trip';
 import { Notifications } from '../ui/icons';
+import { LocationPrompt } from '../ui/LocationPrompt';
 import { RideStop, RideStrip } from '../ui/RideStrip';
 import { RoutePlate } from '../ui/RoutePlate';
 import { labelOf } from './SearchView';
@@ -85,7 +86,7 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
   const left = p && last - Math.max(p.passed, 0);
   const meta =
     left === undefined
-      ? loc.status !== 'off' && t('locating')
+      ? loc.status === 'locating' && t('locating')
       : left === 1
         ? t('trip.stopLeft')
         : t('trip.stopsLeft', { n: new Intl.NumberFormat(lang).format(left) });
@@ -147,7 +148,11 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
           {meta && <p class="card-meta">{meta}</p>}
         </section>
       </div>
-      <p class="plan-note">{t(loc.status === 'off' ? 'trip.noLocation' : 'trip.keepOpen')}</p>
+      {loc.status === 'idle' || loc.status === 'off' ? (
+        <LocationPrompt title={t('location.tripTitle')} why={t('location.tripWhy')} off={loc.status === 'off'} onUse={loc.request} />
+      ) : (
+        <p class="plan-note">{t('trip.keepOpen')}</p>
+      )}
       <section class="card" aria-label={t('trip.progress')}>
         <RideStrip>{all.map((r, l) => r.stopIds.map((_, i) => row(l, i)))}</RideStrip>
       </section>

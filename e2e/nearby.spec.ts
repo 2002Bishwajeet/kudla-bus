@@ -99,6 +99,50 @@ test.describe('near the service bus stand', () => {
   });
 });
 
+test.describe('location not allowed yet', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const geo = navigator.geolocation;
+      const calls = { n: 0 };
+      Object.assign(window, { geoCalls: calls });
+      const watch = geo.watchPosition.bind(geo);
+      const once = geo.getCurrentPosition.bind(geo);
+      geo.watchPosition = (...args: Parameters<Geolocation['watchPosition']>) => (calls.n++, watch(...args));
+      geo.getCurrentPosition = (...args: Parameters<Geolocation['getCurrentPosition']>) => (calls.n++, once(...args));
+    });
+  });
+  const askCard = (page: Page) => page.getByRole('region', { name: en['location.nearbyTitle'] });
+  const geoCalls = (page: Page) => page.evaluate(() => (window as unknown as { geoCalls: { n: number } }).geoCalls.n);
+
+  test('opening the app never asks; the card says why and one tap asks', async ({ page }, testInfo) => {
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('./');
+      await expect(askCard(page)).toBeVisible();
+      await expect(askCard(page)).toContainText(en['location.nearbyWhy']);
+      await expect(page.getByRole('button', { name: en['search.hint'] })).toBeVisible();
+      await shot(page, testInfo, `nearby-ask-${colorScheme}`);
+      expect(await geoCalls(page)).toBe(0);
+    }
+
+    await askCard(page).getByRole('button', { name: en['location.use'] }).click();
+    await expect.poll(() => geoCalls(page)).toBeGreaterThan(0);
+  });
+
+  test('opening Plan never asks; My location in the picker does', async ({ page }) => {
+    await page.goto('./#/plan?to=stop:state-bank');
+    const fromField = page.getByRole('button', { name: new RegExp(`^${en['plan.from']}`) });
+    await expect(fromField).toContainText(en['plan.whereFrom']);
+    await expect(page.getByText(en['plan.pickHere'])).toBeVisible();
+    expect(await geoCalls(page)).toBe(0);
+
+    await fromField.click();
+    await page.getByRole('dialog').getByRole('button', { name: new RegExp(`^${en['plan.here']}`) }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect.poll(() => geoCalls(page)).toBeGreaterThan(0);
+  });
+});
+
 test.describe('location denied', () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
@@ -113,12 +157,35 @@ test.describe('location denied', () => {
     });
   });
 
-  test('shows one line and a search action', async ({ page }, testInfo) => {
+  test('shows how to turn it on, Try again and a search action', async ({ page }, testInfo) => {
     await page.goto('./');
-    await expect(page.getByText(en['state.locationOff'])).toBeVisible();
+    await page.getByRole('button', { name: en['location.use'] }).click();
+    const card = page.getByRole('region', { name: en['location.offTitle'] });
+    await expect(card).toBeVisible();
+    await card.getByText(en['location.howOn']).click();
+    const steps = testInfo.project.name === 'android-chromium' ? 'location.help.androidBrowser' : 'location.help.iphoneBrowser';
+    await expect(card.getByText(en[steps])).toBeVisible();
+    await expect(card.getByRole('button', { name: en['action.retry'] })).toBeVisible();
     await shot(page, testInfo, 'nearby-denied-light');
-    await page.getByRole('button', { name: en['nearby.search'] }).click();
+    await card.getByRole('button', { name: en['nearby.search'] }).click();
     await expect(page.getByRole('searchbox', { name: en['search.hint'] })).toBeFocused();
+  });
+});
+
+test.describe('location allowed after a denial', () => {
+  test.use({ geolocation: BUS_STAND });
+
+  test('the card turns into nearby stops without a reload', async ({ page, context, browserName }) => {
+    test.skip(browserName === 'webkit', 'Playwright WebKit fires no PermissionStatus change event');
+    await context.grantPermissions([]);
+    await page.goto('./');
+    await expect(page.getByRole('region', { name: en['location.offTitle'] })).toBeVisible();
+    await page.evaluate(() => Object.assign(window, { sameLoad: true }));
+
+    await context.grantPermissions(['geolocation']);
+    await expect(stopCards(page)).toHaveCount(3);
+    await expect(page.getByRole('region', { name: en['location.offTitle'] })).toHaveCount(0);
+    expect(await page.evaluate(() => 'sameLoad' in window)).toBe(true);
   });
 });
 

@@ -7,7 +7,7 @@ import { walkMetres, type LatLon } from '../routing/geo';
 import { search, type SearchKind } from '../routing/search';
 import { recents } from '../storage';
 import type { Stop } from '../types';
-import { ArrowBack, Close, DirectionsBus, History, NearMe, Route as RouteIcon } from '../ui/icons';
+import { ArrowBack, Close, DirectionsBus, History, MyLocation, NearMe, Route as RouteIcon } from '../ui/icons';
 import { RoutePlate } from '../ui/RoutePlate';
 
 const DEBOUNCE_MS = 80;
@@ -46,10 +46,11 @@ interface SearchViewProps {
   data: NetworkData;
   near?: LatLon;
   from?: Ref;
+  onHere?: () => void;
   onClose: () => void;
 }
 
-export function SearchView({ data, near, from, onClose }: SearchViewProps) {
+export function SearchView({ data, near, from, onHere, onClose }: SearchViewProps) {
   const lang = getLang();
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
@@ -178,6 +179,26 @@ export function SearchView({ data, near, from, onClose }: SearchViewProps) {
         <p class="visually-hidden" aria-live="polite">
           {query && t('search.count', { n: results.length })}
         </p>
+        {onHere && !query && (
+          <ul class="list">
+            <li>
+              <button
+                class="list-item"
+                type="button"
+                onClick={() => {
+                  onHere();
+                  location.replace(href({ name: 'plan', params: {} }));
+                }}
+              >
+                <MyLocation />
+                <span class="list-item-text">
+                  {t('plan.here')}
+                  <span class="list-item-supporting">{t('location.onPhone')}</span>
+                </span>
+              </button>
+            </li>
+          </ul>
+        )}
         {section('search.recent', recent, History)}
         {groups.map(([title, items]) => section(title, items))}
         {query && results.length === 0 && (

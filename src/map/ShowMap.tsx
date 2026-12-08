@@ -1,7 +1,7 @@
 import { render, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { getLang, t } from '../i18n/t';
-import { useLocation } from '../location';
+import { liveFix, useLocation } from '../location';
 import { stopName } from '../screens/SearchView';
 import { BottomSheet } from '../ui/BottomSheet';
 import type { MapAnswer } from './answer';
@@ -16,7 +16,7 @@ function MapStage({ answer, onStale }: { answer: MapAnswer; onStale: () => void 
   const view = useRef<MapView | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const loc = useLocation();
-  const me = loc.status === 'off' ? undefined : loc.fix;
+  const me = liveFix(loc);
 
   useEffect(() => {
     let live = true;

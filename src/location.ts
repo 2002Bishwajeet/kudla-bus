@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { stopsWithin, type LatLon } from './routing/geo';
 import { read, write } from './storage';
 import type { Network, Route, Stop } from './types';
@@ -13,6 +13,7 @@ export interface NearStop {
 
 export const NEARBY_RADIUS = 1500;
 const LAST_FIX = 'mb:v1:lastfix';
+const LOCATION_OK = 'mb:v1:locationOk';
 
 export function nearby(network: Network, point: LatLon, n = 3, radius = NEARBY_RADIUS): { stops: NearStop[]; nearest?: NearStop } {
   const all = stopsWithin(network, point, Infinity);
@@ -81,23 +82,95 @@ export function watchLocation(onFix: (f: Fix) => void, onError: (denied: boolean
 }
 
 export interface LocationState {
-  status: 'locating' | 'fresh' | 'off';
+  status: 'idle' | 'locating' | 'fresh' | 'off';
   fix?: Fix;
-  refresh: () => void;
 }
 
-export function useLocation(): LocationState {
-  const [run, setRun] = useState(0);
-  const [state, setState] = useState<Omit<LocationState, 'refresh'>>(() => ({ status: 'locating', fix: lastFix() }));
-  useEffect(() => {
-    setState((s) => (s.status === 'locating' ? s : { ...s, status: 'locating' }));
-    return watchLocation(
+let askNext = false;
+
+/** For a tap that asks for location and then changes screen: the next screen's session asks once on start. */
+export const askOnNextScreen = (): void => {
+  askNext = true;
+};
+
+export const initialLocation = (): LocationState => ({
+  status: askNext || read(LOCATION_OK, false) ? 'locating' : 'idle',
+  fix: lastFix(),
+});
+
+export const liveFix = ({ status, fix }: LocationState): Fix | undefined =>
+  status === 'locating' || status === 'fresh' ? fix : undefined;
+
+export function trackLocation(onState: (s: LocationState) => void): { request: () => void; stop: () => void } {
+  let state = initialLocation();
+  const ask = askNext;
+  askNext = false;
+  let live = true;
+  let perm: PermissionStatus | undefined;
+  let unwatch: (() => void) | undefined;
+  const set = (next: Partial<LocationState>) => onState((state = { ...state, ...next }));
+
+  const request = () => {
+    unwatch?.();
+    set({ status: 'locating' });
+    unwatch = watchLocation(
       (fix) => {
         saveFix(fix);
-        setState({ status: 'fresh', fix });
+        write(LOCATION_OK, true);
+        set({ status: 'fresh', fix });
       },
-      (denied) => setState((s) => (denied || s.status !== 'fresh' ? { ...s, status: 'off' } : s)),
+      (denied) => {
+        if (denied) write(LOCATION_OK, false);
+        if (denied || state.status !== 'fresh') set({ status: 'off' });
+      },
     );
-  }, [run]);
-  return { ...state, refresh: () => setRun((n) => n + 1) };
+  };
+  const onChange = () => {
+    if (perm?.state === 'granted' && (state.status === 'idle' || state.status === 'off')) request();
+  };
+  // Safari before 16 has no geolocation permission query, so a stored earlier grant stands in for it.
+  const begin = (p?: PermissionState) => {
+    if (!live) return;
+    if (ask || p === 'granted' || (!p && read(LOCATION_OK, false))) request();
+    else set({ status: p === 'denied' ? 'off' : 'idle' });
+  };
+
+  Promise.resolve()
+    .then(() => navigator.permissions?.query({ name: 'geolocation' }))
+    .then(
+      (p) => {
+        if (live && p) {
+          perm = p;
+          p.addEventListener('change', onChange);
+        }
+        begin(p?.state);
+      },
+      () => begin(),
+    );
+
+  return {
+    request,
+    stop: () => {
+      live = false;
+      perm?.removeEventListener('change', onChange);
+      unwatch?.();
+    },
+  };
+}
+
+export type HelpPlatform = 'androidBrowser' | 'androidApp' | 'iphoneBrowser' | 'iphoneApp' | 'desktop';
+
+export function locationHelp(userAgent: string, standalone: boolean): HelpPlatform {
+  const os = /Android/i.test(userAgent) ? 'android' : /iPhone|iPad|iPod/.test(userAgent) ? 'iphone' : undefined;
+  return os ? `${os}${standalone ? 'App' : 'Browser'}` : 'desktop';
+}
+
+export function useLocation(): LocationState & { request: () => void } {
+  const [state, setState] = useState(initialLocation);
+  const session = useRef<ReturnType<typeof trackLocation> | null>(null);
+  useEffect(() => {
+    session.current = trackLocation(setState);
+    return session.current.stop;
+  }, []);
+  return { ...state, request: () => session.current?.request() };
 }
