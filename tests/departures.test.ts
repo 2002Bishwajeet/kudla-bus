@@ -112,9 +112,9 @@ describe('upcoming', () => {
   const now = ist('2026-12-07T10:30')
 
   it('names the next departures and whether they may have changed', () => {
-    expect(upcoming([dep('daily', ['10:40', '10:55'])], now)).toEqual({ next: 'Next: 10:40, 10:55', stale: false })
+    expect(upcoming([dep('daily', ['10:40', '10:55'])], now)).toEqual({ times: '10:40, 10:55', stale: false })
     expect(upcoming([{ ...dep('daily', ['10:40', '10:55']), checked: '2026-05-01' }], now)).toEqual({
-      next: 'Next: 10:40, 10:55',
+      times: '10:40, 10:55',
       stale: true,
     })
   })
