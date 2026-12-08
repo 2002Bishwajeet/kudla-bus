@@ -198,6 +198,15 @@ test.describe('on a 390 × 844 phone', () => {
       expect((await note.boundingBox())!.height, `one line at ${width} px`).toBeLessThanOrEqual(lineHeight + 1);
     }
   });
+
+  test('a private route row keeps its plate and ends on one line at 320 px (#136)', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.goto('./#/routes');
+    const link = routeLink(page, route.number);
+    const plateBox = (await link.locator('.plate').boundingBox())!;
+    const textBox = (await link.locator('.list-item-text').boundingBox())!;
+    expect(textBox.x).toBeGreaterThan(plateBox.x + plateBox.width);
+  });
 });
 
 test('a route with mostly approximate stops says so once, and a timed route shows its next buses in a card (#136)', async ({ page }, testInfo) => {
