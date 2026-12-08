@@ -97,6 +97,15 @@ describe('buildNetwork', () => {
     ]);
   });
 
+  test('counts located names and route-stop references per matching tier', () => {
+    expect(report.tiers.filter((t) => t.names)).toEqual([
+      { tier: 'bus stop', names: 4, routes: 11 },
+      { tier: 'place', names: 2, routes: 3 },
+      { tier: 'fuzzy stop', names: 1, routes: 1 },
+    ]);
+    expect(report.counts).toMatchObject({ stopRefs: 26, stopRefsLocated: 15, stopNamesApprox: 2, routesFiveStops: 0 });
+  });
+
   test('keeps places within 800 m of a stop, with their nearby stops', () => {
     expect(network.places).toEqual([{ name: 'Town Hall', lat: 12.861, lon: 74.841, nearStopIds: ['state-bank'] }]);
   });

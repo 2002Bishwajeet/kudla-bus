@@ -5,7 +5,7 @@ import { buildSearchIndex, type SearchEntry } from '../../src/routing/search';
 import type { Departures, Fare, Network, Operator, Place, Route, Stop } from '../../src/types';
 import type { SlimElement } from '../fetch-raw';
 import { jaroWinkler } from './jaro-winkler';
-import { createMatcher, FUZZY_MIN, isLandmark, SAME_STOP_M, type Aliases, type ManualStop, type Match } from './match';
+import { createMatcher, FUZZY_MIN, isLandmark, SAME_STOP_M, TIERS, type Aliases, type ManualStop, type Match, type Tier } from './match';
 import { cleanNumber, parseCsv, parseWikipedia, type CsvRoute, type WikiRoute } from './parse';
 
 /** Consecutive stops farther apart than this are a likely wrong match (spec → Testing → Data validation). */
@@ -45,6 +45,8 @@ export interface RawData {
 export interface Report {
   version: string;
   counts: Record<string, number>;
+  /** Located stop names and the route-stop references they cover, per matching tier. */
+  tiers: { tier: Tier; names: number; routes: number }[];
   /** Names with no coordinates (ambiguous ones included), most routes first. */
   unmatched: { name: string; spellings: string[]; routes: number; ambiguous: boolean }[];
   ambiguous: { name: string; routes: number; candidates: string[] }[];
@@ -320,6 +322,9 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
 
   const byImpact = <T extends { routes: number; name: string }>(xs: T[]) => xs.sort((a, b) => b.routes - a.routes || byText(a.name, b.name));
   const named = (k: string) => ({ name: commonest([k])[0], routes: routesUsing.get(k)! });
+  const refs = (ks: string[]) => ks.reduce((n, k) => n + routesUsing.get(k)!, 0);
+  const located = keys.filter((k) => matches.get(k)!.kind === 'matched');
+  const matchedBy = (k: string) => matches.get(k) as Matched;
   const unmatched = byImpact(
     keys.flatMap((k) => {
       const m = matches.get(k)!;
@@ -344,9 +349,17 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
       stopNames: keys.length,
       stopNamesMatched: keys.length - unmatched.length,
       stopNamesAmbiguous: unmatched.filter((u) => u.ambiguous).length,
+      stopNamesApprox: located.filter((k) => matchedBy(k).approx).length,
+      stopRefs: refs(keys),
+      stopRefsLocated: refs(located),
+      routesFiveStops: routes.filter((r) => r.stopIds.length >= 5).length,
       stopsOut: stops.length,
       placesOut: places.length,
     },
+    tiers: TIERS.map((tier) => {
+      const ks = located.filter((k) => matchedBy(k).tier === tier);
+      return { tier, names: ks.length, routes: refs(ks) };
+    }),
     unmatched,
     ambiguous: byImpact(
       keys.flatMap((k) => {

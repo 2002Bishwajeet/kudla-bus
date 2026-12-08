@@ -4,7 +4,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { FILES } from './fetch-raw';
-import { buildNetwork, type ManualData, type RawData } from './data/merge';
+import type { Network } from '../src/types';
+import { buildNetwork, type ManualData, type RawData, type Report } from './data/merge';
 import { renderReport } from './data/report';
 import { validateNetwork } from './data/validate';
 
@@ -22,8 +23,8 @@ function read(root: string, file: string): string {
   }
 }
 
-/** The outputs as the exact text written to disk. */
-export function buildData(root: string = ROOT): { network: string; report: string } {
+/** The validated network and the facts behind report.md. */
+export function build(root: string = ROOT): { network: Network; report: Report } {
   const raw: RawData = {
     wikipedia: read(root, `data/raw/${FILES.wikipedia}`),
     csv: read(root, `data/raw/${FILES.csv}`),
@@ -31,9 +32,15 @@ export function buildData(root: string = ROOT): { network: string; report: strin
     manifest: JSON.parse(read(root, `data/raw/${FILES.manifest}`)),
   };
   const manual = Object.fromEntries(MANUAL.map((m) => [m, JSON.parse(read(root, `data/manual/${m}.json`))])) as unknown as ManualData;
-  const { network, report } = buildNetwork(raw, manual);
-  const errors = validateNetwork(network);
+  const built = buildNetwork(raw, manual);
+  const errors = validateNetwork(built.network);
   if (errors.length) throw new Error(`network.json failed validation:\n  ${errors.join('\n  ')}`);
+  return built;
+}
+
+/** The outputs as the exact text written to disk. */
+export function buildData(root: string = ROOT): { network: string; report: string } {
+  const { network, report } = build(root);
   // One-space indent keeps the monthly refresh diff readable for about 5% more gzipped bytes.
   return { network: JSON.stringify(network, null, 1) + '\n', report: renderReport(report) };
 }
