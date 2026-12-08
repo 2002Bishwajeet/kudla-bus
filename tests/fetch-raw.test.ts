@@ -1,0 +1,188 @@
+import { describe, expect, test, vi } from 'vitest';
+import {
+  BBOX,
+  FILES,
+  KEPT_TAGS,
+  LANDMARK_AMENITIES,
+  USER_AGENT,
+  buildOverpassQuery,
+  fetchWithRetry,
+  serializeOverpass,
+  slimOverpassElements,
+  utcDate,
+} from '../scripts/fetch-raw';
+
+const BOX = '(12.78,74.78,13.1,75)';
+
+describe('buildOverpassQuery', () => {
+  const q = buildOverpassQuery();
+
+  test('uses the spec bbox in Overpass order (south, west, north, east)', () => {
+    expect(BBOX).toEqual({ south: 12.78, west: 74.78, north: 13.1, east: 75.0 });
+    expect(q).toContain(BOX);
+  });
+
+  test('applies the bbox to every statement', () => {
+    const statements = q.split('\n').filter((l) => /^\s*(nwr|node)\[/.test(l));
+    expect(statements.length).toBeGreaterThanOrEqual(10);
+    for (const s of statements) expect(s).toContain(BOX);
+  });
+
+  test('asks for bus stops, platforms, stations and bus stations as nodes, ways and relations', () => {
+    expect(q).toContain('nwr["highway"="bus_stop"]');
+    expect(q).toContain('nwr["public_transport"~"^(platform|station)$"]');
+    expect(q).toContain('nwr["amenity"="bus_station"]');
+  });
+
+  test('asks for named places and the landmark tag list', () => {
+    expect(q).toContain('node["place"]["name"]');
+    expect(LANDMARK_AMENITIES).toEqual([
+      'hospital',
+      'college',
+      'university',
+      'school',
+      'place_of_worship',
+      'marketplace',
+      'cinema',
+      'townhall',
+      'police',
+    ]);
+    expect(q).toContain(`nwr["amenity"~"^(${LANDMARK_AMENITIES.join('|')})$"]["name"]`);
+    expect(q).toContain('nwr["tourism"]["name"]');
+    expect(q).toContain('nwr["shop"="mall"]["name"]');
+    expect(q).toContain('nwr["railway"="station"]["name"]');
+    expect(q).toContain('nwr["aeroway"="aerodrome"]["name"]');
+    expect(q).toContain('nwr["leisure"~"^(park|stadium)$"]["name"]');
+    expect(q).toContain('nwr["historic"]["name"]');
+  });
+
+  test('returns JSON with centres for ways and relations', () => {
+    expect(q).toMatch(/^\[out:json\]/);
+    expect(q).toContain('out center;');
+  });
+
+  test('accepts a different bbox', () => {
+    expect(buildOverpassQuery({ south: 1, west: 2, north: 3, east: 4 })).toContain('(1,2,3,4)');
+  });
+});
+
+describe('slimOverpassElements', () => {
+  test('keeps only name tags and kind tags, plus position, in a stable order', () => {
+    const out = slimOverpassElements([
+      { type: 'way', id: 2, center: { lat: 12.8, lon: 74.9 }, tags: { amenity: 'bus_station', name: 'Service' } },
+      {
+        type: 'node',
+        id: 5,
+        lat: 12.9,
+        lon: 74.8,
+        tags: {
+          highway: 'bus_stop',
+          name: 'Urwa Store',
+          'name:kn': 'ಊರ್ವಾ ಸ್ಟೋರ್',
+          'name:ta': 'x',
+          operator: 'KSRTC',
+          source: 'survey',
+          alt_name: 'Urwa',
+        },
+      },
+      { type: 'node', id: 3, lat: 12.7, lon: 74.7 },
+    ]);
+    expect(out).toEqual([
+      { type: 'node', id: 3, lat: 12.7, lon: 74.7, tags: {} },
+      {
+        type: 'node',
+        id: 5,
+        lat: 12.9,
+        lon: 74.8,
+        tags: { highway: 'bus_stop', name: 'Urwa Store', 'name:kn': 'ಊರ್ವಾ ಸ್ಟೋರ್', alt_name: 'Urwa' },
+      },
+      { type: 'way', id: 2, lat: 12.8, lon: 74.9, tags: { amenity: 'bus_station', name: 'Service' } },
+    ]);
+  });
+
+  test('kept tags include every name variant and kind tag from the issue', () => {
+    for (const k of [
+      'name',
+      'name:en',
+      'name:kn',
+      'name:hi',
+      'alt_name',
+      'old_name',
+      'highway',
+      'public_transport',
+      'amenity',
+      'place',
+      'tourism',
+      'shop',
+      'railway',
+      'aeroway',
+      'leisure',
+      'historic',
+    ])
+      expect(KEPT_TAGS).toContain(k);
+  });
+
+  test('is deterministic regardless of input order', () => {
+    const a = { type: 'node', id: 1, lat: 1, lon: 2, tags: { highway: 'bus_stop' } };
+    const b = { type: 'node', id: 2, lat: 3, lon: 4, tags: { highway: 'bus_stop' } };
+    expect(slimOverpassElements([b, a])).toEqual(slimOverpassElements([a, b]));
+  });
+});
+
+describe('serializeOverpass', () => {
+  test('pretty-prints small output and minifies large output', () => {
+    const small = { elements: [{ id: 1 }] };
+    expect(serializeOverpass(small)).toContain('\n  ');
+    const big = {
+      elements: Array.from({ length: 60000 }, (_, i) => ({
+        type: 'node',
+        id: i,
+        lat: 12.123456,
+        lon: 74.123456,
+        tags: { name: 'x' },
+      })),
+    };
+    const s = serializeOverpass(big);
+    expect(s).not.toContain('\n  ');
+    expect(JSON.parse(s)).toEqual(big);
+  });
+});
+
+describe('fetchWithRetry', () => {
+  const res = (status: number) => new Response('body', { status });
+  const noSleep = async () => {};
+
+  test('sends the generic user agent and returns on success', async () => {
+    const f = vi.fn().mockResolvedValue(res(200));
+    const r = await fetchWithRetry('https://example.test/a', {}, { fetchImpl: f, sleep: noSleep });
+    expect(r.status).toBe(200);
+    expect(f.mock.calls[0][1].headers['User-Agent']).toBe(USER_AGENT);
+    expect(USER_AGENT).toBe('kudla-bus-data/0.1 (+https://github.com/2002Bishwajeet/kudla-bus)');
+  });
+
+  test('retries once on 429 or 5xx after a pause', async () => {
+    const sleep = vi.fn(noSleep);
+    const f = vi.fn().mockResolvedValueOnce(res(429)).mockResolvedValueOnce(res(200));
+    const r = await fetchWithRetry('https://example.test/a', {}, { fetchImpl: f, sleep });
+    expect(r.status).toBe(200);
+    expect(f).toHaveBeenCalledTimes(2);
+    expect(sleep).toHaveBeenCalledTimes(1);
+  });
+
+  test('fails loudly after one retry, and does not retry a 404', async () => {
+    const f = vi.fn().mockResolvedValue(res(503));
+    await expect(fetchWithRetry('https://example.test/a', {}, { fetchImpl: f, sleep: noSleep })).rejects.toThrow(/503/);
+    expect(f).toHaveBeenCalledTimes(2);
+    const g = vi.fn().mockResolvedValue(res(404));
+    await expect(fetchWithRetry('https://example.test/a', {}, { fetchImpl: g, sleep: noSleep })).rejects.toThrow(/404/);
+    expect(g).toHaveBeenCalledTimes(1);
+  });
+});
+
+test('file names and date helper', () => {
+  expect(FILES.wikipedia).toBe('wikipedia-mangaluru-city-bus-routes.html');
+  expect(FILES.csv).toBe('mangalore-bus-routes.csv');
+  expect(FILES.overpass).toBe('overpass.json');
+  expect(FILES.manifest).toBe('manifest.json');
+  expect(utcDate(new Date('2026-12-08T23:59:59Z'))).toBe('2026-12-08');
+});
