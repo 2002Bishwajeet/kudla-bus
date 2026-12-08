@@ -1,4 +1,4 @@
-// docs/SPEC.md → Get-off alert; phases and thresholds: issue #77.
+// docs/SPEC.md → Get-off alert
 import { haversine, type LatLon } from './routing/geo';
 import type { Leg, TripOption } from './routing/plan';
 import { read, write } from './storage';
@@ -8,10 +8,8 @@ export type Phase = 'toBoard' | 'onBoard' | 'nearGetOff' | 'arrived';
 
 export interface ActiveTrip {
   option: TripOption;
-  /** Index into `rides(option)`. */
   leg: number;
   phase: Phase;
-  /** Furthest stop index of the current ride counted as passed; -1 before boarding. */
   passed: number;
 }
 

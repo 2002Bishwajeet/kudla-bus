@@ -16,7 +16,6 @@ import { toyNetwork } from './fixtures/toy-network';
 
 const stops = new Map(toyNetwork.stops.map((s) => [s.id, s]));
 const at = (id: string, dLat = 0, dLon = 0) => ({ lat: stops.get(id)!.lat + dLat, lon: stops.get(id)!.lon + dLon });
-// 0.0018° ≈ 195 m of longitude and ≈ 200 m of latitude at this latitude; 0.009° ≈ 1 km.
 const NEAR = 0.0018;
 const KM = 0.009;
 
