@@ -79,10 +79,16 @@ export function newerTimings(manual: Timed[], timetable: Timed[]): { kept: Timed
   const table = new Map(timetable.map((t) => [at(t), t]));
   const older = (hand: Timed) => (table.get(at(hand))?.departures.checked ?? '') > hand.departures.checked;
   const rivals = (t: Timed) => manual.filter((hand) => at(hand) === at(t));
-  const outdated = (t: Timed) => rivals(t).length > 0 && !rivals(t).some(older);
-  const row = (kept: Timed[], dropped: Timed) => ({ route: dropped.route.id, stop: dropped.departures.fromStopId, kept: kept.map(label).join('; '), dropped: label(dropped) });
+  const newer = (t: Timed) => rivals(t).filter((hand) => !older(hand));
+  const outdated = (t: Timed) => rivals(t).length > 0 && newer(t).length === rivals(t).length;
+  const overlaps = (t: Timed) => newer(t).length > 0 && !outdated(t);
+  const row = (t: Timed, kept: Timed[], dropped: string) => ({ route: t.route.id, stop: t.departures.fromStopId, kept: kept.map(label).join('; '), dropped });
   return {
     kept: [...manual.filter((t) => !older(t)), ...timetable.filter((t) => !outdated(t))],
-    conflicts: [...manual.filter(older).map((t) => row([table.get(at(t))!], t)), ...timetable.filter(outdated).map((t) => row(rivals(t), t))],
+    conflicts: [
+      ...manual.filter(older).map((t) => row(t, [table.get(at(t))!], label(t))),
+      ...timetable.filter(outdated).map((t) => row(t, rivals(t), label(t))),
+      ...timetable.filter(overlaps).map((t) => row(t, [...newer(t), t], 'none: both kept, so their times show together on the days they share')),
+    ],
   };
 }
