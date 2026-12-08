@@ -1,9 +1,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { mapsLink } from '../src/maps-link';
 import { plan, type TripOption } from '../src/routing/plan';
-import { evidence, STATE_BANK_BUS_STAND, cards, DESKTOP, en, fill, KAIKAMBA, net, pickStop, planEnd, planUrl, plate, STATE_BANK, stillMap, stopName } from './helpers';
-
-const NEAR_BUS_STAND = { latitude: 12.8622, longitude: 74.83735 };
+import { evidence, NEAR_BUS_STAND, STATE_BANK_BUS_STAND, cards, DESKTOP, en, fill, KAIKAMBA, net, pickStop, planEnd, planUrl, plate, STATE_BANK, stillMap, stopName } from './helpers';
 
 function findPair(wanted: (options: TripOption[]) => boolean) {
   for (const a of net.stops)
