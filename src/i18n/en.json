@@ -57,5 +57,22 @@
   "route.notFound": "This route is not in the data.",
   "route.all": "All routes",
   "report.offline": "Connect to the internet to report a problem.",
-  "report.email": "Email instead"
+  "report.email": "Email instead",
+  "search.hint": "Search stops, places, routes",
+  "search.recent": "Recent",
+  "search.stops": "Stops",
+  "search.places": "Places",
+  "search.routes": "Routes",
+  "search.none": "Nothing matches. Try another spelling.",
+  "search.count": "{n} results",
+  "search.clear": "Clear",
+  "search.near": "Near {name}",
+  "nearby.search": "Search for a stop",
+  "nearby.locate": "Locate me",
+  "nearby.walk": "{time} walk",
+  "nearby.pin": "Pin {name}",
+  "nearby.pinsFull": "You can pin up to 5 places. Remove one in Settings.",
+  "nearby.moreRoutes": "+{n} more",
+  "nearby.shortcuts": "Pinned and recent",
+  "nearby.routesAt": "Buses at {name}"
 }

@@ -1,5 +1,5 @@
 {
-  "osm_base": "2026-12-08T05:14:11Z",
+  "osm_base": "2026-12-08T06:36:19Z",
   "bbox": {
     "south": 12.78,
     "west": 74.78,
@@ -157,6 +157,7 @@
         "name:kn": "ಮುಲ್ಕಿ",
         "name:hi": "मुल्की",
         "public_transport": "station",
+        "train": "yes",
         "railway": "station"
       }
     },
@@ -579,6 +580,7 @@
         "name:kn": "ಸುರತ್ಕಲ್",
         "name:hi": "सुरतकल",
         "public_transport": "station",
+        "train": "yes",
         "railway": "station"
       }
     },
@@ -1004,7 +1006,8 @@
         "name": "Sultan Batthery",
         "name:kn": "ಸುಲ್ತನ್ ಬತ್ತೆರಿ",
         "public_transport": "station",
-        "amenity": "ferry_terminal"
+        "amenity": "ferry_terminal",
+        "ferry": "yes"
       }
     },
     {
@@ -1845,6 +1848,7 @@
         "name": "Thokur",
         "name:kn": "ತೋಕೂರು",
         "public_transport": "station",
+        "train": "yes",
         "railway": "station"
       }
     },
@@ -1924,6 +1928,7 @@
         "name:kn": "ಮಂಗಳೂರು ಕೇಂದ್",
         "alt_name": "Mangalore Central",
         "public_transport": "station",
+        "train": "yes",
         "railway": "station"
       }
     },
@@ -3707,6 +3712,7 @@
         "name:kn": "ಉಳ್ಳಾಲ",
         "name:hi": "उल्लाल",
         "public_transport": "station",
+        "train": "yes",
         "railway": "station"
       }
     },
@@ -4068,6 +4074,7 @@
         "name": "Jokatte",
         "name:kn": "ಜೋಕಟ್ಟೆ",
         "public_transport": "station",
+        "train": "yes",
         "railway": "station"
       }
     },
@@ -10279,6 +10286,7 @@
       "lon": 74.8432356,
       "tags": {
         "public_transport": "platform",
+        "train": "yes",
         "railway": "platform"
       }
     },
@@ -10288,7 +10296,8 @@
       "lat": 12.8430732,
       "lon": 74.8423124,
       "tags": {
-        "public_transport": "platform"
+        "public_transport": "platform",
+        "ferry": "yes"
       }
     },
     {
@@ -10375,7 +10384,8 @@
       "tags": {
         "name": "Surathkal",
         "name:hi": "सुरतकल",
-        "public_transport": "platform"
+        "public_transport": "platform",
+        "train": "yes"
       }
     },
     {
@@ -10456,6 +10466,7 @@
       "tags": {
         "name": "Mangaluru Central",
         "public_transport": "platform",
+        "train": "yes",
         "railway": "platform"
       }
     },
@@ -10479,6 +10490,7 @@
         "name:kn": "ಮುಲ್ಕಿ",
         "name:hi": "मुल्की",
         "public_transport": "platform",
+        "train": "yes",
         "railway": "platform"
       }
     },
@@ -10499,6 +10511,7 @@
       "lon": 74.8283456,
       "tags": {
         "public_transport": "platform",
+        "train": "yes",
         "railway": "platform"
       }
     },
@@ -10521,6 +10534,7 @@
         "name": "Jokatte",
         "name:kn": "ಜೋಕಟ್ಟೆ",
         "public_transport": "platform",
+        "train": "yes",
         "railway": "platform"
       }
     },
@@ -10533,6 +10547,7 @@
         "name": "Jokatte",
         "name:kn": "ಜೋಕಟ್ಟೆ",
         "public_transport": "platform",
+        "train": "yes",
         "railway": "platform"
       }
     },
@@ -10553,6 +10568,7 @@
       "lon": 74.9566445,
       "tags": {
         "public_transport": "platform",
+        "train": "yes",
         "railway": "platform"
       }
     },
@@ -10575,7 +10591,8 @@
         "name": "Mulki",
         "name:kn": "ಮುಲ್ಕಿ",
         "name:hi": "मुल्की",
-        "public_transport": "platform"
+        "public_transport": "platform",
+        "train": "yes"
       }
     },
     {
@@ -10597,7 +10614,8 @@
         "name": "Ullal",
         "name:kn": "ಉಳ್ಳಾಲ",
         "name:hi": "उल्लाल",
-        "public_transport": "platform"
+        "public_transport": "platform",
+        "train": "yes"
       }
     },
     {
@@ -10609,7 +10627,8 @@
         "name": "Ullal",
         "name:kn": "ಉಳ್ಳಾಲ",
         "name:hi": "उल्लाल",
-        "public_transport": "platform"
+        "public_transport": "platform",
+        "train": "yes"
       }
     },
     {

@@ -57,5 +57,22 @@
   "route.notFound": "यह रूट डेटा में नहीं है।",
   "route.all": "सभी रूट",
   "report.offline": "समस्या बताने के लिए इंटरनेट से जुड़ें।",
-  "report.email": "इसके बजाय ईमेल करें"
+  "report.email": "इसके बजाय ईमेल करें",
+  "search.hint": "स्टॉप, जगह, रूट खोजें",
+  "search.recent": "हाल के",
+  "search.stops": "स्टॉप",
+  "search.places": "जगहें",
+  "search.routes": "रूट",
+  "search.none": "कुछ नहीं मिला। दूसरी वर्तनी आज़माएँ।",
+  "search.count": "{n} नतीजे",
+  "search.clear": "साफ़ करें",
+  "search.near": "{name} के पास",
+  "nearby.search": "स्टॉप खोजें",
+  "nearby.locate": "मेरी जगह दिखाएँ",
+  "nearby.walk": "{time} पैदल",
+  "nearby.pin": "{name} पिन करें",
+  "nearby.pinsFull": "आप अधिकतम 5 स्थान पिन कर सकते हैं। सेटिंग्स में एक हटाएँ।",
+  "nearby.moreRoutes": "+{n} और",
+  "nearby.shortcuts": "पिन किए और हाल के",
+  "nearby.routesAt": "{name} पर बसें"
 }

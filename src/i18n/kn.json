@@ -57,5 +57,22 @@
   "route.notFound": "ಈ ಮಾರ್ಗ ಡೇಟಾದಲ್ಲಿ ಇಲ್ಲ.",
   "route.all": "ಎಲ್ಲಾ ಮಾರ್ಗಗಳು",
   "report.offline": "ಸಮಸ್ಯೆ ವರದಿ ಮಾಡಲು ಇಂಟರ್ನೆಟ್‌ಗೆ ಸಂಪರ್ಕಿಸಿ.",
-  "report.email": "ಬದಲಿಗೆ ಇಮೇಲ್ ಮಾಡಿ"
+  "report.email": "ಬದಲಿಗೆ ಇಮೇಲ್ ಮಾಡಿ",
+  "search.hint": "ನಿಲ್ದಾಣ, ಸ್ಥಳ, ಮಾರ್ಗ ಹುಡುಕಿ",
+  "search.recent": "ಇತ್ತೀಚಿನವು",
+  "search.stops": "ನಿಲ್ದಾಣಗಳು",
+  "search.places": "ಸ್ಥಳಗಳು",
+  "search.routes": "ಮಾರ್ಗಗಳು",
+  "search.none": "ಯಾವುದೂ ಹೊಂದುತ್ತಿಲ್ಲ. ಬೇರೆ ಕಾಗುಣಿತ ಪ್ರಯತ್ನಿಸಿ.",
+  "search.count": "{n} ಫಲಿತಾಂಶಗಳು",
+  "search.clear": "ಅಳಿಸಿ",
+  "search.near": "{name} ಹತ್ತಿರ",
+  "nearby.search": "ನಿಲ್ದಾಣ ಹುಡುಕಿ",
+  "nearby.locate": "ನನ್ನ ಸ್ಥಳ ತೋರಿಸಿ",
+  "nearby.walk": "{time} ನಡಿಗೆ",
+  "nearby.pin": "{name} ಪಿನ್ ಮಾಡಿ",
+  "nearby.pinsFull": "ಗರಿಷ್ಠ 5 ಸ್ಥಳಗಳನ್ನು ಪಿನ್ ಮಾಡಬಹುದು. ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಒಂದನ್ನು ತೆಗೆದುಹಾಕಿ.",
+  "nearby.moreRoutes": "+{n} ಇನ್ನಷ್ಟು",
+  "nearby.shortcuts": "ಪಿನ್ ಮಾಡಿದವು ಮತ್ತು ಇತ್ತೀಚಿನವು",
+  "nearby.routesAt": "{name} ನಲ್ಲಿ ಬಸ್‌ಗಳು"
 }
