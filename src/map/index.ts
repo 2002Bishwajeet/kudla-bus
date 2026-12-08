@@ -68,7 +68,10 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
   map.addImage(BEAM, beamImage(ink('--primary-container')), { pixelRatio: devicePixelRatio });
   const stops = new Map([...answer.stops, ...(answer.along || [])].map((s) => [s.id, s]));
   return {
-    loaded: map.once('load').then(() => map.resize()),
+    loaded: map.once('load').then(() => {
+      map.resize();
+      map.fitBounds(frame(answer, me), { ...FIT, animate: false });
+    }),
     locate: (p, heading, walkTo) => map.getSource<GeoJSONSource>('me')?.setData(meData(p, heading, walkTo)),
     centre: (p, street) =>
       map.easeTo({ center: [p.lon, p.lat], zoom: street ? Math.max(map.getZoom(), STREET_ZOOM) : undefined, padding: EDGES }),
