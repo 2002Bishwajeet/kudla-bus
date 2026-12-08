@@ -3,13 +3,16 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { build, buildData, ROOT } from '../scripts/build-data';
 import { SAME_STOP_M, type ManualStop } from '../scripts/data/match';
-import type { Correction, ManualData, ManualRoute } from '../scripts/data/merge';
+import type { Correction, Gap, ManualData, ManualRoute } from '../scripts/data/merge';
+import { MBUS_FILE, MBUS_SOURCE, type MbusSnapshot } from '../scripts/fetch-mangalurubus';
 import { busStopFilter, sha256, type SlimElement } from '../scripts/fetch-raw';
 import { haversine, type LatLon } from '../src/routing/geo';
+import { plan } from '../src/routing/plan';
 
 const read = (file: string) => JSON.parse(readFileSync(path.join(ROOT, file), 'utf8'));
 const manualStops = read('data/manual/stops.json') as ManualData['stops'];
 const pinned = (s: ManualData['stops'][number]): s is ManualStop => 'lat' in s;
+const mbus = read(`data/raw/${MBUS_FILE}`) as MbusSnapshot;
 /** Routes with 5 or more located stops on main before #50. */
 const ROUTES_FIVE_STOPS_BEFORE = 75;
 
@@ -41,10 +44,13 @@ describe('npm run data:build', () => {
     expect(counts.stopRefsOnStop / counts.stopRefsLocated).toBeGreaterThanOrEqual(0.45);
   });
 
-  test('puts every stop not marked approx on an OSM bus stop, platform or bus station, moving none more than 600 m', () => {
+  test('puts every stop not marked approx on an OSM bus stop, platform or bus station or a MangaluruBus bus stop, moving none more than 600 m', () => {
     const { elements } = read('data/raw/overpass.json') as { elements: SlimElement[] };
     const isBusOrPlatform = busStopFilter(elements);
-    const real = elements.filter((e) => e.lat !== undefined && (e.tags.amenity === 'bus_station' || isBusOrPlatform(e))) as (SlimElement & LatLon)[];
+    const real: LatLon[] = [
+      ...(elements.filter((e) => e.lat !== undefined && (e.tags.amenity === 'bus_station' || isBusOrPlatform(e))) as (SlimElement & LatLon)[]),
+      ...mbus.places.flatMap((p) => (p.busStop ? [p.busStop] : [])),
+    ];
     const { network, report } = build();
     // A stop matched by name sits at the centroid of same-name features up to 150 m apart.
     for (const s of network.stops.filter((x) => !x.approx)) expect(Math.min(...real.map((e) => haversine(s, e))), s.id).toBeLessThanOrEqual(SAME_STOP_M / 2);
@@ -70,8 +76,19 @@ describe('npm run data:build', () => {
     }
   });
 
-  test('cites a source for every correction', () => {
+  test('cites a source for every correction and every gap', () => {
     for (const c of read('data/manual/corrections.json') as Correction[]) expect(c.source, c.routeId).toMatch(/\S/);
+    for (const g of read('data/manual/gaps.json') as Gap[]) expect(g.source, g.between.join(' > ')).toMatch(/\S/);
+  });
+
+  test('takes every MangaluruBus route under its own number, and credits the snapshot it came from', () => {
+    const { network } = build();
+    const current = network.routes.filter((r) => r.numberConfidence === 'current' && r.operator === 'private').map((r) => r.number);
+    expect(current.sort()).toEqual(mbus.routes.map((r) => r.name).sort());
+    const entry = (read('data/raw/manifest.json') as { sources: { name: string; sha256: string; file?: string }[] }).sources.find((s) => s.name === MBUS_SOURCE);
+    expect(entry?.file).toBe(MBUS_FILE);
+    expect(sha256(readFileSync(path.join(ROOT, 'data/raw', MBUS_FILE), 'utf8'))).toBe(entry!.sha256);
+    expect(network.sources.map((s) => s.name)).toContain(MBUS_SOURCE);
   });
 
   test('adds every ksrtc.json route as a KSRTC route that cites its source', () => {
@@ -115,11 +132,22 @@ describe('npm run data:build', () => {
     for (const t of read('data/manual/timings.json') as { source: string }[]) expect(t.source).not.toMatch(/days not stated/i);
   });
 
-  test('runs routes 42 and 43B (now 48 and 43B) on to Kotekar, Beeri and Talapady, and 43B to Kinya', () => {
+  test('runs 42 and 43 on to Kotekar, Beeri and Talapady and 43 to Kinya, and ends no route numbered 48 at Talapady', () => {
     const { routes } = build().network;
     const via = ['thokkottu', 'kotekar', 'beeri', 'talapady'];
-    expect(routes.find((r) => r.oldNumber === '42')!.stopIds).toEqual(expect.arrayContaining(via));
-    expect(routes.find((r) => r.number === '43B')!.stopIds).toEqual(expect.arrayContaining([...via, 'kinya']));
+    expect(routes.find((r) => r.number === '42')!.stopIds).toEqual(expect.arrayContaining(via));
+    expect(routes.find((r) => r.number === '43')!.stopIds).toEqual(expect.arrayContaining([...via, 'kinya']));
+    expect(routes.filter((r) => r.number === '48' && [r.from, r.to].includes('talapady'))).toEqual([]);
+  });
+
+  test('offers 42 and 43 from Talapady to Kankanady, never 48: the buses carry the old numbers', () => {
+    const { network } = build();
+    const talapady = network.stops.find((s) => s.id === 'talapady')!;
+    const numbers = plan(network, talapady, { stopId: 'kankanady' }).flatMap((t) =>
+      t.legs.flatMap((l) => (l.kind === 'ride' ? [network.routes.find((r) => r.id === l.routeId)!.number] : [])),
+    );
+    expect(numbers).toEqual(expect.arrayContaining(['42', '43']));
+    expect(numbers).not.toContain('48');
   });
 
   test('writes the same network.json and report.md on every run', () => {

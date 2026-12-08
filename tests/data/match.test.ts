@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { SlimElement } from '../../scripts/fetch-raw';
-import { createMatcher, makeKey, type Match } from '../../scripts/data/match';
+import { createMatcher, makeKey, type ManualStop, type Match } from '../../scripts/data/match';
 
 const node = (id: number, lat: number, lon: number, tags: Record<string, string>): SlimElement => ({ type: 'node', id, lat, lon, tags });
 
@@ -91,6 +91,24 @@ describe('createMatcher', () => {
   test('data/manual/stops.json overrides every OSM match', () => {
     const manual = createMatcher(elements, {}, [{ name: 'Jyothi Circle', lat: 12.9, lon: 74.9, source: 'osm node 1' }]);
     expect(manual.match(manual.key('Jyothi'))).toMatchObject({ kind: 'matched', tier: 'manual', lat: 12.9, lon: 74.9, elements: [] });
+  });
+
+  describe('a MangaluruBus bus stop', () => {
+    const mbus = [{ name: 'Jyothi', lat: 12.874, lon: 74.849, source: 'mangaluru-bus.in/location/jyothi', exact: true as const }];
+    const pin = { name: 'Jyothi', lat: 12.9, lon: 74.9, source: 'osm node 1' };
+    const tier = (manual: ManualStop[]) => {
+      const m = createMatcher(elements, {}, manual, mbus);
+      return m.match(m.key('Jyothi'));
+    };
+
+    test('beats every OSM tier, exactly', () => {
+      expect(tier([])).toMatchObject({ kind: 'matched', tier: 'MangaluruBus', approx: false, lat: 12.874, lon: 74.849, elements: [] });
+    });
+
+    test('beats a manual pin not marked exact, and loses to one that is', () => {
+      expect(tier([pin])).toMatchObject({ tier: 'MangaluruBus', lat: 12.874 });
+      expect(tier([{ ...pin, exact: true }])).toMatchObject({ tier: 'manual', lat: 12.9 });
+    });
   });
 
   test('a manual pin also locates its name with Cross, Market or Bus Stand, approximately', () => {

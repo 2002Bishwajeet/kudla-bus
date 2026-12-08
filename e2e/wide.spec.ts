@@ -16,7 +16,7 @@ const BUS_STAND = { latitude: 12.86317, longitude: 74.83735 };
 const STATE_BANK = 'state-bank';
 const KAIKAMBA = 'katipalla-kaikamba';
 const PLAN = `./#/plan?to=stop:${KAIKAMBA}&from=stop:${STATE_BANK}`;
-const route = net.routes.find((r) => r.number === '37A')!;
+const route = net.routes.find((r) => r.number === '45C')!;
 const ROUTE = `./#/route/${route.id}`;
 const DESKTOP = { isMobile: false, hasTouch: false, deviceScaleFactor: 1 };
 
@@ -154,18 +154,18 @@ for (const viewport of [
     test('a route link opens Routes with that route beside the list', async ({ page }) => {
       await page.goto(ROUTE);
       await expect(nav(page).getByRole('link', { name: en['nav.routes'] })).toHaveAttribute('aria-current', 'page');
-      await expect(plateLink(listPane(page), '37A')).toHaveAttribute('aria-current', 'true');
+      await expect(plateLink(listPane(page), '45C')).toHaveAttribute('aria-current', 'true');
       await expect(detailPane(page).getByRole('heading', { level: 2 }).first()).toHaveText(
         `${stopName(route.from)} → ${stopName(route.to)}`,
       );
-      await expect(detailPane(page).getByRole('img', { name: plate('37A'), exact: true })).toBeVisible();
+      await expect(detailPane(page).getByRole('img', { name: plate('45C'), exact: true })).toBeVisible();
       await expectRailListDetail(page);
     });
 
     test('choosing a route fills the detail pane and moves focus there; Escape returns to it', async ({ page }) => {
       await page.goto('./#/routes');
-      await page.getByRole('searchbox', { name: en['routes.search'] }).fill('37');
-      const item = plateLink(listPane(page), '37A');
+      await page.getByRole('searchbox', { name: en['routes.search'] }).fill('45C');
+      const item = plateLink(listPane(page), '45C');
       await item.click();
 
       await expect(page).toHaveURL(new RegExp(`#/route/${route.id}$`));
@@ -250,13 +250,13 @@ for (const viewport of [
 
     test('a trip card in the list is one link; the chosen trip links its routes', async ({ page }) => {
       await page.goto(PLAN);
-      const card = tripCard(listPane(page), '37A');
-      await expect(plateLink(card, '37A')).toHaveCount(0);
-      const box = (await card.getByRole('img', { name: plate('37A'), exact: true }).boundingBox())!;
+      const card = tripCard(listPane(page), '45C');
+      await expect(plateLink(card, '45C')).toHaveCount(0);
+      const box = (await card.getByRole('img', { name: plate('45C'), exact: true }).boundingBox())!;
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
       await expect(page).toHaveURL(/#\/plan\?.*trip=.+$/);
 
-      await plateLink(detailPane(page), '37A').click();
+      await plateLink(detailPane(page), '45C').click();
       await expect(page).toHaveURL(new RegExp(`#/route/${route.id}$`));
     });
 
@@ -278,7 +278,7 @@ for (const viewport of [
 
     test('a filter change or a deep-linked trip leaves focus where it was', async ({ page }) => {
       await page.goto(PLAN);
-      await tripCard(listPane(page), '37A').getByRole('link', { name: prefix('aboutMin') }).click();
+      await tripCard(listPane(page), '45C').getByRole('link', { name: prefix('aboutMin') }).click();
       const start = detailPane(page).getByRole('button', { name: en['trip.start'] });
       await expect(detailPane(page).getByRole('heading', { level: 3 })).toBeFocused();
 
@@ -358,7 +358,7 @@ test.describe('phone 390 px', () => {
     await expect(stopCardLink(page.getByRole('main'))).toHaveAttribute('href', /^#\/plan\?to=stop:.+$/);
 
     await page.goto(ROUTE);
-    await expect(page.getByRole('heading', { level: 1, name: plate('37A') })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: plate('45C') })).toBeVisible();
     await expect(page.getByRole('button', { name: en['action.back'] })).toBeVisible();
     await expect(listPane(page)).toHaveCount(0);
     await expectNoSideScroll(page);
@@ -446,8 +446,8 @@ test.describe('evidence screenshots', () => {
 
         if (wide) {
           await page.goto('./#/routes');
-          await page.getByRole('searchbox', { name: en['routes.search'] }).fill('37');
-          await plateLink(listPane(page), '37A').click();
+          await page.getByRole('searchbox', { name: en['routes.search'] }).fill('45C');
+          await plateLink(listPane(page), '45C').click();
         } else {
           await page.goto(ROUTE);
         }

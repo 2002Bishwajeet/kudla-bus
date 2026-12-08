@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -309,6 +309,33 @@ describe('run', () => {
     try {
       await expect(run(dir)).rejects.toThrow(/runtime error/);
       expect(await readdir(dir)).toEqual([]);
+    } finally {
+      log.mockRestore();
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('replaces its own manifest entries and keeps the other sources', async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'fetch-raw-'));
+    const entry = (name: string) => ({ name, url: `https://${name}`, licence: 'x', fetched: '2026-11-01', sha256: 'old' });
+    const sources = [entry('Wikipedia: Mangaluru City Bus routes'), { ...entry('News Karnataka'), file: 'news.txt' }, entry('MangaluruBus (mangaluru-bus.in)')];
+    await writeFile(path.join(dir, FILES.manifest), JSON.stringify({ sources }));
+    const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url.includes('wikipedia')) return json({ parse: { title: 'T', revid: 1, text: '<table></table>' } });
+        if (url.includes('githubusercontent')) return new Response('a,b\n1,2\n');
+        return json({ elements: Array.from({ length: 80 }, (_, i) => ({ type: 'node', id: i + 1, lat: 12.9, lon: 74.8, tags: { highway: 'bus_stop' } })) });
+      }),
+    );
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      await run(dir);
+      const after = JSON.parse(await readFile(path.join(dir, FILES.manifest), 'utf8')).sources as { name: string; sha256: string }[];
+      expect(after.map((s) => s.name)).toEqual([...sources.map((s) => s.name), 'mrkushalsm/Mangalore-Bus-Routes bus-data.csv', 'OpenStreetMap via Overpass API']);
+      expect(after[0].sha256).not.toBe('old');
+      expect(after.slice(1, 3)).toEqual(sources.slice(1));
     } finally {
       log.mockRestore();
       await rm(dir, { recursive: true, force: true });

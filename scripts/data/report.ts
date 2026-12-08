@@ -1,4 +1,5 @@
 // Render data/report.md: what the build could not match or trust, ordered by impact (docs/SPEC.md → Stop matching 5).
+import { SAME_ROUTE_SHARE } from './drafts';
 import type { Report } from './merge';
 import { CORRIDOR_M, SNAP_RADIUS_M } from './snap';
 
@@ -22,13 +23,18 @@ export function renderReport(r: Report): string {
     table(
       ['', 'Count'],
       [
+        ['Routes in: MangaluruBus', c.mbusRoutes],
+        ['… found by /routes-search only, not on /all-routes', c.mbusFromSearch],
         ['Routes in: Wikipedia rows', c.wikipediaRows],
         ['Routes in: CSV rows', c.csvRows],
         ['Routes in: KSRTC (ksrtc.json)', c.ksrtcRoutes],
         ['Wikipedia routes with a confirmed CSV stop sequence', c.joined],
-        ['CSV routes kept with their old number', c.csvOld],
+        ['CSV routes whose number is no Wikipedia old number', c.csvOnly],
         ['CSV routes left out: join unconfirmed', c.csvUnconfirmed],
         ['CSV routes left out: another CSV row joined first', c.csvSpare],
+        ['Wikipedia and CSV routes merged into a MangaluruBus route', c.mergedIntoMbus],
+        ['Wikipedia and CSV routes left out: their number is a different MangaluruBus route', c.numberTaken],
+        ['Wikipedia and CSV routes kept: MangaluruBus lacks them', c.secondaryKept],
         ['Duplicate routes merged', c.duplicates],
         ['Routes out', c.routesOut],
         ['… of which KSRTC (unmatched stops under "Partial routes")', c.ksrtcRoutesOut],
@@ -44,16 +50,45 @@ export function renderReport(r: Report): string {
         [`Route-stop references located: matched and kept by the 5 km check (${pct(c.stopRefsLocated, c.stopRefs)})`, c.stopRefsLocated],
         ['Routes out with 5 or more located stops', c.routesFiveStops],
         ['Stops out', c.stopsOut],
+        ['… on a real bus stop, not approximate', c.stopsOnStop],
+        ['… of which at a MangaluruBus bus stop', c.stopsOnMbus],
         ['Places out', c.placesOut],
       ],
       '',
     ),
+    '## Sources compared',
+    '',
+    `MangaluruBus (mangaluru-bus.in, ${c.mbusPlaces} places, ${c.mbusBusStops} with bus-stop coordinates) is the main route source, ` +
+      'used with its maintainer\'s permission: its route numbers and stop orders win (#83). The buses carry the old numbers, so a ' +
+      `Wikipedia route goes by its old number where it has one. A Wikipedia or CSV route is a MangaluruBus route when the two share ` +
+      `their ends or ${SAME_ROUTE_SHARE * 100}% of its stops run in MangaluruBus's order; it merges into that route and lends it ` +
+      "Wikipedia's frequency when the numbers agree.",
+    '',
+    '41A: MangaluruBus and Wikipedia agree on State Bank → Chelairpadavu; a rider reported Kinya/Talapady → Valencia. Unresolved.',
+    '',
+    '### Only in MangaluruBus',
+    '',
+    table(['Route'], r.comparison.mbusOnly.map((x) => [x]), 'none'),
+    '### Only in Wikipedia or the CSV',
+    '',
+    'Kept, marked "number may have changed" in the app.',
+    '',
+    table(['Route'], r.comparison.kept.map((x) => [x]), 'none'),
+    '### In both, with a different number or different ends',
+    '',
+    'The disagreements riders should check. The app follows MangaluruBus.',
+    '',
+    table(['MangaluruBus', 'Wikipedia or CSV', 'Differs'], r.comparison.differ.map((d) => [d.mbus, d.other, d.differs]), 'none'),
+    '### Left out: the number is a different MangaluruBus route',
+    '',
+    table(['Wikipedia or CSV', 'MangaluruBus'], r.comparison.taken.map((t) => [t.other, t.mbus]), 'none'),
     '## Matched by tier',
     '',
     'How each located stop name got its coordinates, in the order the matcher tries the tiers. Junction/landmark, place, ' +
       'railway-station and fuzzy-place matches are approximate: they put the stop at the area or landmark it is named after. ' +
       'So is a name matched by the manual pin of its name without "Cross" or "Market" (Jeppu Market at Jeppu). A name ' +
-      'ending in Market, Circle, Cross, Junction or Stand never matches a place: Kadri Market is not the Kadri suburb.',
+      'ending in Market, Circle, Cross, Junction or Stand never matches a place: Kadri Market is not the Kadri suburb. ' +
+      'A MangaluruBus bus stop is exact, like a manual pin marked `exact`; it wins over a manual pin that is not.',
     '',
     table(['Tier', 'Stop names', 'Route-stop references'], r.tiers.map((t) => [t.tier, t.names, t.routes]), 'none'),
     '## Snapped to the real bus stop',
@@ -65,10 +100,11 @@ export function renderReport(r: Report): string {
       'Shares are of the located route-stop references.',
     '',
     table(
-      ['On a real OSM stop, platform or bus station', 'Route-stop references'],
+      ['On a real OSM stop, platform or bus station, or a MangaluruBus bus stop', 'Route-stop references'],
       [
         [`Matched by name to one (before #76, ${pct(c.stopRefsOnStopByName, c.stopRefsLocated)})`, c.stopRefsOnStopByName],
         [`… plus manual pins marked exact (${pct(c.stopRefsOnStopBefore, c.stopRefsLocated)})`, c.stopRefsOnStopBefore],
+        [`… plus MangaluruBus bus stops (#83, ${pct(c.stopRefsOnStopMbus, c.stopRefsLocated)})`, c.stopRefsOnStopMbus],
         [`… plus snapped stops (${pct(c.stopRefsOnStop, c.stopRefsLocated)})`, c.stopRefsOnStop],
       ],
       '',

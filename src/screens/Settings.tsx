@@ -12,6 +12,7 @@ type Theme = 'system' | 'light' | 'dark';
 // index.html reads the same key before first paint, so a saved theme never flashes.
 const THEME_KEY = 'mb:v1:theme';
 const REPO = 'https://github.com/2002Bishwajeet/kudla-bus/blob/main/';
+const MBUS = 'https://mangaluru-bus.in/';
 
 // Endonyms: each language is always shown in its own script.
 const LANGS: [Lang, string][] = [
@@ -196,6 +197,9 @@ export function Settings({ lang, onLang, net, pins, onPins }: SettingsProps) {
         <p class="list-note">{t('attr.map')}</p>
         <p class="list-note">{t('attr.icons')}</p>
         <div class="list">
+          <a class="list-item" href={MBUS} target="_blank" rel="noopener">
+            {t('attr.mbusSite')}
+          </a>
           <a class="list-item" href={REPO + 'LICENSE'} target="_blank" rel="noopener">
             {t('settings.codeLicence')}
           </a>
