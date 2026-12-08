@@ -226,9 +226,9 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
           {t('nearby.pinsFull')}
         </p>
       )}
-      {!ends.from && from && to && loc.status === 'locating' && (
+      {!ends.from && from && to && (loc.status === 'locating' || loc.status === 'unavailable') && (
         <p class="plan-note" role="status">
-          {t('locating')}
+          {t(NO_FIX[loc.status])}
         </p>
       )}
       <OperatorFilter value={filter} onChange={setFilter} />
