@@ -19,7 +19,7 @@ function draft({ route, stop, version }: ReportContext): { title: string; body: 
 
 const enc = encodeURIComponent
 
-export function reportUrl(c: ReportContext): string {
+export function reportIssueHref(c: ReportContext): string {
   const { title, body } = draft(c)
   return `${NEW_ISSUE}?labels=data&title=${enc(title)}&body=${enc(body)}`
 }

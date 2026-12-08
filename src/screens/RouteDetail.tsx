@@ -3,7 +3,7 @@ import { stopName, type NetworkData } from '../data';
 import { mayHaveChanged, nextDepartures } from '../departures';
 import { fareText } from '../fares';
 import { getLang, t } from '../i18n/t';
-import { reportMailto, reportUrl } from '../report';
+import { reportMailto, reportIssueHref } from '../report';
 import { href } from '../router';
 import { recents } from '../storage';
 import type { Departures } from '../types';
@@ -127,7 +127,7 @@ export function RouteDetail({ id, data }: { id: string; data: NetworkData }) {
       <div class="report">
         {online ? (
           <>
-            <a class="btn-text" href={reportUrl(report)} target="_blank" rel="noopener">
+            <a class="btn-text" href={reportIssueHref(report)} target="_blank" rel="noopener">
               {t('report')}
             </a>
             <a class="btn-text" href={reportMailto(report)}>
