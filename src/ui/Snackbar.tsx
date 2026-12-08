@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { t } from '../i18n/t';
 import { tripActive } from '../pwa';
 
-type Item = { id: number; message: string; actionLabel: string; onAction: () => void; sticky: boolean };
+type Item = { id: number; message: string; actionLabel?: string; onAction?: () => void; sticky: boolean };
 
 const DISMISS_MS = 8000;
 let queue: Item[] = [];
@@ -29,7 +29,7 @@ export const queued = (): Item[] => queue;
 
 export function activate(item: Item): void {
   dismiss(item.id);
-  item.onAction();
+  item.onAction?.();
 }
 
 export function autoDismiss(id: number): () => void {
@@ -62,13 +62,11 @@ export function SnackbarHost() {
       {item && (
         <div class="snackbar">
           <span>{t(item.message)}</span>
-          <button
-            class="btn-text"
-            type="button"
-            onClick={() => activate(item)}
-          >
-            {t(item.actionLabel)}
-          </button>
+          {item.actionLabel && (
+            <button class="btn-text" type="button" onClick={() => activate(item)}>
+              {t(item.actionLabel)}
+            </button>
+          )}
         </div>
       )}
     </div>

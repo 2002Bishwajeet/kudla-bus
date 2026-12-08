@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import { useNetwork, type NetworkData } from '../data';
 import { distance, minutes, walkMinutes } from '../format';
 import { getLang, t } from '../i18n/t';
@@ -7,6 +7,7 @@ import { href } from '../router';
 import { pinned, recents } from '../storage';
 import { DirectionsWalk, History, MyLocation, PushPin, Search } from '../ui/icons';
 import { RoofEdge } from '../ui/RoofEdge';
+import { showSnackbar } from '../ui/Snackbar';
 import { labelOf, SearchView, stopName, targetOf } from './SearchView';
 
 const ROUTE_CHIPS = 8;
@@ -21,15 +22,8 @@ function NearbyScreen({ data }: { data: NetworkData }) {
   const loc = useLocation();
   const [searching, setSearching] = useState(false);
   const [pins, setPins] = useState(pinned.get);
-  const [note, setNote] = useState('');
   const searchBar = useRef<HTMLButtonElement>(null);
   const near = useMemo(() => loc.fix && nearby(data.network, loc.fix), [data, loc.fix]);
-
-  useEffect(() => {
-    if (!note) return;
-    const id = setTimeout(() => setNote(''), 4000);
-    return () => clearTimeout(id);
-  }, [note]);
 
   const openSearch = () => setSearching(true);
   const closeSearch = () => {
@@ -50,7 +44,7 @@ function NearbyScreen({ data }: { data: NetworkData }) {
     const pin = pins.find((p) => p.kind === 'stop' && p.id === id);
     if (pin) pinned.remove(pin.name);
     else if (!pinned.add({ name: stopName(stop, lang), kind: 'stop', id, lat: stop.lat, lon: stop.lon })) {
-      setNote(t('nearby.pinsFull'));
+      showSnackbar({ message: 'nearby.pinsFull' });
     }
     setPins(pinned.get());
   };
@@ -71,7 +65,7 @@ function NearbyScreen({ data }: { data: NetworkData }) {
     body = (
       <div class="placeholder">
         <RoofEdge class="roof-field" />
-        <p role="status">{t('locating')}</p>
+        <p aria-live="polite">{t('locating')}</p>
       </div>
     );
   else if (!near.stops.length && near.nearest)
@@ -85,7 +79,7 @@ function NearbyScreen({ data }: { data: NetworkData }) {
     body = (
       <>
         {loc.status === 'locating' && (
-          <p class="nearby-status" role="status">
+          <p class="nearby-status" aria-live="polite">
             {t('locating')}
           </p>
         )}
@@ -157,14 +151,9 @@ function NearbyScreen({ data }: { data: NetworkData }) {
 
       {body}
 
-      <button class={note ? 'fab nearby-fab lifted' : 'fab nearby-fab'} type="button" aria-label={t('nearby.locate')} onClick={loc.refresh}>
+      <button class="fab nearby-fab" type="button" aria-label={t('nearby.locate')} onClick={loc.refresh}>
         <MyLocation />
       </button>
-      {note && (
-        <div class="snackbar" role="status">
-          <span>{note}</span>
-        </div>
-      )}
       {searching && <SearchView data={data} near={loc.fix} onClose={closeSearch} />}
     </div>
   );
