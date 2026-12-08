@@ -2,11 +2,14 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { useNetwork, type NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
 import { askOnNextScreen, liveFix, useLocation } from '../location';
+import { mapsLink } from '../maps-link';
 import { href, parseRoute, useRoute, type Ref } from '../router';
 import { planTrip } from '../routing/client';
+import type { LatLon } from '../routing/geo';
 import type { Endpoint, TripOption } from '../routing/plan';
 import { pinned, recents, type Pinned } from '../storage';
 import { rides, startTrip } from '../trip';
+import type { Stop } from '../types';
 import { PushPin, SwapVert } from '../ui/icons';
 import { Loading } from '../ui/Loading';
 import { OperatorFilter, useBusFilter } from '../ui/OperatorFilter';
@@ -21,7 +24,8 @@ interface Ends {
 
 const refKey = (r?: { kind: string; id: string }) => (r ? `${r.kind}:${r.id}` : 'here');
 const planHref = (ends: Ends & { trip?: string }) => href({ name: 'plan', params: ends });
-const tripKey = (o: TripOption) => o.legs.flatMap((l) => (l.kind === 'ride' ? [l.routeId] : [])).join('>');
+const tripKey = (o: TripOption) => o.legs.flatMap((l) => (l.kind === 'ride' ? [l.routeId] : [])).join('>') || 'walk';
+const spot = (id: string, label: string, at: LatLon): Stop => ({ id, name: { en: label }, lat: at.lat, lon: at.lon, aliases: [] });
 
 let persistAsked = false;
 function persistStorageOnce() {
@@ -126,10 +130,10 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
 
   const current = result && result.refs === refs ? result : undefined;
   const options = current?.options;
-  const firstBus = options?.find((o) => rides(o).length);
+  const action = (primary: boolean) => (primary ? 'btn trip-start' : 'btn-secondary trip-start');
   const start = (o: TripOption, primary: boolean) => (
     <button
-      class={primary ? 'btn trip-start' : 'btn-secondary trip-start'}
+      class={action(primary)}
       type="button"
       onClick={() =>
         startTrip(o).then(() => {
@@ -141,6 +145,25 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
       {t('trip.start')}
     </button>
   );
+  const endStop = (r: Ref): Stop =>
+    r.kind === 'stop' ? data.stopById.get(r.id)! : spot(refKey(r), name(r)!, data.network.places[+r.id]);
+  const card = (o: TripOption, primary: boolean, select?: { href: string; current: boolean }) => {
+    if (rides(o).length)
+      return (
+        <TripCard option={o} data={data} toName={toName} select={select}>
+          {start(o, primary)}
+        </TripCard>
+      );
+    const walkFrom = ends.from && endStop(ends.from);
+    const walkTo = dest ? endStop(dest) : spot('here', toName, fix!);
+    return (
+      <WalkCard metres={o.walkMetres} from={walkFrom} to={walkTo} select={select}>
+        <a class={action(primary)} href={mapsLink(walkTo, 'directions', walkFrom)!} target="_blank" rel="noopener">
+          {t('plan.walkDirections')}
+        </a>
+      </WalkCard>
+    );
+  };
   const noFix = t(idle ? 'plan.pickHere' : loc.status === 'off' ? 'state.locationOff' : 'locating');
   let body;
   if (!chosen) body = emptyState(t('plan.pickTo'), t('nearby.search'), () => setSearching('to'));
@@ -161,19 +184,10 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
         <ol class="trip-cards">
           {options.map((o) => (
             <li key={tripKey(o)}>
-              {!rides(o).length ? (
-                <WalkCard metres={o.walkMetres} />
-              ) : wide ? (
-                <TripCard
-                  option={o}
-                  data={data}
-                  toName={toName}
-                  select={{ href: planHref({ ...ends, trip: tripKey(o) }), current: tripKey(o) === params.trip }}
-                />
-              ) : (
-                <TripCard option={o} data={data} toName={toName}>
-                  {start(o, o === firstBus)}
-                </TripCard>
+              {card(
+                o,
+                o === options[0],
+                wide ? { href: planHref({ ...ends, trip: tripKey(o) }), current: tripKey(o) === params.trip } : undefined,
               )}
             </li>
           ))}
@@ -233,20 +247,14 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
       {body}
     </div>
   );
-  const picked = options?.find((o) => rides(o).length && tripKey(o) === params.trip);
+  const picked = from && to ? options?.find((o) => tripKey(o) === params.trip) : undefined;
 
   return (
     <>
       {wide ? (
         <TwoPane
           list={page}
-          detail={
-            picked && (
-              <TripCard option={picked} data={data} toName={toName}>
-                {start(picked, true)}
-              </TripCard>
-            )
-          }
+          detail={picked && card(picked, true)}
           selected={params.trip}
           empty={t('pane.trip')}
         />

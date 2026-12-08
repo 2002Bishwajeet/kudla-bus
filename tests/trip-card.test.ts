@@ -1,9 +1,12 @@
+import { h, type ComponentChildren, type VNode } from 'preact';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { setLang } from '../src/i18n/t';
+import { ShowMap } from '../src/map/ShowMap';
 import { plan, type TripOption } from '../src/routing/plan';
 import type { Departures } from '../src/types';
-import { aboutMinutes, steps, timing } from '../src/ui/TripCard';
-import { route, toyNetwork } from './fixtures/toy-network';
+import { RideStop } from '../src/ui/RideStrip';
+import { aboutMinutes, steps, timing, WalkCard } from '../src/ui/TripCard';
+import { route, stop, toyNetwork } from './fixtures/toy-network';
 
 beforeAll(() => setLang('en'));
 
@@ -84,5 +87,54 @@ describe('timing', () => {
   it('marks timings checked more than 6 months ago', () => {
     const r = { ...route('r1', '1', ['a', 'b'], 10), departures: [dep('a', '2026-05-01')] };
     expect(timing(r, 'a', now)).toBe('Next: 10:40, 10:55 · may have changed');
+  });
+});
+
+type Node = VNode<Record<string, unknown>>;
+const is = (component: unknown) => (n: Node) => n.type === component;
+
+function nodes(tree: ComponentChildren): Node[] {
+  if (tree == null || typeof tree !== 'object') return [];
+  if (Array.isArray(tree)) return tree.flatMap(nodes);
+  const v = tree as Node;
+  return [v, ...nodes(v.props.children as ComponentChildren)];
+}
+
+function text(tree: ComponentChildren): string {
+  if (tree == null || typeof tree === 'boolean') return '';
+  if (typeof tree !== 'object') return String(tree);
+  if (Array.isArray(tree)) return tree.map(text).join('');
+  return text((tree as Node).props.children as ComponentChildren);
+}
+
+describe('WalkCard', () => {
+  const from = stop('a', 0, 0);
+  const to = stop('b', 0, 1);
+  const go = h('a', { href: '#go' }, 'Go');
+
+  it('in a list, links its time to the walk detail and holds nothing else', () => {
+    const card = WalkCard({ metres: 280, from, to, select: { href: '#/plan?trip=walk', current: true }, children: go });
+    const link = nodes(card).find((n) => n.props.class === 'card-link')!;
+    expect(link.props.href).toBe('#/plan?trip=walk');
+    expect(link.props['aria-current']).toBe('true');
+    expect(text(card)).toContain('Walk');
+    expect(nodes(card).some((n) => is(ShowMap)(n) || is(RideStop)(n) || n.props.href === '#go')).toBe(false);
+  });
+
+  it('in detail, names the destination with distance and time, maps both ends and holds the action', () => {
+    const card = WalkCard({ metres: 280, from, to, children: go });
+    const row = nodes(card).find(is(RideStop))!;
+    expect(row.props.kind).toBe('walk');
+    expect(text(row.props.children as ComponentChildren)).toBe('Walk to Stop B');
+    expect(text(card)).toContain('280 m');
+    expect(text(card)).toContain('4 min');
+    const map = nodes(card).find(is(ShowMap))!;
+    expect(map.props.answer).toEqual({ lines: [], stops: [from, to] });
+    expect(nodes(card).some((n) => n.props.href === '#go')).toBe(true);
+  });
+
+  it('maps only the destination when the walk starts at my location', () => {
+    const map = nodes(WalkCard({ metres: 280, to })).find(is(ShowMap))!;
+    expect(map.props.answer).toEqual({ lines: [], stops: [to] });
   });
 });

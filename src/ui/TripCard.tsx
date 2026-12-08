@@ -8,9 +8,9 @@ import { tripAnswer } from '../map/answer';
 import { ShowMap } from '../map/ShowMap';
 import { href } from '../router';
 import type { TripOption } from '../routing/plan';
-import { labelOf } from '../screens/SearchView';
+import { labelOf, stopName } from '../screens/SearchView';
 import { rides, type Ride } from '../trip';
-import type { Route } from '../types';
+import type { Route, Stop } from '../types';
 import { DirectionsWalk } from './icons';
 import { MapsLink } from './MapsLink';
 import { RideStop, RideStrip } from './RideStrip';
@@ -54,11 +54,25 @@ const withBoldParts = (key: string, parts: Record<string, string>) =>
 
 const rideKey = (r: Ride) => `${r.routeId}@${r.boardStopId}`;
 
+interface Select {
+  href: string;
+  current: boolean;
+}
+
+const selectable = (text: string, select?: Select) =>
+  select ? (
+    <a class="card-link" href={select.href} aria-current={select.current ? 'true' : undefined}>
+      {text}
+    </a>
+  ) : (
+    text
+  );
+
 interface TripCardProps {
   option: TripOption;
   data: NetworkData;
   toName: string;
-  select?: { href: string; current: boolean };
+  select?: Select;
   children?: ComponentChildren;
 }
 
@@ -120,15 +134,7 @@ export function TripCard({ option, data, toName, select, children }: TripCardPro
         })}
       </p>
       <div class="trip-time">
-        <h3 class="card-title">
-          {select ? (
-            <a class="card-link" href={select.href} aria-current={select.current ? 'true' : undefined}>
-              {about}
-            </a>
-          ) : (
-            about
-          )}
-        </h3>
+        <h3 class="card-title">{selectable(about, select)}</h3>
         <p class="card-meta">{meta.join(' · ')}</p>
       </div>
     </div>
@@ -174,20 +180,41 @@ export function TripCard({ option, data, toName, select, children }: TripCardPro
   );
 }
 
-export function WalkCard({ metres }: { metres: number }) {
+interface WalkCardProps {
+  metres: number;
+  /** Absent when the walk starts at my location. */
+  from?: Stop;
+  to: Stop;
+  select?: Select;
+  children?: ComponentChildren;
+}
+
+export function WalkCard({ metres, from, to, select, children }: WalkCardProps) {
   const lang = getLang();
+  const time = minutes(walkMinutes(metres), lang);
+  const name = stopName(to, lang);
+  const head = (
+    <div class="trip-head">
+      <p class="trip-routes card-title">
+        <DirectionsWalk />
+        {t('plan.walk')}
+      </p>
+      <div class="trip-time">
+        <h3 class="card-title">{selectable(time, select)}</h3>
+        <p class="card-meta">{distance(metres, lang)}</p>
+      </div>
+    </div>
+  );
+  if (select) return <article class="card">{head}</article>;
+
   return (
     <article class="card">
-      <div class="trip-head">
-        <p class="trip-routes card-title">
-          <DirectionsWalk />
-          {t('plan.walk')}
-        </p>
-        <div class="trip-time">
-          <h3 class="card-title">{minutes(walkMinutes(metres), lang)}</h3>
-          <p class="card-meta">{distance(metres, lang)}</p>
-        </div>
-      </div>
+      {head}
+      <RideStrip>
+        <RideStop kind="walk">{withBoldParts('plan.walkTo', { stop: name })}</RideStop>
+      </RideStrip>
+      <ShowMap answer={{ lines: [], stops: from ? [from, to] : [to] }} title={t('plan.walkTo', { stop: name })} />
+      {children}
     </article>
   );
 }
