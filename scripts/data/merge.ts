@@ -6,7 +6,7 @@ import type { Departures, Fare, Network, Operator, Place, Route, Stop } from '..
 import type { MbusSnapshot } from '../fetch-mangalurubus';
 import type { SlimElement } from '../fetch-raw';
 import { last, sourceDrafts, UNKNOWN_HEADWAY, type Comparison, type Draft } from './drafts';
-import { keptIds, movedIds, record, routeSuccessors, successors, type IdChange } from './ids';
+import { keptIds, keptRouteIds, movedIds, record, routeSuccessors, successors, type IdChange } from './ids';
 import { createMatcher, isLandmark, SAME_STOP_M, TIERS, type Aliases, type ManualStop, type Match, type Tier } from './match';
 import { parseCsv, parseWikipedia } from './parse';
 import { snapStops } from './snap';
@@ -224,7 +224,7 @@ export function buildNetwork(
   }
 
   const onRoute = new Set(chains.flatMap((c) => c.stops));
-  const keptStops = keptIds(previous.stops, (s) => slug(s.name.en), stopGroups, (g) => slug(g.en));
+  const keptStops = keptIds(previous.stops, (s) => slug(s.name.en), stopGroups, (g) => slug(g.en), (g) => onRoute.has(g));
   const takenStops = new Set(keptStops.values());
   const stopIdByKey = new Map<string, string>();
   const groupOf = new Map<string, Group>();
@@ -282,12 +282,14 @@ export function buildNetwork(
   });
 
   const nameRoutes = () => {
-    const taken = new Set<string>();
     const shared = new Set(routes.map((r) => slug(r.number)).filter((n, i, all) => all.indexOf(n) !== i));
     const idBase = (r: Route) => slug(shared.has(slug(r.number)) ? `${r.number} ${r.from} ${r.to}` : r.number);
     const byIdBase = (a: Route, b: Route) =>
       byText(idBase(a), idBase(b)) || byText(a.stopIds.join(' '), b.stopIds.join(' ')) || byText(signature(draftOf.get(a)!), signature(draftOf.get(b)!));
-    for (const r of [...routes].sort(byIdBase)) r.id = claim(taken, idBase(r));
+    const sorted = [...routes].sort(byIdBase);
+    const kept = keptRouteIds(previous.routes, sorted, idBase, stopNow);
+    const taken = new Set(kept.values());
+    for (const r of sorted) r.id = kept.get(r) ?? claim(taken, idBase(r));
   };
 
   const idsOf = (xs: { id: string }[]) => new Set(xs.map((x) => x.id));

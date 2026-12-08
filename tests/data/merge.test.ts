@@ -251,7 +251,7 @@ describe('buildNetwork', () => {
 });
 
 describe('stable ids and the id history', () => {
-  const build = (extra: { routes?: MbusRoute[]; places?: MbusSnapshot['places']; elements?: SlimElement[] }, more: Partial<ManualData> = {}) =>
+  const build = (extra: { routes?: MbusRoute[]; places?: MbusSnapshot['places']; elements?: SlimElement[] }, more: Partial<ManualData> = {}, previous = network) =>
     buildNetwork(
       {
         ...raw,
@@ -259,7 +259,7 @@ describe('stable ids and the id history', () => {
         mangalurubus: { places: [...mbus.places, ...(extra.places ?? [])], routes: [...(extra.routes ?? []), ...mbus.routes] },
       },
       { ...manual, ...more },
-      network,
+      previous,
     );
   const keepsEveryId = (after: typeof network) => {
     expect(after.stops.map((s) => s.id)).toEqual(expect.arrayContaining(network.stops.map((s) => s.id)));
@@ -328,9 +328,31 @@ describe('stable ids and the id history', () => {
     expect(ids([b, a])).toEqual(ids([a, b]));
   });
 
+  test('a namesake route on the same ends whose stops sort first leaves the committed ones their ids and timings', () => {
+    const elements = [node(26, 12.91, 74.845, { name: 'Abbey', highway: 'bus_stop' })];
+    const places = [{ id: 'p-ab', name: 'Abbey', slug: 'abbey' }];
+    const sixty = (via: string) => mbusRoute('60', ['p-bondel', via, 'p-kai'], { id: `r-60-${via}` });
+    const timing = (routeId: string, time: string) => ({ ...manual.timings[0], routeId, fromStopId: 'bondel', times: [time] });
+    const timings = [...manual.timings, timing('60-bondel-kaikamba', '08:00'), timing('60-bondel-kaikamba-2', '09:00')];
+    const sixties = (n: Network) => n.routes.filter((r) => r.number === '60').map((r) => `${r.id} ${r.stopIds[1]} ${r.departures?.[0].times ?? ''}`);
+    const committed = build({ routes: [sixty('p-sur'), sixty('p-urwa')], places, elements }, { timings }).network;
+    expect(sixties(committed).sort()).toEqual(['60-bondel-kaikamba surathkal 08:00', '60-bondel-kaikamba-2 urwa-store 09:00']);
+    const after = build({ routes: [sixty('p-ab'), sixty('p-sur'), sixty('p-urwa')], places, elements }, { timings }, committed);
+    expect(sixties(after.network).sort()).toEqual(['60-bondel-kaikamba surathkal 08:00', '60-bondel-kaikamba-2 urwa-store 09:00', '60-bondel-kaikamba-3 abbey ']);
+    expect(after.idHistory).toEqual([]);
+  });
+
   test('a namesake place added south of one leaves it its id', () => {
     const after = build({ elements: [node(25, 12.855, 74.841, { name: 'Town Hall', amenity: 'townhall' })] });
     expect(after.network.places.map((p) => `${p.id} ${p.lat}`)).toEqual(['town-hall-2 12.855', 'town-hall 12.861']);
+    expect(after.idHistory).toEqual([]);
+  });
+
+  test('a stop no route keeps never takes the id of one a route keeps, even when it lies nearer the committed one', () => {
+    const snapped = { ...network, stops: network.stops.map((s) => (s.id === 'bondel' ? { ...s, lat: 12.903 } : s)) };
+    const pin = { name: 'BOndél', lat: 12.9029, lon: 74.85, source: 'test' };
+    const after = build({ routes: [mbusRoute('B1', ['p-bo'])], places: [{ id: 'p-bo', name: 'BOndél', slug: 'bo' }] }, { stops: [pin] }, snapped);
+    expect(after.network.stops.filter((s) => s.id.startsWith('bondel')).map((s) => `${s.id} ${s.name.en}`)).toEqual(['bondel Bondel']);
     expect(after.idHistory).toEqual([]);
   });
 

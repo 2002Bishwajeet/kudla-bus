@@ -140,7 +140,7 @@ type Network = {
     approx?: true;          // placed at the area or landmark it is named after, not on a known bus stop
   }[];
   routes: {
-    id: string;             // slug of the number ("45c"); of number + from + to for every route that shares its number ("45c-state-bank-kaikamba"); -2, -3 by stop sequence for the rest; given after corrections.json, so added and renumbered routes follow it too
+    id: string;             // slug of the number ("45c"); of number + from + to for every route that shares its number ("45c-state-bank-kaikamba"); -2, -3 by stop sequence for the rest, after those that keep theirs (see Id history); given after corrections.json, so added and renumbered routes follow it too
     number: string;         // current number, e.g. "37A"
     numberConfidence: "current" | "old";
     operator: "private" | "ksrtc";
@@ -174,7 +174,7 @@ type Network = {
 };
 ```
 
-**Id history:** ids end up in links, pins, recents and a saved trip, so a refresh must not break them. A stop or place keeps the id of the nearest one in the committed network.json within 800 m under the same slug, so a new namesake takes a -2, -3 suffix, never an id in use. The build compares its output with the committed network.json and appends every stop, place or route id that changed (old → new) to data/manual/id-history.json, which never loses an entry. A gone stop or place moved to the nearest new one within 800 m that shares one of its names; a gone route to the route with its number and ends, else to its renumbering (the same ends and 70% of its stops in order). network.json ships the history as `moved`, each old id resolved to the id in use now, and the app looks every id it reads up through it. corrections.json and timings.json may use an old id; the build resolves them the same way. Each correction names a route by its id after the corrections above it; timings apply after all corrections.
+**Id history:** ids end up in links, pins, recents and a saved trip, so a refresh must not break them. A stop or place keeps the id of the nearest one in the committed network.json within 800 m under the same slug, stops on a route first. A route keeps the id of a committed route it still runs (the same ends and 70% of its stops in order, likest first) while that id is still its number, or number + ends, with or without a -2, -3. So a new namesake takes a free -2, -3 suffix, never an id in use. The build compares its output with the committed network.json and appends every stop, place or route id that changed (old → new) to data/manual/id-history.json, which never loses an entry. A gone stop or place moved to the nearest new one within 800 m that shares one of its names; a gone route to the route with its number and ends, else to its renumbering (the same ends and 70% of its stops in order). network.json ships the history as `moved`, each old id resolved to the id in use now, and the app looks every id it reads up through it. corrections.json and timings.json may use an old id; the build resolves them the same way. Each correction names a route by its id after the corrections above it; timings apply after all corrections.
 
 **Monthly refresh:** a GitHub Action on the 1st of each month re-fetches data/raw/, rebuilds, and opens a pull request with the diff and the new report.md. It never deploys by itself, because a changed route list needs a human look. Merging the PR deploys.
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { keptIds, movedIds, record, routeSuccessors, successors, type IdChange } from '../../scripts/data/ids';
+import { keptIds, keptRouteIds, movedIds, record, routeSuccessors, successors, type IdChange } from '../../scripts/data/ids';
 import type { Route } from '../../src/types';
 
 const stop = (from: string, to: string): IdChange => ({ kind: 'stop', from, to });
@@ -40,6 +40,32 @@ describe('keptIds', () => {
     const [old, newcomer, far] = [at('', 12.861, 'Town Hall'), at('', 12.855, 'Town Hall'), at('', 12.9, 'Bejai')];
     const kept = keptIds([at('town-hall', 12.86, 'Town Hall'), at('bejai', 12.86, 'Bejai')], base, [newcomer, old, far], base);
     expect([...kept]).toEqual([[old, 'town-hall']]);
+  });
+
+  test('pairs the new ones `first` holds before nearer others', () => {
+    const [onRoute, nearer] = [at('', 12.865, 'Town Hall'), at('', 12.86, 'Town Hall')];
+    const kept = keptIds([at('town-hall', 12.86, 'Town Hall')], base, [nearer, onRoute], base, (n) => n === onRoute);
+    expect([...kept]).toEqual([[onRoute, 'town-hall']]);
+  });
+});
+
+describe('keptRouteIds', () => {
+  const base = () => '60-a-j';
+  const ten = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'];
+
+  test('a route keeps the id of the likest previous one on the same route, and only an id that still fits its base', () => {
+    const [longer, same] = [route('', '60', [...ten.slice(0, 9), 'k', 'j']), route('', '60', ten)];
+    const kept = keptRouteIds([route('60', '60', ten), route('60-a-j', '60', ten)], [longer, same], base, (id) => id);
+    expect([...kept]).toEqual([[same, '60-a-j']]);
+  });
+
+  test('namesakes on the same stops keep their suffixes in the order they come', () => {
+    const [first, second] = [route('', '60', ['a', 'j']), route('', '60', ['a', 'j'])];
+    const kept = keptRouteIds([route('60-a-j-2', '60', ['a', 'j']), route('60-a-j', '60', ['a', 'j'])], [first, second], base, (id) => id);
+    expect([...kept]).toEqual([
+      [first, '60-a-j'],
+      [second, '60-a-j-2'],
+    ]);
   });
 });
 

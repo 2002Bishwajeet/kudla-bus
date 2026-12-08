@@ -2,7 +2,7 @@ import { haversine, type LatLon } from '../../src/routing/geo';
 import { normalise } from '../../src/routing/normalise';
 import type { SearchKind } from '../../src/routing/search';
 import type { Route } from '../../src/types';
-import { sameEnds, sameRoute } from './drafts';
+import { sameEnds, sameRoute, shareInOrder } from './drafts';
 
 export interface IdChange {
   kind: SearchKind;
@@ -31,30 +31,52 @@ export function record(history: IdChange[], changes: IdChange[]): IdChange[] {
   return [...history, ...changes.filter((c) => latest.get(`${c.kind} ${c.from}`) !== c.to)];
 }
 
+/** Each previous id given to at most one new item, taking the pairs in order. */
+function keep<N>(pairs: { id: string; n: N }[]): Map<N, string> {
+  const kept = new Map<N, string>();
+  const given = new Set<string>();
+  for (const { id, n } of pairs) {
+    if (kept.has(n) || given.has(id)) continue;
+    kept.set(n, id);
+    given.add(id);
+  }
+  return kept;
+}
+
 /**
  * The previous id each new stop or place keeps: that of the nearest previous one within SUCCESSOR_M with the same id
- * base, nearest pairs first, so a newcomer namesake never takes an id in use.
+ * base, nearest pairs first, so a newcomer namesake never takes an id in use. New ones `first` holds are paired before the rest.
  */
 export function keptIds<P extends LatLon & { id: string }, N extends LatLon>(
   previous: P[],
   previousBase: (p: P) => string,
   after: N[],
   base: (n: N) => string,
+  first: (n: N) => boolean = () => false,
 ): Map<N, string> {
   const byBase = new Map<string, N[]>();
   for (const n of after) byBase.set(base(n), [...(byBase.get(base(n)) ?? []), n]);
   const pairs = previous
-    .flatMap((p) => (byBase.get(previousBase(p)) ?? []).map((n) => ({ p, n, metres: haversine(p, n) })))
+    .flatMap((p) => (byBase.get(previousBase(p)) ?? []).map((n) => ({ id: p.id, n, metres: haversine(p, n) })))
     .filter((x) => x.metres <= SUCCESSOR_M)
-    .sort((a, b) => a.metres - b.metres);
-  const kept = new Map<N, string>();
-  const given = new Set<string>();
-  for (const { p, n } of pairs) {
-    if (kept.has(n) || given.has(p.id)) continue;
-    kept.set(n, p.id);
-    given.add(p.id);
-  }
-  return kept;
+    .sort((a, b) => Number(first(b.n)) - Number(first(a.n)) || a.metres - b.metres);
+  return keep(pairs);
+}
+
+/**
+ * The previous id each route keeps: that of a previous route it still runs (`sameRoute`, old stops through `stopNow`) whose
+ * id is still its id base or a -2, -3 of it, likest stops first, so a newcomer namesake never takes an id in use.
+ * `after` comes in the order its suffixes are claimed in, so namesakes on the same stops keep theirs.
+ */
+export function keptRouteIds(previous: Route[], after: Route[], base: (r: Route) => string, stopNow: (id: string) => string): Map<Route, string> {
+  const bySuffix = [...previous].sort((a, b) => a.id.length - b.id.length || (a.id < b.id ? -1 : 1));
+  const pairs = bySuffix.flatMap((p) => {
+    const stops = p.stopIds.map(stopNow);
+    return after
+      .filter((r) => new RegExp(`^${base(r)}(-\\d+)?$`).test(p.id) && sameRoute(stops, r.stopIds))
+      .map((r) => ({ id: p.id, n: r, likeness: shareInOrder(stops, r.stopIds) + shareInOrder(r.stopIds, stops) }));
+  });
+  return keep(pairs.sort((a, b) => b.likeness - a.likeness));
 }
 
 /** The id each gone stop or place took: the nearest new one that shares a name with it. */
