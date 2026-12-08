@@ -53,6 +53,9 @@ export function renderReport(r: Report): string {
         ['… on a real bus stop, not approximate', c.stopsOnStop],
         ['… of which at a MangaluruBus bus stop', c.stopsOnMbus],
         ['Places out', c.placesOut],
+        ['Routes out with a frequency', c.routesWithFrequency],
+        ['… under the rule before #141', c.routesWithFrequencyByNumber],
+        ['Wikipedia frequencies no route took', r.frequencies.unused.length],
       ],
       '',
     ),
@@ -61,8 +64,7 @@ export function renderReport(r: Report): string {
     `MangaluruBus (mangaluru-bus.in, ${c.mbusPlaces} places, ${c.mbusBusStops} with bus-stop coordinates) is the main route source, ` +
       'used with its maintainer\'s permission: its route numbers and stop orders win (#83). The buses carry the old numbers, so a ' +
       `Wikipedia route goes by its old number where it has one. A Wikipedia or CSV route is a MangaluruBus route when the two share ` +
-      `their ends or ${SAME_ROUTE_SHARE * 100}% of its stops run in MangaluruBus's order; it merges into that route and lends it ` +
-      "Wikipedia's frequency when the numbers agree.",
+      `their ends or ${SAME_ROUTE_SHARE * 100}% of its stops run in MangaluruBus's order, and merges into that route (see Frequencies).`,
     '',
     '41A: MangaluruBus and Wikipedia agree on State Bank → Chelairpadavu; a rider reported Kinya/Talapady → Valencia. Unresolved.',
     '',
@@ -82,6 +84,31 @@ export function renderReport(r: Report): string {
     '### Left out: the number is a different MangaluruBus route',
     '',
     table(['Wikipedia or CSV', 'MangaluruBus'], r.comparison.taken.map((t) => [t.other, t.mbus]), 'none'),
+    '## Frequencies',
+    '',
+    "The buses carry the old numbers, so Wikipedia's old number is a match and its new number never is (#141). A MangaluruBus " +
+      "route takes the most frequent Wikipedia row with its old number whose ends both lie on it, either way round: a shorter " +
+      'trip of the same bus counts. Any other row goes by its ends and stops: a row is the route it fits best, the same ends ' +
+      'first, then the most stops in order, the same old number only breaking a tie. A row that fits several routes equally ' +
+      'gives none. A route with no row by old number takes the best fit of the rows that are it; rows that fit it equally do ' +
+      'so only when they agree. Otherwise the route shows none. ' +
+      `${c.routesWithFrequency} routes out have a frequency; the rule before #141 would give ${c.routesWithFrequencyByNumber}.`,
+    '',
+    '### Frequency from a shorter trip of the same bus',
+    '',
+    'Routes timed by a Wikipedia row with their old number that runs only part of the route.',
+    '',
+    table(['Route', 'Wikipedia row', 'Frequency'], r.frequencies.shorterTrip.map((x) => [x.route, x.row, x.frequency]), 'none'),
+    '### Not the same as before #141',
+    '',
+    'Where the rule before #141 (the first Wikipedia row with the route\'s old number, among those merged into it) gives another frequency. The app uses "Now".',
+    '',
+    table(['Route', 'Before #141', 'Now'], r.frequencies.byNumber.map((x) => [x.route, x.byNumber, x.byRoute]), 'none'),
+    '### Not used',
+    '',
+    'Wikipedia rows whose frequency no route took. Check them against the buses.',
+    '',
+    table(['Wikipedia row', 'Frequency', 'Why'], r.frequencies.unused.map((u) => [u.row, u.frequency, u.why]), 'none'),
     '## Matched by tier',
     '',
     'How each located stop name got its coordinates, in the order the matcher tries the tiers. Junction/landmark, place, ' +
