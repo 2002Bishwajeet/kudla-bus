@@ -24,7 +24,10 @@ button.list-item {
 .nav-indicator::after,
 .plate-link::before,
 a.list-item::before,
-button.list-item::before {
+button.list-item::before,
+label.list-item::before,
+button.search-bar::before,
+.card-link::before {
   content: '';
   position: absolute;
   top: 0;
@@ -47,7 +50,10 @@ button.list-item::before {
   .nav-item:hover .nav-indicator::after,
   .plate-link:hover::before,
   a.list-item:hover::before,
-  button.list-item:hover::before {
+  button.list-item:hover::before,
+  label.list-item:hover::before,
+  button.search-bar:hover::before,
+  .card-link:hover::before {
     opacity: 0.08;
   }
 }
@@ -60,7 +66,10 @@ button.list-item::before {
 .nav-item:active .nav-indicator::after,
 .plate-link:active::before,
 a.list-item:active::before,
-button.list-item:active::before {
+button.list-item:active::before,
+label.list-item:active::before,
+button.search-bar:active::before,
+.card-link:active::before {
   opacity: 0.1;
 }
 .btn:focus-visible::before,
@@ -514,27 +523,6 @@ label.list-item {
   position: relative;
   cursor: pointer;
 }
-label.list-item::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  border-radius: inherit;
-  background: currentColor;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--spring-fast-effects);
-}
-@media (hover: hover) and (pointer: fine) {
-  label.list-item:hover::before {
-    opacity: 0.08;
-  }
-}
-label.list-item:active::before {
-  opacity: 0.1;
-}
 
 .radio {
   -webkit-appearance: none;
@@ -855,27 +843,6 @@ button.search-bar {
   cursor: pointer;
   text-align: start;
 }
-button.search-bar::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  border-radius: inherit;
-  background: currentColor;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--spring-fast-effects);
-}
-@media (hover: hover) and (pointer: fine) {
-  button.search-bar:hover::before {
-    opacity: 0.08;
-  }
-}
-button.search-bar:active::before {
-  opacity: 0.1;
-}
 button.search-bar:focus-within {
   outline: none;
 }
@@ -972,9 +939,9 @@ button.search-bar:focus-visible {
   padding-top: 12px;
 }
 .card-link {
+  border-radius: var(--corner-large);
   text-decoration: none;
 }
-.card-link::before,
 .card-link::after {
   content: '';
   position: absolute;
@@ -982,21 +949,7 @@ button.search-bar:focus-visible {
   right: 0;
   bottom: 0;
   left: 0;
-  border-radius: var(--corner-large);
-}
-.card-link::before {
-  background: currentColor;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--spring-fast-effects);
-}
-@media (hover: hover) and (pointer: fine) {
-  .card-link:hover::before {
-    opacity: 0.08;
-  }
-}
-.card-link:active::before {
-  opacity: 0.1;
+  border-radius: inherit;
 }
 .card-link:focus {
   outline: none;

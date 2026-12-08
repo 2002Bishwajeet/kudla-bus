@@ -18,7 +18,7 @@ At a Mangalore bus stop, everyone looks for the route number, so it stays the on
 npx tsx scripts/gen-tokens.ts
 ```
 
-`tests/tokens.test.ts` fails if the file and the generator drift apart. It also checks every contrast pair listed below in both themes.
+`tests/tokens.test.ts` fails if the file and the generator drift apart. It also checks contrast in both themes: 4.5:1 for every `on-*` role on its pair, for `on-surface`, `on-surface-variant` and `primary` on every surface, and for `inverse-primary` on `inverse-surface`; 3:1 for `error` on `error-container`, `secondary` on the surfaces and `outline` on `surface`.
 
 ### Colour
 
@@ -26,14 +26,14 @@ Colour roles come from `@material/material-color-utilities` (a dev dependency, u
 
 | Role | Used for |
 |---|---|
-| `primary-container` / `on-primary-container` | The yellow: the top app bar and field, the active nav indicator, the FAB, selected filter chips, the pressed icon toggle (pin). |
+| `primary-container` / `on-primary-container` | The yellow: the top app bar and field, the active nav indicator, the FAB, selected filter chips, the pressed pin toggle, the map attribution ⓘ. |
 | `primary` / `on-primary` | The one filled button per screen, text buttons, radios, the loading bar. |
-| `secondary` | The focus ring (both themes). |
-| `secondary-container` / `on-secondary-container` | The selected list row (desktop list pane). |
+| `secondary` | The focus ring. On the yellow field the ring is `on-primary-container`, and in the snackbar it takes the text colour. |
+| `secondary-container` / `on-secondary-container` | The selected route row in the desktop list pane. |
 | `surface` / `on-surface` / `on-surface-variant` | The page and its text; supporting text, icons, hints. |
-| `surface-container-low` … `-highest` | Tonal levels instead of borders. Low: sheets, the search view, chips on the yellow field. Container: the nav bar and rail, the map attribution chip. High: cards, list segments, the search bar. Highest: badges, hovered chips. |
-| `outline` / `outline-variant` | Outlined badges (KSRTC); outlined buttons and chips, dividers. |
-| `error` / `error-container` / `on-error-container` | Only "act now": the get-off alert and real errors. |
+| `surface-container-low` … `-highest` | Tonal levels instead of borders. Low: sheets, the search view, chips on the yellow field. Container: the nav bar and rail, the map attribution chip. High: cards, list segments, banners, the search bar. Highest: badges, hovered filter chips. |
+| `outline` / `outline-variant` | The KSRTC badge outline; outlined buttons, filter chips and dividers. |
+| `error` / `error-container` / `on-error-container` | Only "act now": the get-off alert. |
 | `inverse-surface` / `inverse-on-surface` / `inverse-primary` | The snackbar and its action. |
 | `plate` / `plate-ink` | Fixed `#141414` and `#ffc928` in both themes: `RoutePlate` and the `BrandMark` plate. |
 
@@ -53,24 +53,26 @@ M3 Expressive corner scale: `--corner-extra-small` 4, `-small` 8, `-medium` 12, 
 | List segments | Extra-small inside a large group, 2 px apart (segmented list) |
 | Bottom sheet | Extra-large top corners |
 | Search bar | Full |
-| Buttons, icon buttons | Full at rest (extra-large), medium when pressed |
+| Buttons | Full at rest (extra-large), medium when pressed |
+| Icon buttons | Full (extra-large); the pressed pin toggle is a large-corner yellow square |
 | Chips | Full at rest (large-increased), small when pressed |
 | FAB | Large, medium when pressed |
 | Nav indicator | Full at rest (large), small when pressed |
-| Plates | Extra-small |
+| Snackbar, plates | Extra-small |
+| Badges | Small |
 
-Shape morph needs a numeric rest corner. A control's rest corner is the first step at or above half its height, so it draws fully round and still animates. From `9999px` the corner would look full for almost the whole spring.
+Shape morph needs a numeric rest corner. A round control's rest corner is the first step at or above half its height, so it draws fully round and still animates. From `9999px` the corner would look full for almost the whole spring.
 
 ### Motion
 
-M3 Expressive springs. `scripts/gen-tokens.ts` samples each spring once per frame into a CSS `linear()` curve. Browsers without `linear()` get the M3 web cubic-bezier, and with reduced motion every token is `0s`.
+M3 Expressive springs. `scripts/gen-tokens.ts` samples each spring once per frame into a CSS `linear()` curve. Browsers without `linear()` get M3's cubic-bezier for the same token, and with reduced motion every token is `0s`.
 
 | Token | Spring (damping, stiffness) | Duration | Used for |
 |---|---|---|---|
 | `--spring-fast-spatial` | 0.6, 800 | 350 ms | Shape morph on press, the nav indicator growing in |
 | `--spring-default-spatial` | 0.8, 380 | 500 ms | Sheet open and close, card press, snackbar rise |
-| `--spring-fast-effects` | 1, 3800 | 150 ms | State layers, chip colour |
-| `--spring-default-effects` | 1, 1600 | 200 ms | Sheet scrim fade, snackbar fade |
+| `--spring-fast-effects` | 1, 3800 | 150 ms | State layers, chip colour, the nav indicator fading in |
+| `--spring-default-effects` | 1, 1600 | 200 ms | The map dialog fading in and out, snackbar fade |
 
 Every transition and animation uses a spring token. The only exception is the infinite loading pulse, which reduced motion switches off. We left out the slow spatial spring and full-screen transitions. The search view opens without animation, so the keyboard focus lands at once on iOS.
 
@@ -88,28 +90,28 @@ The phone's system fonts (`--font`) with the M3 type scale. No web fonts: Kannad
 | `--body-medium` | 14/20, 400 | Supporting text, meta, notes, the snackbar |
 | `--label-large` / `-em` | 14/20, 500 / 700 | Buttons, chips, badges, nav labels; `-em` for the selected chip and the active nav label |
 
-Every `font` in `src/` is one of these tokens. Only the plates set their own digit size and weight, and the search field keeps 16 px so iOS does not zoom. `<strong>` uses the browser's bold. `tests/css-rules.test.ts` enforces this.
+Every `font` in the CSS is one of these tokens. Only the plates set their own digit size and weight, and the search field keeps 16 px so iOS does not zoom. `<strong>` uses the browser's bold. `tests/css-rules.test.ts` enforces this.
 
 ## Components (one implementation each: `src/ui/` and `components.css`)
 
 | Component | Spec |
 |---|---|
-| `RoutePlate` | Black plate, yellow 16/700 tabular digits, min-width 44 px, extra-small corners. `size="large"` uses 22 px digits for trip cards. Every route number in the app renders through it. |
+| `RoutePlate` | Black plate, yellow 16/700 tabular digits, min-width 44 px, extra-small corners. `size="large"` uses 22 px digits: trip cards, the trip screen and the route page's title. Every route number in the app renders through it. |
 | `BrandMark` | "KB" on a small plate plus the "Kudla Bus" wordmark in the app bar. |
 | Top app bar and field | A `primary-container` field holding the app bar (mark or title, back and settings icon buttons). On Nearby it also holds the search bar and the pinned and recent chips (`surface-container-low`). |
-| Search bar | M3 search bar: 56 px, full pill, `surface-container-high`, leading search icon, hint in `on-surface-variant`, trailing slot. Tapping it opens the full-screen search view. |
-| Card | `surface-container-high`, large corners, 16 px padding, 12 px gap. Tonal, with no border and no shadow. Scales to 98% on press. |
+| Search bar | M3 search bar: 56 px, full pill, `surface-container-high`, leading search icon, hint in `on-surface-variant`. In the top field it is a button that opens the full-screen search view (`surface-container-low`), whose bar holds a back button, the field and a clear button. The Routes filter uses the same bar with a field and a clear button. |
+| Card | `surface-container-high`, large corners, 16 px padding, 12 px apart. Tonal, with no border and no shadow. A card that opens something (stop and trip cards) scales to 98% on press; on desktop the selected one gets a 2 px `on-surface` outline. |
 | List | Segmented: large-corner group, rows 56 px on `surface-container-high`, 2 px apart. The stop list on a route is one continuous group so its timeline line is unbroken. |
 | `RideStrip` | Vertical line in `on-surface`. Hollow dot = board, filled dot = get off, dotted `on-surface-variant` = walk or passed. |
 | Buttons | Filled (`primary`), outlined (`outline-variant`) and text. 48 px, full pill, morph to medium corners on press. One filled button per screen. |
-| FAB | 56 px, `primary-container`, large corners: Nearby's "find me". We did not add a "Plan a trip" FAB, because Plan is already a nav destination and Nearby has its one FAB. |
-| Filter chips (`OperatorFilter`) | 36 px chips in a 48 px target. Outlined at rest; selected = `primary-container` with a check icon. |
-| Assist chips | Pinned and recent stops and routes: 36 px outlined, in a 48 px target. |
+| FAB | 56 px, `primary-container`, large corners: Nearby's "Locate me". We did not add a "Plan a trip" FAB, because Plan is already a nav destination and Nearby has its one FAB. |
+| Filter chips (`OperatorFilter`) | 36 px chips in a 48 px target. Outlined at rest; selected = `primary-container` with a check icon and a bold label. |
+| Assist chips | Pinned and recent stops and routes on the yellow field: 36 px, `surface-container-low` with no outline, in a 48 px target. |
 | `NavBar` | `surface-container`, 72 px. The active item gets a 56×32 `primary-container` pill that springs in behind the icon, with a bold label. On desktop it becomes the rail list, where the active row is the pill. |
-| `Alert` | `error-container`, icon in `error`, `title-large-em` headline. Only for the get-off alert and errors. |
+| Alert | `error-container`, icon in `error`, `title-large-em` headline. Only for the get-off alert. |
 | `Snackbar` | `inverse-surface`, `inverse-primary` action. It rises with the default spatial spring. |
 | `BottomSheet` | Standard sheet: `surface-container-low`, extra-large top corners, a 32×4 drag handle, no outline. The focus ring wraps only the handle pill. |
-| Map attribution | A compact chip in `surface-container`: a yellow ⓘ that expands to the credits, wrapping onto a second line on narrow screens so the OSM and Protomaps credit stays readable. It is open on first show and collapses on drag or tap. |
+| Map attribution | MapLibre's compact control as a `surface-container` chip: a round chip with a yellow ⓘ that expands to the credits on a large-corner chip, wrapping onto a second line on narrow screens so the OSM and Protomaps credit stays readable. It is open on first show, collapses when the map is dragged, and the ⓘ toggles it. |
 | Empty or error state | One sentence and one action, inside the card or block it belongs to. |
 | `LocationPrompt` | Shown on Nearby and Trip until location is allowed; opening the app never asks. A card with a `title-medium` title, one `body-medium` sentence in `on-surface-variant` saying why, and one filled "Use my location" button. When location is off: a "How to turn it on" disclosure (48 px summary), Try again and, on Nearby, an outlined search button. |
 
@@ -132,4 +134,6 @@ Rules:
 
 ## Screenshots
 
-`e2e/design.spec.ts` screenshots every phone screen in light and dark at Pixel 5. `e2e/wide.spec.ts` does the same for desktop and tablet. `e2e/nearby.spec.ts` adds the first-open location card (`nearby-ask-*`) and the denied card. `docs/design/direction.*` is the earlier, pre-M3 mock. Replace it with those CI screenshots.
+`docs/design/` holds screenshots of the real app, not mocks. The "evidence screenshots" test in `e2e/shell.spec.ts` takes them at Pixel 5, as `<screen>-light.png` and `<screen>-dark.png`: `nearby-location` (the first-open location card), `nearby`, `search`, `plan`, `plan-options`, `trip`, `routes`, `route`, `route-map` and `settings` (plus `settings-end`, scrolled to the bottom). CI uploads them in the `e2e-evidence` artifact; a PR that changes the look commits the new set to `docs/design/`.
+
+`e2e/wide.spec.ts` takes the desktop and tablet screenshots, and `e2e/nearby.spec.ts` the location-off card.
