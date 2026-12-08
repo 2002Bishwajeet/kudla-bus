@@ -53,3 +53,15 @@ The route number is what everyone at a Mangalore bus stop looks for, so it is th
 | `NavBar` | White bar, 1 px top border; active item = 56×30 `--brand` pill behind the icon, label 13/600 in `--text`; others `--muted`. |
 | `Alert` | `--alert-bg` block, bell icon in `--alert`, 20 px headline in `--alert`, 15 px detail. Used only for the get-off alert and errors. |
 | Empty/error state | One sentence + one action, inside the card or block it belongs to. |
+
+## Wide screens
+
+Mobile-first; wider screens use the room instead of centring a phone column (owner decision, 2026-12-08).
+
+| Width | Layout |
+|---|---|
+| < 600 px | Phone: one column, 16 px margins, bottom nav bar, yellow top field. |
+| 600–1023 px | Tablet: one column up to 720 px, centred; bottom nav bar; top field spans the width. |
+| ≥ 1024 px | Desktop: a 264 px left rail (yellow field at its top with `BrandMark` and search; labelled nav below on `--surface`, active item = `--brand` pill), then two panes on the ground: a list pane (400–440 px: nearby stops, trip options, routes) and a detail pane filling the rest (route stop list, trip ride strip, later the map). Selecting a list item fills the detail pane and updates the URL; the detail pane shows a one-line empty state until something is chosen. 24 px gutters, one gap value. |
+
+Rules: the same components at every width (no desktop-only variants); hash routes keep working (a route URL on desktop opens with the list and that detail side by side); keyboard order is rail → list → detail; nothing in the phone layout changes.
