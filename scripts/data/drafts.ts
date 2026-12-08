@@ -47,7 +47,6 @@ export interface Sources {
 }
 
 export const last = <T>(a: T[]) => a[a.length - 1];
-/** A Wikipedia or CSV route `d` that is MangaluruBus route `p`: [the same ends, the share of its stops in order, the same old number]. */
 type Fit = { d: Draft; p: Draft; fit: number[] };
 const byFit = (a: Fit, b: Fit) => b.fit[0] - a.fit[0] || b.fit[1] - a.fit[1] || b.fit[2] - a.fit[2];
 const best = (fits: Fit[]) => fits.sort(byFit).filter((f, _, [top]) => byFit(f, top) === 0);
