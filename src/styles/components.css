@@ -1034,22 +1034,8 @@ button.search-bar:focus-visible {
   font: var(--body-medium);
   font-variant-numeric: tabular-nums;
 }
-:root:has(.nearby-fab) {
-  scroll-padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px));
-}
-.shell-main:has(> .nearby-fab) {
-  display: flex;
-  flex-direction: column;
-}
 .nearby-fab {
-  position: sticky;
-  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
-  z-index: 1;
-  display: grid;
-  margin: auto var(--margin) 0 auto;
-}
-body[data-snackbar] .nearby-fab {
-  bottom: calc(152px + env(safe-area-inset-bottom, 0px));
+  align-self: flex-end;
 }
 
 .loading {
@@ -1488,10 +1474,6 @@ p.map-float {
   }
   .nearby {
     padding-bottom: 0;
-  }
-  .nearby-fab {
-    bottom: 24px;
-    margin: 12px 0 0 auto;
   }
 
   .trip-pinned {

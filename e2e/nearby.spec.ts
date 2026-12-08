@@ -1,6 +1,8 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { STATE_BANK_BUS_STAND, en, BENGALURU, prefix, settle } from './helpers';
 
+type Box = { x: number; y: number; width: number; height: number };
+
 /** Evidence screenshots, once per run (Pixel 5). */
 async function shot(page: Page, testInfo: TestInfo, name: string) {
   if (testInfo.project.name !== 'android-chromium') return;
@@ -123,27 +125,34 @@ test.describe('nothing hidden under the nav bar or the Locate me button (#102)',
     { width: 320, height: 568 },
     { width: 430, height: 932 },
   ]) {
-    test(`at ${viewport.width} px, scrolled to the end`, async ({ page }, testInfo) => {
+    test(`at ${viewport.width} px, at the top, mid-scroll and at the end`, async ({ page }, testInfo) => {
       await page.setViewportSize(viewport);
+      const cards = page.getByRole('main').getByRole('listitem').filter({ has: page.getByRole('heading', { level: 2 }) });
+      const overlaps = (a: Box, b: Box) =>
+        a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
       for (const colorScheme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme });
         await page.goto('./');
-        await expect(stopCards(page)).toHaveCount(3);
-        await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-        await settle(page);
-
-        const fab = (await page.getByRole('button', { name: en['nearby.locate'] }).boundingBox())!;
-        const nav = (await page.getByRole('navigation').boundingBox())!;
-        const cards = page.getByRole('main').getByRole('listitem').filter({ has: page.getByRole('heading', { level: 2 }) });
         await expect(cards).toHaveCount(3);
-        for (const card of await cards.all()) {
-          const box = (await card.boundingBox())!;
-          expect(box.y + box.height).toBeLessThanOrEqual(nav.y);
-          const clearOfFab = box.y + box.height <= fab.y || box.x + box.width <= fab.x;
-          expect(clearOfFab).toBe(true);
+        for (const at of ['top', 'middle', 'end'] as const) {
+          await page.evaluate((at) => {
+            const end = document.documentElement.scrollHeight - innerHeight;
+            scrollTo(0, at === 'top' ? 0 : at === 'middle' ? end / 2 : end);
+          }, at);
+          await settle(page);
+
+          const fab = (await page.getByRole('button', { name: en['nearby.locate'] }).boundingBox())!;
+          const nav = (await page.getByRole('navigation').boundingBox())!;
+          for (const card of await cards.all()) expect(overlaps((await card.boundingBox())!, fab)).toBe(false);
+          if (at === 'top') expect(fab.y + fab.height).toBeLessThanOrEqual(nav.y);
+          if (at === 'end') {
+            for (const card of await cards.all()) {
+              const box = (await card.boundingBox())!;
+              expect(box.y + box.height).toBeLessThanOrEqual(nav.y);
+            }
+            await shot(page, testInfo, `nearby-end-${viewport.width}-${colorScheme}`);
+          }
         }
-        expect(fab.y + fab.height).toBeLessThanOrEqual(nav.y);
-        await shot(page, testInfo, `nearby-end-${viewport.width}-${colorScheme}`);
       }
     });
   }
