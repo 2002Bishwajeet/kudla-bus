@@ -59,15 +59,22 @@ export function MapControls({ view, loc, follow: followFromStart }: MapControlsP
   const onTap = () => {
     if (direction) return beam ? setBeam(false) : showDirection();
     if (me) view.centre(me, true);
-    else {
-      zoomIn.current = true;
+    else zoomIn.current = true;
+    if (!me || loc.status === 'unavailable') {
       setAsked(true);
       if (loc.status !== 'locating') loc.request();
     }
     setFollow(true);
   };
 
-  const hint = approximate(me) ? t('map.approximate') : asked && !me && loc.status === 'locating' ? t('location.mapWhy') : '';
+  const hint =
+    asked && loc.status === 'unavailable'
+      ? t('here.off')
+      : approximate(me)
+        ? t('map.approximate')
+        : asked && !me && loc.status === 'locating'
+          ? t('location.mapWhy')
+          : '';
   return (
     <>
       {asked && loc.status === 'off' ? (

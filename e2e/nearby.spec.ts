@@ -1,5 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { STATE_BANK_BUS_STAND, en, BENGALURU, net, prefix, read } from './helpers';
+import { STATE_BANK_BUS_STAND, en, BENGALURU, cards, KAIKAMBA, net, planUrl, prefix, read, STATE_BANK } from './helpers';
 
 const kn = read<Record<string, string>>('src/i18n/kn.json');
 
@@ -230,6 +230,32 @@ test.describe('location allowed but no fix', () => {
     await expect.poll(() => geoErrors(page)).toBeGreaterThan(0);
     await expect(page.getByRole('button', { name: new RegExp(`^${en['plan.from']}`) })).toContainText(en['plan.here']);
     await expect(page.locator('.plan-note')).toHaveText(en['here.off']);
+  });
+
+  test('a trip says it could not get a fix and offers Try again', async ({ page }) => {
+    await page.goto(planUrl(STATE_BANK, KAIKAMBA));
+    await cards(page).first().getByRole('button', { name: en['trip.start'] }).click();
+    await expect(page).toHaveURL(/#\/trip$/);
+    await expect(page.getByText(en['here.off'])).toBeVisible();
+    await expect(page.getByRole('region', { name: en['location.offTitle'] })).toHaveCount(0);
+
+    const errors = await geoErrors(page);
+    await page.getByRole('button', { name: en['action.retry'] }).click();
+    await expect.poll(() => geoErrors(page)).toBeGreaterThan(errors);
+    await expect(page.getByText(en['here.off'])).toBeVisible();
+  });
+
+  test('the map says it could not get a fix when asked to centre', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'The WebGL2 map is checked in Chromium');
+    await page.goto(`./#/route/${net.routes[0].id}`);
+    await page.getByRole('main').getByRole('button', { name: en['map.show'] }).click();
+    const sheet = page.getByRole('dialog');
+    await expect(sheet.locator('canvas')).toBeVisible();
+    await expect(sheet.getByRole('status')).toHaveCount(0, { timeout: 20_000 });
+
+    await sheet.getByRole('button', { name: en['map.centre'] }).click();
+    await expect(sheet.getByRole('status')).toHaveText(en['here.off']);
+    await expect(sheet.getByRole('region', { name: en['location.offTitle'] })).toHaveCount(0);
   });
 });
 

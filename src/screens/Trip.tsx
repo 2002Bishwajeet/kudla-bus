@@ -103,8 +103,11 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
   const left = last - Math.max(passed, 0);
   const away = fix ? fromRoute(trip, fix, data.stopById) : 0;
   const far = away > OFF_ROUTE_METRES;
+  const lost = loc.status === 'unavailable';
   const meta = !fix
-    ? (loc.status === 'locating' || loc.status === 'fresh') && t('locating')
+    ? lost
+      ? t('here.off')
+      : (loc.status === 'locating' || loc.status === 'fresh') && t('locating')
     : phase === 'toBoard'
       ? far
         ? t('trip.fromRoute', { distance: distance(away, lang) })
@@ -179,6 +182,11 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
             </p>
           )}
           {meta && <p class="card-meta">{meta}</p>}
+          {lost && (
+            <button class="btn-text" type="button" onClick={loc.request}>
+              {t('action.retry')}
+            </button>
+          )}
           <ShowMap
             answer={tripAnswer(data, trip.option)}
             title={
