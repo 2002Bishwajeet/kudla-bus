@@ -1,6 +1,9 @@
 // The one loader for network.json: fetched once per page, lookup maps built once.
 import { useEffect, useState } from 'preact/hooks'
-import type { Network, Route, Stop } from './types'
+import type { Lang, Network, Route, Stop } from './types'
+
+/** The OSM name in the reader's language when there is one; never a translation. */
+export const stopName = (s: Stop | undefined, lang: Lang): string => (s ? s.name[lang] || s.name.en : '')
 
 export interface NetworkData {
   network: Network
