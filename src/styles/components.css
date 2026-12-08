@@ -168,10 +168,9 @@ button.list-item:focus-visible::before {
 .plate {
   display: inline-block;
   min-width: 44px;
-  padding: 8px 9px;
+  padding: 7px 8px;
+  border: 1px solid var(--plate-edge);
   border-radius: var(--corner-extra-small);
-  outline: 1px solid var(--plate-edge);
-  outline-offset: -1px;
   background: var(--plate);
   color: var(--plate-ink);
   font-size: 16px;
@@ -183,7 +182,7 @@ button.list-item:focus-visible::before {
   white-space: nowrap;
 }
 .plate-large {
-  padding: 10px 12px;
+  padding: 9px 11px;
   font-size: 22px;
   line-height: 22px;
 }
@@ -195,7 +194,7 @@ button.list-item:focus-visible::before {
 }
 .brand-plate {
   min-width: 0;
-  padding: 6px;
+  padding: 5px;
   font-size: 13px;
   line-height: 13px;
 }

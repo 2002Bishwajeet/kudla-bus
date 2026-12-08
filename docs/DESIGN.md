@@ -37,7 +37,7 @@ Colour roles come from `@material/material-color-utilities` (a dev dependency, u
 | `alert` / `on-alert` | Only "act now": the get-off alert, and the only red in the app. Solid red `#ba1a1a` with white text in light; `#93000a` with `#ffdad6` text in dark. Not Material roles; taken from the error palette in `scripts/gen-tokens.ts`. |
 | `inverse-surface` / `inverse-on-surface` / `inverse-primary` | The snackbar and its action. |
 | `plate` / `plate-ink` | Fixed `#141414` and `#ffc928` in both themes: `RoutePlate` and the `BrandMark` plate. |
-| `plate-edge` | A 1 px inset edge on plates: `outline-variant` in dark, so the black plate holds its shape on dark cards; `transparent` in light. It is an inset `outline`, because the theme allows no shadows. |
+| `plate-edge` | A 1 px edge on plates: `outline-variant` in dark, so the black plate holds its shape on dark cards; `transparent` in light, where the plate's own black shows through. It is a `border` inside the plate's size, not a shadow (the theme allows none) or an `outline` (which ignores `border-radius` before iOS Safari 16.4). |
 
 Rules:
 
