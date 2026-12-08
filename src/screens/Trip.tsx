@@ -59,7 +59,7 @@ export function Trip({ data }: { data: NetworkData }) {
       message: 'trip.ended',
       actionLabel: 'action.undo',
       onAction: () => {
-        if (resumeTrip(trip)) location.hash = href(TRIP);
+        if (resumeTrip()) location.hash = href(TRIP);
       },
     });
   };

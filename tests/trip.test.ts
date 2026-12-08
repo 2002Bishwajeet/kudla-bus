@@ -322,13 +322,26 @@ describe('the saved trip', () => {
   });
 
   it('undoes an ended trip, but not over a trip started since', () => {
+    expect(resumeTrip()).toBe(false);
     const ended: ActiveTrip = { option: direct, leg: 0, phase: 'onBoard', boarded: 0, passed: 1 };
-    expect(resumeTrip(ended)).toBe(true);
+    saveTrip(ended);
+    endTrip();
+    expect(resumeTrip()).toBe(true);
     expect(loadTrip()).toEqual(ended);
     endTrip();
     saveTrip(begin(oneChange));
-    expect(resumeTrip(ended)).toBe(false);
+    expect(resumeTrip()).toBe(false);
     expect(loadTrip()).toEqual(begin(oneChange));
+  });
+
+  it('undoes the trip ended last, not one ended before it', () => {
+    saveTrip(begin(direct));
+    endTrip();
+    const last: ActiveTrip = { option: oneChange, leg: 0, phase: 'onBoard', boarded: 0, passed: 1 };
+    saveTrip(last);
+    endTrip();
+    expect(resumeTrip()).toBe(true);
+    expect(loadTrip()).toEqual(last);
   });
 
   it('drops a trip saved before progress phases or the boarding stop', () => {
