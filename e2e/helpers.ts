@@ -177,13 +177,7 @@ export function directRide() {
   return { option, ids, quiet };
 }
 
-export async function shootPhases(
-  page: Page,
-  context: BrowserContext,
-  testInfo: TestInfo,
-  name: string,
-  after?: (colorScheme: 'light' | 'dark') => Promise<void>,
-) {
+export function ridePhases() {
   const { option, ids, quiet } = directRide();
 
   const stops = new Map(net.stops.map((s) => [s.id, s]));
@@ -199,9 +193,20 @@ export async function shootPhases(
     ['on-board', stop(quiet[quiet.length - 1].id), 'onBoard'],
     ['near-get-off', stop(ids[ids.length - 2]), 'nearGetOff'],
   ] as const;
+  return { walking: walking!, phases };
+}
+
+export async function shootPhases(
+  page: Page,
+  context: BrowserContext,
+  testInfo: TestInfo,
+  name: string,
+  after?: (colorScheme: 'light' | 'dark') => Promise<void>,
+) {
+  const { walking, phases } = ridePhases();
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-    await context.setGeolocation({ latitude: walking!.lat, longitude: walking!.lon });
+    await context.setGeolocation({ latitude: walking.lat, longitude: walking.lon });
     await startTrip(page);
     for (const [phaseName, at, phase] of phases) {
       await context.setGeolocation({ latitude: at.lat, longitude: at.lon });
