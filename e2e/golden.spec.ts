@@ -1,4 +1,3 @@
-// Every golden trip through the real UI, offline after the first visit (docs/SPEC.md → Testing).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';

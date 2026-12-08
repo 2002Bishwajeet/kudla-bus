@@ -1,4 +1,3 @@
-// Recents and blocked storage (docs/SPEC.md → Testing, "Recents and pinned places").
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
