@@ -1,7 +1,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { plan } from '../src/routing/plan';
 import type { Operator } from '../src/types';
-import { STATE_BANK_BUS_STAND, cards, en, fill, KAIKAMBA, net, planUrl, prefix, STATE_BANK } from './helpers';
+import { evidence, STATE_BANK_BUS_STAND, cards, en, fill, KAIKAMBA, net, planUrl, prefix, STATE_BANK } from './helpers';
 
 const runBy = (operator: Operator) => net.routes.filter((r) => r.operator === operator).length;
 
@@ -15,7 +15,7 @@ const stored = (page: Page) => page.evaluate(() => localStorage.getItem('mb:v1:o
 
 async function shot(page: Page, testInfo: TestInfo, name: string) {
   if (testInfo.project.name !== 'android-chromium') return;
-  await page.screenshot({ path: testInfo.outputPath(`${name}.png`), fullPage: true, animations: 'disabled' });
+  await evidence(page, testInfo, name);
 }
 
 test('Routes: the filter narrows the list and "Show all buses" brings everything back', async ({ page }, testInfo) => {

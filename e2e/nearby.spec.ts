@@ -14,6 +14,7 @@ import {
   searchDialog,
   settle,
   STATE_BANK,
+  evidence,
 } from './helpers';
 
 type Box = { x: number; y: number; width: number; height: number };
@@ -23,7 +24,7 @@ const kn = read<Record<string, string>>('src/i18n/kn.json');
 /** Evidence screenshots, once per run (Pixel 5). */
 async function shot(page: Page, testInfo: TestInfo, name: string) {
   if (testInfo.project.name !== 'android-chromium') return;
-  await page.screenshot({ path: testInfo.outputPath(`${name}.png`), fullPage: true });
+  await evidence(page, testInfo, name);
 }
 
 const stopCards = (page: Page) => page.getByRole('main').getByRole('list', { name: prefix('nearby.routesAt') });

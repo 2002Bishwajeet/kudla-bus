@@ -98,7 +98,7 @@ const HEAVY = `Run every build/test/typecheck/vitest/size/npm ci command ONLY as
 
 const SCOPE = `Run only what the change touches: \`npm run typecheck\`, the unit tests for changed files (\`npx vitest run <test files>\` or \`npx vitest related --run <changed files>\`), and \`npm run build && npm run size\` when src/, public/ or vite config changed. Never run Playwright tests or anything that starts a browser (CI runs e2e); \`npx playwright test --list <spec>\` is allowed. Never wait for or poll CI.`
 
-const SHOTS = `If the issue asks for screenshots, its e2e spec must take them itself: \`await page.screenshot({ path: test.info().outputPath('<what>-<theme>.png'), fullPage: true })\` for every state the issue lists (theme via \`page.emulateMedia({ colorScheme })\`). Write the spec but do not run it: CI runs it and uploads the images as the e2e-evidence artifact.`
+const SHOTS = `If the issue asks for screenshots, its e2e spec must take them itself: \`await evidence(page, test.info(), '<what>-<theme>')\` (from e2e/helpers.ts: a viewport shot at the top, plus <what>-<theme>-end when the page scrolls; never fullPage) for every state the issue lists (theme via \`page.emulateMedia({ colorScheme })\`). Write the spec but do not run it: CI runs it and uploads the images as the e2e-evidence artifact.`
 
 // Skill routing by Area: UI work loads the design skills named in AGENTS.md "Design".
 function skillsFor(issue) {
