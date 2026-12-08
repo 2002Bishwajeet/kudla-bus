@@ -1,1 +1,9099 @@
-{}
+{
+ "version": "2026-12-08",
+ "sources": [
+  {
+   "name": "Wikipedia: Mangaluru City Bus routes",
+   "url": "https://en.wikipedia.org/wiki/Mangalore_City_Bus_routes",
+   "licence": "CC BY-SA 4.0",
+   "fetched": "2026-12-08"
+  },
+  {
+   "name": "mrkushalsm/Mangalore-Bus-Routes bus-data.csv",
+   "url": "https://raw.githubusercontent.com/mrkushalsm/Mangalore-Bus-Routes/master/public/data/bus-data.csv",
+   "licence": "MIT",
+   "fetched": "2026-12-08"
+  },
+  {
+   "name": "OpenStreetMap via Overpass API",
+   "url": "https://overpass-api.de/api/interpreter",
+   "licence": "ODbL 1.0",
+   "fetched": "2026-12-08"
+  }
+ ],
+ "stops": [
+  {
+   "id": "adyapadi",
+   "name": {
+    "en": "Adyapadi",
+    "kn": "ಅದ್ಯಪಾಡಿ"
+   },
+   "lat": 12.94902,
+   "lon": 74.88416,
+   "aliases": []
+  },
+  {
+   "id": "adyar",
+   "name": {
+    "en": "Adyar",
+    "kn": "ಅಡ್ಯಾರು"
+   },
+   "lat": 12.86862,
+   "lon": 74.92929,
+   "aliases": []
+  },
+  {
+   "id": "alake",
+   "name": {
+    "en": "Alake",
+    "kn": "ಅಳಕೆ"
+   },
+   "lat": 12.87362,
+   "lon": 74.83387,
+   "aliases": []
+  },
+  {
+   "id": "assaigoli",
+   "name": {
+    "en": "Assaigoli",
+    "kn": "ಆಸೈಗೋಳಿ"
+   },
+   "lat": 12.8062,
+   "lon": 74.91407,
+   "aliases": [
+    "Asaigoli"
+   ]
+  },
+  {
+   "id": "attavar",
+   "name": {
+    "en": "Attavar",
+    "kn": "ಅತ್ತವರ"
+   },
+   "lat": 12.86055,
+   "lon": 74.84806,
+   "aliases": []
+  },
+  {
+   "id": "baikampady",
+   "name": {
+    "en": "Baikampady",
+    "kn": "ಬೈಕಂಪಾಡಿ"
+   },
+   "lat": 12.95659,
+   "lon": 74.80756,
+   "aliases": []
+  },
+  {
+   "id": "bajal",
+   "name": {
+    "en": "Bajal",
+    "kn": "ಬಜಾಲು"
+   },
+   "lat": 12.85637,
+   "lon": 74.87697,
+   "aliases": []
+  },
+  {
+   "id": "bajpe",
+   "name": {
+    "en": "Bajpe",
+    "kn": "ಬಜಪೆ"
+   },
+   "lat": 12.9808,
+   "lon": 74.88414,
+   "aliases": []
+  },
+  {
+   "id": "beeri",
+   "name": {
+    "en": "Beeri",
+    "kn": "ಬೀರಿ"
+   },
+   "lat": 12.78342,
+   "lon": 74.86029,
+   "aliases": []
+  },
+  {
+   "id": "bendoorwell",
+   "name": {
+    "en": "Bendoorwell",
+    "kn": "ಬೆಂದೂರ್"
+   },
+   "lat": 12.87222,
+   "lon": 74.85551,
+   "aliases": [
+    "Bendoor"
+   ]
+  },
+  {
+   "id": "bokkapatna",
+   "name": {
+    "en": "Bokkapatna",
+    "kn": "ಬೊಕ್ಕಪಟ್ಟಣ"
+   },
+   "lat": 12.87901,
+   "lon": 74.82778,
+   "aliases": []
+  },
+  {
+   "id": "bolar",
+   "name": {
+    "en": "Bolar",
+    "kn": "ಬೊಳಾರ"
+   },
+   "lat": 12.8468,
+   "lon": 74.84302,
+   "aliases": []
+  },
+  {
+   "id": "boloor",
+   "name": {
+    "en": "Boloor",
+    "kn": "ಬೋಳೂರು"
+   },
+   "lat": 12.88661,
+   "lon": 74.82477,
+   "aliases": []
+  },
+  {
+   "id": "bondel",
+   "name": {
+    "en": "Bondel",
+    "kn": "ಬೊಂದೆಲ್"
+   },
+   "lat": 12.92275,
+   "lon": 74.86961,
+   "aliases": []
+  },
+  {
+   "id": "canara-college",
+   "name": {
+    "en": "Canara College",
+    "kn": "ಕೆನರಾ ಕಾಲೇಜು"
+   },
+   "lat": 12.87886,
+   "lon": 74.84215,
+   "aliases": []
+  },
+  {
+   "id": "chilimbi",
+   "name": {
+    "en": "Chilimbi",
+    "kn": "ಚಿಲಿಂಬಿ"
+   },
+   "lat": 12.8936,
+   "lon": 74.83752,
+   "aliases": []
+  },
+  {
+   "id": "chokkabettu",
+   "name": {
+    "en": "Chokkabettu",
+    "kn": "ಚೊಕ್ಕಬೆಟ್ಟು"
+   },
+   "lat": 12.99512,
+   "lon": 74.80955,
+   "aliases": [
+    "Chokkabetu"
+   ]
+  },
+  {
+   "id": "deralakatte",
+   "name": {
+    "en": "Deralakatte",
+    "kn": "ದೇರಳಕಟ್ಟೆ"
+   },
+   "lat": 12.80901,
+   "lon": 74.89824,
+   "aliases": [
+    "Deralakatte Kinya",
+    "Deralakatte Madaka"
+   ]
+  },
+  {
+   "id": "derebail",
+   "name": {
+    "en": "Derebail",
+    "kn": "ದೇರೆಬೈಲು"
+   },
+   "lat": 12.90829,
+   "lon": 74.84236,
+   "aliases": []
+  },
+  {
+   "id": "ekkur",
+   "name": {
+    "en": "Ekkur"
+   },
+   "lat": 12.85701,
+   "lon": 74.86761,
+   "aliases": [
+    "Yekkur Bus Stop"
+   ]
+  },
+  {
+   "id": "eliyar-padavu",
+   "name": {
+    "en": "Eliyar Padavu",
+    "kn": "ಎಲಿಯಾರ್ಪದವು"
+   },
+   "lat": 12.83718,
+   "lon": 74.9088,
+   "aliases": [
+    "Eliyarpadavu"
+   ]
+  },
+  {
+   "id": "empire-mall",
+   "name": {
+    "en": "Empire Mall"
+   },
+   "lat": 12.87972,
+   "lon": 74.8404,
+   "aliases": []
+  },
+  {
+   "id": "gramachavadi",
+   "name": {
+    "en": "Gramachavadi",
+    "kn": "ಗ್ರಾಮಚಾವಡಿ"
+   },
+   "lat": 12.83339,
+   "lon": 74.93171,
+   "aliases": []
+  },
+  {
+   "id": "gurupura",
+   "name": {
+    "en": "Gurupura",
+    "kn": "ಗುರುಪುರ"
+   },
+   "lat": 12.93828,
+   "lon": 74.92799,
+   "aliases": []
+  },
+  {
+   "id": "hampankatta",
+   "name": {
+    "en": "Hampankatta",
+    "kn": "ಹಂಪನಕಟ್ಟೆ"
+   },
+   "lat": 12.86912,
+   "lon": 74.84343,
+   "aliases": []
+  },
+  {
+   "id": "harekala",
+   "name": {
+    "en": "Harekala",
+    "kn": "ಹರೇಕಳ"
+   },
+   "lat": 12.85055,
+   "lon": 74.9172,
+   "aliases": []
+  },
+  {
+   "id": "jokatte",
+   "name": {
+    "en": "Jokatte",
+    "kn": "ಜೋಕಟ್ಟೆ"
+   },
+   "lat": 12.96755,
+   "lon": 74.84621,
+   "aliases": [
+    "Jokkatte"
+   ]
+  },
+  {
+   "id": "jyothi",
+   "name": {
+    "en": "Jyothi"
+   },
+   "lat": 12.87362,
+   "lon": 74.84874,
+   "aliases": [
+    "Jyoti"
+   ]
+  },
+  {
+   "id": "kadri",
+   "name": {
+    "en": "Kadri",
+    "kn": "ಕದ್ರಿ"
+   },
+   "lat": 12.88973,
+   "lon": 74.85014,
+   "aliases": []
+  },
+  {
+   "id": "katipalla-kaikamba",
+   "name": {
+    "en": "Katipalla Kaikamba"
+   },
+   "lat": 12.99394,
+   "lon": 74.8348,
+   "aliases": [
+    "Kaikamba"
+   ]
+  },
+  {
+   "id": "kavoor",
+   "name": {
+    "en": "Kavoor",
+    "kn": "ಕಾವೂರು"
+   },
+   "lat": 12.92535,
+   "lon": 74.8577,
+   "aliases": []
+  },
+  {
+   "id": "kenjar-airport",
+   "name": {
+    "en": "Kenjar Airport",
+    "kn": "ಮಂಗಳೂರು ಅಂತಾರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣ"
+   },
+   "lat": 12.95485,
+   "lon": 74.88384,
+   "aliases": [
+    "Mangalore International Airport"
+   ]
+  },
+  {
+   "id": "kenjaru",
+   "name": {
+    "en": "Kenjaru",
+    "kn": "ಕೇಂಜರ"
+   },
+   "lat": 12.95125,
+   "lon": 74.86709,
+   "aliases": [
+    "Kenjar"
+   ]
+  },
+  {
+   "id": "kinya",
+   "name": {
+    "en": "Kinya",
+    "kn": "ಕಿನ್ಯ"
+   },
+   "lat": 12.78034,
+   "lon": 74.89091,
+   "aliases": []
+  },
+  {
+   "id": "kodikal",
+   "name": {
+    "en": "Kodikal",
+    "kn": "ಕೋಡಿಕಲ್"
+   },
+   "lat": 12.9072,
+   "lon": 74.83063,
+   "aliases": [
+    "Kodical"
+   ]
+  },
+  {
+   "id": "konaje",
+   "name": {
+    "en": "Konaje",
+    "kn": "ಕೋಣಾಜೆ"
+   },
+   "lat": 12.82017,
+   "lon": 74.92829,
+   "aliases": []
+  },
+  {
+   "id": "konchadi",
+   "name": {
+    "en": "Konchadi",
+    "kn": "ಕೊಂಚಾಡಿ"
+   },
+   "lat": 12.90802,
+   "lon": 74.86144,
+   "aliases": [
+    "Konchady"
+   ]
+  },
+  {
+   "id": "kotepura",
+   "name": {
+    "en": "Kotepura",
+    "kn": "ಕೋಟೆಪುರ"
+   },
+   "lat": 12.82936,
+   "lon": 74.83614,
+   "aliases": []
+  },
+  {
+   "id": "krishnapura",
+   "name": {
+    "en": "Krishnapura",
+    "kn": "ಕೃಷ್ಣಾಪುರ"
+   },
+   "lat": 12.99624,
+   "lon": 74.81366,
+   "aliases": [
+    "Krishnapur"
+   ]
+  },
+  {
+   "id": "kudroli",
+   "name": {
+    "en": "Kudroli",
+    "kn": "ಕುದ್ರೋಳಿ"
+   },
+   "lat": 12.87655,
+   "lon": 74.83024,
+   "aliases": []
+  },
+  {
+   "id": "kudupu",
+   "name": {
+    "en": "Kudupu",
+    "kn": "ಕುಡುಪು"
+   },
+   "lat": 12.90433,
+   "lon": 74.89289,
+   "aliases": []
+  },
+  {
+   "id": "kulashekar",
+   "name": {
+    "en": "Kulashekar",
+    "kn": "ಕುಲಶೇಖರ"
+   },
+   "lat": 12.89067,
+   "lon": 74.8888,
+   "aliases": [
+    "Kulashekara"
+   ]
+  },
+  {
+   "id": "kuloor",
+   "name": {
+    "en": "Kuloor"
+   },
+   "lat": 12.923,
+   "lon": 74.8313,
+   "aliases": []
+  },
+  {
+   "id": "kunjathbail",
+   "name": {
+    "en": "Kunjathbail",
+    "kn": "ಕುಂಜತ್ ಬೈಲು"
+   },
+   "lat": 12.94202,
+   "lon": 74.85404,
+   "aliases": [
+    "Kunjathabail"
+   ]
+  },
+  {
+   "id": "kuntikana",
+   "name": {
+    "en": "Kuntikana",
+    "kn": "ಕುಂಟಿಕಾನ್"
+   },
+   "lat": 12.89771,
+   "lon": 74.84371,
+   "aliases": [
+    "Kuntikan"
+   ]
+  },
+  {
+   "id": "ladyhill",
+   "name": {
+    "en": "Ladyhill",
+    "kn": "ಲೇಡಿಹಿಲ್"
+   },
+   "lat": 12.88837,
+   "lon": 74.83737,
+   "aliases": []
+  },
+  {
+   "id": "maddur",
+   "name": {
+    "en": "Maddur",
+    "kn": "ಮಾಡೂರು"
+   },
+   "lat": 12.79464,
+   "lon": 74.87048,
+   "aliases": [
+    "Maduru"
+   ]
+  },
+  {
+   "id": "mallikatte",
+   "name": {
+    "en": "Mallikatte",
+    "kn": "ಮಲ್ಲಿಕಟ್ಟೆ"
+   },
+   "lat": 12.8783,
+   "lon": 74.85533,
+   "aliases": [
+    "Mallikatta"
+   ]
+  },
+  {
+   "id": "mangalore-junction",
+   "name": {
+    "en": "Mangalore Junction",
+    "kn": "ಮಂಗಳೂರು ಜಂಕ್ಷನ್",
+    "hi": "मंगलुरु जंक्शन"
+   },
+   "lat": 12.86663,
+   "lon": 74.87923,
+   "aliases": [
+    "Mangaluru Junction"
+   ]
+  },
+  {
+   "id": "mangalore-university",
+   "name": {
+    "en": "Mangalore University",
+    "kn": "ಮಂಗಳೂರು ವಿಶ್ವವಿದ್ಯಾಲಯ",
+    "hi": "मंगलौर विश्वविद्यालय"
+   },
+   "lat": 12.8168,
+   "lon": 74.92423,
+   "aliases": []
+  },
+  {
+   "id": "mangalpete",
+   "name": {
+    "en": "Mangalpete",
+    "kn": "ಮಂಗಲಪೇಟೆ"
+   },
+   "lat": 12.99379,
+   "lon": 74.83899,
+   "aliases": [
+    "Mangalapete"
+   ]
+  },
+  {
+   "id": "manjanady",
+   "name": {
+    "en": "Manjanady",
+    "kn": "ಮಂಜನಾಡಿ"
+   },
+   "lat": 12.78644,
+   "lon": 74.90648,
+   "aliases": [
+    "Manjanadi"
+   ]
+  },
+  {
+   "id": "mannagudda",
+   "name": {
+    "en": "Mannagudda",
+    "kn": "ಮಣ್ಣಗುಡ್ಡ"
+   },
+   "lat": 12.88151,
+   "lon": 74.83309,
+   "aliases": [
+    "Manna Gudda"
+   ]
+  },
+  {
+   "id": "marnamikatta",
+   "name": {
+    "en": "Marnamikatta",
+    "kn": "ಮಾರ್ನಮಿಕಟ್ಟೆ"
+   },
+   "lat": 12.85272,
+   "lon": 74.85161,
+   "aliases": []
+  },
+  {
+   "id": "maroli",
+   "name": {
+    "en": "Maroli",
+    "kn": "ಮರೋಳಿ"
+   },
+   "lat": 12.87521,
+   "lon": 74.87812,
+   "aliases": []
+  },
+  {
+   "id": "mukka",
+   "name": {
+    "en": "Mukka",
+    "kn": "ಮುಕ್ಕ"
+   },
+   "lat": 13.02158,
+   "lon": 74.79022,
+   "aliases": []
+  },
+  {
+   "id": "mulihithlu",
+   "name": {
+    "en": "Mulihithlu",
+    "kn": "ಮುಳಿಹಿತ್ಲು"
+   },
+   "lat": 12.84532,
+   "lon": 74.84716,
+   "aliases": [
+    "Mulihitlu"
+   ]
+  },
+  {
+   "id": "nagori",
+   "name": {
+    "en": "Nagori",
+    "kn": "ನಗೋರಿ"
+   },
+   "lat": 12.86996,
+   "lon": 74.87452,
+   "aliases": []
+  },
+  {
+   "id": "nandi-gudda",
+   "name": {
+    "en": "Nandi Gudda",
+    "kn": "ನಂದಿಗುಡ್ಡ"
+   },
+   "lat": 12.85436,
+   "lon": 74.8535,
+   "aliases": [
+    "Nandigudda"
+   ]
+  },
+  {
+   "id": "nanthoor",
+   "name": {
+    "en": "Nanthoor",
+    "kn": "ನಂತೂರು"
+   },
+   "lat": 12.88477,
+   "lon": 74.86077,
+   "aliases": []
+  },
+  {
+   "id": "natekal",
+   "name": {
+    "en": "Natekal",
+    "kn": "ನತೆಕಲ್"
+   },
+   "lat": 12.8037,
+   "lon": 74.90591,
+   "aliases": []
+  },
+  {
+   "id": "padil",
+   "name": {
+    "en": "Padil",
+    "kn": "ಪಡೀಲ್"
+   },
+   "lat": 12.87216,
+   "lon": 74.88676,
+   "aliases": []
+  },
+  {
+   "id": "panamboor",
+   "name": {
+    "en": "Panamboor",
+    "kn": "ಪಣಂಬೂರು"
+   },
+   "lat": 12.95357,
+   "lon": 74.80316,
+   "aliases": [
+    "Panambur"
+   ]
+  },
+  {
+   "id": "pandeshwar",
+   "name": {
+    "en": "Pandeshwar",
+    "kn": "ಪಾಂಡೇಶ್ವರ"
+   },
+   "lat": 12.85822,
+   "lon": 74.83997,
+   "aliases": [
+    "Pandeshwara"
+   ]
+  },
+  {
+   "id": "panjimogaru",
+   "name": {
+    "en": "Panjimogaru",
+    "kn": "ಪಂಜಿಮೊಗರು"
+   },
+   "lat": 12.92631,
+   "lon": 74.83984,
+   "aliases": []
+  },
+  {
+   "id": "polali",
+   "name": {
+    "en": "Polali"
+   },
+   "lat": 12.94494,
+   "lon": 74.93408,
+   "aliases": []
+  },
+  {
+   "id": "saibeen-complex",
+   "name": {
+    "en": "Saibeen Complex"
+   },
+   "lat": 12.88521,
+   "lon": 74.83942,
+   "aliases": []
+  },
+  {
+   "id": "saripalla",
+   "name": {
+    "en": "Saripalla",
+    "kn": "ಸರಿಪಲ್ಲ"
+   },
+   "lat": 12.87733,
+   "lon": 74.8982,
+   "aliases": []
+  },
+  {
+   "id": "sashihitlu",
+   "name": {
+    "en": "Sashihitlu",
+    "kn": "ಸಸಿಹಿತ್ಲು"
+   },
+   "lat": 13.05151,
+   "lon": 74.78212,
+   "aliases": [
+    "Sasihitlu"
+   ]
+  },
+  {
+   "id": "shaktinagar",
+   "name": {
+    "en": "Shaktinagar",
+    "kn": "ಶಕ್ತಿನಗರ"
+   },
+   "lat": 12.89758,
+   "lon": 74.87707,
+   "aliases": [
+    "Shakthinagar"
+   ]
+  },
+  {
+   "id": "someshwar",
+   "name": {
+    "en": "Someshwar",
+    "kn": "ಸೋಮೇಶ್ವರ"
+   },
+   "lat": 12.78537,
+   "lon": 74.85554,
+   "aliases": [
+    "Someshwar ullal",
+    "Someshwara"
+   ]
+  },
+  {
+   "id": "state-bank",
+   "name": {
+    "en": "State Bank"
+   },
+   "lat": 12.86317,
+   "lon": 74.83735,
+   "aliases": []
+  },
+  {
+   "id": "sulthan-bathery",
+   "name": {
+    "en": "Sulthan Bathery",
+    "kn": "ಸುಲ್ತನ್ ಬತ್ತೆರಿ"
+   },
+   "lat": 12.88972,
+   "lon": 74.8216,
+   "aliases": [
+    "Sulthan Battery"
+   ]
+  },
+  {
+   "id": "surathkal",
+   "name": {
+    "en": "Surathkal",
+    "kn": "ಸುರತ್ಕಲ್"
+   },
+   "lat": 12.98902,
+   "lon": 74.80172,
+   "aliases": []
+  },
+  {
+   "id": "thokkottu",
+   "name": {
+    "en": "Thokkottu",
+    "kn": "ತೊಕ್ಕೊಟ್ಟು"
+   },
+   "lat": 12.81708,
+   "lon": 74.86058,
+   "aliases": [
+    "Thokottu"
+   ]
+  },
+  {
+   "id": "ullal",
+   "name": {
+    "en": "Ullal",
+    "kn": "ಉಳ್ಳಾಲ"
+   },
+   "lat": 12.81812,
+   "lon": 74.84594,
+   "aliases": []
+  },
+  {
+   "id": "urwa-market",
+   "name": {
+    "en": "Urwa Market"
+   },
+   "lat": 12.88908,
+   "lon": 74.83025,
+   "aliases": []
+  },
+  {
+   "id": "urwa-store",
+   "name": {
+    "en": "Urwa Store",
+    "kn": "ಉರ್ವ ಸ್ಟೋರ್"
+   },
+   "lat": 12.89969,
+   "lon": 74.83596,
+   "aliases": [
+    "Urva Store"
+   ]
+  },
+  {
+   "id": "vamanjoor",
+   "name": {
+    "en": "Vamanjoor",
+    "kn": "ವಾಮಂಜೂರು"
+   },
+   "lat": 12.91698,
+   "lon": 74.9005,
+   "aliases": [
+    "Vamanjur"
+   ]
+  },
+  {
+   "id": "yeyyadi",
+   "name": {
+    "en": "Yeyyadi",
+    "kn": "ಯಯ್ಯಾಡಿ"
+   },
+   "lat": 12.89795,
+   "lon": 74.86156,
+   "aliases": []
+  }
+ ],
+ "routes": [
+  {
+   "id": "1",
+   "number": "1",
+   "oldNumber": "1",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "kunjathbail",
+   "stopIds": [
+    "state-bank",
+    "mannagudda",
+    "ladyhill",
+    "chilimbi",
+    "urwa-store",
+    "kavoor",
+    "kunjathbail"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "1a",
+   "number": "1A",
+   "oldNumber": "7",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "urwa-store",
+   "stopIds": [
+    "state-bank",
+    "alake",
+    "mannagudda",
+    "ladyhill",
+    "chilimbi",
+    "urwa-store"
+   ],
+   "headwayMin": 15,
+   "headwayText": "Every 15 mins",
+   "oneWay": false
+  },
+  {
+   "id": "1b",
+   "number": "1B",
+   "oldNumber": "13A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "urwa-store",
+   "stopIds": [
+    "state-bank",
+    "mannagudda",
+    "ladyhill",
+    "chilimbi",
+    "urwa-store"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "2",
+   "number": "2",
+   "oldNumber": "1B",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "kodikal",
+   "stopIds": [
+    "state-bank",
+    "mannagudda",
+    "ladyhill",
+    "chilimbi",
+    "urwa-store",
+    "kodikal"
+   ],
+   "headwayMin": 15,
+   "headwayText": "Every 15 mins",
+   "oneWay": false
+  },
+  {
+   "id": "2a",
+   "number": "2A",
+   "oldNumber": "1B",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "kodikal",
+   "stopIds": [
+    "state-bank",
+    "mannagudda",
+    "ladyhill",
+    "chilimbi",
+    "urwa-store",
+    "kodikal"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "3",
+   "number": "3",
+   "oldNumber": "31",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "urwa-market",
+   "stopIds": [
+    "state-bank",
+    "canara-college",
+    "empire-mall",
+    "mannagudda",
+    "urwa-market"
+   ],
+   "headwayMin": 20,
+   "headwayText": "Every 20 mins",
+   "oneWay": false
+  },
+  {
+   "id": "3b",
+   "number": "3B",
+   "oldNumber": "31B",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "urwa-market",
+   "stopIds": [
+    "state-bank",
+    "mannagudda",
+    "urwa-market"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "4",
+   "number": "4",
+   "oldNumber": "16",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "sulthan-bathery",
+   "stopIds": [
+    "state-bank",
+    "kudroli",
+    "bokkapatna",
+    "boloor",
+    "sulthan-bathery"
+   ],
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
+   "oneWay": false
+  },
+  {
+   "id": "4a",
+   "number": "4A",
+   "oldNumber": "16A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "sulthan-bathery",
+   "stopIds": [
+    "state-bank",
+    "alake",
+    "kudroli",
+    "bokkapatna",
+    "boloor",
+    "sulthan-bathery"
+   ],
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
+   "oneWay": false
+  },
+  {
+   "id": "6",
+   "number": "6",
+   "oldNumber": "1A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "kuloor",
+   "stopIds": [
+    "state-bank",
+    "urwa-store",
+    "kuloor"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "7",
+   "number": "7",
+   "oldNumber": "13B",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "kunjathbail",
+   "stopIds": [
+    "state-bank",
+    "ladyhill",
+    "kuloor",
+    "panjimogaru",
+    "kavoor",
+    "kunjathbail"
+   ],
+   "headwayMin": 15,
+   "headwayText": "Every 15 mins",
+   "oneWay": false
+  },
+  {
+   "id": "8a",
+   "number": "8A",
+   "oldNumber": "13C",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "bondel",
+   "stopIds": [
+    "state-bank",
+    "ladyhill",
+    "kuloor",
+    "kavoor",
+    "bondel"
+   ],
+   "headwayMin": 15,
+   "headwayText": "Every 15 mins",
+   "oneWay": false
+  },
+  {
+   "id": "9",
+   "number": "9",
+   "oldNumber": "33",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "konchadi",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "empire-mall",
+    "saibeen-complex",
+    "kuntikana",
+    "derebail",
+    "konchadi"
+   ],
+   "headwayMin": 20,
+   "headwayText": "Every 20 mins",
+   "oneWay": false
+  },
+  {
+   "id": "9a",
+   "number": "9A",
+   "oldNumber": "33",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "konchadi",
+   "stopIds": [
+    "state-bank",
+    "kuntikana",
+    "konchadi"
+   ],
+   "headwayMin": 20,
+   "headwayText": "Every 20 mins",
+   "oneWay": false
+  },
+  {
+   "id": "9b",
+   "number": "9B",
+   "oldNumber": "33C",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "konchadi",
+   "stopIds": [
+    "state-bank",
+    "kuntikana",
+    "konchadi"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "11",
+   "number": "11",
+   "oldNumber": "17",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "kunjathbail",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "empire-mall",
+    "saibeen-complex",
+    "kuntikana",
+    "konchadi",
+    "kavoor",
+    "kunjathbail"
+   ],
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
+   "oneWay": false
+  },
+  {
+   "id": "11m",
+   "number": "11M",
+   "oldNumber": "13S",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "kunjathbail",
+   "stopIds": [
+    "state-bank",
+    "kuntikana",
+    "konchadi",
+    "kunjathbail"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "12",
+   "number": "12",
+   "oldNumber": "19",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "bondel",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "yeyyadi",
+    "bondel"
+   ],
+   "headwayMin": 10,
+   "headwayText": "Every 10 mins",
+   "oneWay": false
+  },
+  {
+   "id": "12a",
+   "number": "12A",
+   "oldNumber": "19",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "bondel",
+   "stopIds": [
+    "state-bank",
+    "hampankatta",
+    "jyothi",
+    "empire-mall",
+    "saibeen-complex",
+    "yeyyadi",
+    "konchadi",
+    "bondel"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "12m",
+   "number": "12M",
+   "oldNumber": "19M",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "vamanjoor",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "yeyyadi",
+    "vamanjoor"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "13",
+   "number": "13",
+   "oldNumber": "14",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "bendoorwell",
+   "stopIds": [
+    "state-bank",
+    "bendoorwell"
+   ],
+   "headwayMin": 15,
+   "headwayText": "Every 15 mins",
+   "oneWay": false
+  },
+  {
+   "id": "13a",
+   "number": "13A",
+   "oldNumber": "14A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "bondel",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "bendoorwell",
+    "mallikatte",
+    "kadri",
+    "nanthoor",
+    "yeyyadi",
+    "konchadi",
+    "bondel"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "14",
+   "number": "14",
+   "oldNumber": "4",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "kulashekar",
+   "stopIds": [
+    "state-bank",
+    "nanthoor",
+    "kulashekar"
+   ],
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
+   "oneWay": false
+  },
+  {
+   "id": "14a",
+   "number": "14A",
+   "oldNumber": "4B",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "saripalla",
+   "stopIds": [
+    "state-bank",
+    "bendoorwell",
+    "nanthoor",
+    "saripalla"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "14b",
+   "number": "14B",
+   "oldNumber": "4C",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "nanthoor",
+   "stopIds": [
+    "state-bank",
+    "bendoorwell",
+    "mallikatte",
+    "kadri",
+    "nanthoor"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "14c",
+   "number": "14C",
+   "oldNumber": "4A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "nanthoor",
+   "stopIds": [
+    "state-bank",
+    "bendoorwell",
+    "mallikatte",
+    "kadri",
+    "nanthoor"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "16",
+   "number": "16",
+   "oldNumber": "6A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "shaktinagar",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "bendoorwell",
+    "mallikatte",
+    "kadri",
+    "shaktinagar"
+   ],
+   "headwayMin": 15,
+   "headwayText": "Every 15 mins",
+   "oneWay": false
+  },
+  {
+   "id": "16a",
+   "number": "16A",
+   "oldNumber": "6B",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "shaktinagar",
+   "stopIds": [
+    "state-bank",
+    "bendoorwell",
+    "mallikatte",
+    "kadri",
+    "shaktinagar"
+   ],
+   "headwayMin": 15,
+   "headwayText": "Every 15 mins",
+   "oneWay": false
+  },
+  {
+   "id": "16b",
+   "number": "16B",
+   "oldNumber": "6C",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "shaktinagar",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "mallikatte",
+    "kadri",
+    "shaktinagar"
+   ],
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
+   "oneWay": false
+  },
+  {
+   "id": "16m",
+   "number": "16M",
+   "oldNumber": "6M",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "shaktinagar",
+   "stopIds": [
+    "state-bank",
+    "mallikatte",
+    "nanthoor",
+    "shaktinagar"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "17a",
+   "number": "17A",
+   "oldNumber": "3A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "vamanjoor",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "bendoorwell",
+    "mallikatte",
+    "kadri",
+    "kudupu",
+    "vamanjoor"
+   ],
+   "headwayMin": 15,
+   "headwayText": "Every 15 mins",
+   "oneWay": false
+  },
+  {
+   "id": "17b",
+   "number": "17B",
+   "oldNumber": "3B",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "vamanjoor",
+   "stopIds": [
+    "state-bank",
+    "mallikatte",
+    "kudupu",
+    "vamanjoor"
+   ],
+   "headwayMin": 15,
+   "headwayText": "Every 15 mins",
+   "oneWay": false
+  },
+  {
+   "id": "17m",
+   "number": "17M",
+   "oldNumber": "3S",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "vamanjoor",
+   "stopIds": [
+    "state-bank",
+    "mallikatte",
+    "kudupu",
+    "vamanjoor"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "18",
+   "number": "18",
+   "oldNumber": "3D",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "kadri",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "kadri"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "19",
+   "number": "19",
+   "oldNumber": "21",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "nanthoor",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "mallikatte",
+    "kadri",
+    "nanthoor"
+   ],
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
+   "oneWay": false
+  },
+  {
+   "id": "19a",
+   "number": "19A",
+   "oldNumber": "21A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "kulashekar",
+   "stopIds": [
+    "state-bank",
+    "mallikatte",
+    "nanthoor",
+    "kulashekar"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "19b",
+   "number": "19B",
+   "oldNumber": "21B",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "kulashekar",
+   "stopIds": [
+    "state-bank",
+    "mallikatte",
+    "nanthoor",
+    "kulashekar"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "21",
+   "number": "21",
+   "oldNumber": "30",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "padil",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "mallikatte",
+    "kadri",
+    "nanthoor",
+    "maroli",
+    "padil"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "21a",
+   "number": "21A",
+   "oldNumber": "30A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "nanthoor",
+   "stopIds": [
+    "state-bank",
+    "mallikatte",
+    "nanthoor"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "21b",
+   "number": "21B",
+   "oldNumber": "30B",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "nanthoor",
+   "stopIds": [
+    "state-bank",
+    "mallikatte",
+    "nanthoor"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "22",
+   "number": "22",
+   "oldNumber": "37",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "padil",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "mallikatte",
+    "kadri",
+    "nanthoor",
+    "maroli",
+    "padil"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "23a",
+   "number": "23A",
+   "oldNumber": "23",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "padil",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "nagori",
+    "padil"
+   ],
+   "headwayMin": 20,
+   "headwayText": "Every 20 mins",
+   "oneWay": false
+  },
+  {
+   "id": "24a",
+   "number": "24A",
+   "oldNumber": "10A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "adyar",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "nagori",
+    "padil",
+    "adyar"
+   ],
+   "headwayMin": 20,
+   "headwayText": "Every 20 mins",
+   "oneWay": false
+  },
+  {
+   "id": "26a",
+   "number": "26A",
+   "oldNumber": "9B",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "bajal",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "ekkur",
+    "bajal"
+   ],
+   "headwayMin": 20,
+   "headwayText": "Every 20 mins",
+   "oneWay": false
+  },
+  {
+   "id": "27",
+   "number": "27",
+   "oldNumber": "11B",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "padil",
+   "stopIds": [
+    "state-bank",
+    "nagori",
+    "padil"
+   ],
+   "headwayMin": 20,
+   "headwayText": "Every 20 mins",
+   "oneWay": false
+  },
+  {
+   "id": "28",
+   "number": "28",
+   "oldNumber": "5",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "marnamikatta",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "bendoorwell",
+    "nandi-gudda",
+    "marnamikatta"
+   ],
+   "headwayMin": 5,
+   "headwayText": "Every 5 mins",
+   "oneWay": false
+  },
+  {
+   "id": "29",
+   "number": "29",
+   "oldNumber": "27",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "marnamikatta",
+   "stopIds": [
+    "state-bank",
+    "attavar",
+    "nandi-gudda",
+    "marnamikatta"
+   ],
+   "headwayMin": 10,
+   "headwayText": "Every 10 mins",
+   "oneWay": false
+  },
+  {
+   "id": "29a",
+   "number": "29A",
+   "oldNumber": "27A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "mulihithlu",
+   "stopIds": [
+    "state-bank",
+    "attavar",
+    "nandi-gudda",
+    "marnamikatta",
+    "mulihithlu"
+   ],
+   "headwayMin": 10,
+   "headwayText": "Every 10 mins",
+   "oneWay": false
+  },
+  {
+   "id": "31",
+   "number": "31",
+   "oldNumber": "18",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "bolar",
+   "stopIds": [
+    "state-bank",
+    "pandeshwar",
+    "bolar"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "31a",
+   "number": "31A",
+   "oldNumber": "9A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "bajal",
+   "stopIds": [
+    "state-bank",
+    "pandeshwar",
+    "ekkur",
+    "bajal"
+   ],
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
+   "oneWay": false
+  },
+  {
+   "id": "32",
+   "number": "32",
+   "oldNumber": "29",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "bolar",
+   "stopIds": [
+    "state-bank",
+    "pandeshwar",
+    "bolar"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "32a",
+   "number": "32A",
+   "oldNumber": "9A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "bajal",
+   "stopIds": [
+    "state-bank",
+    "pandeshwar",
+    "ekkur",
+    "bajal"
+   ],
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
+   "oneWay": false
+  },
+  {
+   "id": "34",
+   "number": "34",
+   "oldNumber": "2C",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "baikampady",
+   "to": "jokatte",
+   "stopIds": [
+    "baikampady",
+    "jokatte"
+   ],
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
+   "oneWay": false
+  },
+  {
+   "id": "34a",
+   "number": "34A",
+   "oldNumber": "2C",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "baikampady",
+   "stopIds": [
+    "kuloor",
+    "baikampady"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "34b",
+   "number": "34B",
+   "oldNumber": "2C",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "baikampady",
+   "stopIds": [
+    "kuloor",
+    "baikampady"
+   ],
+   "headwayText": "Irregular",
+   "oneWay": false
+  },
+  {
+   "id": "34e",
+   "number": "34E",
+   "oldNumber": "2E",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "baikampady",
+   "to": "bajpe",
+   "stopIds": [
+    "baikampady",
+    "jokatte",
+    "bajpe"
+   ],
+   "headwayText": "Irregular",
+   "oneWay": false
+  },
+  {
+   "id": "34f",
+   "number": "34F",
+   "oldNumber": "2B",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "bajpe",
+   "stopIds": [
+    "kuloor",
+    "panamboor",
+    "jokatte",
+    "bajpe"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "34g",
+   "number": "34G",
+   "oldNumber": "2G",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "surathkal",
+   "to": "baikampady",
+   "stopIds": [
+    "surathkal",
+    "baikampady"
+   ],
+   "headwayText": "Irregular",
+   "oneWay": false
+  },
+  {
+   "id": "36",
+   "number": "36",
+   "oldNumber": "2",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "baikampady",
+   "to": "mukka",
+   "stopIds": [
+    "baikampady",
+    "surathkal",
+    "mukka"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "36a",
+   "number": "36A",
+   "oldNumber": "2A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "baikampady",
+   "to": "sashihitlu",
+   "stopIds": [
+    "baikampady",
+    "surathkal",
+    "mukka",
+    "sashihitlu"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "36b",
+   "number": "36B",
+   "oldNumber": "45K",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "surathkal",
+   "stopIds": [
+    "kuloor",
+    "panamboor",
+    "surathkal"
+   ],
+   "headwayText": "Irregular",
+   "oneWay": false
+  },
+  {
+   "id": "36m",
+   "number": "36M",
+   "oldNumber": "2M",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "surathkal",
+   "stopIds": [
+    "kuloor",
+    "panamboor",
+    "surathkal"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "37",
+   "number": "37",
+   "oldNumber": "45",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "surathkal",
+   "stopIds": [
+    "kuloor",
+    "panamboor",
+    "surathkal"
+   ],
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
+   "oneWay": false
+  },
+  {
+   "id": "37a",
+   "number": "37A",
+   "oldNumber": "45C",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "katipalla-kaikamba",
+   "stopIds": [
+    "state-bank",
+    "empire-mall",
+    "ladyhill",
+    "chilimbi",
+    "urwa-store",
+    "kuloor",
+    "panamboor",
+    "surathkal",
+    "krishnapura",
+    "mangalpete",
+    "katipalla-kaikamba"
+   ],
+   "headwayMin": 10,
+   "headwayText": "Every 10 mins",
+   "oneWay": false
+  },
+  {
+   "id": "37b",
+   "number": "37B",
+   "oldNumber": "45B",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "surathkal",
+   "stopIds": [
+    "kuloor",
+    "panamboor",
+    "surathkal"
+   ],
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
+   "oneWay": false
+  },
+  {
+   "id": "37c",
+   "number": "37C",
+   "oldNumber": "45D",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "mangalpete",
+   "stopIds": [
+    "state-bank",
+    "empire-mall",
+    "ladyhill",
+    "chilimbi",
+    "urwa-store",
+    "kuloor",
+    "panamboor",
+    "surathkal",
+    "krishnapura",
+    "mangalpete"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "37d",
+   "number": "37D",
+   "oldNumber": "45H",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "surathkal",
+   "stopIds": [
+    "kuloor",
+    "panamboor",
+    "surathkal"
+   ],
+   "headwayText": "Irregular",
+   "oneWay": false
+  },
+  {
+   "id": "37e",
+   "number": "37E",
+   "oldNumber": "45E",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "surathkal",
+   "stopIds": [
+    "kuloor",
+    "panamboor",
+    "surathkal"
+   ],
+   "headwayText": "Irregular",
+   "oneWay": false
+  },
+  {
+   "id": "37m",
+   "number": "37M",
+   "oldNumber": "45S",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "surathkal",
+   "stopIds": [
+    "kuloor",
+    "panamboor",
+    "surathkal"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "38",
+   "number": "38",
+   "oldNumber": "53",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "surathkal",
+   "stopIds": [
+    "kuloor",
+    "panamboor",
+    "surathkal"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "38a",
+   "number": "38A",
+   "oldNumber": "53A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "surathkal",
+   "stopIds": [
+    "kuloor",
+    "panamboor",
+    "surathkal"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "38e",
+   "number": "38E",
+   "oldNumber": "53B",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "surathkal",
+   "stopIds": [
+    "kuloor",
+    "panamboor",
+    "surathkal"
+   ],
+   "headwayText": "Irregular",
+   "oneWay": false
+  },
+  {
+   "id": "38f",
+   "number": "38F",
+   "oldNumber": "53E",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kunjathbail",
+   "to": "surathkal",
+   "stopIds": [
+    "kunjathbail",
+    "kuloor",
+    "panamboor",
+    "surathkal"
+   ],
+   "headwayText": "Irregular",
+   "oneWay": false
+  },
+  {
+   "id": "39",
+   "number": "39",
+   "oldNumber": "59",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "surathkal",
+   "stopIds": [
+    "kuloor",
+    "panamboor",
+    "surathkal"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "41",
+   "number": "41",
+   "oldNumber": "41",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "surathkal",
+   "stopIds": [
+    "kuloor",
+    "panamboor",
+    "surathkal"
+   ],
+   "headwayText": "Irregular",
+   "oneWay": false
+  },
+  {
+   "id": "41a",
+   "number": "41A",
+   "oldNumber": "41A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "surathkal",
+   "stopIds": [
+    "kuloor",
+    "panamboor",
+    "surathkal"
+   ],
+   "headwayText": "Irregular",
+   "oneWay": false
+  },
+  {
+   "id": "41e",
+   "number": "41E",
+   "oldNumber": "13J",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kunjathbail",
+   "to": "surathkal",
+   "stopIds": [
+    "kunjathbail",
+    "kuloor",
+    "panamboor",
+    "surathkal"
+   ],
+   "headwayText": "Irregular",
+   "oneWay": false
+  },
+  {
+   "id": "41f",
+   "number": "41F",
+   "oldNumber": "3J",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "surathkal",
+   "stopIds": [
+    "kuloor",
+    "panamboor",
+    "surathkal"
+   ],
+   "headwayText": "Irregular",
+   "oneWay": false
+  },
+  {
+   "id": "41m",
+   "number": "41M",
+   "oldNumber": "41M",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "surathkal",
+   "stopIds": [
+    "kuloor",
+    "panamboor",
+    "surathkal"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "42",
+   "number": "42",
+   "oldNumber": "47",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "kavoor",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "empire-mall",
+    "saibeen-complex",
+    "kuntikana",
+    "kavoor"
+   ],
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
+   "oneWay": false
+  },
+  {
+   "id": "42a",
+   "number": "42A",
+   "oldNumber": "47A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "kavoor",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "empire-mall",
+    "saibeen-complex",
+    "kuntikana",
+    "kavoor"
+   ],
+   "headwayText": "Irregular",
+   "oneWay": false
+  },
+  {
+   "id": "42b",
+   "number": "42B",
+   "oldNumber": "47C",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "kavoor",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "empire-mall",
+    "saibeen-complex",
+    "kuntikana",
+    "kavoor"
+   ],
+   "headwayText": "Irregular",
+   "oneWay": false
+  },
+  {
+   "id": "42c",
+   "number": "42C",
+   "oldNumber": "47B",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "konchadi",
+   "to": "kavoor",
+   "stopIds": [
+    "konchadi",
+    "kavoor"
+   ],
+   "headwayText": "Irregular",
+   "oneWay": false
+  },
+  {
+   "id": "42e",
+   "number": "42E",
+   "oldNumber": "47D",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "nanthoor",
+   "to": "kavoor",
+   "stopIds": [
+    "nanthoor",
+    "kuntikana",
+    "kavoor",
+    "adyapadi",
+    "kavoor"
+   ],
+   "headwayText": "Irregular",
+   "oneWay": false
+  },
+  {
+   "id": "42m",
+   "number": "42M",
+   "oldNumber": "47K",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "konchadi",
+   "to": "kavoor",
+   "stopIds": [
+    "konchadi",
+    "kavoor"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "43",
+   "number": "43",
+   "oldNumber": "22",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "nanthoor",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "mallikatte",
+    "nanthoor"
+   ],
+   "headwayText": "Irregular",
+   "oneWay": false
+  },
+  {
+   "id": "43a",
+   "number": "43A",
+   "oldNumber": "22A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kudupu",
+   "to": "vamanjoor",
+   "stopIds": [
+    "kudupu",
+    "vamanjoor"
+   ],
+   "headwayText": "9am 12pm 5pm",
+   "oneWay": false
+  },
+  {
+   "id": "44a",
+   "number": "44A",
+   "oldNumber": "12A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kudupu",
+   "to": "vamanjoor",
+   "stopIds": [
+    "kudupu",
+    "vamanjoor"
+   ],
+   "headwayMin": 30,
+   "headwayText": "Half an hour",
+   "oneWay": false
+  },
+  {
+   "id": "44b",
+   "number": "44B",
+   "oldNumber": "12B",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "polali",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "mallikatte",
+    "kadri",
+    "kudupu",
+    "vamanjoor",
+    "gurupura",
+    "polali"
+   ],
+   "headwayText": "Irregular",
+   "oneWay": false
+  },
+  {
+   "id": "44e",
+   "number": "44E",
+   "oldNumber": "12C",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kudupu",
+   "to": "vamanjoor",
+   "stopIds": [
+    "kudupu",
+    "vamanjoor"
+   ],
+   "headwayText": "Irregular",
+   "oneWay": false
+  },
+  {
+   "id": "46a",
+   "number": "46A",
+   "oldNumber": "44A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "thokkottu",
+   "to": "someshwar",
+   "stopIds": [
+    "thokkottu",
+    "ullal",
+    "someshwar"
+   ],
+   "headwayMin": 20,
+   "headwayText": "Every 20 mins",
+   "oneWay": false
+  },
+  {
+   "id": "46b",
+   "number": "46B",
+   "oldNumber": "44D",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "thokkottu",
+   "to": "kotepura",
+   "stopIds": [
+    "thokkottu",
+    "ullal",
+    "kotepura"
+   ],
+   "headwayMin": 20,
+   "headwayText": "Every 20 mins",
+   "oneWay": false
+  },
+  {
+   "id": "46c",
+   "number": "46C",
+   "oldNumber": "44C",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "jyothi",
+   "stopIds": [
+    "state-bank",
+    "jyothi"
+   ],
+   "headwayMin": 40,
+   "headwayText": "Every 40 mins",
+   "oneWay": false
+  },
+  {
+   "id": "46e",
+   "number": "46E",
+   "oldNumber": "44T",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kunjathbail",
+   "to": "mallikatte",
+   "stopIds": [
+    "kunjathbail",
+    "kavoor",
+    "bondel",
+    "nanthoor",
+    "mallikatte"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "46m",
+   "number": "46M",
+   "oldNumber": "44S",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "thokkottu",
+   "to": "someshwar",
+   "stopIds": [
+    "thokkottu",
+    "someshwar"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "48",
+   "number": "48",
+   "oldNumber": "42",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "jyothi",
+   "stopIds": [
+    "state-bank",
+    "jyothi"
+   ],
+   "headwayMin": 10,
+   "headwayText": "Every 10 mins",
+   "oneWay": false
+  },
+  {
+   "id": "43b",
+   "number": "43B",
+   "oldNumber": "43B",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "thokkottu",
+   "to": "kinya",
+   "stopIds": [
+    "thokkottu",
+    "beeri",
+    "kinya"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "51",
+   "number": "51",
+   "oldNumber": "51",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "thokkottu",
+   "to": "konaje",
+   "stopIds": [
+    "thokkottu",
+    "deralakatte",
+    "mangalore-university",
+    "konaje"
+   ],
+   "headwayMin": 20,
+   "headwayText": "Every 20 mins",
+   "oneWay": false
+  },
+  {
+   "id": "51a",
+   "number": "51A",
+   "oldNumber": "51A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "thokkottu",
+   "to": "konaje",
+   "stopIds": [
+    "thokkottu",
+    "deralakatte",
+    "mangalore-university",
+    "konaje"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "51b",
+   "number": "51B",
+   "oldNumber": "55",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "thokkottu",
+   "to": "harekala",
+   "stopIds": [
+    "thokkottu",
+    "deralakatte",
+    "natekal",
+    "konaje",
+    "harekala"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "51e",
+   "number": "51E",
+   "oldNumber": "51B",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "urwa-store",
+   "to": "jyothi",
+   "stopIds": [
+    "urwa-store",
+    "ladyhill",
+    "jyothi"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "51f",
+   "number": "51F",
+   "oldNumber": "51B",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "urwa-store",
+   "to": "jyothi",
+   "stopIds": [
+    "urwa-store",
+    "ladyhill",
+    "jyothi"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "52",
+   "number": "52",
+   "oldNumber": "44B",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "jyothi",
+   "stopIds": [
+    "state-bank",
+    "jyothi"
+   ],
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
+   "oneWay": false
+  },
+  {
+   "id": "52b",
+   "number": "52B",
+   "oldNumber": "44G",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "thokkottu",
+   "to": "deralakatte",
+   "stopIds": [
+    "thokkottu",
+    "deralakatte"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "52c",
+   "number": "52C",
+   "oldNumber": "51K",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "thokkottu",
+   "to": "deralakatte",
+   "stopIds": [
+    "thokkottu",
+    "deralakatte"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "53",
+   "number": "53",
+   "oldNumber": "54",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "thokkottu",
+   "to": "manjanady",
+   "stopIds": [
+    "thokkottu",
+    "beeri",
+    "maddur",
+    "natekal",
+    "manjanady"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "3d",
+   "number": "3D",
+   "oldNumber": "15K",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "nanthoor",
+   "to": "ladyhill",
+   "stopIds": [
+    "nanthoor",
+    "ladyhill"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "3e",
+   "number": "3E",
+   "oldNumber": "15J",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "mallikatte",
+   "to": "urwa-store",
+   "stopIds": [
+    "mallikatte",
+    "nanthoor",
+    "ladyhill",
+    "urwa-store"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "8c",
+   "number": "8C",
+   "oldNumber": "13H",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "nandi-gudda",
+   "to": "bondel",
+   "stopIds": [
+    "nandi-gudda",
+    "nanthoor",
+    "ladyhill",
+    "kuloor",
+    "kavoor",
+    "bondel"
+   ],
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
+   "oneWay": false
+  },
+  {
+   "id": "13c",
+   "number": "13C",
+   "oldNumber": "14C",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "attavar",
+   "to": "bondel",
+   "stopIds": [
+    "attavar",
+    "nandi-gudda",
+    "mallikatte",
+    "nanthoor",
+    "yeyyadi",
+    "konchadi",
+    "bondel"
+   ],
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
+   "oneWay": false
+  },
+  {
+   "id": "14e",
+   "number": "14E",
+   "oldNumber": "4E",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "jyothi",
+   "to": "nanthoor",
+   "stopIds": [
+    "jyothi",
+    "mallikatte",
+    "nanthoor"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "16c",
+   "number": "16C",
+   "oldNumber": "6D",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "nandi-gudda",
+   "to": "shaktinagar",
+   "stopIds": [
+    "nandi-gudda",
+    "nanthoor",
+    "shaktinagar"
+   ],
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
+   "oneWay": false
+  },
+  {
+   "id": "27c",
+   "number": "27C",
+   "oldNumber": "11C",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "nandi-gudda",
+   "to": "bajal",
+   "stopIds": [
+    "nandi-gudda",
+    "nagori",
+    "padil",
+    "bajal"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "27d",
+   "number": "27D",
+   "oldNumber": "11D",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kadri",
+   "to": "padil",
+   "stopIds": [
+    "kadri",
+    "padil"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "33",
+   "number": "33",
+   "oldNumber": "15",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "nandi-gudda",
+   "to": "surathkal",
+   "stopIds": [
+    "nandi-gudda",
+    "mallikatte",
+    "nanthoor",
+    "ladyhill",
+    "kuloor",
+    "baikampady",
+    "surathkal"
+   ],
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
+   "oneWay": false
+  },
+  {
+   "id": "33a",
+   "number": "33A",
+   "oldNumber": "15A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "nandi-gudda",
+   "to": "krishnapura",
+   "stopIds": [
+    "nandi-gudda",
+    "mallikatte",
+    "nanthoor",
+    "ladyhill",
+    "kuloor",
+    "baikampady",
+    "surathkal",
+    "krishnapura"
+   ],
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
+   "oneWay": false
+  },
+  {
+   "id": "33a-2",
+   "number": "33A",
+   "oldNumber": "15A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "nandi-gudda",
+   "to": "krishnapura",
+   "stopIds": [
+    "nandi-gudda",
+    "mallikatte",
+    "nanthoor",
+    "ladyhill",
+    "kuloor",
+    "baikampady",
+    "surathkal",
+    "krishnapura"
+   ],
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
+   "oneWay": false
+  },
+  {
+   "id": "33c",
+   "number": "33C",
+   "oldNumber": "15D",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "nanthoor",
+   "to": "kuloor",
+   "stopIds": [
+    "nanthoor",
+    "ladyhill",
+    "kuloor"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "4e",
+   "number": "4E",
+   "oldNumber": "16C",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "mallikatte",
+   "to": "sulthan-bathery",
+   "stopIds": [
+    "mallikatte",
+    "nanthoor",
+    "sulthan-bathery"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "13e",
+   "number": "13E",
+   "oldNumber": "14F",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "mallikatte",
+   "to": "kunjathbail",
+   "stopIds": [
+    "mallikatte",
+    "nanthoor",
+    "kadri",
+    "yeyyadi",
+    "bondel",
+    "kavoor",
+    "kunjathbail"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "13f",
+   "number": "13F",
+   "oldNumber": "14G",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "mallikatte",
+   "to": "nanthoor",
+   "stopIds": [
+    "mallikatte",
+    "nanthoor"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "17e",
+   "number": "17E",
+   "oldNumber": "3K",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "mallikatte",
+   "to": "nanthoor",
+   "stopIds": [
+    "mallikatte",
+    "nanthoor"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "18e",
+   "number": "18E",
+   "oldNumber": "3G",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "mallikatte",
+   "to": "nanthoor",
+   "stopIds": [
+    "mallikatte",
+    "nanthoor"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "18f",
+   "number": "18F",
+   "oldNumber": "3F",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "mallikatte",
+   "to": "nanthoor",
+   "stopIds": [
+    "mallikatte",
+    "nanthoor"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "7e",
+   "number": "7E",
+   "oldNumber": "13E",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "kunjathbail",
+   "stopIds": [
+    "kuloor",
+    "kavoor",
+    "kunjathbail"
+   ],
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
+   "oneWay": false
+  },
+  {
+   "id": "7f",
+   "number": "7F",
+   "oldNumber": "13A",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "kunjathbail",
+   "stopIds": [
+    "kuloor",
+    "kavoor",
+    "kunjathbail"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "7g",
+   "number": "7G",
+   "oldNumber": "13F",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "kunjathbail",
+   "stopIds": [
+    "kuloor",
+    "kavoor",
+    "kunjathbail"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "8e",
+   "number": "8E",
+   "oldNumber": "14M",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "kavoor",
+   "stopIds": [
+    "kuloor",
+    "kavoor"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "17f",
+   "number": "17F",
+   "oldNumber": "3E",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kavoor",
+   "to": "kuloor",
+   "stopIds": [
+    "kavoor",
+    "kuloor"
+   ],
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
+   "oneWay": false
+  },
+  {
+   "id": "17g",
+   "number": "17G",
+   "oldNumber": "3F",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "kavoor",
+   "stopIds": [
+    "kuloor",
+    "kavoor"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "17h",
+   "number": "17H",
+   "oldNumber": "64",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kuloor",
+   "to": "kavoor",
+   "stopIds": [
+    "kuloor",
+    "kavoor"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "26e",
+   "number": "26E",
+   "oldNumber": "9C",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "kunjathbail",
+   "to": "ladyhill",
+   "stopIds": [
+    "kunjathbail",
+    "kavoor",
+    "ladyhill"
+   ],
+   "headwayMin": 60,
+   "headwayText": "Every hour",
+   "oneWay": false
+  },
+  {
+   "id": "36e",
+   "number": "36E",
+   "oldNumber": "2K",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "katipalla-kaikamba",
+   "to": "sashihitlu",
+   "stopIds": [
+    "katipalla-kaikamba",
+    "krishnapura",
+    "surathkal",
+    "mukka",
+    "sashihitlu"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "53e",
+   "number": "53E",
+   "oldNumber": "51T",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "thokkottu",
+   "to": "deralakatte",
+   "stopIds": [
+    "thokkottu",
+    "deralakatte"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "54",
+   "number": "54",
+   "oldNumber": "65",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "surathkal",
+   "to": "katipalla-kaikamba",
+   "stopIds": [
+    "surathkal",
+    "katipalla-kaikamba"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "56",
+   "number": "56",
+   "oldNumber": "61",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "mangalore-junction",
+   "to": "padil",
+   "stopIds": [
+    "mangalore-junction",
+    "padil"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "57",
+   "number": "57",
+   "oldNumber": "62",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "nanthoor",
+   "to": "kavoor",
+   "stopIds": [
+    "nanthoor",
+    "kavoor"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "58",
+   "number": "58",
+   "oldNumber": "63",
+   "numberConfidence": "current",
+   "operator": "private",
+   "from": "nanthoor",
+   "to": "kenjar-airport",
+   "stopIds": [
+    "nanthoor",
+    "kavoor",
+    "kenjar-airport"
+   ],
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
+   "oneWay": false
+  },
+  {
+   "id": "2d",
+   "number": "2D",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "baikampady",
+   "to": "jokatte",
+   "stopIds": [
+    "baikampady",
+    "jokatte"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "2f",
+   "number": "2F",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "baikampady",
+   "to": "bajpe",
+   "stopIds": [
+    "baikampady",
+    "jokatte",
+    "bajpe"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "3h",
+   "number": "3H",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "vamanjoor",
+   "to": "kavoor",
+   "stopIds": [
+    "vamanjoor",
+    "kavoor"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "4d",
+   "number": "4D",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "nanthoor",
+   "to": "saripalla",
+   "stopIds": [
+    "nanthoor",
+    "saripalla"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "13-2",
+   "number": "13",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "urwa-store",
+   "stopIds": [
+    "state-bank",
+    "mannagudda",
+    "ladyhill",
+    "chilimbi",
+    "urwa-store"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "13k",
+   "number": "13K",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "kunjathbail",
+   "to": "surathkal",
+   "stopIds": [
+    "kunjathbail",
+    "kavoor",
+    "kuloor",
+    "baikampady",
+    "surathkal"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "14b-2",
+   "number": "14B",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "bondel",
+   "stopIds": [
+    "state-bank",
+    "bendoorwell",
+    "mallikatte",
+    "kadri",
+    "nanthoor",
+    "yeyyadi",
+    "konchadi",
+    "bondel"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "15e",
+   "number": "15E",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "nanthoor",
+   "to": "kuloor",
+   "stopIds": [
+    "nanthoor",
+    "ladyhill",
+    "kuloor"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "15g",
+   "number": "15G",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "jyothi",
+   "to": "ladyhill",
+   "stopIds": [
+    "jyothi",
+    "ladyhill"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "15h",
+   "number": "15H",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "nanthoor",
+   "to": "ladyhill",
+   "stopIds": [
+    "nanthoor",
+    "ladyhill"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "15i",
+   "number": "15I",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "surathkal",
+   "to": "katipalla-kaikamba",
+   "stopIds": [
+    "surathkal",
+    "krishnapura",
+    "katipalla-kaikamba"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "15l",
+   "number": "15L",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "mallikatte",
+   "to": "ladyhill",
+   "stopIds": [
+    "mallikatte",
+    "nanthoor",
+    "ladyhill"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "15p",
+   "number": "15P",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "bendoorwell",
+   "to": "nanthoor",
+   "stopIds": [
+    "bendoorwell",
+    "nanthoor"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "17a-2",
+   "number": "17A",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "kunjathbail",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "empire-mall",
+    "saibeen-complex",
+    "kuntikana",
+    "konchadi",
+    "kavoor",
+    "kunjathbail"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "17b-2",
+   "number": "17B",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "kunjathbail",
+   "stopIds": [
+    "state-bank",
+    "jyothi",
+    "empire-mall",
+    "saibeen-complex",
+    "kuntikana",
+    "konchadi",
+    "kavoor",
+    "kunjathbail"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "23b",
+   "number": "23B",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "jyothi",
+   "stopIds": [
+    "state-bank",
+    "jyothi"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "29a-2",
+   "number": "29A",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "pandeshwar",
+   "stopIds": [
+    "state-bank",
+    "pandeshwar"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "44k",
+   "number": "44K",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "someshwar",
+   "to": "konaje",
+   "stopIds": [
+    "someshwar",
+    "thokkottu",
+    "deralakatte",
+    "assaigoli",
+    "konaje"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "44n",
+   "number": "44N",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "eliyar-padavu",
+   "to": "gramachavadi",
+   "stopIds": [
+    "eliyar-padavu",
+    "gramachavadi"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "44p",
+   "number": "44P",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "someshwar",
+   "to": "thokkottu",
+   "stopIds": [
+    "someshwar",
+    "ullal",
+    "thokkottu"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "45a",
+   "number": "45A",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "chokkabettu",
+   "stopIds": [
+    "state-bank",
+    "empire-mall",
+    "ladyhill",
+    "chilimbi",
+    "urwa-store",
+    "kuloor",
+    "panamboor",
+    "surathkal",
+    "krishnapura",
+    "chokkabettu"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "45f",
+   "number": "45F",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "katipalla-kaikamba",
+   "stopIds": [
+    "state-bank",
+    "empire-mall",
+    "ladyhill",
+    "chilimbi",
+    "urwa-store",
+    "kuloor",
+    "panamboor",
+    "surathkal",
+    "krishnapura",
+    "katipalla-kaikamba"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "45g",
+   "number": "45G",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "state-bank",
+   "to": "surathkal",
+   "stopIds": [
+    "state-bank",
+    "empire-mall",
+    "ladyhill",
+    "chilimbi",
+    "urwa-store",
+    "kuloor",
+    "panamboor",
+    "surathkal"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "47f",
+   "number": "47F",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "nandi-gudda",
+   "to": "bajpe",
+   "stopIds": [
+    "nandi-gudda",
+    "jyothi",
+    "ladyhill",
+    "kavoor",
+    "kenjaru",
+    "bajpe"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "62a",
+   "number": "62A",
+   "numberConfidence": "old",
+   "operator": "private",
+   "from": "bondel",
+   "to": "kuloor",
+   "stopIds": [
+    "bondel",
+    "kavoor",
+    "kuloor"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  }
+ ],
+ "fares": [
+  {
+   "operator": "private",
+   "minimumInr": 13,
+   "studentDiscountPct": 60,
+   "studentNote": "with student card",
+   "source": "Daijiworld, Jun 2026: https://daijiworld.com/news/newsDisplay?newsID=1317007 (DKBOA fares up ₹1 for ₹12–20 tickets, ₹2 above ₹20, from 13 June 2026)",
+   "checked": "2026-06-13"
+  },
+  {
+   "operator": "ksrtc",
+   "minimumInr": 15,
+   "studentNote": "",
+   "source": "Daijiworld, Nov 2026: https://daijiworld.com/news/newsDisplay?newsID=1336431 (KSRTC Mangaluru minimum fare ₹10 → ₹15)",
+   "checked": "2026-11-30"
+  }
+ ],
+ "places": [
+  {
+   "name": "A J Ladies' Hostel",
+   "lat": 12.90125,
+   "lon": 74.84618,
+   "nearStopIds": [
+    "kuntikana"
+   ]
+  },
+  {
+   "name": "A J Mens' Hostel",
+   "lat": 12.90107,
+   "lon": 74.84728,
+   "nearStopIds": [
+    "kuntikana"
+   ]
+  },
+  {
+   "name": "A. J. Hospital and Research Centre",
+   "lat": 12.89939,
+   "lon": 74.84572,
+   "nearStopIds": [
+    "kuntikana"
+   ]
+  },
+  {
+   "name": "A.J. Dental College",
+   "lat": 12.8996,
+   "lon": 74.8464,
+   "nearStopIds": [
+    "kuntikana"
+   ]
+  },
+  {
+   "name": "A.J. Institute of Medical Sciences and Research Centre",
+   "lat": 12.89971,
+   "lon": 74.84875,
+   "nearStopIds": [
+    "kuntikana"
+   ]
+  },
+  {
+   "name": "A.J.Hospital",
+   "lat": 12.89853,
+   "lon": 74.84628,
+   "nearStopIds": [
+    "kuntikana"
+   ]
+  },
+  {
+   "name": "AJ Grand Hotel",
+   "lat": 12.87576,
+   "lon": 74.8461,
+   "nearStopIds": [
+    "jyothi",
+    "canara-college",
+    "empire-mall",
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Abhiman Residency",
+   "lat": 12.87664,
+   "lon": 74.8486,
+   "nearStopIds": [
+    "jyothi",
+    "canara-college",
+    "mallikatte"
+   ]
+  },
+  {
+   "name": "Abish Mall",
+   "lat": 12.9915,
+   "lon": 74.79889,
+   "nearStopIds": [
+    "surathkal"
+   ]
+  },
+  {
+   "name": "Adarsh Lodge",
+   "lat": 12.86768,
+   "lon": 74.84152,
+   "nearStopIds": [
+    "hampankatta",
+    "state-bank"
+   ]
+  },
+  {
+   "name": "Adyar Plaza",
+   "lat": 12.87104,
+   "lon": 74.89578,
+   "nearStopIds": [
+    "saripalla"
+   ]
+  },
+  {
+   "name": "Air India Memorial Park",
+   "lat": 12.92598,
+   "lon": 74.82556,
+   "nearStopIds": [
+    "kuloor"
+   ]
+  },
+  {
+   "name": "Ak International Lodge",
+   "lat": 12.81716,
+   "lon": 74.85851,
+   "nearStopIds": [
+    "thokkottu"
+   ]
+  },
+  {
+   "name": "Al Badriya Educational Institute",
+   "lat": 12.99674,
+   "lon": 74.81835,
+   "nearStopIds": [
+    "krishnapura"
+   ]
+  },
+  {
+   "name": "Al Badriya Jumma Masjid",
+   "lat": 12.99672,
+   "lon": 74.81803,
+   "nearStopIds": [
+    "krishnapura"
+   ]
+  },
+  {
+   "name": "Al-vana",
+   "lat": 12.87506,
+   "lon": 74.84445,
+   "nearStopIds": [
+    "canara-college",
+    "jyothi",
+    "hampankatta",
+    "empire-mall"
+   ]
+  },
+  {
+   "name": "Aloysius Girls Hostel",
+   "lat": 12.87528,
+   "lon": 74.84519,
+   "nearStopIds": [
+    "jyothi",
+    "canara-college",
+    "hampankatta",
+    "empire-mall"
+   ]
+  },
+  {
+   "name": "Amantran",
+   "lat": 12.86486,
+   "lon": 74.84586,
+   "nearStopIds": [
+    "attavar",
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Ambikanagar",
+   "lat": 12.92409,
+   "lon": 74.84613,
+   "nearStopIds": [
+    "panjimogaru"
+   ]
+  },
+  {
+   "name": "Ambikanagara Katte",
+   "lat": 12.92397,
+   "lon": 74.84562,
+   "nearStopIds": [
+    "panjimogaru"
+   ]
+  },
+  {
+   "name": "Amruthandamayi Vidyanilayam",
+   "lat": 12.88663,
+   "lon": 74.82301,
+   "nearStopIds": [
+    "boloor",
+    "sulthan-bathery"
+   ]
+  },
+  {
+   "name": "Arise Awake Park",
+   "lat": 12.8786,
+   "lon": 74.84603,
+   "nearStopIds": [
+    "canara-college",
+    "empire-mall",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "Asthal Jamia masjid",
+   "lat": 12.99825,
+   "lon": 74.81514,
+   "nearStopIds": [
+    "krishnapura",
+    "chokkabettu"
+   ]
+  },
+  {
+   "name": "Athena Healthcare Pvt. Ltd.",
+   "lat": 12.86802,
+   "lon": 74.84818,
+   "nearStopIds": [
+    "hampankatta",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "Attavara Katte Park",
+   "lat": 12.86403,
+   "lon": 74.84646,
+   "nearStopIds": [
+    "attavar",
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Ayush International Hotel",
+   "lat": 12.90571,
+   "lon": 74.83569,
+   "nearStopIds": [
+    "kodikal",
+    "urwa-store",
+    "derebail"
+   ]
+  },
+  {
+   "name": "B.E.M College Ground",
+   "lat": 12.87155,
+   "lon": 74.83556,
+   "nearStopIds": [
+    "alake"
+   ]
+  },
+  {
+   "name": "BCM Hostel",
+   "lat": 12.98394,
+   "lon": 74.80286,
+   "nearStopIds": [
+    "surathkal"
+   ]
+  },
+  {
+   "name": "BENAKA 5 STAR HOTEL",
+   "lat": 12.9117,
+   "lon": 74.89729,
+   "nearStopIds": [
+    "vamanjoor"
+   ]
+  },
+  {
+   "name": "BGS School",
+   "lat": 12.9259,
+   "lon": 74.85416,
+   "nearStopIds": [
+    "kavoor"
+   ]
+  },
+  {
+   "name": "Badria First Grade College",
+   "lat": 12.86123,
+   "lon": 74.83412,
+   "nearStopIds": [
+    "state-bank",
+    "pandeshwar"
+   ]
+  },
+  {
+   "name": "Bagawan Hanuman Mandir",
+   "lat": 12.8762,
+   "lon": 74.83186,
+   "nearStopIds": [
+    "kudroli",
+    "alake",
+    "bokkapatna",
+    "mannagudda"
+   ]
+  },
+  {
+   "name": "Baruva",
+   "lat": 12.83358,
+   "lon": 74.90309,
+   "nearStopIds": [
+    "eliyar-padavu"
+   ]
+  },
+  {
+   "name": "Besant Primary School",
+   "lat": 12.87812,
+   "lon": 74.84085,
+   "nearStopIds": [
+    "canara-college",
+    "empire-mall"
+   ]
+  },
+  {
+   "name": "Besant Vidya Kendra",
+   "lat": 12.92457,
+   "lon": 74.86987,
+   "nearStopIds": [
+    "bondel"
+   ]
+  },
+  {
+   "name": "Besant Women's College",
+   "lat": 12.87767,
+   "lon": 74.84113,
+   "nearStopIds": [
+    "canara-college",
+    "empire-mall"
+   ]
+  },
+  {
+   "name": "Bethany Provincialate, Vamanjoor",
+   "lat": 12.90967,
+   "lon": 74.89737,
+   "nearStopIds": [
+    "kudupu"
+   ]
+  },
+  {
+   "name": "Bharath Mall",
+   "lat": 12.8864,
+   "lon": 74.84093,
+   "nearStopIds": [
+    "saibeen-complex",
+    "ladyhill",
+    "empire-mall"
+   ]
+  },
+  {
+   "name": "Bhattr Hotel",
+   "lat": 12.85462,
+   "lon": 74.85367,
+   "nearStopIds": [
+    "nandi-gudda",
+    "marnamikatta"
+   ]
+  },
+  {
+   "name": "Bhremer Sana",
+   "lat": 12.85283,
+   "lon": 74.87158,
+   "nearStopIds": [
+    "ekkur",
+    "bajal"
+   ]
+  },
+  {
+   "name": "Bikarnakatte",
+   "lat": 12.88502,
+   "lon": 74.86692,
+   "nearStopIds": [
+    "nanthoor"
+   ]
+  },
+  {
+   "name": "Bindass Boys katte",
+   "lat": 12.99905,
+   "lon": 74.83111,
+   "nearStopIds": [
+    "katipalla-kaikamba"
+   ]
+  },
+  {
+   "name": "Bokkapatna Church",
+   "lat": 12.87896,
+   "lon": 74.82874,
+   "nearStopIds": [
+    "bokkapatna",
+    "kudroli",
+    "mannagudda"
+   ]
+  },
+  {
+   "name": "Bolar Mosque",
+   "lat": 12.84762,
+   "lon": 74.84033,
+   "nearStopIds": [
+    "bolar",
+    "mulihithlu"
+   ]
+  },
+  {
+   "name": "Bolpugudde",
+   "lat": 12.9126,
+   "lon": 74.86253,
+   "nearStopIds": [
+    "konchadi"
+   ]
+  },
+  {
+   "name": "Bon View Towers",
+   "lat": 12.88134,
+   "lon": 74.85769,
+   "nearStopIds": [
+    "mallikatte",
+    "nanthoor"
+   ]
+  },
+  {
+   "name": "Braille Map of Mangaluru Junction Railway Station",
+   "lat": 12.86658,
+   "lon": 74.87919,
+   "nearStopIds": [
+    "mangalore-junction",
+    "nagori"
+   ]
+  },
+  {
+   "name": "Brilliant Pre-university College",
+   "lat": 12.87616,
+   "lon": 74.84308,
+   "nearStopIds": [
+    "canara-college",
+    "empire-mall",
+    "jyothi",
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Bunder",
+   "lat": 12.86174,
+   "lon": 74.83281,
+   "nearStopIds": [
+    "state-bank"
+   ]
+  },
+  {
+   "name": "C.S.I Shanthi Cathedral",
+   "lat": 12.86932,
+   "lon": 74.84921,
+   "nearStopIds": [
+    "jyothi",
+    "hampankatta",
+    "bendoorwell"
+   ]
+  },
+  {
+   "name": "CSI Church",
+   "lat": 12.90685,
+   "lon": 74.8295,
+   "nearStopIds": [
+    "kodikal"
+   ]
+  },
+  {
+   "name": "CSI Kanti Church",
+   "lat": 12.84925,
+   "lon": 74.84682,
+   "nearStopIds": [
+    "mulihithlu",
+    "bolar",
+    "marnamikatta"
+   ]
+  },
+  {
+   "name": "Cambridge School",
+   "lat": 12.89302,
+   "lon": 74.89368,
+   "nearStopIds": [
+    "kulashekar"
+   ]
+  },
+  {
+   "name": "Canara Girls' High School",
+   "lat": 12.87531,
+   "lon": 74.83857,
+   "nearStopIds": [
+    "empire-mall",
+    "alake",
+    "canara-college"
+   ]
+  },
+  {
+   "name": "Canara High School Main (Boys)",
+   "lat": 12.87409,
+   "lon": 74.83893,
+   "nearStopIds": [
+    "alake",
+    "canara-college",
+    "empire-mall",
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Canara Pre University College",
+   "lat": 12.87917,
+   "lon": 74.84238,
+   "nearStopIds": [
+    "canara-college",
+    "empire-mall",
+    "saibeen-complex"
+   ]
+  },
+  {
+   "name": "Canara Urwa School",
+   "lat": 12.88439,
+   "lon": 74.83522,
+   "nearStopIds": [
+    "mannagudda",
+    "saibeen-complex",
+    "ladyhill",
+    "urwa-market",
+    "empire-mall"
+   ]
+  },
+  {
+   "name": "Capitanio School",
+   "lat": 12.86782,
+   "lon": 74.86879,
+   "nearStopIds": [
+    "nagori"
+   ]
+  },
+  {
+   "name": "Carmel English School",
+   "lat": 12.85708,
+   "lon": 74.83593,
+   "nearStopIds": [
+    "pandeshwar",
+    "state-bank"
+   ]
+  },
+  {
+   "name": "Cascia Group of Institutions",
+   "lat": 12.85045,
+   "lon": 74.85018,
+   "nearStopIds": [
+    "marnamikatta",
+    "nandi-gudda",
+    "mulihithlu"
+   ]
+  },
+  {
+   "name": "Central Market",
+   "lat": 12.86655,
+   "lon": 74.83891,
+   "nearStopIds": [
+    "state-bank",
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Central Talkies",
+   "lat": 12.86549,
+   "lon": 74.8381,
+   "nearStopIds": [
+    "state-bank",
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Chakrapani Temple",
+   "lat": 12.86033,
+   "lon": 74.84797,
+   "nearStopIds": [
+    "attavar"
+   ]
+  },
+  {
+   "name": "Chamundeshwari Temple",
+   "lat": 12.85699,
+   "lon": 74.86787,
+   "nearStopIds": [
+    "ekkur"
+   ]
+  },
+  {
+   "name": "Chemistry Department",
+   "lat": 12.81686,
+   "lon": 74.92293,
+   "nearStopIds": [
+    "mangalore-university",
+    "konaje"
+   ]
+  },
+  {
+   "name": "Children's Park",
+   "lat": 12.86101,
+   "lon": 74.84016,
+   "nearStopIds": [
+    "pandeshwar",
+    "state-bank"
+   ]
+  },
+  {
+   "name": "Chokabettu Govt. School Grounds",
+   "lat": 12.99654,
+   "lon": 74.80671,
+   "nearStopIds": [
+    "chokkabettu",
+    "krishnapura"
+   ]
+  },
+  {
+   "name": "Church of St. Lawrence",
+   "lat": 12.91713,
+   "lon": 74.86907,
+   "nearStopIds": [
+    "bondel"
+   ]
+  },
+  {
+   "name": "Cine Galaxy",
+   "lat": 12.99173,
+   "lon": 74.7988,
+   "nearStopIds": [
+    "surathkal"
+   ]
+  },
+  {
+   "name": "Cinepolis",
+   "lat": 12.87111,
+   "lon": 74.84292,
+   "nearStopIds": [
+    "hampankatta",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "City Centre Mall",
+   "lat": 12.87128,
+   "lon": 74.84279,
+   "nearStopIds": [
+    "hampankatta",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "City College of Nursing",
+   "lat": 12.90325,
+   "lon": 74.87361,
+   "nearStopIds": [
+    "shaktinagar"
+   ]
+  },
+  {
+   "name": "City Hospital Research and Diagnostic Center",
+   "lat": 12.87961,
+   "lon": 74.85318,
+   "nearStopIds": [
+    "mallikatte"
+   ]
+  },
+  {
+   "name": "City Lodge",
+   "lat": 12.86769,
+   "lon": 74.84202,
+   "nearStopIds": [
+    "hampankatta",
+    "state-bank"
+   ]
+  },
+  {
+   "name": "Classic Comfort Lodge",
+   "lat": 12.85968,
+   "lon": 74.83417,
+   "nearStopIds": [
+    "state-bank",
+    "pandeshwar"
+   ]
+  },
+  {
+   "name": "Colaco Hospital",
+   "lat": 12.87268,
+   "lon": 74.85651,
+   "nearStopIds": [
+    "bendoorwell",
+    "mallikatte"
+   ]
+  },
+  {
+   "name": "College Of Fisheries",
+   "lat": 12.85818,
+   "lon": 74.86691,
+   "nearStopIds": [
+    "ekkur"
+   ]
+  },
+  {
+   "name": "College of Fisheries, Mangalore",
+   "lat": 12.84736,
+   "lon": 74.83859,
+   "nearStopIds": [
+    "bolar"
+   ]
+  },
+  {
+   "name": "College of Fisheries, Yekkur Campus",
+   "lat": 12.8554,
+   "lon": 74.86503,
+   "nearStopIds": [
+    "ekkur"
+   ]
+  },
+  {
+   "name": "Corporation Bank Public Park",
+   "lat": 12.86291,
+   "lon": 74.83808,
+   "nearStopIds": [
+    "state-bank",
+    "pandeshwar"
+   ]
+  },
+  {
+   "name": "Covelone Beach Hotel ( India ) Limited",
+   "lat": 12.84903,
+   "lon": 74.83719,
+   "nearStopIds": [
+    "bolar"
+   ]
+  },
+  {
+   "name": "Darbar Hill",
+   "lat": 12.86735,
+   "lon": 74.88623,
+   "nearStopIds": [
+    "padil",
+    "mangalore-junction"
+   ]
+  },
+  {
+   "name": "Deepa Comforts",
+   "lat": 12.87785,
+   "lon": 74.84183,
+   "nearStopIds": [
+    "canara-college",
+    "empire-mall"
+   ]
+  },
+  {
+   "name": "Deriks Chess School",
+   "lat": 12.87915,
+   "lon": 74.84079,
+   "nearStopIds": [
+    "empire-mall",
+    "canara-college",
+    "saibeen-complex"
+   ]
+  },
+  {
+   "name": "Diddy's Hospital, Ambedkar Circle",
+   "lat": 12.85861,
+   "lon": 74.84785,
+   "nearStopIds": [
+    "attavar",
+    "marnamikatta",
+    "nandi-gudda"
+   ]
+  },
+  {
+   "name": "Dongerkeri",
+   "lat": 12.87368,
+   "lon": 74.83741,
+   "nearStopIds": [
+    "alake",
+    "empire-mall",
+    "canara-college"
+   ]
+  },
+  {
+   "name": "Doomavathi Temple",
+   "lat": 12.99331,
+   "lon": 74.81362,
+   "nearStopIds": [
+    "krishnapura",
+    "chokkabettu"
+   ]
+  },
+  {
+   "name": "Dr. M. V. Shettys Hospital",
+   "lat": 12.86094,
+   "lon": 74.83955,
+   "nearStopIds": [
+    "pandeshwar",
+    "state-bank"
+   ]
+  },
+  {
+   "name": "Dr. M.V. Shetty College Hostel",
+   "lat": 12.92429,
+   "lon": 74.84419,
+   "nearStopIds": [
+    "panjimogaru"
+   ]
+  },
+  {
+   "name": "Dr. M.V. Shetty College of Nursing",
+   "lat": 12.92449,
+   "lon": 74.84504,
+   "nearStopIds": [
+    "panjimogaru"
+   ]
+  },
+  {
+   "name": "Dubai Market",
+   "lat": 12.86204,
+   "lon": 74.84602,
+   "nearStopIds": [
+    "attavar",
+    "pandeshwar"
+   ]
+  },
+  {
+   "name": "Dwara Temple",
+   "lat": 12.99609,
+   "lon": 74.82082,
+   "nearStopIds": [
+    "krishnapura"
+   ]
+  },
+  {
+   "name": "ECHS Polyclinic Mangalore",
+   "lat": 12.9031,
+   "lon": 74.8379,
+   "nearStopIds": [
+    "urwa-store",
+    "derebail"
+   ]
+  },
+  {
+   "name": "ESI Hospital",
+   "lat": 12.87417,
+   "lon": 74.86112,
+   "nearStopIds": [
+    "bendoorwell",
+    "mallikatte"
+   ]
+  },
+  {
+   "name": "Echs Hospital",
+   "lat": 12.90356,
+   "lon": 74.83807,
+   "nearStopIds": [
+    "urwa-store",
+    "derebail"
+   ]
+  },
+  {
+   "name": "Eidgah Jumma Masjid",
+   "lat": 12.99211,
+   "lon": 74.8136,
+   "nearStopIds": [
+    "krishnapura",
+    "chokkabettu"
+   ]
+  },
+  {
+   "name": "Exservice Mens Hospital Service .. E C H S",
+   "lat": 12.90192,
+   "lon": 74.83797,
+   "nearStopIds": [
+    "urwa-store",
+    "kuntikana"
+   ]
+  },
+  {
+   "name": "Father Muller Hospital",
+   "lat": 12.86622,
+   "lon": 74.85959,
+   "nearStopIds": [
+    "bendoorwell"
+   ]
+  },
+  {
+   "name": "Father Muller Medical College",
+   "lat": 12.86721,
+   "lon": 74.86075,
+   "nearStopIds": [
+    "bendoorwell"
+   ]
+  },
+  {
+   "name": "Father Muller's Homeopathic Medical College",
+   "lat": 12.80866,
+   "lon": 74.89114,
+   "nearStopIds": [
+    "deralakatte"
+   ]
+  },
+  {
+   "name": "Fatima Church",
+   "lat": 12.88642,
+   "lon": 74.81725,
+   "nearStopIds": [
+    "sulthan-bathery"
+   ]
+  },
+  {
+   "name": "Fish Market",
+   "lat": 12.86303,
+   "lon": 74.83686,
+   "nearStopIds": [
+    "state-bank",
+    "pandeshwar"
+   ]
+  },
+  {
+   "name": "Fisheries Ground",
+   "lat": 12.85611,
+   "lon": 74.86666,
+   "nearStopIds": [
+    "ekkur"
+   ]
+  },
+  {
+   "name": "Fiza by Nexus",
+   "lat": 12.85763,
+   "lon": 74.83833,
+   "nearStopIds": [
+    "pandeshwar",
+    "state-bank"
+   ]
+  },
+  {
+   "name": "Flower Market",
+   "lat": 12.86993,
+   "lon": 74.83641,
+   "nearStopIds": [
+    "alake",
+    "state-bank",
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Fr Mullers Salvadore Monteiro Rural Health Training Centre",
+   "lat": 12.97804,
+   "lon": 74.88199,
+   "nearStopIds": [
+    "bajpe"
+   ]
+  },
+  {
+   "name": "Ganapathy High School",
+   "lat": 12.86851,
+   "lon": 74.84084,
+   "nearStopIds": [
+    "hampankatta",
+    "state-bank"
+   ]
+  },
+  {
+   "name": "Gandhi Park",
+   "lat": 12.86488,
+   "lon": 74.83973,
+   "nearStopIds": [
+    "state-bank",
+    "hampankatta",
+    "pandeshwar"
+   ]
+  },
+  {
+   "name": "Gandhinagar",
+   "lat": 12.88751,
+   "lon": 74.83292,
+   "nearStopIds": [
+    "urwa-market",
+    "ladyhill",
+    "mannagudda",
+    "saibeen-complex"
+   ]
+  },
+  {
+   "name": "Gandhinagar",
+   "lat": 12.92451,
+   "lon": 74.85301,
+   "nearStopIds": [
+    "kavoor"
+   ]
+  },
+  {
+   "name": "Gandhinagar School",
+   "lat": 12.8886,
+   "lon": 74.83101,
+   "nearStopIds": [
+    "urwa-market",
+    "ladyhill",
+    "boloor"
+   ]
+  },
+  {
+   "name": "Gateway",
+   "lat": 12.8619,
+   "lon": 74.83533,
+   "nearStopIds": [
+    "state-bank",
+    "pandeshwar"
+   ]
+  },
+  {
+   "name": "Ginger Hotel",
+   "lat": 12.9091,
+   "lon": 74.83581,
+   "nearStopIds": [
+    "kodikal",
+    "derebail"
+   ]
+  },
+  {
+   "name": "Girls' Hostel",
+   "lat": 12.81866,
+   "lon": 74.92679,
+   "nearStopIds": [
+    "konaje",
+    "mangalore-university"
+   ]
+  },
+  {
+   "name": "Girls' Hostel",
+   "lat": 13.02309,
+   "lon": 74.79439,
+   "nearStopIds": [
+    "mukka"
+   ]
+  },
+  {
+   "name": "Government B. Ed. College",
+   "lat": 12.86393,
+   "lon": 74.84039,
+   "nearStopIds": [
+    "state-bank",
+    "pandeshwar",
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Government First Grade College",
+   "lat": 12.9222,
+   "lon": 74.85362,
+   "nearStopIds": [
+    "kavoor"
+   ]
+  },
+  {
+   "name": "Government Pre University College",
+   "lat": 12.99614,
+   "lon": 74.81435,
+   "nearStopIds": [
+    "krishnapura",
+    "chokkabettu"
+   ]
+  },
+  {
+   "name": "Government Pre University College For Women, Balmatta,",
+   "lat": 12.87335,
+   "lon": 74.84924,
+   "nearStopIds": [
+    "jyothi",
+    "bendoorwell",
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Government School, Kottara",
+   "lat": 12.90541,
+   "lon": 74.8365,
+   "nearStopIds": [
+    "urwa-store",
+    "kodikal",
+    "derebail"
+   ]
+  },
+  {
+   "name": "Government Wenlock Hospital , Mangalore",
+   "lat": 12.86694,
+   "lon": 74.84293,
+   "nearStopIds": [
+    "hampankatta",
+    "state-bank"
+   ]
+  },
+  {
+   "name": "Government Womens' Pre University College",
+   "lat": 12.87006,
+   "lon": 74.83553,
+   "nearStopIds": [
+    "alake",
+    "state-bank"
+   ]
+  },
+  {
+   "name": "Govinda Dasa College",
+   "lat": 12.98494,
+   "lon": 74.803,
+   "nearStopIds": [
+    "surathkal"
+   ]
+  },
+  {
+   "name": "Ground at KHB",
+   "lat": 12.85741,
+   "lon": 74.87537,
+   "nearStopIds": [
+    "bajal"
+   ]
+  },
+  {
+   "name": "Guardian Angel Church, Angelore Nagori",
+   "lat": 12.8716,
+   "lon": 74.87385,
+   "nearStopIds": [
+    "nagori",
+    "maroli"
+   ]
+  },
+  {
+   "name": "Guardian Angels School",
+   "lat": 12.87147,
+   "lon": 74.87546,
+   "nearStopIds": [
+    "nagori",
+    "maroli",
+    "mangalore-junction"
+   ]
+  },
+  {
+   "name": "Gudde Guthu house",
+   "lat": 12.8523,
+   "lon": 74.86334,
+   "nearStopIds": [
+    "ekkur"
+   ]
+  },
+  {
+   "name": "Gujjar Kere",
+   "lat": 12.8467,
+   "lon": 74.85027,
+   "nearStopIds": [
+    "mulihithlu",
+    "marnamikatta",
+    "bolar"
+   ]
+  },
+  {
+   "name": "HOTEL VASANTH MAHAL",
+   "lat": 12.87083,
+   "lon": 74.84164,
+   "nearStopIds": [
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Hampanakatte",
+   "lat": 12.86709,
+   "lon": 74.84124,
+   "nearStopIds": [
+    "hampankatta",
+    "state-bank"
+   ]
+  },
+  {
+   "name": "Hayatul Islam Badriya Masjid Kattapuni",
+   "lat": 12.91297,
+   "lon": 74.90016,
+   "nearStopIds": [
+    "vamanjoor"
+   ]
+  },
+  {
+   "name": "Highland Hospital",
+   "lat": 12.8664,
+   "lon": 74.85466,
+   "nearStopIds": [
+    "bendoorwell"
+   ]
+  },
+  {
+   "name": "Hira Arabic School",
+   "lat": 12.99846,
+   "lon": 74.81508,
+   "nearStopIds": [
+    "krishnapura",
+    "chokkabettu"
+   ]
+  },
+  {
+   "name": "Hira Womens College",
+   "lat": 12.82003,
+   "lon": 74.86642,
+   "nearStopIds": [
+    "thokkottu"
+   ]
+  },
+  {
+   "name": "Holy Family School Ground",
+   "lat": 12.98596,
+   "lon": 74.80348,
+   "nearStopIds": [
+    "surathkal"
+   ]
+  },
+  {
+   "name": "Holy Spirit Church",
+   "lat": 13.0179,
+   "lon": 74.79028,
+   "nearStopIds": [
+    "mukka"
+   ]
+  },
+  {
+   "name": "Horticulture Park",
+   "lat": 12.87238,
+   "lon": 74.88532,
+   "nearStopIds": [
+    "padil"
+   ]
+  },
+  {
+   "name": "Hotel Ayodhya",
+   "lat": 12.87565,
+   "lon": 74.84129,
+   "nearStopIds": [
+    "canara-college",
+    "empire-mall",
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Hotel Cauvery International",
+   "lat": 12.92413,
+   "lon": 74.82887,
+   "nearStopIds": [
+    "kuloor"
+   ]
+  },
+  {
+   "name": "Hotel Gauthami",
+   "lat": 12.85993,
+   "lon": 74.84769,
+   "nearStopIds": [
+    "attavar"
+   ]
+  },
+  {
+   "name": "Hotel Jaladurga",
+   "lat": 12.84907,
+   "lon": 74.8494,
+   "nearStopIds": [
+    "marnamikatta",
+    "mulihithlu",
+    "bolar",
+    "nandi-gudda"
+   ]
+  },
+  {
+   "name": "Hotel Janatha Deluxue",
+   "lat": 12.87247,
+   "lon": 74.84252,
+   "nearStopIds": [
+    "hampankatta",
+    "jyothi",
+    "canara-college"
+   ]
+  },
+  {
+   "name": "Hotel Kairali",
+   "lat": 12.86514,
+   "lon": 74.84458,
+   "nearStopIds": [
+    "hampankatta",
+    "attavar"
+   ]
+  },
+  {
+   "name": "Hotel Karthik",
+   "lat": 12.90313,
+   "lon": 74.83512,
+   "nearStopIds": [
+    "urwa-store",
+    "kodikal"
+   ]
+  },
+  {
+   "name": "Hotel Karuna Residency",
+   "lat": 12.86968,
+   "lon": 74.84211,
+   "nearStopIds": [
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Hotel Kumar International",
+   "lat": 12.87329,
+   "lon": 74.8558,
+   "nearStopIds": [
+    "bendoorwell",
+    "mallikatte",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "Hotel Lalit International",
+   "lat": 12.98803,
+   "lon": 74.80479,
+   "nearStopIds": [
+    "surathkal"
+   ]
+  },
+  {
+   "name": "Hotel Laxmi Mahal",
+   "lat": 12.86051,
+   "lon": 74.87303,
+   "nearStopIds": [
+    "bajal",
+    "ekkur"
+   ]
+  },
+  {
+   "name": "Hotel Maharaja",
+   "lat": 12.98964,
+   "lon": 74.80102,
+   "nearStopIds": [
+    "surathkal"
+   ]
+  },
+  {
+   "name": "Hotel Mangalore International",
+   "lat": 12.8705,
+   "lon": 74.84176,
+   "nearStopIds": [
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Hotel Manglore International",
+   "lat": 12.87055,
+   "lon": 74.84166,
+   "nearStopIds": [
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Hotel Manorama",
+   "lat": 12.87227,
+   "lon": 74.84244,
+   "nearStopIds": [
+    "hampankatta",
+    "jyothi",
+    "canara-college"
+   ]
+  },
+  {
+   "name": "Hotel Megha Residency",
+   "lat": 12.86869,
+   "lon": 74.84321,
+   "nearStopIds": [
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Hotel Mehfil",
+   "lat": 12.80954,
+   "lon": 74.8931,
+   "nearStopIds": [
+    "deralakatte"
+   ]
+  },
+  {
+   "name": "Hotel Namdev",
+   "lat": 12.84592,
+   "lon": 74.84211,
+   "nearStopIds": [
+    "bolar",
+    "mulihithlu"
+   ]
+  },
+  {
+   "name": "Hotel Navarathna",
+   "lat": 12.87136,
+   "lon": 74.84183,
+   "nearStopIds": [
+    "hampankatta",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "Hotel Panch Mahal",
+   "lat": 12.87547,
+   "lon": 74.84081,
+   "nearStopIds": [
+    "canara-college",
+    "empire-mall",
+    "hampankatta",
+    "alake"
+   ]
+  },
+  {
+   "name": "Hotel Prestige",
+   "lat": 12.87385,
+   "lon": 74.85274,
+   "nearStopIds": [
+    "bendoorwell",
+    "jyothi",
+    "mallikatte"
+   ]
+  },
+  {
+   "name": "Hotel Prithvi Regency",
+   "lat": 12.90403,
+   "lon": 74.83519,
+   "nearStopIds": [
+    "urwa-store",
+    "kodikal"
+   ]
+  },
+  {
+   "name": "Hotel Sadanand",
+   "lat": 12.98967,
+   "lon": 74.79983,
+   "nearStopIds": [
+    "surathkal"
+   ]
+  },
+  {
+   "name": "Hotel Sai Palace",
+   "lat": 12.87167,
+   "lon": 74.84179,
+   "nearStopIds": [
+    "hampankatta",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "Hotel Salva",
+   "lat": 12.86914,
+   "lon": 74.84263,
+   "nearStopIds": [
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Hotel Sama Delux",
+   "lat": 12.86563,
+   "lon": 74.84356,
+   "nearStopIds": [
+    "hampankatta",
+    "state-bank",
+    "attavar"
+   ]
+  },
+  {
+   "name": "Hotel Saroj",
+   "lat": 12.99392,
+   "lon": 74.83618,
+   "nearStopIds": [
+    "katipalla-kaikamba",
+    "mangalpete"
+   ]
+  },
+  {
+   "name": "Hotel Shree Dwara",
+   "lat": 12.95839,
+   "lon": 74.80759,
+   "nearStopIds": [
+    "baikampady",
+    "panamboor"
+   ]
+  },
+  {
+   "name": "Hotel Srinivas",
+   "lat": 12.86885,
+   "lon": 74.84048,
+   "nearStopIds": [
+    "hampankatta",
+    "state-bank"
+   ]
+  },
+  {
+   "name": "Hotel Surya",
+   "lat": 12.86944,
+   "lon": 74.84535,
+   "nearStopIds": [
+    "hampankatta",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "Hotel Vishwa Sagara",
+   "lat": 12.95699,
+   "lon": 74.80767,
+   "nearStopIds": [
+    "baikampady",
+    "panamboor"
+   ]
+  },
+  {
+   "name": "Idgah Mosque",
+   "lat": 12.87185,
+   "lon": 74.84514,
+   "nearStopIds": [
+    "hampankatta",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "Idya Mahalingeshwara Temple",
+   "lat": 12.98476,
+   "lon": 74.80111,
+   "nearStopIds": [
+    "surathkal"
+   ]
+  },
+  {
+   "name": "Immaculate Conception Church",
+   "lat": 12.88995,
+   "lon": 74.83404,
+   "nearStopIds": [
+    "ladyhill",
+    "urwa-market",
+    "chilimbi",
+    "saibeen-complex"
+   ]
+  },
+  {
+   "name": "Indira Hospital",
+   "lat": 12.86806,
+   "lon": 74.85007,
+   "nearStopIds": [
+    "jyothi",
+    "hampankatta",
+    "bendoorwell"
+   ]
+  },
+  {
+   "name": "Jamma Masjid",
+   "lat": 12.87773,
+   "lon": 74.82933,
+   "nearStopIds": [
+    "kudroli",
+    "bokkapatna",
+    "mannagudda",
+    "alake"
+   ]
+  },
+  {
+   "name": "Jeppu Park",
+   "lat": 12.84876,
+   "lon": 74.84894,
+   "nearStopIds": [
+    "mulihithlu",
+    "marnamikatta",
+    "bolar",
+    "nandi-gudda"
+   ]
+  },
+  {
+   "name": "Jumma Masjid",
+   "lat": 12.94321,
+   "lon": 74.93205,
+   "nearStopIds": [
+    "polali",
+    "gurupura"
+   ]
+  },
+  {
+   "name": "Junior college campus ground",
+   "lat": 12.99548,
+   "lon": 74.81537,
+   "nearStopIds": [
+    "krishnapura",
+    "chokkabettu"
+   ]
+  },
+  {
+   "name": "Jyothi Talkies",
+   "lat": 12.87272,
+   "lon": 74.84824,
+   "nearStopIds": [
+    "jyothi",
+    "hampankatta",
+    "bendoorwell"
+   ]
+  },
+  {
+   "name": "K. M. C. Hospital",
+   "lat": 12.87172,
+   "lon": 74.84848,
+   "nearStopIds": [
+    "jyothi",
+    "hampankatta",
+    "bendoorwell"
+   ]
+  },
+  {
+   "name": "KVK Ground",
+   "lat": 12.85718,
+   "lon": 74.87354,
+   "nearStopIds": [
+    "bajal",
+    "ekkur"
+   ]
+  },
+  {
+   "name": "Kadri Government School",
+   "lat": 12.88053,
+   "lon": 74.85436,
+   "nearStopIds": [
+    "mallikatte"
+   ]
+  },
+  {
+   "name": "Kadri Hills",
+   "lat": 12.8936,
+   "lon": 74.86015,
+   "nearStopIds": [
+    "yeyyadi"
+   ]
+  },
+  {
+   "name": "Kadri Manjunatha Temple",
+   "lat": 12.88589,
+   "lon": 74.85537,
+   "nearStopIds": [
+    "nanthoor",
+    "kadri"
+   ]
+  },
+  {
+   "name": "Kadri Park",
+   "lat": 12.88913,
+   "lon": 74.85619,
+   "nearStopIds": [
+    "kadri",
+    "nanthoor"
+   ]
+  },
+  {
+   "name": "Kadri Police Station",
+   "lat": 12.89028,
+   "lon": 74.85267,
+   "nearStopIds": [
+    "kadri"
+   ]
+  },
+  {
+   "name": "Kalikamba Temple",
+   "lat": 12.87014,
+   "lon": 74.83482,
+   "nearStopIds": [
+    "alake"
+   ]
+  },
+  {
+   "name": "Kallagudde",
+   "lat": 12.83189,
+   "lon": 74.90538,
+   "nearStopIds": [
+    "eliyar-padavu"
+   ]
+  },
+  {
+   "name": "Kallurti Dhaivashthana",
+   "lat": 12.86977,
+   "lon": 74.862,
+   "nearStopIds": [
+    "bendoorwell"
+   ]
+  },
+  {
+   "name": "Kanachur Academy of General Education",
+   "lat": 12.80381,
+   "lon": 74.898,
+   "nearStopIds": [
+    "deralakatte"
+   ]
+  },
+  {
+   "name": "Kandath Palli Jumma Masjid",
+   "lat": 12.87042,
+   "lon": 74.83191,
+   "nearStopIds": [
+    "alake",
+    "kudroli"
+   ]
+  },
+  {
+   "name": "Karangalpady Market",
+   "lat": 12.87645,
+   "lon": 74.84698,
+   "nearStopIds": [
+    "jyothi",
+    "canara-college"
+   ]
+  },
+  {
+   "name": "Karavali College of Nursing",
+   "lat": 12.90843,
+   "lon": 74.89668,
+   "nearStopIds": [
+    "kudupu"
+   ]
+  },
+  {
+   "name": "Karmbistana",
+   "lat": 12.85361,
+   "lon": 74.87113,
+   "nearStopIds": [
+    "ekkur",
+    "bajal"
+   ]
+  },
+  {
+   "name": "Karnakaka Ayurveda Medical College Hospital",
+   "lat": 12.89485,
+   "lon": 74.82996,
+   "nearStopIds": [
+    "urwa-market"
+   ]
+  },
+  {
+   "name": "Karnataka Polytechnic College",
+   "lat": 12.89224,
+   "lon": 74.85677,
+   "nearStopIds": [
+    "kadri"
+   ]
+  },
+  {
+   "name": "Karnataka Polytechnic College, KPT",
+   "lat": 12.89179,
+   "lon": 74.85409,
+   "nearStopIds": [
+    "kadri"
+   ]
+  },
+  {
+   "name": "Kasturba Medical College",
+   "lat": 12.87031,
+   "lon": 74.84422,
+   "nearStopIds": [
+    "hampankatta",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "Katipalla Colony Park",
+   "lat": 13.00061,
+   "lon": 74.83337,
+   "nearStopIds": [
+    "katipalla-kaikamba"
+   ]
+  },
+  {
+   "name": "Kavitha Residency",
+   "lat": 12.9008,
+   "lon": 74.83529,
+   "nearStopIds": [
+    "urwa-store"
+   ]
+  },
+  {
+   "name": "Kavoor Jumma Masjid",
+   "lat": 12.92658,
+   "lon": 74.85855,
+   "nearStopIds": [
+    "kavoor"
+   ]
+  },
+  {
+   "name": "Kavoor Lake Park",
+   "lat": 12.91852,
+   "lon": 74.85984,
+   "nearStopIds": [
+    "kavoor"
+   ]
+  },
+  {
+   "name": "Kavoor Mahalingeshwara Temple",
+   "lat": 12.91844,
+   "lon": 74.85884,
+   "nearStopIds": [
+    "kavoor"
+   ]
+  },
+  {
+   "name": "Kendriya Vidyalaya No.2 Mangalore College",
+   "lat": 12.85856,
+   "lon": 74.86865,
+   "nearStopIds": [
+    "ekkur"
+   ]
+  },
+  {
+   "name": "Kod'dabbu Temple",
+   "lat": 12.99684,
+   "lon": 74.81633,
+   "nearStopIds": [
+    "krishnapura",
+    "chokkabettu"
+   ]
+  },
+  {
+   "name": "Kodakal",
+   "lat": 12.8713,
+   "lon": 74.89824,
+   "nearStopIds": [
+    "saripalla"
+   ]
+  },
+  {
+   "name": "Kodikal Government School",
+   "lat": 12.90576,
+   "lon": 74.83031,
+   "nearStopIds": [
+    "kodikal"
+   ]
+  },
+  {
+   "name": "Koteda Babbu Temple",
+   "lat": 12.88057,
+   "lon": 74.85464,
+   "nearStopIds": [
+    "mallikatte"
+   ]
+  },
+  {
+   "name": "Krishna Bajana Mandira",
+   "lat": 12.95663,
+   "lon": 74.80192,
+   "nearStopIds": [
+    "panamboor",
+    "baikampady"
+   ]
+  },
+  {
+   "name": "Krishnapura Public Park",
+   "lat": 12.99567,
+   "lon": 74.81621,
+   "nearStopIds": [
+    "krishnapura",
+    "chokkabettu"
+   ]
+  },
+  {
+   "name": "Kudla Rasa Prakash",
+   "lat": 12.88605,
+   "lon": 74.8425,
+   "nearStopIds": [
+    "saibeen-complex",
+    "ladyhill",
+    "empire-mall"
+   ]
+  },
+  {
+   "name": "Kudroli Temple Complex",
+   "lat": 12.87588,
+   "lon": 74.8314,
+   "nearStopIds": [
+    "kudroli",
+    "alake",
+    "bokkapatna",
+    "mannagudda"
+   ]
+  },
+  {
+   "name": "Kudroli Temple Entrance arch",
+   "lat": 12.87661,
+   "lon": 74.83327,
+   "nearStopIds": [
+    "kudroli",
+    "alake",
+    "mannagudda",
+    "bokkapatna"
+   ]
+  },
+  {
+   "name": "Kudupu Ananthapadmanabha Temple",
+   "lat": 12.90393,
+   "lon": 74.89376,
+   "nearStopIds": [
+    "kudupu"
+   ]
+  },
+  {
+   "name": "Kulur",
+   "lat": 12.923,
+   "lon": 74.8313,
+   "nearStopIds": [
+    "kuloor"
+   ]
+  },
+  {
+   "name": "Kunjathbail",
+   "lat": 12.94043,
+   "lon": 74.85165,
+   "nearStopIds": [
+    "kunjathbail"
+   ]
+  },
+  {
+   "name": "Kuruamba Temple, Kodikal",
+   "lat": 12.90943,
+   "lon": 74.8318,
+   "nearStopIds": [
+    "kodikal"
+   ]
+  },
+  {
+   "name": "Lady Goshan Hospital Mangalore",
+   "lat": 12.86505,
+   "lon": 74.83797,
+   "nearStopIds": [
+    "state-bank",
+    "hampankatta",
+    "pandeshwar"
+   ]
+  },
+  {
+   "name": "Ladyhill Victoria Girls High School",
+   "lat": 12.88898,
+   "lon": 74.83565,
+   "nearStopIds": [
+    "ladyhill",
+    "chilimbi",
+    "urwa-market",
+    "saibeen-complex"
+   ]
+  },
+  {
+   "name": "Leisure Park in Mrpl",
+   "lat": 12.99136,
+   "lon": 74.84303,
+   "nearStopIds": [
+    "mangalpete"
+   ]
+  },
+  {
+   "name": "M V Shetty Speech and Hearing Institute",
+   "lat": 12.86089,
+   "lon": 74.83958,
+   "nearStopIds": [
+    "pandeshwar",
+    "state-bank"
+   ]
+  },
+  {
+   "name": "MCC Market",
+   "lat": 12.87974,
+   "lon": 74.85835,
+   "nearStopIds": [
+    "mallikatte",
+    "nanthoor"
+   ]
+  },
+  {
+   "name": "MIO Hospital",
+   "lat": 12.87969,
+   "lon": 74.84718,
+   "nearStopIds": [
+    "canara-college",
+    "jyothi",
+    "empire-mall"
+   ]
+  },
+  {
+   "name": "MJ Masjid",
+   "lat": 12.99286,
+   "lon": 74.83832,
+   "nearStopIds": [
+    "mangalpete",
+    "katipalla-kaikamba"
+   ]
+  },
+  {
+   "name": "Maadadadigudde Temple",
+   "lat": 12.92573,
+   "lon": 74.85052,
+   "nearStopIds": [
+    "kavoor"
+   ]
+  },
+  {
+   "name": "Mahalingeshwara High School",
+   "lat": 12.98486,
+   "lon": 74.79939,
+   "nearStopIds": [
+    "surathkal"
+   ]
+  },
+  {
+   "name": "Mahatma Gandhi Statue",
+   "lat": 12.8867,
+   "lon": 74.83264,
+   "nearStopIds": [
+    "urwa-market",
+    "ladyhill",
+    "mannagudda",
+    "saibeen-complex"
+   ]
+  },
+  {
+   "name": "Malar",
+   "lat": 12.83768,
+   "lon": 74.92961,
+   "nearStopIds": [
+    "gramachavadi"
+   ]
+  },
+  {
+   "name": "Mangala Kidney Foundation",
+   "lat": 12.87762,
+   "lon": 74.85253,
+   "nearStopIds": [
+    "mallikatte",
+    "jyothi",
+    "bendoorwell"
+   ]
+  },
+  {
+   "name": "Mangalore Clock Tower",
+   "lat": 12.86536,
+   "lon": 74.84022,
+   "nearStopIds": [
+    "state-bank",
+    "hampankatta",
+    "pandeshwar"
+   ]
+  },
+  {
+   "name": "Mangalore Club",
+   "lat": 12.84323,
+   "lon": 74.85339,
+   "nearStopIds": [
+    "mulihithlu"
+   ]
+  },
+  {
+   "name": "Mangalore Urban Development Authority/ MUDA",
+   "lat": 12.90114,
+   "lon": 74.83598,
+   "nearStopIds": [
+    "urwa-store"
+   ]
+  },
+  {
+   "name": "Mangaluru",
+   "lat": 12.86982,
+   "lon": 74.84301,
+   "nearStopIds": [
+    "hampankatta",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "Mangaluru Central",
+   "lat": 12.8634,
+   "lon": 74.84324,
+   "nearStopIds": [
+    "attavar",
+    "hampankatta",
+    "state-bank",
+    "pandeshwar"
+   ]
+  },
+  {
+   "name": "Manipal College Of Dental Sciences",
+   "lat": 12.86962,
+   "lon": 74.84432,
+   "nearStopIds": [
+    "hampankatta",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "Manipal College of Dental Sciences",
+   "lat": 12.8582,
+   "lon": 74.8476,
+   "nearStopIds": [
+    "attavar",
+    "marnamikatta",
+    "nandi-gudda"
+   ]
+  },
+  {
+   "name": "Marakada Government School",
+   "lat": 12.93762,
+   "lon": 74.85605,
+   "nearStopIds": [
+    "kunjathbail"
+   ]
+  },
+  {
+   "name": "Maria Sadan Guest House",
+   "lat": 12.98554,
+   "lon": 74.80598,
+   "nearStopIds": [
+    "surathkal"
+   ]
+  },
+  {
+   "name": "Maryhill Convent",
+   "lat": 12.90755,
+   "lon": 74.86317,
+   "nearStopIds": [
+    "konchadi"
+   ]
+  },
+  {
+   "name": "Masjid Al Amin",
+   "lat": 12.90446,
+   "lon": 74.83422,
+   "nearStopIds": [
+    "kodikal",
+    "urwa-store"
+   ]
+  },
+  {
+   "name": "Masjid Al Hidaya Juma",
+   "lat": 12.82093,
+   "lon": 74.85895,
+   "nearStopIds": [
+    "thokkottu"
+   ]
+  },
+  {
+   "name": "Mata Amritanandamayi Math",
+   "lat": 12.88674,
+   "lon": 74.82241,
+   "nearStopIds": [
+    "boloor",
+    "sulthan-bathery"
+   ]
+  },
+  {
+   "name": "Medicity Polyclinic",
+   "lat": 12.86771,
+   "lon": 74.85344,
+   "nearStopIds": [
+    "bendoorwell"
+   ]
+  },
+  {
+   "name": "Metro Plaza Hotel",
+   "lat": 12.86462,
+   "lon": 74.84498,
+   "nearStopIds": [
+    "hampankatta",
+    "attavar"
+   ]
+  },
+  {
+   "name": "Milagres Church",
+   "lat": 12.8674,
+   "lon": 74.84431,
+   "nearStopIds": [
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Milagres Pre University College",
+   "lat": 12.86868,
+   "lon": 74.84377,
+   "nearStopIds": [
+    "hampankatta",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "Mohiyuddin Juma Masjid",
+   "lat": 12.98971,
+   "lon": 74.7972,
+   "nearStopIds": [
+    "surathkal"
+   ]
+  },
+  {
+   "name": "Mooshik Shrine",
+   "lat": 12.99416,
+   "lon": 74.83493,
+   "nearStopIds": [
+    "katipalla-kaikamba",
+    "mangalpete"
+   ]
+  },
+  {
+   "name": "Mother Theresa Peace Park",
+   "lat": 12.87265,
+   "lon": 74.84571,
+   "nearStopIds": [
+    "jyothi",
+    "hampankatta",
+    "canara-college"
+   ]
+  },
+  {
+   "name": "Moti Mahal",
+   "lat": 12.86727,
+   "lon": 74.84588,
+   "nearStopIds": [
+    "hampankatta",
+    "jyothi",
+    "attavar"
+   ]
+  },
+  {
+   "name": "Muhyuddin Juma Masjid",
+   "lat": 12.87355,
+   "lon": 74.83067,
+   "nearStopIds": [
+    "kudroli",
+    "alake",
+    "bokkapatna"
+   ]
+  },
+  {
+   "name": "Mukka",
+   "lat": 13.02244,
+   "lon": 74.79,
+   "nearStopIds": [
+    "mukka"
+   ]
+  },
+  {
+   "name": "NITK English School Ground",
+   "lat": 13.01575,
+   "lon": 74.79371,
+   "nearStopIds": [
+    "mukka"
+   ]
+  },
+  {
+   "name": "Nadupalli Jumma Masjid",
+   "lat": 12.87617,
+   "lon": 74.82969,
+   "nearStopIds": [
+    "kudroli",
+    "bokkapatna",
+    "alake",
+    "mannagudda"
+   ]
+  },
+  {
+   "name": "Naga Bramha Sannidhi",
+   "lat": 12.91263,
+   "lon": 74.82587,
+   "nearStopIds": [
+    "kodikal"
+   ]
+  },
+  {
+   "name": "Nagabana Temple",
+   "lat": 12.999,
+   "lon": 74.82966,
+   "nearStopIds": [
+    "katipalla-kaikamba"
+   ]
+  },
+  {
+   "name": "Nalapad Residency",
+   "lat": 12.87027,
+   "lon": 74.84369,
+   "nearStopIds": [
+    "hampankatta",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "Narayanaguru College",
+   "lat": 12.87706,
+   "lon": 74.83157,
+   "nearStopIds": [
+    "kudroli",
+    "alake",
+    "bokkapatna",
+    "mannagudda"
+   ]
+  },
+  {
+   "name": "Nayana Nethralaya Eye Hospital",
+   "lat": 12.87607,
+   "lon": 74.84519,
+   "nearStopIds": [
+    "canara-college",
+    "jyothi",
+    "empire-mall",
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Nekkare",
+   "lat": 12.78888,
+   "lon": 74.91205,
+   "nearStopIds": [
+    "manjanady"
+   ]
+  },
+  {
+   "name": "Netaji - A Yellappa Memorial Hospital",
+   "lat": 12.81564,
+   "lon": 74.85912,
+   "nearStopIds": [
+    "thokkottu"
+   ]
+  },
+  {
+   "name": "Nethravati Nagara",
+   "lat": 12.86866,
+   "lon": 74.87059,
+   "nearStopIds": [
+    "nagori"
+   ]
+  },
+  {
+   "name": "New City Lodge",
+   "lat": 12.86768,
+   "lon": 74.84205,
+   "nearStopIds": [
+    "hampankatta",
+    "state-bank"
+   ]
+  },
+  {
+   "name": "New Juma Masjid, Pudiyo Palli",
+   "lat": 12.96239,
+   "lon": 74.84476,
+   "nearStopIds": [
+    "jokatte"
+   ]
+  },
+  {
+   "name": "Nirmal lodge",
+   "lat": 12.86758,
+   "lon": 74.84033,
+   "nearStopIds": [
+    "hampankatta",
+    "state-bank"
+   ]
+  },
+  {
+   "name": "Nithyananda Bhajana Mandira",
+   "lat": 12.99735,
+   "lon": 74.83475,
+   "nearStopIds": [
+    "katipalla-kaikamba",
+    "mangalpete"
+   ]
+  },
+  {
+   "name": "OYO 17214 Sama Deluxe",
+   "lat": 12.86467,
+   "lon": 74.84466,
+   "nearStopIds": [
+    "hampankatta",
+    "attavar"
+   ]
+  },
+  {
+   "name": "OYO 18976 Mascot Inn",
+   "lat": 12.87224,
+   "lon": 74.8487,
+   "nearStopIds": [
+    "jyothi",
+    "hampankatta",
+    "bendoorwell"
+   ]
+  },
+  {
+   "name": "Old Music and Konkani Institute",
+   "lat": 12.8748,
+   "lon": 74.84442,
+   "nearStopIds": [
+    "jyothi",
+    "canara-college",
+    "hampankatta",
+    "empire-mall"
+   ]
+  },
+  {
+   "name": "Padil",
+   "lat": 12.8753,
+   "lon": 74.89436,
+   "nearStopIds": [
+    "saripalla"
+   ]
+  },
+  {
+   "name": "Padmavathi Hospital, Dakshina Kannada",
+   "lat": 12.99165,
+   "lon": 74.80046,
+   "nearStopIds": [
+    "surathkal"
+   ]
+  },
+  {
+   "name": "Padua High School",
+   "lat": 12.88847,
+   "lon": 74.86103,
+   "nearStopIds": [
+    "nanthoor"
+   ]
+  },
+  {
+   "name": "Panambur Sunni Masjid",
+   "lat": 12.99592,
+   "lon": 74.80714,
+   "nearStopIds": [
+    "chokkabettu",
+    "krishnapura"
+   ]
+  },
+  {
+   "name": "Pandeshwar Temple",
+   "lat": 12.85618,
+   "lon": 74.83693,
+   "nearStopIds": [
+    "pandeshwar",
+    "state-bank"
+   ]
+  },
+  {
+   "name": "Pandeshwara Police Station",
+   "lat": 12.85609,
+   "lon": 74.83931,
+   "nearStopIds": [
+    "pandeshwar"
+   ]
+  },
+  {
+   "name": "Panjimogaru",
+   "lat": 12.92496,
+   "lon": 74.83921,
+   "nearStopIds": [
+    "panjimogaru"
+   ]
+  },
+  {
+   "name": "Panjimogru School",
+   "lat": 12.92617,
+   "lon": 74.84412,
+   "nearStopIds": [
+    "panjimogaru"
+   ]
+  },
+  {
+   "name": "Parijma Institute of Neuro Sciences (PINS)",
+   "lat": 12.86787,
+   "lon": 74.85288,
+   "nearStopIds": [
+    "bendoorwell",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "Pererira Aquarium",
+   "lat": 12.98474,
+   "lon": 74.80157,
+   "nearStopIds": [
+    "surathkal"
+   ]
+  },
+  {
+   "name": "Pio Mall",
+   "lat": 12.88014,
+   "lon": 74.84503,
+   "nearStopIds": [
+    "canara-college",
+    "empire-mall"
+   ]
+  },
+  {
+   "name": "Poonja Arcade",
+   "lat": 12.869,
+   "lon": 74.84171,
+   "nearStopIds": [
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Prasad Netralaya",
+   "lat": 12.88633,
+   "lon": 74.83822,
+   "nearStopIds": [
+    "saibeen-complex",
+    "ladyhill",
+    "empire-mall",
+    "mannagudda"
+   ]
+  },
+  {
+   "name": "Prathiba Eye Hospital",
+   "lat": 12.87904,
+   "lon": 74.85199,
+   "nearStopIds": [
+    "mallikatte",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "Presidency Avenue Park",
+   "lat": 12.87417,
+   "lon": 74.85123,
+   "nearStopIds": [
+    "jyothi",
+    "bendoorwell",
+    "mallikatte"
+   ]
+  },
+  {
+   "name": "RK Hostel",
+   "lat": 12.88196,
+   "lon": 74.8408,
+   "nearStopIds": [
+    "empire-mall",
+    "canara-college",
+    "saibeen-complex"
+   ]
+  },
+  {
+   "name": "Rahman Masjid Padil Alape",
+   "lat": 12.87133,
+   "lon": 74.8868,
+   "nearStopIds": [
+    "padil"
+   ]
+  },
+  {
+   "name": "Rama Sakti Mission Charitable Hospital",
+   "lat": 12.89593,
+   "lon": 74.87368,
+   "nearStopIds": [
+    "shaktinagar"
+   ]
+  },
+  {
+   "name": "Rama Shakti Mission",
+   "lat": 12.89524,
+   "lon": 74.87419,
+   "nearStopIds": [
+    "shaktinagar"
+   ]
+  },
+  {
+   "name": "Red Rock Residency Beach Resort",
+   "lat": 13.01681,
+   "lon": 74.78974,
+   "nearStopIds": [
+    "mukka"
+   ]
+  },
+  {
+   "name": "Retiring Rooms",
+   "lat": 12.86661,
+   "lon": 74.87897,
+   "nearStopIds": [
+    "mangalore-junction",
+    "nagori"
+   ]
+  },
+  {
+   "name": "Roopavani",
+   "lat": 12.86723,
+   "lon": 74.83872,
+   "nearStopIds": [
+    "state-bank",
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Rosa Mystica High School Kinnikambla",
+   "lat": 12.9476,
+   "lon": 74.93309,
+   "nearStopIds": [
+    "polali"
+   ]
+  },
+  {
+   "name": "Rosario Cathedral",
+   "lat": 12.85591,
+   "lon": 74.83647,
+   "nearStopIds": [
+    "pandeshwar"
+   ]
+  },
+  {
+   "name": "Royal Plaza Suites",
+   "lat": 12.8654,
+   "lon": 74.84524,
+   "nearStopIds": [
+    "hampankatta",
+    "attavar"
+   ]
+  },
+  {
+   "name": "Rozario High School",
+   "lat": 12.85723,
+   "lon": 74.83631,
+   "nearStopIds": [
+    "pandeshwar",
+    "state-bank"
+   ]
+  },
+  {
+   "name": "SCS Hospital",
+   "lat": 12.87448,
+   "lon": 74.85509,
+   "nearStopIds": [
+    "bendoorwell",
+    "mallikatte",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "SDM BBM College",
+   "lat": 12.87937,
+   "lon": 74.84145,
+   "nearStopIds": [
+    "canara-college",
+    "empire-mall",
+    "saibeen-complex"
+   ]
+  },
+  {
+   "name": "SDM Mangala Jyothi Integrated School",
+   "lat": 12.90981,
+   "lon": 74.89447,
+   "nearStopIds": [
+    "kudupu"
+   ]
+  },
+  {
+   "name": "SDM college grounds",
+   "lat": 12.87936,
+   "lon": 74.84107,
+   "nearStopIds": [
+    "empire-mall",
+    "canara-college",
+    "saibeen-complex"
+   ]
+  },
+  {
+   "name": "SL Mathias Park",
+   "lat": 12.86391,
+   "lon": 74.85024,
+   "nearStopIds": [
+    "attavar"
+   ]
+  },
+  {
+   "name": "SRB Bhavan",
+   "lat": 12.8862,
+   "lon": 74.83952,
+   "nearStopIds": [
+    "saibeen-complex",
+    "ladyhill",
+    "empire-mall"
+   ]
+  },
+  {
+   "name": "SRI NARAYANA GURU MANDIRA",
+   "lat": 12.85322,
+   "lon": 74.87178,
+   "nearStopIds": [
+    "ekkur",
+    "bajal"
+   ]
+  },
+  {
+   "name": "Sacred Heart Church",
+   "lat": 12.98629,
+   "lon": 74.80479,
+   "nearStopIds": [
+    "surathkal"
+   ]
+  },
+  {
+   "name": "Sacred Hearts School",
+   "lat": 12.88622,
+   "lon": 74.88365,
+   "nearStopIds": [
+    "kulashekar"
+   ]
+  },
+  {
+   "name": "Sahara Hospital, Dakshina Kannada",
+   "lat": 12.81935,
+   "lon": 74.85946,
+   "nearStopIds": [
+    "thokkottu"
+   ]
+  },
+  {
+   "name": "Sahyadri Institute of Technology",
+   "lat": 12.86676,
+   "lon": 74.92571,
+   "nearStopIds": [
+    "adyar"
+   ]
+  },
+  {
+   "name": "Sai Baba Temple",
+   "lat": 12.8911,
+   "lon": 74.83474,
+   "nearStopIds": [
+    "chilimbi",
+    "ladyhill",
+    "urwa-market"
+   ]
+  },
+  {
+   "name": "Saigrandeur Apartments",
+   "lat": 12.8796,
+   "lon": 74.84586,
+   "nearStopIds": [
+    "canara-college",
+    "empire-mall",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "Saint Agnes Special School",
+   "lat": 12.87648,
+   "lon": 74.85632,
+   "nearStopIds": [
+    "mallikatte",
+    "bendoorwell"
+   ]
+  },
+  {
+   "name": "Saint Joseph Worker Church",
+   "lat": 12.913,
+   "lon": 74.89929,
+   "nearStopIds": [
+    "vamanjoor"
+   ]
+  },
+  {
+   "name": "Saint Joseph's Engineering College",
+   "lat": 12.9112,
+   "lon": 74.90002,
+   "nearStopIds": [
+    "vamanjoor"
+   ]
+  },
+  {
+   "name": "Saint Pio Chapel",
+   "lat": 12.91108,
+   "lon": 74.89913,
+   "nearStopIds": [
+    "vamanjoor"
+   ]
+  },
+  {
+   "name": "Saint Raymond's High School and Pre University College",
+   "lat": 12.90904,
+   "lon": 74.89758,
+   "nearStopIds": [
+    "kudupu"
+   ]
+  },
+  {
+   "name": "Saint Theresa's School",
+   "lat": 12.87494,
+   "lon": 74.85666,
+   "nearStopIds": [
+    "bendoorwell",
+    "mallikatte"
+   ]
+  },
+  {
+   "name": "Salafi Masjid",
+   "lat": 12.9971,
+   "lon": 74.8129,
+   "nearStopIds": [
+    "krishnapura",
+    "chokkabettu"
+   ]
+  },
+  {
+   "name": "Samrat",
+   "lat": 12.99124,
+   "lon": 74.80849,
+   "nearStopIds": [
+    "chokkabettu",
+    "surathkal",
+    "krishnapura"
+   ]
+  },
+  {
+   "name": "Sanil Complex",
+   "lat": 12.95549,
+   "lon": 74.8074,
+   "nearStopIds": [
+    "baikampady",
+    "panamboor"
+   ]
+  },
+  {
+   "name": "Sanjeevini Day Care",
+   "lat": 12.86766,
+   "lon": 74.85191,
+   "nearStopIds": [
+    "bendoorwell",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "Sarojini Madhusudan Kushe School",
+   "lat": 12.86229,
+   "lon": 74.84578,
+   "nearStopIds": [
+    "attavar",
+    "pandeshwar"
+   ]
+  },
+  {
+   "name": "Scs College of Nursing Sciences",
+   "lat": 12.89475,
+   "lon": 74.83013,
+   "nearStopIds": [
+    "urwa-market"
+   ]
+  },
+  {
+   "name": "Shamoon Palace",
+   "lat": 12.8651,
+   "lon": 74.84481,
+   "nearStopIds": [
+    "hampankatta",
+    "attavar"
+   ]
+  },
+  {
+   "name": "Sharada Vidyalaya",
+   "lat": 12.87667,
+   "lon": 74.83952,
+   "nearStopIds": [
+    "empire-mall",
+    "canara-college",
+    "alake"
+   ]
+  },
+  {
+   "name": "Sharadha PU college",
+   "lat": 12.87666,
+   "lon": 74.83938,
+   "nearStopIds": [
+    "empire-mall",
+    "canara-college",
+    "alake"
+   ]
+  },
+  {
+   "name": "Sharavu Temple",
+   "lat": 12.87029,
+   "lon": 74.84021,
+   "nearStopIds": [
+    "hampankatta",
+    "alake"
+   ]
+  },
+  {
+   "name": "Shirdi Sai Baba Mandir",
+   "lat": 12.87615,
+   "lon": 74.83175,
+   "nearStopIds": [
+    "kudroli",
+    "alake",
+    "bokkapatna",
+    "mannagudda"
+   ]
+  },
+  {
+   "name": "Shivani Enclave",
+   "lat": 12.99133,
+   "lon": 74.80807,
+   "nearStopIds": [
+    "chokkabettu",
+    "surathkal"
+   ]
+  },
+  {
+   "name": "Shree Devi College;Shalini enclave building",
+   "lat": 12.88174,
+   "lon": 74.83997,
+   "nearStopIds": [
+    "empire-mall",
+    "saibeen-complex",
+    "canara-college",
+    "mannagudda",
+    "ladyhill"
+   ]
+  },
+  {
+   "name": "Shree Gokarnanatha Kshetra",
+   "lat": 12.87593,
+   "lon": 74.83181,
+   "nearStopIds": [
+    "kudroli",
+    "alake",
+    "bokkapatna",
+    "mannagudda"
+   ]
+  },
+  {
+   "name": "Shree Guru Raghavendra Matha",
+   "lat": 12.92351,
+   "lon": 74.84217,
+   "nearStopIds": [
+    "panjimogaru"
+   ]
+  },
+  {
+   "name": "Shree Krishna Bhajana Mandira",
+   "lat": 12.99569,
+   "lon": 74.8116,
+   "nearStopIds": [
+    "chokkabettu",
+    "krishnapura"
+   ]
+  },
+  {
+   "name": "Shree Krishna Mutt",
+   "lat": 12.87942,
+   "lon": 74.83352,
+   "nearStopIds": [
+    "mannagudda",
+    "kudroli",
+    "bokkapatna",
+    "alake",
+    "empire-mall"
+   ]
+  },
+  {
+   "name": "Shree Sathyadharma Devi Temple",
+   "lat": 13.02046,
+   "lon": 74.79113,
+   "nearStopIds": [
+    "mukka"
+   ]
+  },
+  {
+   "name": "Shri Jarandaya Temple",
+   "lat": 12.88785,
+   "lon": 74.824,
+   "nearStopIds": [
+    "boloor",
+    "sulthan-bathery",
+    "urwa-market"
+   ]
+  },
+  {
+   "name": "Shri Krishna Mandir",
+   "lat": 12.87576,
+   "lon": 74.8313,
+   "nearStopIds": [
+    "kudroli",
+    "alake",
+    "bokkapatna",
+    "mannagudda"
+   ]
+  },
+  {
+   "name": "Shri Lakshminarasimha Temple",
+   "lat": 12.82498,
+   "lon": 74.83913,
+   "nearStopIds": [
+    "kotepura"
+   ]
+  },
+  {
+   "name": "Shri Maha Ganapathi Temple",
+   "lat": 12.99418,
+   "lon": 74.83458,
+   "nearStopIds": [
+    "katipalla-kaikamba",
+    "mangalpete"
+   ]
+  },
+  {
+   "name": "Shri Mahaganapathi Temple, Urwa/Kottara",
+   "lat": 12.90203,
+   "lon": 74.83685,
+   "nearStopIds": [
+    "urwa-store"
+   ]
+  },
+  {
+   "name": "Shri Mangaladevi Temple",
+   "lat": 12.84922,
+   "lon": 74.84529,
+   "nearStopIds": [
+    "bolar",
+    "mulihithlu",
+    "marnamikatta"
+   ]
+  },
+  {
+   "name": "Shri Ramashrama High School and P U College",
+   "lat": 12.90178,
+   "lon": 74.85894,
+   "nearStopIds": [
+    "yeyyadi",
+    "konchadi"
+   ]
+  },
+  {
+   "name": "Shri Satya Devata Temple",
+   "lat": 12.93915,
+   "lon": 74.92826,
+   "nearStopIds": [
+    "gurupura"
+   ]
+  },
+  {
+   "name": "Shri Venkata Ramana Temple",
+   "lat": 12.93877,
+   "lon": 74.92804,
+   "nearStopIds": [
+    "gurupura"
+   ]
+  },
+  {
+   "name": "Shri Venkataramana Temple",
+   "lat": 12.87015,
+   "lon": 74.83877,
+   "nearStopIds": [
+    "hampankatta",
+    "alake",
+    "state-bank"
+   ]
+  },
+  {
+   "name": "Shri Yogishwara Mutt",
+   "lat": 12.88689,
+   "lon": 74.85721,
+   "nearStopIds": [
+    "nanthoor"
+   ]
+  },
+  {
+   "name": "Spandana Hospital And Institute Of Neuro Sciences",
+   "lat": 12.87959,
+   "lon": 74.82982,
+   "nearStopIds": [
+    "bokkapatna",
+    "kudroli",
+    "mannagudda",
+    "alake"
+   ]
+  },
+  {
+   "name": "Sri Bhagavathi Kshetra",
+   "lat": 13.05312,
+   "lon": 74.78186,
+   "nearStopIds": [
+    "sashihitlu"
+   ]
+  },
+  {
+   "name": "Sri Cheerumbha Bhagavathi Temple",
+   "lat": 12.82013,
+   "lon": 74.84317,
+   "nearStopIds": [
+    "ullal"
+   ]
+  },
+  {
+   "name": "Sri Devi Institute of Technology",
+   "lat": 12.95292,
+   "lon": 74.87157,
+   "nearStopIds": [
+    "kenjaru"
+   ]
+  },
+  {
+   "name": "Sri Dharmasthala Manjunatheshwara Eye Hospital",
+   "lat": 12.88311,
+   "lon": 74.83885,
+   "nearStopIds": [
+    "saibeen-complex",
+    "empire-mall",
+    "canara-college",
+    "ladyhill",
+    "mannagudda"
+   ]
+  },
+  {
+   "name": "Sri Gokarnatheshwara Temple",
+   "lat": 12.87588,
+   "lon": 74.83138,
+   "nearStopIds": [
+    "kudroli",
+    "alake",
+    "bokkapatna",
+    "mannagudda"
+   ]
+  },
+  {
+   "name": "Sri Guru Vaidyanath Temple",
+   "lat": 12.9275,
+   "lon": 74.8572,
+   "nearStopIds": [
+    "kavoor"
+   ]
+  },
+  {
+   "name": "Sri Krishna Bhajana Mandir",
+   "lat": 12.9077,
+   "lon": 74.83658,
+   "nearStopIds": [
+    "derebail",
+    "kodikal"
+   ]
+  },
+  {
+   "name": "Sri Krishna Mandir",
+   "lat": 12.92669,
+   "lon": 74.84358,
+   "nearStopIds": [
+    "panjimogaru"
+   ]
+  },
+  {
+   "name": "Sri Mahamaya Temple",
+   "lat": 12.87098,
+   "lon": 74.83853,
+   "nearStopIds": [
+    "hampankatta",
+    "alake"
+   ]
+  },
+  {
+   "name": "Sri Ramakrishna Degree College",
+   "lat": 12.8771,
+   "lon": 74.84585,
+   "nearStopIds": [
+    "canara-college",
+    "jyothi",
+    "empire-mall"
+   ]
+  },
+  {
+   "name": "Sri Ramakrishna Degree College",
+   "lat": 12.87822,
+   "lon": 74.84825,
+   "nearStopIds": [
+    "jyothi",
+    "canara-college",
+    "mallikatte"
+   ]
+  },
+  {
+   "name": "Srinivas Hospital",
+   "lat": 13.02151,
+   "lon": 74.79194,
+   "nearStopIds": [
+    "mukka"
+   ]
+  },
+  {
+   "name": "Srinivas Integrated Campus",
+   "lat": 13.02211,
+   "lon": 74.79333,
+   "nearStopIds": [
+    "mukka"
+   ]
+  },
+  {
+   "name": "Srinivas School of Engineering",
+   "lat": 13.02671,
+   "lon": 74.79342,
+   "nearStopIds": [
+    "mukka"
+   ]
+  },
+  {
+   "name": "Srinivasa Talkies",
+   "lat": 12.87074,
+   "lon": 74.8349,
+   "nearStopIds": [
+    "alake"
+   ]
+  },
+  {
+   "name": "St Agnes Educational Institution",
+   "lat": 12.8761,
+   "lon": 74.85923,
+   "nearStopIds": [
+    "mallikatte",
+    "bendoorwell"
+   ]
+  },
+  {
+   "name": "St Annes Comp Pu College",
+   "lat": 12.8563,
+   "lon": 74.83609,
+   "nearStopIds": [
+    "pandeshwar",
+    "state-bank"
+   ]
+  },
+  {
+   "name": "St Antony Kulur School",
+   "lat": 12.92572,
+   "lon": 74.82912,
+   "nearStopIds": [
+    "kuloor"
+   ]
+  },
+  {
+   "name": "St' Sebastian School Ground",
+   "lat": 12.8189,
+   "lon": 74.85599,
+   "nearStopIds": [
+    "thokkottu"
+   ]
+  },
+  {
+   "name": "St. Agnes Centre for Post Graduate Studies And Research",
+   "lat": 12.87783,
+   "lon": 74.85903,
+   "nearStopIds": [
+    "mallikatte",
+    "bendoorwell",
+    "nanthoor"
+   ]
+  },
+  {
+   "name": "St. Aloysius Chapel",
+   "lat": 12.8738,
+   "lon": 74.84536,
+   "nearStopIds": [
+    "jyothi",
+    "hampankatta",
+    "canara-college"
+   ]
+  },
+  {
+   "name": "St. Aloysius English Medium School",
+   "lat": 12.88931,
+   "lon": 74.83482,
+   "nearStopIds": [
+    "ladyhill",
+    "urwa-market",
+    "chilimbi",
+    "saibeen-complex"
+   ]
+  },
+  {
+   "name": "St. Aloysius Primary School Ground",
+   "lat": 12.87509,
+   "lon": 74.84592,
+   "nearStopIds": [
+    "jyothi",
+    "canara-college",
+    "hampankatta",
+    "empire-mall"
+   ]
+  },
+  {
+   "name": "St. Aloysius School",
+   "lat": 12.87435,
+   "lon": 74.84539,
+   "nearStopIds": [
+    "jyothi",
+    "canara-college",
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "St. Aloysius University",
+   "lat": 12.8737,
+   "lon": 74.84497,
+   "nearStopIds": [
+    "jyothi",
+    "hampankatta",
+    "canara-college"
+   ]
+  },
+  {
+   "name": "St. Anne's School",
+   "lat": 12.85893,
+   "lon": 74.83602,
+   "nearStopIds": [
+    "pandeshwar",
+    "state-bank"
+   ]
+  },
+  {
+   "name": "St. Anns P.U College",
+   "lat": 12.85937,
+   "lon": 74.83668,
+   "nearStopIds": [
+    "pandeshwar",
+    "state-bank"
+   ]
+  },
+  {
+   "name": "St. Dominic Church",
+   "lat": 12.89984,
+   "lon": 74.83175,
+   "nearStopIds": [
+    "urwa-store"
+   ]
+  },
+  {
+   "name": "St. Gerosa Girls' School",
+   "lat": 12.86096,
+   "lon": 74.85598,
+   "nearStopIds": [
+    "nandi-gudda"
+   ]
+  },
+  {
+   "name": "St. Gregorius Orthodox Syrian Church",
+   "lat": 12.91171,
+   "lon": 74.83419,
+   "nearStopIds": [
+    "kodikal"
+   ]
+  },
+  {
+   "name": "St. Lawrence School",
+   "lat": 12.91666,
+   "lon": 74.86909,
+   "nearStopIds": [
+    "bondel"
+   ]
+  },
+  {
+   "name": "St. Paul's Church",
+   "lat": 12.86167,
+   "lon": 74.83737,
+   "nearStopIds": [
+    "state-bank",
+    "pandeshwar"
+   ]
+  },
+  {
+   "name": "St. Sebastian Church",
+   "lat": 12.87646,
+   "lon": 74.85771,
+   "nearStopIds": [
+    "mallikatte",
+    "bendoorwell"
+   ]
+  },
+  {
+   "name": "St.Aloysius College Ladies' Hostel",
+   "lat": 12.8748,
+   "lon": 74.84525,
+   "nearStopIds": [
+    "jyothi",
+    "canara-college",
+    "hampankatta",
+    "empire-mall"
+   ]
+  },
+  {
+   "name": "Suchitra Talkies",
+   "lat": 12.87229,
+   "lon": 74.84155,
+   "nearStopIds": [
+    "hampankatta",
+    "canara-college",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "Sultan Battery",
+   "lat": 12.88957,
+   "lon": 74.82125,
+   "nearStopIds": [
+    "sulthan-bathery",
+    "boloor"
+   ]
+  },
+  {
+   "name": "Surathkal",
+   "lat": 12.98935,
+   "lon": 74.80021,
+   "nearStopIds": [
+    "surathkal"
+   ]
+  },
+  {
+   "name": "Surathkal",
+   "lat": 12.99024,
+   "lon": 74.80535,
+   "nearStopIds": [
+    "surathkal",
+    "chokkabettu"
+   ]
+  },
+  {
+   "name": "Surathkal Government Hospital",
+   "lat": 12.98731,
+   "lon": 74.80354,
+   "nearStopIds": [
+    "surathkal"
+   ]
+  },
+  {
+   "name": "Surathkal Market",
+   "lat": 12.98834,
+   "lon": 74.80221,
+   "nearStopIds": [
+    "surathkal"
+   ]
+  },
+  {
+   "name": "Surathkal Old Market",
+   "lat": 12.98902,
+   "lon": 74.80102,
+   "nearStopIds": [
+    "surathkal"
+   ]
+  },
+  {
+   "name": "Surathkal Police Station",
+   "lat": 12.98424,
+   "lon": 74.80232,
+   "nearStopIds": [
+    "surathkal"
+   ]
+  },
+  {
+   "name": "Swami Koragajja Sannidhi",
+   "lat": 12.99708,
+   "lon": 74.8163,
+   "nearStopIds": [
+    "krishnapura",
+    "chokkabettu"
+   ]
+  },
+  {
+   "name": "Sy. Aloysius High School",
+   "lat": 12.87439,
+   "lon": 74.84514,
+   "nearStopIds": [
+    "jyothi",
+    "canara-college",
+    "hampankatta",
+    "empire-mall"
+   ]
+  },
+  {
+   "name": "Tagore Park",
+   "lat": 12.87157,
+   "lon": 74.8441,
+   "nearStopIds": [
+    "hampankatta",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "Taj Mahal",
+   "lat": 12.86793,
+   "lon": 74.8429,
+   "nearStopIds": [
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Tanniru Bavi",
+   "lat": 12.88799,
+   "lon": 74.81638,
+   "nearStopIds": [
+    "sulthan-bathery"
+   ]
+  },
+  {
+   "name": "Tara Hospital",
+   "lat": 12.86963,
+   "lon": 74.8399,
+   "nearStopIds": [
+    "hampankatta",
+    "state-bank",
+    "alake"
+   ]
+  },
+  {
+   "name": "Tejaswini Hospital",
+   "lat": 12.88006,
+   "lon": 74.85346,
+   "nearStopIds": [
+    "mallikatte"
+   ]
+  },
+  {
+   "name": "Temple",
+   "lat": 12.99724,
+   "lon": 74.83525,
+   "nearStopIds": [
+    "katipalla-kaikamba",
+    "mangalpete"
+   ]
+  },
+  {
+   "name": "Temple Square",
+   "lat": 12.86991,
+   "lon": 74.83822,
+   "nearStopIds": [
+    "hampankatta",
+    "alake",
+    "state-bank"
+   ]
+  },
+  {
+   "name": "The Ocean Pearl",
+   "lat": 12.87523,
+   "lon": 74.84045,
+   "nearStopIds": [
+    "canara-college",
+    "empire-mall",
+    "alake",
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "The Pentecostal Mission Church",
+   "lat": 12.85361,
+   "lon": 74.85378,
+   "nearStopIds": [
+    "nandi-gudda",
+    "marnamikatta"
+   ]
+  },
+  {
+   "name": "The Yenepoya School & P.U College",
+   "lat": 12.85175,
+   "lon": 74.86516,
+   "nearStopIds": [
+    "ekkur"
+   ]
+  },
+  {
+   "name": "Thimmappa",
+   "lat": 12.88516,
+   "lon": 74.8404,
+   "nearStopIds": [
+    "saibeen-complex",
+    "ladyhill",
+    "empire-mall",
+    "canara-college"
+   ]
+  },
+  {
+   "name": "Thochila",
+   "lat": 12.85471,
+   "lon": 74.8727,
+   "nearStopIds": [
+    "bajal",
+    "ekkur"
+   ]
+  },
+  {
+   "name": "Thwaiba Masjid",
+   "lat": 12.99846,
+   "lon": 74.81432,
+   "nearStopIds": [
+    "krishnapura",
+    "chokkabettu"
+   ]
+  },
+  {
+   "name": "Town Hall",
+   "lat": 12.86431,
+   "lon": 74.83935,
+   "nearStopIds": [
+    "state-bank",
+    "pandeshwar",
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Traders Hotel",
+   "lat": 12.86952,
+   "lon": 74.85871,
+   "nearStopIds": [
+    "bendoorwell"
+   ]
+  },
+  {
+   "name": "Ullal",
+   "lat": 12.79237,
+   "lon": 74.85489,
+   "nearStopIds": [
+    "someshwar"
+   ]
+  },
+  {
+   "name": "Umamaheshwari temple",
+   "lat": 12.85892,
+   "lon": 74.84861,
+   "nearStopIds": [
+    "attavar",
+    "nandi-gudda",
+    "marnamikatta"
+   ]
+  },
+  {
+   "name": "Unity Hospital",
+   "lat": 12.86763,
+   "lon": 74.85421,
+   "nearStopIds": [
+    "bendoorwell"
+   ]
+  },
+  {
+   "name": "University College Mangalore",
+   "lat": 12.86547,
+   "lon": 74.84164,
+   "nearStopIds": [
+    "hampankatta",
+    "state-bank"
+   ]
+  },
+  {
+   "name": "University Guest House",
+   "lat": 12.81901,
+   "lon": 74.92184,
+   "nearStopIds": [
+    "mangalore-university",
+    "konaje"
+   ]
+  },
+  {
+   "name": "University Medical Center (KMC)",
+   "lat": 12.87199,
+   "lon": 74.84884,
+   "nearStopIds": [
+    "jyothi",
+    "hampankatta",
+    "bendoorwell"
+   ]
+  },
+  {
+   "name": "Urban Health Centre",
+   "lat": 12.85822,
+   "lon": 74.84953,
+   "nearStopIds": [
+    "attavar",
+    "nandi-gudda",
+    "marnamikatta"
+   ]
+  },
+  {
+   "name": "Urva",
+   "lat": 12.89827,
+   "lon": 74.83552,
+   "nearStopIds": [
+    "urwa-store",
+    "chilimbi"
+   ]
+  },
+  {
+   "name": "Urva Store Market",
+   "lat": 12.90049,
+   "lon": 74.83605,
+   "nearStopIds": [
+    "urwa-store",
+    "chilimbi"
+   ]
+  },
+  {
+   "name": "Urwa Marigudi",
+   "lat": 12.89101,
+   "lon": 74.83108,
+   "nearStopIds": [
+    "urwa-market",
+    "ladyhill",
+    "chilimbi"
+   ]
+  },
+  {
+   "name": "Urwa Market",
+   "lat": 12.88905,
+   "lon": 74.82984,
+   "nearStopIds": [
+    "urwa-market",
+    "boloor"
+   ]
+  },
+  {
+   "name": "Urwa Police Station",
+   "lat": 12.90224,
+   "lon": 74.83582,
+   "nearStopIds": [
+    "urwa-store",
+    "kodikal"
+   ]
+  },
+  {
+   "name": "VAS Residency",
+   "lat": 12.88103,
+   "lon": 74.83851,
+   "nearStopIds": [
+    "empire-mall",
+    "canara-college",
+    "saibeen-complex",
+    "mannagudda"
+   ]
+  },
+  {
+   "name": "VENKATESH LODGING",
+   "lat": 12.87065,
+   "lon": 74.84203,
+   "nearStopIds": [
+    "hampankatta",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "Valmiki Residential School",
+   "lat": 12.8882,
+   "lon": 74.85974,
+   "nearStopIds": [
+    "nanthoor"
+   ]
+  },
+  {
+   "name": "Veeranarayana Temple",
+   "lat": 12.88738,
+   "lon": 74.88485,
+   "nearStopIds": [
+    "kulashekar"
+   ]
+  },
+  {
+   "name": "Venus Hospital, Dakshina Kannada",
+   "lat": 12.98807,
+   "lon": 74.80163,
+   "nearStopIds": [
+    "surathkal"
+   ]
+  },
+  {
+   "name": "Vidyadayinee School",
+   "lat": 12.9832,
+   "lon": 74.80292,
+   "nearStopIds": [
+    "surathkal"
+   ]
+  },
+  {
+   "name": "Vidyanagara",
+   "lat": 12.92549,
+   "lon": 74.84355,
+   "nearStopIds": [
+    "panjimogaru"
+   ]
+  },
+  {
+   "name": "Vijaya Clinic General Hospital",
+   "lat": 12.87601,
+   "lon": 74.84805,
+   "nearStopIds": [
+    "jyothi",
+    "canara-college"
+   ]
+  },
+  {
+   "name": "Vijaya Vihar",
+   "lat": 12.86439,
+   "lon": 74.84595,
+   "nearStopIds": [
+    "attavar",
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "Vikas PU College",
+   "lat": 12.90832,
+   "lon": 74.86611,
+   "nearStopIds": [
+    "konchadi"
+   ]
+  },
+  {
+   "name": "Vinaya nursing home",
+   "lat": 12.87911,
+   "lon": 74.84652,
+   "nearStopIds": [
+    "canara-college",
+    "jyothi",
+    "empire-mall"
+   ]
+  },
+  {
+   "name": "Vishal Children and Maternity Hospital",
+   "lat": 12.8794,
+   "lon": 74.83611,
+   "nearStopIds": [
+    "mannagudda",
+    "empire-mall",
+    "canara-college",
+    "alake",
+    "kudroli",
+    "saibeen-complex"
+   ]
+  },
+  {
+   "name": "Vivekananda Park",
+   "lat": 12.88356,
+   "lon": 74.84516,
+   "nearStopIds": [
+    "canara-college",
+    "saibeen-complex",
+    "empire-mall"
+   ]
+  },
+  {
+   "name": "Western Institute of Technology",
+   "lat": 12.89786,
+   "lon": 74.85992,
+   "nearStopIds": [
+    "yeyyadi"
+   ]
+  },
+  {
+   "name": "Women's Polytechnic College",
+   "lat": 12.9255,
+   "lon": 74.86738,
+   "nearStopIds": [
+    "bondel"
+   ]
+  },
+  {
+   "name": "Woodlands",
+   "lat": 12.87468,
+   "lon": 74.8484,
+   "nearStopIds": [
+    "jyothi"
+   ]
+  },
+  {
+   "name": "Yekkur KHB Pakkaladka Park",
+   "lat": 12.85647,
+   "lon": 74.87543,
+   "nearStopIds": [
+    "bajal"
+   ]
+  },
+  {
+   "name": "Yenepoya Pre University College",
+   "lat": 12.85228,
+   "lon": 74.8655,
+   "nearStopIds": [
+    "ekkur"
+   ]
+  },
+  {
+   "name": "Yogachethana - College of Yoga and Research",
+   "lat": 12.89829,
+   "lon": 74.83002,
+   "nearStopIds": [
+    "urwa-store"
+   ]
+  },
+  {
+   "name": "Zilla Panchayat Office",
+   "lat": 12.90349,
+   "lon": 74.83671,
+   "nearStopIds": [
+    "urwa-store",
+    "kodikal"
+   ]
+  },
+  {
+   "name": "hotel Bhagavathi",
+   "lat": 12.87785,
+   "lon": 74.8397,
+   "nearStopIds": [
+    "empire-mall",
+    "canara-college",
+    "alake"
+   ]
+  },
+  {
+   "name": "kmc falnir pg & intern ladis hostel",
+   "lat": 12.86555,
+   "lon": 74.85021,
+   "nearStopIds": [
+    "attavar"
+   ]
+  },
+  {
+   "name": "kmc mens hostel",
+   "lat": 12.86299,
+   "lon": 74.84871,
+   "nearStopIds": [
+    "attavar"
+   ]
+  },
+  {
+   "name": "malabar guest house",
+   "lat": 12.86799,
+   "lon": 74.84771,
+   "nearStopIds": [
+    "hampankatta",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "mar thoma syrian church",
+   "lat": 12.86877,
+   "lon": 74.84853,
+   "nearStopIds": [
+    "jyothi",
+    "hampankatta"
+   ]
+  },
+  {
+   "name": "prasad netralaya",
+   "lat": 12.86392,
+   "lon": 74.86593,
+   "nearStopIds": [
+    "ekkur"
+   ]
+  },
+  {
+   "name": "roopa hotel",
+   "lat": 12.86977,
+   "lon": 74.84567,
+   "nearStopIds": [
+    "hampankatta",
+    "jyothi"
+   ]
+  },
+  {
+   "name": "st mary compsite pre university",
+   "lat": 12.86736,
+   "lon": 74.85033,
+   "nearStopIds": [
+    "jyothi",
+    "hampankatta",
+    "bendoorwell",
+    "attavar"
+   ]
+  },
+  {
+   "name": "st marys preparatory school",
+   "lat": 12.86602,
+   "lon": 74.85069,
+   "nearStopIds": [
+    "attavar"
+   ]
+  }
+ ],
+ "searchIndex": {
+  "k": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+  "ids": [
+   "adyapadi",
+   "adyar",
+   "alake",
+   "assaigoli",
+   "attavar",
+   "baikampady",
+   "bajal",
+   "bajpe",
+   "beeri",
+   "bendoorwell",
+   "bokkapatna",
+   "bolar",
+   "boloor",
+   "bondel",
+   "canara-college",
+   "chilimbi",
+   "chokkabettu",
+   "deralakatte",
+   "derebail",
+   "ekkur",
+   "eliyar-padavu",
+   "empire-mall",
+   "gramachavadi",
+   "gurupura",
+   "hampankatta",
+   "harekala",
+   "jokatte",
+   "jyothi",
+   "kadri",
+   "katipalla-kaikamba",
+   "kavoor",
+   "kenjar-airport",
+   "kenjaru",
+   "kinya",
+   "kodikal",
+   "konaje",
+   "konchadi",
+   "kotepura",
+   "krishnapura",
+   "kudroli",
+   "kudupu",
+   "kulashekar",
+   "kuloor",
+   "kunjathbail",
+   "kuntikana",
+   "ladyhill",
+   "maddur",
+   "mallikatte",
+   "mangalore-junction",
+   "mangalore-university",
+   "mangalpete",
+   "manjanady",
+   "mannagudda",
+   "marnamikatta",
+   "maroli",
+   "mukka",
+   "mulihithlu",
+   "nagori",
+   "nandi-gudda",
+   "nanthoor",
+   "natekal",
+   "padil",
+   "panamboor",
+   "pandeshwar",
+   "panjimogaru",
+   "polali",
+   "saibeen-complex",
+   "saripalla",
+   "sashihitlu",
+   "shaktinagar",
+   "someshwar",
+   "state-bank",
+   "sulthan-bathery",
+   "surathkal",
+   "thokkottu",
+   "ullal",
+   "urwa-market",
+   "urwa-store",
+   "vamanjoor",
+   "yeyyadi",
+   "0",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10",
+   "11",
+   "12",
+   "13",
+   "14",
+   "15",
+   "16",
+   "17",
+   "18",
+   "19",
+   "20",
+   "21",
+   "22",
+   "23",
+   "24",
+   "25",
+   "26",
+   "27",
+   "28",
+   "29",
+   "30",
+   "31",
+   "32",
+   "33",
+   "34",
+   "35",
+   "36",
+   "37",
+   "38",
+   "39",
+   "40",
+   "41",
+   "42",
+   "43",
+   "44",
+   "45",
+   "46",
+   "47",
+   "48",
+   "49",
+   "50",
+   "51",
+   "52",
+   "53",
+   "54",
+   "55",
+   "56",
+   "57",
+   "58",
+   "59",
+   "60",
+   "61",
+   "62",
+   "63",
+   "64",
+   "65",
+   "66",
+   "67",
+   "68",
+   "69",
+   "70",
+   "71",
+   "72",
+   "73",
+   "74",
+   "75",
+   "76",
+   "77",
+   "78",
+   "79",
+   "80",
+   "81",
+   "82",
+   "83",
+   "84",
+   "85",
+   "86",
+   "87",
+   "88",
+   "89",
+   "90",
+   "91",
+   "92",
+   "93",
+   "94",
+   "95",
+   "96",
+   "97",
+   "98",
+   "99",
+   "100",
+   "101",
+   "102",
+   "103",
+   "104",
+   "105",
+   "106",
+   "107",
+   "108",
+   "109",
+   "110",
+   "111",
+   "112",
+   "113",
+   "114",
+   "115",
+   "116",
+   "117",
+   "118",
+   "119",
+   "120",
+   "121",
+   "122",
+   "123",
+   "124",
+   "125",
+   "126",
+   "127",
+   "128",
+   "129",
+   "130",
+   "131",
+   "132",
+   "133",
+   "134",
+   "135",
+   "136",
+   "137",
+   "138",
+   "139",
+   "140",
+   "141",
+   "142",
+   "143",
+   "144",
+   "145",
+   "146",
+   "147",
+   "148",
+   "149",
+   "150",
+   "151",
+   "152",
+   "153",
+   "154",
+   "155",
+   "156",
+   "157",
+   "158",
+   "159",
+   "160",
+   "161",
+   "162",
+   "163",
+   "164",
+   "165",
+   "166",
+   "167",
+   "168",
+   "169",
+   "170",
+   "171",
+   "172",
+   "173",
+   "174",
+   "175",
+   "176",
+   "177",
+   "178",
+   "179",
+   "180",
+   "181",
+   "182",
+   "183",
+   "184",
+   "185",
+   "186",
+   "187",
+   "188",
+   "189",
+   "190",
+   "191",
+   "192",
+   "193",
+   "194",
+   "195",
+   "196",
+   "197",
+   "198",
+   "199",
+   "200",
+   "201",
+   "202",
+   "203",
+   "204",
+   "205",
+   "206",
+   "207",
+   "208",
+   "209",
+   "210",
+   "211",
+   "212",
+   "213",
+   "214",
+   "215",
+   "216",
+   "217",
+   "218",
+   "219",
+   "220",
+   "221",
+   "222",
+   "223",
+   "224",
+   "225",
+   "226",
+   "227",
+   "228",
+   "229",
+   "230",
+   "231",
+   "232",
+   "233",
+   "234",
+   "235",
+   "236",
+   "237",
+   "238",
+   "239",
+   "240",
+   "241",
+   "242",
+   "243",
+   "244",
+   "245",
+   "246",
+   "247",
+   "248",
+   "249",
+   "250",
+   "251",
+   "252",
+   "253",
+   "254",
+   "255",
+   "256",
+   "257",
+   "258",
+   "259",
+   "260",
+   "261",
+   "262",
+   "263",
+   "264",
+   "265",
+   "266",
+   "267",
+   "268",
+   "269",
+   "270",
+   "271",
+   "272",
+   "273",
+   "274",
+   "275",
+   "276",
+   "277",
+   "278",
+   "279",
+   "280",
+   "281",
+   "282",
+   "283",
+   "284",
+   "285",
+   "286",
+   "287",
+   "288",
+   "289",
+   "290",
+   "291",
+   "292",
+   "293",
+   "294",
+   "295",
+   "296",
+   "297",
+   "298",
+   "299",
+   "300",
+   "301",
+   "302",
+   "303",
+   "304",
+   "305",
+   "306",
+   "307",
+   "308",
+   "309",
+   "310",
+   "311",
+   "312",
+   "313",
+   "314",
+   "315",
+   "316",
+   "317",
+   "318",
+   "319",
+   "320",
+   "321",
+   "322",
+   "323",
+   "324",
+   "325",
+   "326",
+   "327",
+   "328",
+   "329",
+   "330",
+   "331",
+   "332",
+   "333",
+   "334",
+   "335",
+   "336",
+   "337",
+   "338",
+   "339",
+   "340",
+   "341",
+   "342",
+   "343",
+   "344",
+   "345",
+   "346",
+   "347",
+   "348",
+   "349",
+   "350",
+   "351",
+   "352",
+   "353",
+   "354",
+   "355",
+   "356",
+   "357",
+   "358",
+   "359",
+   "360",
+   "361",
+   "362",
+   "363",
+   "364",
+   "365",
+   "366",
+   "367",
+   "368",
+   "369",
+   "370",
+   "371",
+   "372",
+   "373",
+   "374",
+   "375",
+   "376",
+   "377",
+   "378",
+   "379",
+   "380",
+   "381",
+   "382",
+   "383",
+   "384",
+   "385",
+   "386",
+   "387",
+   "388",
+   "389",
+   "390",
+   "391",
+   "392",
+   "393",
+   "394",
+   "395",
+   "396",
+   "397",
+   "398",
+   "399",
+   "400",
+   "401",
+   "402",
+   "403",
+   "404",
+   "405",
+   "406",
+   "407",
+   "408",
+   "409",
+   "410",
+   "411",
+   "412",
+   "413",
+   "414",
+   "415",
+   "416",
+   "417",
+   "418",
+   "419",
+   "420",
+   "421",
+   "422",
+   "423",
+   "424",
+   "425",
+   "426",
+   "427",
+   "428",
+   "429",
+   "430",
+   "431",
+   "432",
+   "433",
+   "434",
+   "435",
+   "436",
+   "437",
+   "438",
+   "439",
+   "440",
+   "441",
+   "1",
+   "1a",
+   "1b",
+   "2",
+   "2a",
+   "3",
+   "3b",
+   "4",
+   "4a",
+   "6",
+   "7",
+   "8a",
+   "9",
+   "9a",
+   "9b",
+   "11",
+   "11m",
+   "12",
+   "12a",
+   "12m",
+   "13",
+   "13a",
+   "14",
+   "14a",
+   "14b",
+   "14c",
+   "16",
+   "16a",
+   "16b",
+   "16m",
+   "17a",
+   "17b",
+   "17m",
+   "18",
+   "19",
+   "19a",
+   "19b",
+   "21",
+   "21a",
+   "21b",
+   "22",
+   "23a",
+   "24a",
+   "26a",
+   "27",
+   "28",
+   "29",
+   "29a",
+   "31",
+   "31a",
+   "32",
+   "32a",
+   "34",
+   "34a",
+   "34b",
+   "34e",
+   "34f",
+   "34g",
+   "36",
+   "36a",
+   "36b",
+   "36m",
+   "37",
+   "37a",
+   "37b",
+   "37c",
+   "37d",
+   "37e",
+   "37m",
+   "38",
+   "38a",
+   "38e",
+   "38f",
+   "39",
+   "41",
+   "41a",
+   "41e",
+   "41f",
+   "41m",
+   "42",
+   "42a",
+   "42b",
+   "42c",
+   "42e",
+   "42m",
+   "43",
+   "43a",
+   "44a",
+   "44b",
+   "44e",
+   "46a",
+   "46b",
+   "46c",
+   "46e",
+   "46m",
+   "48",
+   "43b",
+   "51",
+   "51a",
+   "51b",
+   "51e",
+   "51f",
+   "52",
+   "52b",
+   "52c",
+   "53",
+   "3d",
+   "3e",
+   "8c",
+   "13c",
+   "14e",
+   "16c",
+   "27c",
+   "27d",
+   "33",
+   "33a",
+   "33a-2",
+   "33c",
+   "4e",
+   "13e",
+   "13f",
+   "17e",
+   "18e",
+   "18f",
+   "7e",
+   "7f",
+   "7g",
+   "8e",
+   "17f",
+   "17g",
+   "17h",
+   "26e",
+   "36e",
+   "53e",
+   "54",
+   "56",
+   "57",
+   "58",
+   "2d",
+   "2f",
+   "3h",
+   "4d",
+   "13-2",
+   "13k",
+   "14b-2",
+   "15e",
+   "15g",
+   "15h",
+   "15i",
+   "15l",
+   "15p",
+   "17a-2",
+   "17b-2",
+   "23b",
+   "29a-2",
+   "44k",
+   "44n",
+   "44p",
+   "45a",
+   "45f",
+   "45g",
+   "47f",
+   "62a"
+  ],
+  "t": [
+   "adyapadi|ಅದ್ಯಪಾಡಿ",
+   "adyar|ಅಡ್ಯಾರು",
+   "alake|ಅಳಕೆ",
+   "assaigoli|ಆಸೈಗೋಳಿ|asaigoli",
+   "attavar|ಅತ್ತವರ",
+   "baikampady|ಬೈಕಂಪಾಡಿ",
+   "bajal|ಬಜಾಲು",
+   "bajpe|ಬಜಪೆ",
+   "beeri|ಬೀರಿ",
+   "bendoorwell|ಬೆಂದೂರ್|bendoor",
+   "bokkapatna|ಬೊಕ್ಕಪಟ್ಟಣ",
+   "bolar|ಬೊಳಾರ",
+   "boloor|ಬೋಳೂರು",
+   "bondel|ಬೊಂದೆಲ್",
+   "canara college|ಕೆನರಾ ಕಾಲೇಜು",
+   "chilimbi|ಚಿಲಿಂಬಿ",
+   "chokkabettu|ಚೊಕ್ಕಬೆಟ್ಟು|chokkabetu",
+   "deralakatte|ದೇರಳಕಟ್ಟೆ|deralakatte kinya|deralakatte madaka",
+   "derebail|ದೇರೆಬೈಲು",
+   "ekkur|yekkur",
+   "eliyar padavu|ಎಲಿಯಾರ್ಪದವು|eliyarpadavu",
+   "empire mall",
+   "gramachavadi|ಗ್ರಾಮಚಾವಡಿ",
+   "gurupura|ಗುರುಪುರ",
+   "hampankatta|ಹಂಪನಕಟ್ಟೆ",
+   "harekala|ಹರೇಕಳ",
+   "jokatte|ಜೋಕಟ್ಟೆ|jokkatte",
+   "jyothi|jyoti",
+   "kadri|ಕದ್ರಿ",
+   "katipalla kaikamba|kaikamba",
+   "kavoor|ಕಾವೂರು",
+   "kenjar airport|ಮಂಗಳೂರು ಅಂತಾರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣ|mangalore international airport",
+   "kenjaru|ಕೇಂಜರ|kenjar",
+   "kinya|ಕಿನ್ಯ",
+   "kodikal|ಕೋಡಿಕಲ್|kodical",
+   "konaje|ಕೋಣಾಜೆ",
+   "konchadi|ಕೊಂಚಾಡಿ|konchady",
+   "kotepura|ಕೋಟೆಪುರ",
+   "krishnapura|ಕೃಷ್ಣಾಪುರ|krishnapur",
+   "kudroli|ಕುದ್ರೋಳಿ",
+   "kudupu|ಕುಡುಪು",
+   "kulashekar|ಕುಲಶೇಖರ|kulashekara",
+   "kuloor",
+   "kunjathbail|ಕುಂಜತ್ ಬೈಲು|kunjathabail",
+   "kuntikana|ಕುಂಟಿಕಾನ್|kuntikan",
+   "ladyhill|ಲೇಡಿಹಿಲ್",
+   "maddur|ಮಾಡೂರು|maduru",
+   "mallikatte|ಮಲ್ಲಿಕಟ್ಟೆ|mallikatta",
+   "mangalore|ಮಂಗಳೂರು ಜಂಕ್ಷನ್|मंगलुरु जंक्शन|mangaluru",
+   "mangalore university|ಮಂಗಳೂರು ವಿಶ್ವವಿದ್ಯಾಲಯ|मंगलौर विश्वविद्यालय",
+   "mangalpete|ಮಂಗಲಪೇಟೆ|mangalapete",
+   "manjanady|ಮಂಜನಾಡಿ|manjanadi",
+   "mannagudda|ಮಣ್ಣಗುಡ್ಡ|manna gudda",
+   "marnamikatta|ಮಾರ್ನಮಿಕಟ್ಟೆ",
+   "maroli|ಮರೋಳಿ",
+   "mukka|ಮುಕ್ಕ",
+   "mulihithlu|ಮುಳಿಹಿತ್ಲು|mulihitlu",
+   "nagori|ನಗೋರಿ",
+   "nandi gudda|ನಂದಿಗುಡ್ಡ|nandigudda",
+   "nanthoor|ನಂತೂರು",
+   "natekal|ನತೆಕಲ್",
+   "padil|ಪಡೀಲ್",
+   "panamboor|ಪಣಂಬೂರು|panambur",
+   "pandeshwar|ಪಾಂಡೇಶ್ವರ|pandeshwara",
+   "panjimogaru|ಪಂಜಿಮೊಗರು",
+   "polali",
+   "saibeen complex",
+   "saripalla|ಸರಿಪಲ್ಲ",
+   "sashihitlu|ಸಸಿಹಿತ್ಲು|sasihitlu",
+   "shaktinagar|ಶಕ್ತಿನಗರ|shakthinagar",
+   "someshwar|ಸೋಮೇಶ್ವರ|someshwar ullal|someshwara",
+   "state bank",
+   "sulthan bathery|ಸುಲ್ತನ್ ಬತ್ತೆರಿ|sulthan battery",
+   "surathkal|ಸುರತ್ಕಲ್",
+   "thokkottu|ತೊಕ್ಕೊಟ್ಟು|thokottu",
+   "ullal|ಉಳ್ಳಾಲ",
+   "urwa market",
+   "urwa store|ಉರ್ವ ಸ್ಟೋರ್|urva store",
+   "vamanjoor|ವಾಮಂಜೂರು|vamanjur",
+   "yeyyadi|ಯಯ್ಯಾಡಿ",
+   "a j ladies hostel",
+   "a j mens hostel",
+   "a j hospital and research centre",
+   "a j dental college",
+   "a j institute of medical sciences and research centre",
+   "a j hospital",
+   "aj grand hotel",
+   "abhiman residency|ಅಭಿಮಾನ",
+   "abish mall",
+   "adarsh lodge",
+   "adyar plaza",
+   "air india memorial park",
+   "ak international lodge",
+   "al badriya educational institute",
+   "al badriya jumma masjid",
+   "al vana",
+   "aloysius girls hostel",
+   "amantran",
+   "ambikanagar|ಅಂಬಿಕಾನಗರ",
+   "ambikanagara katte|ಅಂಬಿಕಾನಗರ ಕಟ್ಟೆ",
+   "amruthandamayi vidyanilayam|ಅಮೃತಾನಂದಮಯಿ ವಿದ್ಯಾನಿಲಯ",
+   "arise awake park",
+   "asthal jamia masjid",
+   "athena healthcare pvt ltd",
+   "attavara katte park",
+   "ayush international hotel",
+   "b e m college ground",
+   "bcm hostel",
+   "benaka 5 star hotel",
+   "bgs school",
+   "badria first grade college",
+   "bagawan hanuman mandir|ಆಂಜನೇಯ ದೇವಸ್ಥಾನ",
+   "baruva|ಬರುವ",
+   "besant primary school",
+   "besant vidya kendra|ಬೆಸಂತ್ ವಿದ್ಯ ಕೇಂದ್ರ",
+   "besant women s college",
+   "bethany provincialate vamanjoor",
+   "bharath mall",
+   "bhattr hotel",
+   "bhremer sana",
+   "bikarnakatte|ಬಿಕರ್ನಕಟ್ಟೆ",
+   "bindass boys katte",
+   "bokkapatna church|ಬೊಕ್ಕಪಟ್ಟಣ ಚರ್ಚ್",
+   "bolar mosque|ಬೊಳಾರ್ ಮಸ್ಜಿದ್",
+   "bolpugudde|ಬೊಲ್ಪುಗುಡ್ಡೆ",
+   "bon view towers",
+   "braille map of mangaluru railway station",
+   "brilliant pre university college",
+   "bunder|ಬಂದರು",
+   "c s i shanthi cathedral",
+   "csi church|ಸಿಎಸ್ಐ ದೇವಾಲಯ",
+   "csi kanti church",
+   "cambridge school|ಕೇಂಬ್ರಿಜ್ ಶಾಲೆ",
+   "canara girls high school|ಕನರ ಬಾಲಕಿಯರ ಪ್ರೌಡಶಾಲೆ",
+   "canara high school main boys|ಕನರ ಬಾಲಕರ ಪ್ರೌಡಶಾಲೆ",
+   "canara pre university college|ಕನರ ಪದವಿ ಪೂರ್ವ ಕಾಲೇಜು",
+   "canara urwa school|ಉರ್ವ ಶಾಲೆ",
+   "capitanio school",
+   "carmel english school",
+   "cascia group of institutions",
+   "central market",
+   "central talkies",
+   "chakrapani temple|ಚಕ್ರಪಾಣಿ ಗೋಪಿನಾಥ",
+   "chamundeshwari temple|ಚಾಮುಂಡೇಶ್ವರಿ ದೇವಸ್ಥಾನ",
+   "chemistry department",
+   "children s park",
+   "chokabettu govt school grounds",
+   "church of st lawrence",
+   "cine galaxy",
+   "cinepolis",
+   "city centre mall",
+   "city college of nursing",
+   "city hospital research and diagnostic center",
+   "city lodge",
+   "classic comfort lodge",
+   "colaco hospital|ಕೊಲಾಕೊ ಆಸ್ಪತ್ರೆ",
+   "college of fisheries|ಮೀನುಗಾರಿಕೆ ಕಾಲೇಜು",
+   "college of fisheries mangalore|ಮಂಗಳೂರು ಮೀನುಗಾರಿಕೆ ಕಾಲೇಜು",
+   "college of fisheries yekkur campus|ಎಕ್ಕೂರು ಮೀನುಗಾರಿಕೆ ಕಾಲೇಜು",
+   "corporation bank public park",
+   "covelone beach hotel india limited",
+   "darbar hill|ದರ್ಬಾರ್ ಹಿಲ್",
+   "deepa comforts",
+   "deriks chess school",
+   "diddy s hospital ambedkar",
+   "dongerkeri|ಡೊಂಗರಕೇರಿ",
+   "doomavathi temple|ದೂಮವತಿ ದೇಗುಲ",
+   "dr m v shettys hospital",
+   "dr m v shetty college hostel",
+   "dr m v shetty college of nursing",
+   "dubai market",
+   "dwara temple|ದ್ವಾರ ದೇವಸ್ಥಾನ",
+   "echs polyclinic mangalore",
+   "esi hospital|ಇಎಸ್ಐ ಆಸ್ಪತ್ರೆ",
+   "echs hospital",
+   "eidgah jumma masjid|ಇದ್ಗಾ ಜಮ ಮಸ್ಜಿದ್",
+   "exservice mens hospital service e c h s",
+   "father muller hospital|ಫಾದರ್ ಮುಲ್ಲರ್ ಆಸ್ಪತ್ರೆ",
+   "father muller medical college",
+   "father muller s homeopathic medical college",
+   "fatima church|ಫಾತಿಮಾ ಚರ್ಚ್",
+   "fish market",
+   "fisheries ground",
+   "fiza by nexus",
+   "flower market",
+   "fr mullers salvadore monteiro rural health training centre",
+   "ganapathy high school|ಗಣಪತಿ ಪ್ರೌಡಶಾಲೆ",
+   "gandhi park|ಮಹಾತ್ಮ ಗಾಂಧಿ ಉದ್ಯಾನವನ",
+   "gandhinagar|ಗಾಂಧಿನಗರ",
+   "gandhinagar|ಗಾಂಧಿನಗರ",
+   "gandhinagar school|ಗಾಂಧಿನಗರ ಶಾಲೆ",
+   "gateway",
+   "ginger hotel",
+   "girls hostel|ಬಾಲಕಿಯರ ವಸತಿ ನಿಲಯ",
+   "girls hostel|ಬಾಲಕಿಯರ ವಸತಿ ನಿಲಯ",
+   "government b ed college",
+   "government first grade college|ಸರಕಾರಿ ಪ್ರಥಮ ದರ್ಜೆ ಕಾಲೇಜು",
+   "government pre university college|ಸರ್ಕಾರಿ ಪದವಿ ಪೂರ್ವ ಕಾಲೇಜು",
+   "government pre university college for women balmatta",
+   "government school kottara|ಸರ್ಕಾರಿ ಶಾಲೆ",
+   "government wenlock hospital mangalore|ವೆನ್ಲಾಕ್ ಜಿಲ್ಲಾ ಆಸ್ಪತ್ರೆ",
+   "government womens pre university college|ಸರ್ಕಾರಿ ಬಾಲಕಿಯರ ಪದವಿ ಪೂರ್ವ ಕಾಲೇಜು",
+   "govinda dasa college|ಗೋವಿಂದದಾಸ ಕಾಲೇಜು",
+   "ground at khb",
+   "guardian angel church angelore nagori",
+   "guardian angels school",
+   "gudde guthu house",
+   "gujjar kere|ಗುಜ್ಜರಕೆರೆ",
+   "hotel vasanth mahal",
+   "hampanakatte|ಹಂಪನಕಟ್ಟೆ",
+   "hayatul islam badriya masjid kattapuni",
+   "highland hospital",
+   "hira arabic school|ಹಿರಾ ಅರಬಿಕ್ ಶಾಲೆ",
+   "hira womens college|ಹಿರಾ ಮಹಿಳಾ ಕಾಲೇಜು",
+   "holy family school ground",
+   "holy spirit church",
+   "horticulture park",
+   "hotel ayodhya|ಅಯೋಧ್ಯ",
+   "hotel cauvery international",
+   "hotel gauthami",
+   "hotel jaladurga|ಜಲದುರ್ಗ",
+   "hotel janatha deluxue",
+   "hotel kairali|ಕೈರಾಲಿ",
+   "hotel karthik",
+   "hotel karuna residency",
+   "hotel kumar international",
+   "hotel lalit international",
+   "hotel laxmi mahal",
+   "hotel maharaja|ಮಹಾರಾಜ",
+   "hotel mangalore international",
+   "hotel manglore international",
+   "hotel manorama|ಮನೋರಮ",
+   "hotel megha residency",
+   "hotel mehfil",
+   "hotel namdev",
+   "hotel navarathna|ನವರತ್ನ",
+   "hotel panch mahal",
+   "hotel prestige",
+   "hotel prithvi regency",
+   "hotel sadanand",
+   "hotel sai palace|ಹೋಟೆಲ್ ಸಾಯಿ ಪ್ಯಾಲೇಸ್",
+   "hotel salva",
+   "hotel sama delux",
+   "hotel saroj",
+   "hotel shree dwara",
+   "hotel srinivas",
+   "hotel surya|ಸೂರ್ಯ",
+   "hotel vishwa sagara",
+   "idgah mosque|ಈದ್ಗ ಮಸೀದಿ",
+   "idya mahalingeshwara temple|ಇಡ್ಯ ಮಹಾಲಿಂಗೇಶ್ವರ ದೇವಸ್ಥಾನ",
+   "immaculate conception church",
+   "indira hospital|ಇಂದಿರಾ ಆಸ್ಪತ್ರೆ",
+   "jamma masjid|ಜಮ ಮಸೀದಿ",
+   "jeppu park|ಜೆಪ್ಪು ಉದ್ಯಾನವನ",
+   "jumma masjid|ಜಮ್ಮ ಮಸೀದಿ",
+   "junior college campus ground",
+   "jyothi talkies",
+   "k m c hospital",
+   "kvk ground",
+   "kadri government school|ಕದ್ರಿ ಸರ್ಕಾರಿ ಶಾಲೆ",
+   "kadri hills",
+   "kadri manjunatha temple|ಕದ್ರಿ ಶ್ರೀ ಮಂಜುನಾಥ ದೇವಸ್ಥಾನ",
+   "kadri park|ಕದ್ರಿ ಉದ್ಯಾನವನ",
+   "kadri police station|ಆರಕ್ಷಕ ಠಾಣೆ ಕದ್ರಿ",
+   "kalikamba temple|ಕಾಳಿಕಾಂಬ ದೇವಸ್ಥಾನ",
+   "kallagudde|ಕಲ್ಲಗುಡ್ಡೆ",
+   "kallurti dhaivashthana",
+   "kanachur academy of general education",
+   "kandath palli jumma masjid",
+   "karangalpady market",
+   "karavali college of nursing",
+   "karmbistana|ಕರಂಬಿಸ್ಥಾನ",
+   "karnakaka ayurveda medical college hospital",
+   "karnataka polytechnic college|ಕರ್ನಾಟಕ ಪಾಲಿಟೆಕ್ನಿಕ್",
+   "karnataka polytechnic college kpt",
+   "kasturba medical college|ಕಸ್ತೂರ್ಬಾ ವೈದ್ಯ ಕಾಲೇಜು",
+   "katipalla colony park",
+   "kavitha residency",
+   "kavoor jumma masjid|ಕಾವೂರು ಜಮ ಮಸ್ಜಿದ್",
+   "kavoor lake park",
+   "kavoor mahalingeshwara temple|ಕಾವೂರು ಮಹಾಲಿಂಗೇಶ್ವರ ದೇವಸ್ಥಾನ",
+   "kendriya vidyalaya no 2 mangalore college",
+   "kod dabbu temple",
+   "kodakal|ಕೋಡ್ಕಾಲ್",
+   "kodikal government school|ಕೊಡಿಕಲ್ ಸರ್ಕಾರಿ ಶಾಲೆ",
+   "koteda babbu temple|ಕೋಟೆದ ಬಬ್ಬು ದೈವಸ್ಥಾನ",
+   "krishna bajana mandira|ಕೃಷ್ಣ ಮಂದಿರ",
+   "krishnapura public park|ಕೃಷ್ಣಪುರ ಉದ್ಯಾನವನ",
+   "kudla rasa prakash",
+   "kudroli temple complex|ಕುದ್ರೋಳಿ ದೇವಸ್ಥಾನಗಳು",
+   "kudroli temple entrance arch",
+   "kudupu ananthapadmanabha temple|ಆನಂತಪದ್ಮನಾಭ ದೇವಸ್ಥಾನ",
+   "kulur|ಕುಲೂರ್",
+   "kunjathbail|ಕುಂಜತ್ ಬೈಲು",
+   "kuruamba temple kodikal|ಕುರುಅಂಬಾ ದೇವಸ್ಥಾನ",
+   "lady goshan hospital mangalore",
+   "ladyhill victoria girls high school",
+   "leisure park in mrpl",
+   "m v shetty speech and hearing institute",
+   "mcc market",
+   "mio hospital",
+   "mj masjid",
+   "maadadadigudde temple",
+   "mahalingeshwara high school|ಮಹಾಲಿಂಗೇಶ್ವರ ಪ್ರೌಡಶಾಲೆ",
+   "mahatma gandhi statue|ಮಹಾತ್ಮ ಗಾಂಧಿ ಪ್ರತಿಮ",
+   "malar|ಮಲಾರ್",
+   "mangala kidney foundation",
+   "mangalore clock tower",
+   "mangalore club|ಮಂಗಳೂರು ಕ್ಲಬ್",
+   "mangalore urban development authority muda|ಮಂಗಳೂರು ನಗರಾಬಿವೃದ್ಧಿ ಪ್ರಾಧಿಕಾರ",
+   "mangaluru|ಮಂಗಳೂರು|मंगलुरु",
+   "mangaluru central|ಮಂಗಳೂರು ಕೇಂದ್",
+   "manipal college of dental sciences",
+   "manipal college of dental sciences",
+   "marakada government school|ಸರ್ಕಾರಿ ಶಾಲೆ",
+   "maria sadan guest house",
+   "maryhill convent",
+   "masjid al amin|ಮಸ್ಜಿದ್ ಅಲ್ ಆಮಿನ್",
+   "masjid al hidaya juma",
+   "mata amritanandamayi math|ಮಾತಾ ಅಮೃತಾನಂದಮಯಿ ಮಠ",
+   "medicity polyclinic",
+   "metro plaza hotel",
+   "milagres church|ಮಿಲಾಗ್ರೆಸ್ ಚರ್ಚ್",
+   "milagres pre university college|ಮಿಲಾಗ್ರೆಸ್ ಪದವಿ ಪೂರ್ವ ಕಾಲೇಜು",
+   "mohiyuddin juma masjid|ಮೊಹಮ್ಮದೀಯ ಜಮ ಮಸೀದಿ",
+   "mooshik shrine",
+   "mother theresa peace park",
+   "moti mahal|ಮೋತಿ ಮಹಲ್",
+   "muhyuddin juma masjid|ಮುಹಿಯುದ್ದಿನ್ ಜುಮಾ ಮಸೀದಿ",
+   "mukka|ಮುಕ್ಕ",
+   "nitk english school ground",
+   "nadupalli jumma masjid|ಜಮ ಮಸೀದಿ",
+   "naga bramha sannidhi|ನಾಗ ಬ್ರಹ್ಮ ಸನ್ನಿಧಿ",
+   "nagabana temple|ನಾಗಬನ ದೇವಸ್ಥಾನ",
+   "nalapad residency",
+   "narayanaguru college|ನಾರಾಯಣಗುರು ಕಾಲೇಜು",
+   "nayana nethralaya eye hospital",
+   "nekkare|ನೆಕ್ಕರೆ",
+   "netaji a yellappa memorial hospital",
+   "nethravati nagara|ನೇತ್ರಾವತಿ ನಗರ",
+   "new city lodge",
+   "new juma masjid pudiyo palli",
+   "nirmal lodge",
+   "nithyananda bhajana mandira|ನಿತ್ಯನಂದ ಭಜನ ಮಂದಿರ",
+   "oyo 17214 sama deluxe",
+   "oyo 18976 mascot inn",
+   "old music and konkani institute",
+   "padil|ಪಾಡೀಲ್",
+   "padmavathi hospital dakshina kannada|ಪದ್ಮಾವತಿ ಆಸ್ಪತ್ರೆ",
+   "padua high school|ಪಾಡುವ ಪ್ರೌಡಶಾಲೆ",
+   "panambur sunni masjid|ಸುನ್ನಿ ಮಸ್ಜಿದ್",
+   "pandeshwar temple|ಪಾಂಡೇಶ್ವರ ದೇವಸ್ಥಾನ",
+   "pandeshwara police station|ಪಾಂಡೇಶ್ವರ ಆರಕ್ಷಕ ಠಾಣೆ",
+   "panjimogaru|ಪಂಜಿಮೊಗರು",
+   "panjimogru school|ಪಂಜಿಮೊಗರು ಶಾಲೆ",
+   "parijma institute of neuro sciences pins",
+   "pererira aquarium",
+   "pio mall",
+   "poonja arcade",
+   "prasad netralaya|ಪ್ರಸಾದ ನೇತ್ರಾಲಯ",
+   "prathiba eye hospital",
+   "presidency avenue park",
+   "rk hostel",
+   "rahman masjid padil alape",
+   "rama sakti mission charitable hospital",
+   "rama shakti mission",
+   "red rock residency beach resort",
+   "retiring rooms",
+   "roopavani|ರೂಪವಾಣಿ",
+   "rosa mystica high school kinnikambla",
+   "rosario cathedral",
+   "royal plaza suites",
+   "rozario high school|ರೋಜರಿಯೊ ಪ್ರೌಢಶಾಲೆ",
+   "scs hospital",
+   "sdm bbm college",
+   "sdm mangala jyothi integrated school",
+   "sdm college grounds",
+   "sl mathias park",
+   "srb bhavan",
+   "sri narayana guru mandira",
+   "sacred heart church|ಸೇಕ್ರೆಟ್ ಹಾರ್ಟ್ ಚರ್ಚ್",
+   "sacred hearts school|ಸೇಕ್ರೆಟ್ ಹಾರ್ಟ್ ಶಾಲೆ",
+   "sahara hospital dakshina kannada",
+   "sahyadri institute of technology|ಸಹ್ಯಾದ್ರಿ ತಾಂತ್ರಿಕ ವಿದ್ಯಾಲಯ",
+   "sai baba temple|ಸಾಯಿಬಾಬಾ ದೇವಸ್ಥಾನ",
+   "saigrandeur apartments",
+   "saint agnes special school",
+   "saint joseph worker church",
+   "saint joseph s engineering college|ಸೆಂಟ್ ಜೋಸೆಫ್ಸ್ ಎಂಜಿನಿಯರಿಂಗ್ ಕಾಲೇಜು",
+   "saint pio chapel",
+   "saint raymond s high school and pre university college",
+   "saint theresa s school",
+   "salafi masjid|ಸಲಫಿ ಮಸ್ಜಿದ್",
+   "samrat|ಸಾಮ್ರಾಟ್",
+   "sanil complex",
+   "sanjeevini day care",
+   "sarojini madhusudan kushe school",
+   "scs college of nursing sciences",
+   "shamoon palace",
+   "sharada vidyalaya|ಶಾರದಾ ವಿದ್ಯಾಲಯ",
+   "sharadha pu college|ಶಾರದಾ ಪದವಿ ಪೂರ್ವ ಕಾಲೇಜು",
+   "sharavu temple|ಶಾರಾವು ದೇವಸ್ಥಾನ",
+   "shirdi sai baba mandir|ಶಿರಡಿ ಸಾಯಿಬಾಬಾ ಮಂದಿರ",
+   "shivani enclave",
+   "shree devi college shalini enclave building",
+   "shree gokarnanatha kshetra",
+   "shree guru raghavendra matha|ಶ್ರೀ ಗುರು ರಾಘವೇಂದ್ರ ಮಠ",
+   "shree krishna bhajana mandira|ಶ್ರೀ ಕೃಷ್ಣ ಭಜನ ಮಂದಿರ",
+   "shree krishna mutt",
+   "shree sathyadharma devi temple",
+   "shri jarandaya temple|ಜಾರಂದಯ ದೇವಾಸ್ಥಾನ",
+   "shri krishna mandir|ಕೃಷ್ಣ ಮಂದಿರ",
+   "shri lakshminarasimha temple|ಲಕ್ಷ್ಮೀ ನರಸಿಂಹ ದೇವಸ್ಥಾನ",
+   "shri maha ganapathi temple|ಮಹಾಗಣಪತಿ ದೇವಸ್ಥಾನ",
+   "shri mahaganapathi temple urwa kottara",
+   "shri mangaladevi temple|ಶ್ರೀ ಮಂಗಲಾದೇವಿ ದೇವಸ್ಥಾನ",
+   "shri ramashrama high school and p u college",
+   "shri satya devata temple|ಸತ್ಯ ದೇವತ ದೇವಸ್ಥಾನ",
+   "shri venkata ramana temple|ವೆಂಕಟರಾಮಣ ದೇವಸ್ಥಾನ",
+   "shri venkataramana temple|ವೆಂಕಟರಾಮನ ದೇವಸ್ಥಾನ",
+   "shri yogishwara mutt",
+   "spandana hospital and institute of neuro sciences",
+   "sri bhagavathi kshetra|ಶ್ರೀ ಭಗವತಿ ಕ್ಷೇತ್ರ",
+   "sri cheerumbha bhagavathi temple|ಚೀರುಂಭ ಭಗವತಿ",
+   "sri devi institute of technology|ಶ್ರೀದೇವಿ ತಾಂತ್ರಿಕ ವಿದ್ಯಾಲಯ",
+   "sri dharmasthala manjunatheshwara eye hospital",
+   "sri gokarnatheshwara temple|ಗೋಕರ್ಣನಾಥೇಶ್ವರ ದೇವಾಲಯ",
+   "sri guru vaidyanath temple|ಗುರು ವೈದ್ಯನಾಥ",
+   "sri krishna bhajana mandir|ಶ್ರೀ ಕೃಷ್ಣ ಭಜನ ಮಂದಿರ",
+   "sri krishna mandir|ಕೃಷ್ಣ ಮಂದಿರ",
+   "sri mahamaya temple|ಮಹಾಮಾಯ ದೇವಸ್ಥಾನ",
+   "sri ramakrishna degree college|ಶ್ರೀ ರಾಮಕೃಷ್ಣ ವೈದ್ಯಕೀಯ ಕಾಲೇಜು",
+   "sri ramakrishna degree college|ಶ್ರೀ ರಾಮಕೃಷ್ಣ ವೈದ್ಯಕೀಯ ಕಾಲೇಜು",
+   "srinivas hospital|ಸ್ರೀನಿವಾಸ ಆಸ್ಪತ್ರೆ",
+   "srinivas integrated campus",
+   "srinivas school of engineering",
+   "srinivasa talkies|ಶ್ರೀನಿವಾಸ ಟಾಕಿಸ್",
+   "st agnes educational institution",
+   "st annes comp pu college",
+   "st antony kulur school",
+   "st sebastian school ground",
+   "st agnes centre for post graduate studies and research",
+   "st aloysius chapel",
+   "st aloysius english medium school|ಸಂತ ಅಲೋಸಿಯಸ್ ಇಂಗ್ಲಿಷ್ ಶಾಲೆ",
+   "st aloysius primary school ground",
+   "st aloysius school|ಸಂತ ಅಲೋಶಿಯಸ್ ಶಾಲೆ",
+   "st aloysius university",
+   "st anne s school|ಸಂತ ಅನ್ಸ್ ಶಾಲೆ",
+   "st anns p u college",
+   "st dominic church",
+   "st gerosa girls school",
+   "st gregorius orthodox syrian church",
+   "st lawrence school|ಸೇಂಟ್ ಲಾರೆನ್ಸ್ ಶಾಲೆ",
+   "st paul s church|ಸೇಂಟ್ ಪೌಲ್ಸ್ ಚರ್ಚ್",
+   "st sebastian church|ಸೆಂಟ್ ಸೆಬಾಸ್ಟ್ಯನ್ ಚರ್ಚ್",
+   "st aloysius college ladies hostel|ಬಾಲಕಿಯರ ವಸತಿ ನಿಲಯ",
+   "suchitra talkies|ಸುಚಿತ್ರಾ",
+   "sultan battery|ಸುಲ್ತನ್ ಬತ್ತೆರಿ",
+   "surathkal|ಸುರತ್ಕಲ್|सूरतकल",
+   "surathkal|ಸುರತ್ಕಲ್|सुरतकल",
+   "surathkal government hospital|ಸುರತ್ಕಲ್ ಸರ್ಕಾರಿ ಆಸ್ಪತ್ರೆ",
+   "surathkal market|ಸುರತ್ಕಲ್ ಪೇಟೆ",
+   "surathkal old market",
+   "surathkal police station|ಆರಕ್ಷಕ ಠಾಣೆ ಸುರತ್ಕಲ್",
+   "swami koragajja sannidhi",
+   "sy aloysius high school",
+   "tagore park|ಟಾಗೋರ್ ಉದ್ಯಾನವನ",
+   "taj mahal|ತಾಜ್ ಮಹಲ್",
+   "tanniru bavi|ತಣ್ಣೀರುಬಾವಿ",
+   "tara hospital|ತಾರಾ ಆಸ್ಪತ್ರೆ",
+   "tejaswini hospital|ತೇಜಸ್ವಿನಿ ಆಸ್ಪತ್ರೆ",
+   "temple|ಗುಡಿ",
+   "temple square",
+   "the ocean pearl",
+   "the pentecostal mission church",
+   "the yenepoya school p u college",
+   "thimmappa",
+   "thochila",
+   "thwaiba masjid|ತ್ವೈಬ ಮಸ್ಜಿದ್",
+   "town hall|ನಗರಸಭ",
+   "traders hotel",
+   "ullal|ಉಳ್ಳಾಲ|उल्लाल",
+   "umamaheshwari temple|ಉಮಾ ಮಹೇಶ್ವರಿ ದೇವಸ್ಥಾನ",
+   "unity hospital",
+   "university college mangalore",
+   "university guest house",
+   "university medical center kmc",
+   "urban health centre|ಗ್ರಾಮಂತಾರ ಆರೋಗ್ಯ ಕೇಂದ್ರ",
+   "urva|ಉರ್ವ",
+   "urva store market",
+   "urwa marigudi|ಉರ್ವ ಮಾರಿಗುಡಿ",
+   "urwa market|ಉರ್ವ ಮೈದಾನ",
+   "urwa police station|ಆರಕ್ಷಕ ಠಾಣೆ ಉರ್ವ",
+   "vas residency",
+   "venkatesh lodging",
+   "valmiki residential school",
+   "veeranarayana temple|ವೀರನಾರಾಯಣ ದೇವಸ್ಥಾನ",
+   "venus hospital dakshina kannada",
+   "vidyadayinee school|ವಿದ್ಯಾದಾಯಿನಿ ಶಾಲೆ",
+   "vidyanagara|ವಿದ್ಯಾನಗರ",
+   "vijaya clinic general hospital",
+   "vijaya vihar",
+   "vikas pu college",
+   "vinaya nursing home",
+   "vishal children and maternity hospital",
+   "vivekananda park|ವಿವೇಕಾನಂದ ಉದ್ಯಾನವನ",
+   "western institute of technology",
+   "women s polytechnic college|ಮಹಿಳಾ ಪಾಲಿಟೆಕ್ನಿಕ್",
+   "woodlands",
+   "yekkur khb pakkaladka park",
+   "yenepoya pre university college|ಯೆನೆಪೋಯ ಪದವಿ ಪೂರ್ವ ಕಾಲೇಜು",
+   "yogachethana college of yoga and research|ಯೋಗಚೇತನ",
+   "zilla panchayat office|ಜಿಲ್ಲಾ ಪಂಚಾಯಿತಿ ಕಛೇರಿ",
+   "hotel bhagavathi|ಭಗವತ್",
+   "kmc falnir pg intern ladis hostel",
+   "kmc mens hostel",
+   "malabar guest house",
+   "mar thoma syrian church",
+   "prasad netralaya",
+   "roopa hotel",
+   "st mary compsite pre university",
+   "st marys preparatory school",
+   "1",
+   "1a",
+   "1b",
+   "2",
+   "2a",
+   "3",
+   "3b",
+   "4",
+   "4a",
+   "6",
+   "7",
+   "8a",
+   "9",
+   "9a",
+   "9b",
+   "11",
+   "11m",
+   "12",
+   "12a",
+   "12m",
+   "13",
+   "13a",
+   "14",
+   "14a",
+   "14b",
+   "14c",
+   "16",
+   "16a",
+   "16b",
+   "16m",
+   "17a",
+   "17b",
+   "17m",
+   "18",
+   "19",
+   "19a",
+   "19b",
+   "21",
+   "21a",
+   "21b",
+   "22",
+   "23a",
+   "24a",
+   "26a",
+   "27",
+   "28",
+   "29",
+   "29a",
+   "31",
+   "31a",
+   "32",
+   "32a",
+   "34",
+   "34a",
+   "34b",
+   "34e",
+   "34f",
+   "34g",
+   "36",
+   "36a",
+   "36b",
+   "36m",
+   "37",
+   "37a",
+   "37b",
+   "37c",
+   "37d",
+   "37e",
+   "37m",
+   "38",
+   "38a",
+   "38e",
+   "38f",
+   "39",
+   "41",
+   "41a",
+   "41e",
+   "41f",
+   "41m",
+   "42",
+   "42a",
+   "42b",
+   "42c",
+   "42e",
+   "42m",
+   "43",
+   "43a",
+   "44a",
+   "44b",
+   "44e",
+   "46a",
+   "46b",
+   "46c",
+   "46e",
+   "46m",
+   "48",
+   "43b",
+   "51",
+   "51a",
+   "51b",
+   "51e",
+   "51f",
+   "52",
+   "52b",
+   "52c",
+   "53",
+   "3d",
+   "3e",
+   "8c",
+   "13c",
+   "14e",
+   "16c",
+   "27c",
+   "27d",
+   "33",
+   "33a",
+   "33a",
+   "33c",
+   "4e",
+   "13e",
+   "13f",
+   "17e",
+   "18e",
+   "18f",
+   "7e",
+   "7f",
+   "7g",
+   "8e",
+   "17f",
+   "17g",
+   "17h",
+   "26e",
+   "36e",
+   "53e",
+   "54",
+   "56",
+   "57",
+   "58",
+   "2d",
+   "2f",
+   "3h",
+   "4d",
+   "13",
+   "13k",
+   "14b",
+   "15e",
+   "15g",
+   "15h",
+   "15i",
+   "15l",
+   "15p",
+   "17a",
+   "17b",
+   "23b",
+   "29a",
+   "44k",
+   "44n",
+   "44p",
+   "45a",
+   "45f",
+   "45g",
+   "47f",
+   "62a"
+  ]
+ }
+}
