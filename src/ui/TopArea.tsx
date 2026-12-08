@@ -6,7 +6,6 @@ export interface TopBar {
   end?: ComponentChildren;
 }
 
-/** The yellow field: the app bar (back, title, one action), then the search field and chips when given. */
 export function TopArea({ start, title, end, children }: TopBar & { children?: ComponentChildren }) {
   return (
     <>

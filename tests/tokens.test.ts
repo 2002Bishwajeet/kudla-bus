@@ -49,7 +49,6 @@ test('prefers-color-scheme dark uses the dark set', () => {
   expect(block(css, '  :root:not([data-theme="light"])')).toEqual(themes.dark);
 });
 
-// Every foreground/background pair the components draw text with.
 const TEXT_PAIRS: [string, string][] = [
   ['text', 'ground'],
   ['text', 'surface'],

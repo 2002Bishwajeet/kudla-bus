@@ -1,7 +1,4 @@
-/* Shared components, one rule set each (docs/DESIGN.md → Components). Flat: borders, never shadows. */
-
-/* State layer: an overlay in the content colour (hover 8%, focus and press 10%).
-   No :is() and :focus-visible kept in its own rule, so Chrome 80 keeps the rest. */
+/* No :is() here and :focus-visible in its own rule, so Chrome 80 keeps the rest. */
 .btn,
 .btn-secondary,
 .btn-text,
@@ -82,8 +79,6 @@ button.list-item:focus-visible::before {
   cursor: default;
 }
 
-/* Top area: the yellow field with the app bar, then (Nearby) the search field and chips.
-   The field is yellow in both themes, so what sits on it keeps the light values. */
 .top-area,
 .top-field {
   --surface: #ffffff;
@@ -130,7 +125,6 @@ button.list-item:focus-visible::before {
   background: rgba(255, 255, 255, 0.55);
 }
 
-/* Route plate: yellow digits on black, like the bus's route board. */
 .plate {
   display: inline-block;
   min-width: 44px;
@@ -168,7 +162,6 @@ button.list-item:focus-visible::before {
   letter-spacing: 0.02em;
 }
 
-/* Buttons: one ink primary per screen; secondary outlined; text for the rest. */
 .btn,
 .btn-secondary,
 .btn-text {
@@ -231,7 +224,6 @@ button.list-item:focus-visible::before {
   color: var(--text);
 }
 
-/* Chips: 36 px pills, with an invisible strip so the target is 48 px tall; pressed = ink. */
 .chip {
   display: inline-flex;
   align-items: center;
@@ -260,7 +252,6 @@ button.list-item:focus-visible::before {
   color: var(--on-primary);
 }
 
-/* Search field: a white 52 px pill. */
 .search-bar {
   display: flex;
   align-items: center;
@@ -314,7 +305,6 @@ button.list-item:focus-visible::before {
   font-variant-numeric: tabular-nums;
 }
 
-/* Ride strip: a dot per stop joined by a line; hollow = board, filled = get off, dotted grey = walk or passed. */
 .ride-strip {
   margin: 12px 0 0;
   padding: 0;
@@ -374,7 +364,6 @@ button.list-item:focus-visible::before {
   font-variant-numeric: tabular-nums;
 }
 
-/* Alert: the get-off alert and real errors, nothing else. */
 .alert {
   display: flex;
   align-items: center;
@@ -398,7 +387,6 @@ button.list-item:focus-visible::before {
   font-weight: 700;
 }
 
-/* Empty or error state: one sentence and one action, inside the card it belongs to. */
 .empty {
   display: flex;
   flex-direction: column;
@@ -406,7 +394,6 @@ button.list-item:focus-visible::before {
   gap: 16px;
 }
 
-/* A screen's content under the top field: 16 px margins, 12 px between cards. */
 .page {
   display: flex;
   flex-direction: column;
@@ -414,7 +401,6 @@ button.list-item:focus-visible::before {
   padding: 24px var(--margin) 0;
 }
 
-/* Settings lists: a header on the ground, the rows in one card. */
 fieldset {
   min-width: 0;
   margin: 0;
@@ -451,7 +437,6 @@ fieldset {
   line-height: 20px;
 }
 
-/* List item: 56 px one line, 72 px with supporting text. */
 .list-item {
   display: flex;
   align-items: center;
@@ -509,7 +494,6 @@ label.list-item:active::before {
   opacity: 0.1;
 }
 
-/* Radio: a 20 px grey ring; ink ring and dot when selected. */
 .radio {
   -webkit-appearance: none;
   appearance: none;
@@ -528,7 +512,6 @@ label.list-item:active::before {
   background-color: var(--primary);
 }
 
-/* Navigation bar: white, one hairline on top, a yellow pill behind the current icon. */
 .nav-bar {
   position: sticky;
   bottom: 0;
@@ -569,7 +552,6 @@ label.list-item:active::before {
   color: var(--on-brand);
 }
 
-/* Snackbar: floats above the navigation bar in the ink colours. */
 .snackbar {
   position: fixed;
   right: 16px;
@@ -607,7 +589,6 @@ label.list-item:active::before {
   white-space: nowrap;
 }
 
-/* Banner: one message with actions at the end. */
 .banner {
   display: flex;
   flex-wrap: wrap;
@@ -626,7 +607,6 @@ label.list-item:active::before {
   flex: 1 1 100%;
 }
 
-/* App shell: top area, screen grows, navigation bar pinned to the bottom of short screens. */
 #app {
   display: flex;
   flex-direction: column;
@@ -636,7 +616,6 @@ label.list-item:active::before {
   padding-bottom: 24px;
 }
 
-/* Nearby: the search pill opens the full-screen search; stop cards below. */
 button.search-bar {
   position: relative;
   width: 100%;
@@ -768,7 +747,6 @@ button.search-bar:focus-visible {
   padding-top: 12px;
   text-decoration: none;
 }
-/* The link covers the whole card; the pin and the plates sit above it. */
 .stop-card-link::before,
 .stop-card-link::after {
   content: '';
@@ -814,14 +792,12 @@ button.search-bar:focus-visible {
   width: 18px;
   height: 18px;
 }
-/* A pinned stop: the pin on a yellow disc, like the current tab. */
 .icon-btn[aria-pressed='true'] {
   padding: 4px;
   background: var(--brand) content-box;
   color: var(--on-brand);
 }
 
-/* Route plates that open the route: 48 px tall targets around 32 px plates. */
 .plate-row {
   display: flex;
   flex-wrap: wrap;

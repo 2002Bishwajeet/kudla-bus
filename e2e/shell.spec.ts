@@ -133,7 +133,6 @@ test('a route number in the app bar is a plate', async ({ page }) => {
 });
 
 test.describe('evidence screenshots', () => {
-  // The service bus stand at Hampankatta, as in nearby.spec.ts.
   test.use({ geolocation: { latitude: 12.86317, longitude: 74.83735 }, permissions: ['geolocation'] });
 
   test('yellow top field, plates, routes and settings in both themes', async ({ page }, testInfo) => {
@@ -169,11 +168,8 @@ test.describe('evidence screenshots', () => {
 
       await page.goto('./#/settings');
       await expect(page.getByRole('heading', { level: 1, name: en['nav.settings'] })).toBeVisible();
-      // Viewport captures: a full-page capture paints the sticky nav bar at its first-screen
-      // position, over the middle of the page.
       await page.screenshot({ path: testInfo.outputPath(`settings-${colorScheme}.png`) });
 
-      // Scrolled to the end, the last section clears the navigation bar.
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       const last = page.locator('main section').last();
       await expect(last.getByRole('heading', { level: 2, name: en['settings.attribution'] })).toBeInViewport();

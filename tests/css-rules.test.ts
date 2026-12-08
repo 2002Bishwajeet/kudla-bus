@@ -10,7 +10,6 @@ function files(dir: string): string[] {
   );
 }
 
-// docs/DESIGN.md: nav labels are 13 px, and so is the "KB" logo plate.
 const THIRTEEN_PX_OK = new Set(['.nav-item', '.brand-plate']);
 
 function violations(text: string): string[] {

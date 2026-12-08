@@ -8,7 +8,6 @@ import { TopArea } from '../src/ui/TopArea';
 
 type Node = VNode<Record<string, unknown>>;
 
-/** What a screen reader reads: aria-hidden skipped, aria-label replaces the content. */
 function spoken(node: ComponentChildren): string {
   if (node == null || typeof node === 'boolean') return '';
   if (typeof node === 'string' || typeof node === 'number') return String(node);

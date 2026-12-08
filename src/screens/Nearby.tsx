@@ -12,7 +12,6 @@ import { labelOf, SearchView, stopName, targetOf } from './SearchView';
 
 const ROUTE_PLATES = 8;
 
-/** Renders its own top area, so the search pill and the shortcut chips sit in the yellow field. */
 export function Nearby({ top }: { top: TopBar }) {
   const net = useNetwork();
   return net.status === 'ready' ? <NearbyScreen data={net.data} top={top} /> : null;
