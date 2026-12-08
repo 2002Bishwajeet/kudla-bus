@@ -23,6 +23,7 @@ import {
   usable,
   type ActiveTrip,
 } from '../trip';
+import type { Stop } from '../types';
 import { StandardSheet } from '../ui/BottomSheet';
 import { Notifications } from '../ui/icons';
 import { LocationPrompt } from '../ui/LocationPrompt';
@@ -92,6 +93,7 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
   const lang = getLang();
   const loc = useLocation();
   const [mapFirst, setMapFirst] = useState(() => mapSupported() && mapReachable());
+  const [tapped, setTapped] = useState<Stop>();
   useWakeLock();
 
   const fix = loc.status === 'fresh' && loc.fix && usable(loc.fix) ? loc.fix : undefined;
@@ -192,6 +194,8 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
             follow
             focus={tripFocus(data, trip)}
             onStale={() => setMapFirst(false)}
+            tapped={tapped}
+            onStopTap={setTapped}
           />
         </div>
         <StandardSheet

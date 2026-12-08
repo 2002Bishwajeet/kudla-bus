@@ -78,6 +78,11 @@ export const nextData = (next?: Stop) => ({
 
 export const BEAM = 'beam';
 export const AREA_LAYERS = ['answer-areas', 'next-area'];
+export const TAP_LAYERS = [...AREA_LAYERS, 'answer-along', 'answer-stops', 'next-stop', 'answer-names', 'next-name'];
+
+/** The approximate stop a tap opens: the topmost stop drawn under it, unless that is an exact stop's pin or name. */
+export const tappedStopId = (hits: { properties: { id?: string; approx?: boolean } }[]): string | undefined =>
+  hits[0]?.properties.approx ? hits[0].properties.id : undefined;
 const POLYGON: FilterSpecification = ['==', ['geometry-type'], 'Polygon'];
 const PIN: FilterSpecification = ['!', ['has', 'approx']];
 

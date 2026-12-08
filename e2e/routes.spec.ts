@@ -61,8 +61,10 @@ test('route detail shows stops, frequency, fare and a prefilled report link', as
   await expect(stops.last()).toHaveText(stopName(route.stopIds[route.stopIds.length - 1]));
 
   const first = net.stops.find((s) => s.id === route.stopIds[0])!;
-  const maps = stopList.getByRole('link', { name: new RegExp(`^${en['maps.open']}: `) });
+  const maps = stopList.getByRole('link', { name: new RegExp(`^(${en['maps.open']}|${en['maps.find']}): `) });
   await expect(maps).toHaveCount(route.stopIds.length);
+  const approx = net.stops.find((s) => s.approx && route.stopIds.includes(s.id))!;
+  await expect(stopList.getByRole('link', { name: `${en['maps.find']}: ${stopName(approx.id)}`, exact: true }).first()).toBeVisible();
   await expect(maps.first()).toHaveAccessibleName(`${en['maps.open']}: ${stopName(first.id)}`);
   await expect(maps.first()).toHaveAttribute(
     'href',

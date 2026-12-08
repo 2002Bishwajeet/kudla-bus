@@ -2,7 +2,7 @@ import { Fragment, type ComponentChildren } from 'preact';
 import type { NetworkData } from '../data';
 import { mayHaveChanged, nextDepartures } from '../departures';
 import { fareText } from '../fares';
-import { distance, minutes, walkMinutes } from '../format';
+import { distance, minutes, stopDistance, walkMinutes } from '../format';
 import { getLang, t } from '../i18n/t';
 import { tripAnswer } from '../map/answer';
 import { ShowMap } from '../map/ShowMap';
@@ -100,12 +100,13 @@ export function TripCard({ option, data, toName, select, children }: TripCardPro
   const row = (s: Step) => {
     if (s.kind === 'walk') {
       const min = walkMinutes(s.metres);
-      const away = distance(s.metres, lang);
+      const to = s.stopId ? data.stopById.get(s.stopId) : undefined;
+      const away = stopDistance(to ?? {}, s.metres, lang);
       const name = s.stopId ? stop(s.stopId) : toName;
       const line = (
         <>
           {withBoldParts('plan.walkTo', { stop: name })}
-          {s.stopId && <MapsLink mode="directions" stop={data.stopById.get(s.stopId)} name={name} />}
+          {s.stopId && <MapsLink mode="directions" stop={to} name={name} />}
         </>
       );
       return [line, min ? `${away} · ${minutes(min, lang)}` : away] as const;

@@ -169,6 +169,10 @@ describe('layout rules in components.css', () => {
     expect(ruleBodies(components, /^\s*\.stops > li:last-child \.list-item-text::before\s*$/).join()).toMatch(/bottom:\s*50%/);
     expect(ruleBodies(components, /^\s*\.stops > li\s*$/).join()).toMatch(/overflow:\s*hidden/);
   });
+
+  test('a stop row clips its overflow, so the focus ring on its I am here and maps buttons sits inside them', () => {
+    expect(ruleBodies(components, /^\s*\.stop-actions :focus-visible\s*$/).join()).toMatch(/outline-offset:\s*-3px/);
+  });
 });
 
 describe('design rules in src (docs/DESIGN.md)', () => {

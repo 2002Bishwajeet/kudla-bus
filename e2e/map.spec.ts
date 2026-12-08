@@ -225,6 +225,16 @@ test.describe('with WebGL', () => {
 
         await explain.getByRole('button', { name: en['action.close'] }).click();
         await expect(explain).toHaveCount(0);
+
+        await sheet(page).getByRole('button', { name: en['sheet.handle'] }).click();
+        const listed = sheet(page).locator('.sheet-stops').getByRole('button', { name: lonely.name.en });
+        await expect(sheet(page).locator('.sheet-stops')).toContainText(en['route.approx']);
+        await listed.click();
+        await expect(explain).toBeFocused();
+        await expect(listed).toHaveAttribute('aria-expanded', 'true');
+        await explain.getByRole('button', { name: en['action.close'] }).click();
+        await expect(explain).toHaveCount(0);
+        await expect(listed).toBeFocused();
         await page.keyboard.press('Escape');
         await expect(sheet(page)).toHaveCount(0);
 

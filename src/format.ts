@@ -16,7 +16,7 @@ export function distance(m: number, lang: Lang): string {
   return r < 1000 ? unit(r, 'meter', lang) : unit(m / 1000, 'kilometer', lang, 1)
 }
 
-/** A distance to a stop whose location is approximate reads "about" (#101). */
+/** Reads "about" before the distance when the stop's location is approximate. */
 export const stopDistance = (stop: Pick<Stop, 'approx'>, m: number, lang: Lang): string =>
   stop.approx ? t('distance.about', { distance: distance(m, lang) }) : distance(m, lang)
 

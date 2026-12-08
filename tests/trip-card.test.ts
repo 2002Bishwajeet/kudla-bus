@@ -6,7 +6,7 @@ import { plan, type TripOption } from '../src/routing/plan';
 import { rides } from '../src/trip';
 import type { Departures } from '../src/types';
 import { RoutePlate } from '../src/ui/RoutePlate';
-import { aboutMinutes, RidePlates, steps, stopLabel, timing } from '../src/ui/TripCard';
+import { aboutMinutes, RidePlates, steps, stopLabel, timing, TripCard } from '../src/ui/TripCard';
 import { route, toyNetwork } from './fixtures/toy-network';
 
 beforeAll(() => setLang('en'));
@@ -125,5 +125,21 @@ describe('stopLabel', () => {
     const data = { network: toyNetwork, stopById: new Map(toyNetwork.stops.map((s) => [s.id, s])), routeById: new Map() } as NetworkData;
     expect(stopLabel(data, 'a')).toBe('Stop A');
     expect(stopLabel(data, 'gone')).toBe('gone');
+  });
+});
+
+describe('TripCard', () => {
+  type Node = VNode<Record<string, unknown>>;
+  const walkAside = (approx?: true) => {
+    const stops = toyNetwork.stops.map((s) => (s.id === 'a' ? { ...s, approx } : s));
+    const data = { network: toyNetwork, stopById: new Map(stops.map((s) => [s.id, s])), routeById: new Map(toyNetwork.routes.map((r) => [r.id, r])) };
+    const trip = option([{ kind: 'walk', toStop: 'a', metres: 120 }, ride('r1', ['a', 'b'])]);
+    const [, strip] = (TripCard({ option: trip, data, toName: 'Stop B' }) as Node).props.children as Node[];
+    return ((strip.props.children as Node[])[0]).props.aside;
+  };
+
+  it('says "about" how far the walk is when it ends at an approximate stop, as search does', () => {
+    expect(walkAside(true)).toBe('about 120 m · 2 min');
+    expect(walkAside()).toBe('120 m · 2 min');
   });
 });

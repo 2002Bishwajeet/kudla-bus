@@ -23,7 +23,8 @@ function anchor(stop: Stop | undefined, mode: MapsMode, label: string, name: str
 export const MapsLink = ({ stop, name, mode }: MapsLinkProps & { mode: MapsMode }) =>
   anchor(stop, mode, t(LABEL[mode]), name, 'btn-text');
 
-export const MapsIconLink = ({ stop, name }: MapsLinkProps) => anchor(stop, 'place', t(LABEL.place), name, 'icon-btn', true);
+const placeLabel = (stop?: Stop) => t(stop?.approx ? 'maps.find' : LABEL.place);
 
-/** For a stop only approximately located, where the link searches Google Maps for it by name. */
-export const FindInMaps = ({ stop, name }: MapsLinkProps) => anchor(stop, 'place', t('maps.find'), name, 'btn-text');
+export const MapsIconLink = ({ stop, name }: MapsLinkProps) => anchor(stop, 'place', placeLabel(stop), name, 'icon-btn', true);
+
+export const FindInMaps = ({ stop, name }: MapsLinkProps) => anchor(stop, 'place', placeLabel(stop), name, 'btn-text');

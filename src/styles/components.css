@@ -661,6 +661,9 @@ label.list-item {
 .stops .icon-btn {
   margin-right: 4px;
 }
+.stop-actions :focus-visible {
+  outline-offset: -3px;
+}
 .stops .list-item {
   position: relative;
   flex: 1 1 192px;
@@ -1405,6 +1408,9 @@ p.map-float {
 }
 .sheet-stops > li + li {
   margin-top: 4px;
+}
+.sheet-stops .btn-text {
+  margin-left: -12px;
 }
 @keyframes fade {
   from {

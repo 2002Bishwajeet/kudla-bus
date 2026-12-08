@@ -1,5 +1,5 @@
 import { getLang, t } from '../i18n/t';
-import { useLocation } from '../location';
+import { askOnNextScreen, useLocation } from '../location';
 import { isRough, stopLocationHref, stopLocationMailto } from '../report';
 import type { Route } from '../types';
 import { LocationHelp } from '../ui/LocationPrompt';
@@ -51,5 +51,29 @@ export function HereReport({ stop, route, version, online }: HereReportProps) {
         {t('report.email')}
       </a>
     </div>
+  );
+}
+
+interface HereButtonProps {
+  open: boolean;
+  onToggle: (open: boolean) => void;
+  'aria-label'?: string;
+  'aria-describedby'?: string;
+}
+
+export function HereButton({ open, onToggle, ...aria }: HereButtonProps) {
+  return (
+    <button
+      class="btn-text"
+      type="button"
+      {...aria}
+      aria-expanded={open}
+      onClick={() => {
+        if (!open) askOnNextScreen();
+        onToggle(!open);
+      }}
+    >
+      {t('here.button')}
+    </button>
   );
 }

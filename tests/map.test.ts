@@ -4,7 +4,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { NetworkData } from '../src/data';
 import { routeAnswer, stopAnswer, tripAnswer, tripFocus } from '../src/map/answer';
 import { compassHeading } from '../src/map/compass';
-import { AREA_LAYERS, AREA_METRES, approximate, frame, meData, nextData, resolveStyle, withAnswer, type Style } from '../src/map/style';
+import { AREA_LAYERS, AREA_METRES, approximate, TAP_LAYERS, tappedStopId, frame, meData, nextData, resolveStyle, withAnswer, type Style } from '../src/map/style';
 import { haversine } from '../src/routing/geo';
 import { loadMap } from '../src/map/load';
 import { plan } from '../src/routing/plan';
@@ -238,6 +238,16 @@ describe('map style', () => {
       }
       expect(layer('answer-areas').source).toBe('answer-stops');
       expect(layer('next-area').source).toBe('next');
+    });
+
+    test('a tap opens an area only when nothing exact is drawn over it, so an exact pin inside a neighbour\'s area stays itself', () => {
+      for (const id of TAP_LAYERS) expect(layer(id), id).toBeDefined();
+      const [areaB, pinA, , pinC] = features('answer-stops');
+      expect(tappedStopId([areaB])).toBe('b');
+      expect(tappedStopId([pinA, areaB])).toBeUndefined();
+      expect(tappedStopId([{ properties: {} }, areaB])).toBeUndefined();
+      expect(tappedStopId([pinC])).toBeUndefined();
+      expect(tappedStopId([])).toBeUndefined();
     });
 
     test('a trip draws no small dot for an approximate stop along the ride', () => {

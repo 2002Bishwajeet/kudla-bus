@@ -6,7 +6,7 @@ import type { Fix } from '../location';
 import type { LatLon } from '../routing/geo';
 import type { Stop } from '../types';
 import type { MapAnswer } from './answer';
-import { AREA_LAYERS, BEAM, bounds, frame, meData, nextData, resolveStyle, withAnswer, type Style } from './style';
+import { BEAM, bounds, frame, meData, nextData, resolveStyle, TAP_LAYERS, tappedStopId, withAnswer, type Style } from './style';
 import { theme } from './theme';
 
 export { MapControls } from './MapControls';
@@ -79,7 +79,10 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
       return () => sub.unsubscribe();
     },
     onStopTap: (cb) => {
-      const sub = map.on('click', (e) => cb(stops.get(map.queryRenderedFeatures(e.point, { layers: AREA_LAYERS })[0]?.properties.id)));
+      const sub = map.on('click', (e) => {
+        const id = tappedStopId(map.queryRenderedFeatures(e.point, { layers: TAP_LAYERS }));
+        cb(id ? stops.get(id) : undefined);
+      });
       return () => sub.unsubscribe();
     },
     remove: () => map.remove(),
