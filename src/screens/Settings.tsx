@@ -32,7 +32,6 @@ function readTheme(): Theme {
   return v === 'light' || v === 'dark' ? v : 'system';
 }
 
-/** "Updated December 8, 2026" from a "2026-12-08" version (optionally with a suffix). */
 function dataVersion(version: string | undefined, lang: Lang): string {
   if (!version) return '—';
   const d = /^\d{4}-\d{2}-\d{2}/.test(version) ? new Date(version.slice(0, 10)) : null;
@@ -43,11 +42,10 @@ function dataVersion(version: string | undefined, lang: Lang): string {
 const megabytes = (bytes: number, lang: Lang) => unit(bytes / 1e6, 'megabyte', lang, 1, 0);
 
 function offlineMapNote(status: OfflineMap, lang: Lang): string {
-  const size = (bytes: number) => megabytes(bytes, lang);
   if (status.state === 'none') return t('offlineMap.none');
   if (status.state === 'ready') {
-    if (status.date === undefined) return t('offlineMap.readyUndated', { size: size(status.bytes) });
-    return t('offlineMap.ready', { size: size(status.bytes), date: longDate(status.date, lang) });
+    if (status.date === undefined) return t('offlineMap.readyUndated', { size: megabytes(status.bytes, lang) });
+    return t('offlineMap.ready', { size: megabytes(status.bytes, lang), date: longDate(status.date, lang) });
   }
   const percent = number(status.total ? status.done / status.total : 0, lang, { style: 'percent' });
   return t('offlineMap.downloading', { percent });
