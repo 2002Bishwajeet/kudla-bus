@@ -924,7 +924,7 @@ button.search-bar:focus-visible {
 }
 
 .nearby {
-  padding-bottom: 88px;
+  padding-bottom: 16px;
 }
 .nearby-status,
 .plan-note {
@@ -1034,11 +1034,20 @@ button.search-bar:focus-visible {
   font: var(--body-medium);
   font-variant-numeric: tabular-nums;
 }
+/* Nav bar, the FAB and their gaps, so a focused link never scrolls in under either. */
+:root:has(.nearby-fab) {
+  scroll-padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px));
+}
+.shell-main:has(> .nearby-fab) {
+  display: flex;
+  flex-direction: column;
+}
 .nearby-fab {
-  position: fixed;
-  right: max(16px, calc(50% - 344px));
+  position: sticky;
   bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   z-index: 1;
+  display: grid;
+  margin: auto var(--margin) 0 auto;
 }
 body[data-snackbar] .nearby-fab {
   bottom: calc(152px + env(safe-area-inset-bottom, 0px));
@@ -1482,10 +1491,7 @@ p.map-float {
     padding-bottom: 0;
   }
   .nearby-fab {
-    position: sticky;
-    right: auto;
     bottom: 24px;
-    display: grid;
     margin: 12px 0 0 auto;
   }
 

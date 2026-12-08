@@ -1,5 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { STATE_BANK_BUS_STAND, en, BENGALURU, prefix } from './helpers';
+import { STATE_BANK_BUS_STAND, en, BENGALURU, prefix, settle } from './helpers';
 
 /** Evidence screenshots, once per run (Pixel 5). */
 async function shot(page: Page, testInfo: TestInfo, name: string) {
@@ -88,6 +88,65 @@ test.describe('near the service bus stand', () => {
     await page.getByRole('region', { name: en['search.routes'] }).getByRole('button').first().click();
     await expect(page).toHaveURL(/#\/route\/37$/);
   });
+});
+
+test.describe('location used before, while the browser still says prompt (iOS Safari, #102)', () => {
+  test.use({ geolocation: STATE_BANK_BUS_STAND, permissions: ['geolocation'] });
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const prompt = { state: 'prompt', addEventListener() {}, removeEventListener() {} };
+      Object.defineProperty(navigator, 'permissions', { configurable: true, value: { query: () => Promise.resolve(prompt) } });
+    });
+  });
+
+  test('the first open shows the card; later opens go straight to nearby stops', async ({ page }, testInfo) => {
+    const askCard = page.getByRole('region', { name: en['location.nearbyTitle'] });
+    await page.goto('./');
+    await expect(askCard).toBeVisible();
+    await askCard.getByRole('button', { name: en['location.use'] }).click();
+    await expect(stopCards(page)).toHaveCount(3);
+
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.reload();
+      await expect(stopCards(page)).toHaveCount(3);
+      await expect(askCard).toHaveCount(0);
+      await shot(page, testInfo, `nearby-reopen-${colorScheme}`);
+    }
+  });
+});
+
+test.describe('nothing hidden under the nav bar or the Locate me button (#102)', () => {
+  test.use({ geolocation: STATE_BANK_BUS_STAND, permissions: ['geolocation'] });
+
+  for (const viewport of [
+    { width: 320, height: 568 },
+    { width: 430, height: 932 },
+  ]) {
+    test(`at ${viewport.width} px, scrolled to the end`, async ({ page }, testInfo) => {
+      await page.setViewportSize(viewport);
+      for (const colorScheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme });
+        await page.goto('./');
+        await expect(stopCards(page)).toHaveCount(3);
+        await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+        await settle(page);
+
+        const fab = (await page.getByRole('button', { name: en['nearby.locate'] }).boundingBox())!;
+        const nav = (await page.getByRole('navigation').boundingBox())!;
+        const cards = page.getByRole('main').getByRole('listitem').filter({ has: page.getByRole('heading', { level: 2 }) });
+        await expect(cards).toHaveCount(3);
+        for (const card of await cards.all()) {
+          const box = (await card.boundingBox())!;
+          expect(box.y + box.height).toBeLessThanOrEqual(nav.y);
+          const clearOfFab = box.y + box.height <= fab.y || box.x + box.width <= fab.x;
+          expect(clearOfFab).toBe(true);
+        }
+        expect(fab.y + fab.height).toBeLessThanOrEqual(nav.y);
+        await shot(page, testInfo, `nearby-end-${viewport.width}-${colorScheme}`);
+      }
+    });
+  }
 });
 
 test.describe('location not allowed yet', () => {

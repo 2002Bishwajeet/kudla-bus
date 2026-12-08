@@ -138,10 +138,12 @@ export function trackLocation(onState: (s: LocationState) => void): { request: (
   const onChange = () => {
     if (perm?.state === 'granted' && (state.status === 'idle' || state.status === 'off')) request();
   };
-  // Safari before 16 has no geolocation permission query, so a stored earlier grant stands in for it.
+  // iOS Safari reports 'prompt' on every visit unless the site is set to Allow, and before 16 it has no
+  // geolocation permission query at all, so a stored earlier grant stands in for 'granted'.
   const begin = (p?: PermissionState) => {
     if (!live) return;
-    if (ask || p === 'granted' || (!p && read(LOCATION_OK, false))) request();
+    if (p === 'denied') write(LOCATION_OK, false);
+    if (ask || p === 'granted' || (p !== 'denied' && read(LOCATION_OK, false))) request();
     else set({ status: p === 'denied' ? 'off' : 'idle' });
   };
 

@@ -222,6 +222,34 @@ describe('trackLocation', () => {
     expect(status()).toBe('locating');
   });
 
+  it('on prompt, watches straight away after an earlier grant, and never shows the card meanwhile (iOS Safari, #102)', async () => {
+    store.set('mb:v1:locationOk', 'true');
+    permission('prompt');
+    expect(initialLocation().status).toBe('locating');
+    track();
+    await settle();
+    expect(geo.watchPosition).toHaveBeenCalledTimes(1);
+    expect(states.map((s) => s.status)).toEqual(['locating']);
+  });
+
+  it('after an earlier grant, also watches when the permission query fails', async () => {
+    store.set('mb:v1:locationOk', 'true');
+    stubPermissions(() => Promise.reject(new TypeError('geolocation')));
+    track();
+    await settle();
+    expect(geo.watchPosition).toHaveBeenCalledTimes(1);
+  });
+
+  it('is off when denied despite an earlier grant, and forgets the grant', async () => {
+    store.set('mb:v1:locationOk', 'true');
+    permission('denied');
+    track();
+    await settle();
+    expect(geo.watchPosition).not.toHaveBeenCalled();
+    expect(status()).toBe('off');
+    expect(store.get('mb:v1:locationOk')).toBe('false');
+  });
+
   it('is off when denied, without watching', async () => {
     permission('denied');
     track();
