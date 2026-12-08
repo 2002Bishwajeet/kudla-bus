@@ -10,7 +10,6 @@ const base = process.env.BASE ?? '/kudla-bus/';
 const MAP_CHUNK = /^assets\/(map|maplibre-gl-worker)-/;
 const MAP_PUBLIC = 'public/map';
 
-/** offline-map.json: every file "Download offline map" stores (src/map/offline.ts), with its size for the progress. */
 function offlineMapList(): Plugin {
   return {
     name: 'offline-map-list',

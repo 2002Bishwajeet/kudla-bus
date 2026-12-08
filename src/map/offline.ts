@@ -1,11 +1,9 @@
 import { read, write } from '../storage';
 import { mapSupported } from './support';
 
-/** The map route's cache in vite.config.ts: the service worker answers map requests, and their byte ranges, from it. */
 const CACHE = 'kudla-bus-map';
 const SAVED = 'mb:v1:offlineMap';
 
-/** One entry of offline-map.json, which the build writes: the map chunk, its worker and everything in public/map. */
 interface MapFile {
   path: string;
   bytes: number;
