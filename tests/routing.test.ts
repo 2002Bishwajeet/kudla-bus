@@ -133,6 +133,21 @@ describe('plan on the toy network', () => {
   });
 });
 
+describe('zero-metre transfers', () => {
+  test('walk leg kept between distinct stops at identical coordinates', () => {
+    const stops: Stop[] = [
+      { id: 'p', name: { en: 'P' }, lat: 12.9, lon: 74.9, aliases: [] },
+      { id: 'q', name: { en: 'Q' }, lat: 12.9, lon: 74.9, aliases: [] },
+      { id: 'x', name: { en: 'X' }, lat: 12.9, lon: 74.8, aliases: [] },
+      { id: 'y', name: { en: 'Y' }, lat: 12.9, lon: 75.0, aliases: [] },
+    ];
+    const net: Network = { ...toyNetwork, stops, routes: [route('ra', '1', ['x', 'p'], 10), route('rb', '2', ['q', 'y'], 10)] };
+    const [best] = plan(net, s('x'), s('y'));
+    expect(best.legs.map((l) => l.kind)).toEqual(['ride', 'walk', 'ride']);
+    expect(best.legs[1]).toEqual({ kind: 'walk', fromStop: 'p', toStop: 'q', metres: 0 });
+  });
+});
+
 describe('worker safety', () => {
   test('planner modules import no Preact or DOM code', () => {
     for (const f of ['geo', 'plan', 'score', 'worker']) {
