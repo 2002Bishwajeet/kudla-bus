@@ -1,7 +1,8 @@
 // Trip planner (docs/SPEC.md → Routing). Pure functions, no DOM: runs in the worker and in Node.
-import type { Network, Operator, Route } from '../types';
-import { stopsWithin, walkMetres, type LatLon } from './geo';
-import { CHANGE_MIN, rideMin, scoreTrip, STOP_MIN, walkMin } from './score';
+import type { Network, Operator, Route, Stop } from '../types';
+import { haversine, stopsWithin, walkMetres, type LatLon } from './geo';
+import { prune } from './prune';
+import { CHANGE_MIN, rideMin, scoreTrip, walkMin } from './score';
 
 export type Endpoint = LatLon | { stopId: string };
 
@@ -22,15 +23,18 @@ const ORIGIN_RADII = [800, 1500];
 const DEST_RADII = [800];
 const TRANSFER_WALK = 300;
 const MAX_CANDIDATES = 500;
-const MAX_OPTIONS = 3;
+const MAX_DETOUR = 2.5;
+const MAX_WALK = 2000;
 
 interface Near {
   stopId: string;
   metres: number;
 }
 interface Index {
+  stops: Map<string, Stop>;
   visits: Map<string, { route: Route; idx: number }[]>; // stopId → routes (and position) serving it
   nearby: Map<string, Near[]>; // stopId → other stops within TRANSFER_WALK
+  metresFromFirstStop: Map<Route, number[]>;
 }
 
 const indexes = new WeakMap<Network, Index>();
@@ -45,8 +49,16 @@ function push<T>(map: Map<string, T[]>, key: string, value: T) {
 function indexFor(network: Network): Index {
   let ix = indexes.get(network);
   if (ix) return ix;
-  ix = { visits: new Map(), nearby: new Map() };
-  for (const route of network.routes) route.stopIds.forEach((stopId, idx) => push(ix!.visits, stopId, { route, idx }));
+  const byId = new Map(network.stops.map((s) => [s.id, s]));
+  ix = { stops: byId, visits: new Map(), nearby: new Map(), metresFromFirstStop: new Map() };
+  for (const route of network.routes) {
+    const along = [0];
+    route.stopIds.forEach((stopId, idx) => {
+      push(ix!.visits, stopId, { route, idx });
+      if (idx) along.push(along[idx - 1] + haversine(byId.get(route.stopIds[idx - 1])!, byId.get(stopId)!));
+    });
+    ix.metresFromFirstStop.set(route, along);
+  }
   const { stops } = network;
   for (let a = 0; a < stops.length; a++)
     for (let b = a + 1; b < stops.length; b++) {
@@ -64,7 +76,17 @@ interface Ride {
   route: Route;
   i: number;
   j: number;
+  metres: number;
+  min: number;
 }
+
+function rideOn(ix: Index, route: Route, i: number, j: number): Ride | undefined {
+  const along = ix.metresFromFirstStop.get(route)!;
+  const metres = Math.abs(along[j] - along[i]);
+  if (metres > MAX_DETOUR * haversine(ix.stops.get(route.stopIds[i])!, ix.stops.get(route.stopIds[j])!)) return undefined;
+  return { route, i, j, metres, min: rideMin(Math.abs(j - i), metres, route.headwayMin) };
+}
+
 interface Segment {
   walkBefore: number;
   ride: Ride;
@@ -94,8 +116,8 @@ function eachLinked(route: Route, at: number, arriving: boolean, visit: (k: numb
   if (arriving || !route.oneWay) for (let k = at - 1; k >= 0; k--) visit(k);
 }
 
-function endpointStops(network: Network, e: Endpoint, radii: number[]): Near[] {
-  if ('stopId' in e) return [{ stopId: e.stopId, metres: 0 }];
+function endpointStops(network: Network, nearby: Index['nearby'], e: Endpoint, radii: number[]): Near[] {
+  if ('stopId' in e) return [{ stopId: e.stopId, metres: 0 }, ...(nearby.get(e.stopId) ?? [])];
   for (const r of radii) {
     const found = stopsWithin(network, e, r);
     if (found.length) return found.map(({ stop, metres }) => ({ stopId: stop.id, metres }));
@@ -105,11 +127,12 @@ function endpointStops(network: Network, e: Endpoint, radii: number[]): Near[] {
 
 /** With `operator`, only that operator's routes are searched, so transfers between them are still found. */
 export function plan(network: Network, from: Endpoint, to: Endpoint, operator?: Operator): TripOption[] {
-  const { visits: all, nearby } = indexFor(network);
+  const ix = indexFor(network);
+  const { nearby } = ix;
   const uses = (route: Route) => !operator || route.operator === operator;
-  const visits = (stopId: string) => (all.get(stopId) ?? []).filter((v) => uses(v.route));
-  const origins = endpointStops(network, from, ORIGIN_RADII);
-  const dests = endpointStops(network, to, DEST_RADII);
+  const visits = (stopId: string) => (ix.visits.get(stopId) ?? []).filter((v) => uses(v.route));
+  const origins = endpointStops(network, nearby, from, ORIGIN_RADII);
+  const dests = endpointStops(network, nearby, to, DEST_RADII);
 
   // Best candidate per sequence of route numbers.
   const best = new Map<string, { segments: Segment[]; walkEnd: number; min: number }>();
@@ -123,22 +146,20 @@ export function plan(network: Network, from: Endpoint, to: Endpoint, operator?: 
   const heads: ByRoute<Part> = new Map();
   for (const o of origins)
     for (const { route, idx } of visits(o.stopId))
-      eachLinked(route, idx, false, (k) =>
-        keepBest(heads, route.stopIds[k], route.id, {
-          walkBefore: o.metres,
-          ride: { route, i: idx, j: k },
-          min: walkMin(o.metres) + rideMin(Math.abs(k - idx), route.headwayMin),
-        }),
-      );
+      eachLinked(route, idx, false, (k) => {
+        const ride = rideOn(ix, route, idx, k);
+        if (ride) keepBest(heads, route.stopIds[k], route.id, { walkBefore: o.metres, ride, min: walkMin(o.metres) + ride.min });
+      });
 
   // Last ride: stop you can be at (board stop, or a stop within a short walk of it) → route → best (walk + ride + walk on).
   const tails: ByRoute<Tail> = new Map();
   for (const d of dests)
     for (const { route, idx } of visits(d.stopId))
       eachLinked(route, idx, true, (k) => {
-        const min = rideMin(Math.abs(idx - k), route.headwayMin) + walkMin(d.metres);
+        const ride = rideOn(ix, route, k, idx);
+        if (!ride) return;
+        const min = ride.min + walkMin(d.metres);
         const boardStop = route.stopIds[k];
-        const ride = { route, i: k, j: idx };
         keepBest(tails, boardStop, route.id, { walkBefore: 0, ride, walkEnd: d.metres, min });
         for (const n of nearby.get(boardStop) ?? [])
           keepBest(tails, n.stopId, route.id, { walkBefore: n.metres, ride, walkEnd: d.metres, min: min + walkMin(n.metres) });
@@ -158,7 +179,7 @@ export function plan(network: Network, from: Endpoint, to: Endpoint, operator?: 
   }
 
   // Two changes, only when nothing shorter exists: a middle ride from where a head ends (or a short walk from it)
-  // to where a tail starts. For each alighting point keep the best boarding seen so far along the route.
+  // to where a tail starts. For each alighting point take the best of the boardings seen so far along the route.
   if (!best.size) {
     type Reach = { head: Part; walkBefore: number; min: number };
     const reach: ByRoute<Reach> = new Map();
@@ -170,22 +191,25 @@ export function plan(network: Network, from: Endpoint, to: Endpoint, operator?: 
       }
 
     const scan = (route: Route, order: number[]) => {
-      let board: { at: Reach; i: number; t: number; val: number } | undefined;
-      for (let t = 0; t < order.length; t++) {
-        const k = order[t];
+      const boards: { at: Reach; i: number }[] = [];
+      for (const k of order) {
         const stopId = route.stopIds[k];
-        if (board)
-          for (const tail of tails.get(stopId)?.values() ?? []) {
-            if (tail.ride.route.number === route.number) continue;
-            const middle: Segment = { walkBefore: board.at.walkBefore, ride: { route, i: board.i, j: k } };
-            const min = board.at.min + rideMin(t - board.t, route.headwayMin) + 2 * CHANGE_MIN + tail.min;
-            add([board.at.head, middle, tail], tail.walkEnd, min);
+        const here = tails.get(stopId);
+        if (here) {
+          let mid: { at: Reach; ride: Ride; min: number } | undefined;
+          for (const { at, i } of boards) {
+            const ride = rideOn(ix, route, i, k);
+            if (ride && (!mid || at.min + ride.min < mid.min)) mid = { at, ride, min: at.min + ride.min };
           }
-        for (const at of reach.get(stopId)?.values() ?? []) {
-          if (at.head.ride.route.number === route.number) continue;
-          const val = at.min - STOP_MIN * t; // the ride's cost grows by STOP_MIN per stop, so this ranks boardings
-          if (!board || val < board.val) board = { at, i: k, t, val };
+          if (mid)
+            for (const tail of here.values())
+              if (tail.ride.route.number !== route.number)
+                add([mid.at.head, { walkBefore: mid.at.walkBefore, ride: mid.ride }, tail], tail.walkEnd, mid.min + 2 * CHANGE_MIN + tail.min);
         }
+        let board: Reach | undefined;
+        for (const at of reach.get(stopId)?.values() ?? [])
+          if (at.head.ride.route.number !== route.number && (!board || at.min < board.min)) board = at;
+        if (board) boards.push({ at: board, i: k });
       }
     };
     for (const route of network.routes.filter(uses)) {
@@ -195,10 +219,11 @@ export function plan(network: Network, from: Endpoint, to: Endpoint, operator?: 
     }
   }
 
-  return [...best.values()]
-    .map(({ segments, walkEnd }) => toOption(segments, walkEnd))
-    .sort((a, b) => a.scoreMin - b.scoreMin || a.changes - b.changes)
-    .slice(0, MAX_OPTIONS);
+  const pointOf = (e: Endpoint): LatLon => ('stopId' in e ? ix.stops.get(e.stopId)! : e);
+  const walked = walkMetres(pointOf(from), pointOf(to));
+  const walk: TripOption | undefined =
+    walked <= MAX_WALK ? { legs: [{ kind: 'walk', metres: walked }], changes: 0, walkMetres: walked, scoreMin: walkMin(walked) } : undefined;
+  return prune([...best.values()].map(({ segments, walkEnd }) => toOption(segments, walkEnd)), walk);
 }
 
 function toOption(segments: Segment[], walkEnd: number): TripOption {
@@ -216,6 +241,6 @@ function toOption(segments: Segment[], walkEnd: number): TripOption {
     prev = alight;
   }
   if (walkEnd > 0) legs.push({ kind: 'walk', fromStop: prev, metres: walkEnd });
-  const rides = segments.map(({ ride }) => ({ stops: Math.abs(ride.j - ride.i), headwayMin: ride.route.headwayMin }));
+  const rides = segments.map(({ ride }) => ({ stops: Math.abs(ride.j - ride.i), metres: ride.metres, headwayMin: ride.route.headwayMin }));
   return { legs, changes: segments.length - 1, walkMetres: walk, scoreMin: scoreTrip(walk, rides) };
 }

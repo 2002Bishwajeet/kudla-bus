@@ -11,13 +11,14 @@
 // Cases: direct (a→d), one change at a shared stop (a→f: 1 then 2 at c), one change via a walk
 // (e→i: 2, walk f→g, 3), two changes (a→i), two-way route in reverse (d→a), oneWay not reversed
 // (l→j), unreachable stop (m).
+import { haversine } from '../../src/routing/geo';
 import { buildSearchIndex } from '../../src/routing/search';
 import type { Network, Route, Stop } from '../../src/types';
 
 const LAT0 = 12.85;
 const LON0 = 74.83;
 
-const stop = (id: string, row: number, col: number): Stop => ({
+export const stop = (id: string, row: number, col: number): Stop => ({
   id,
   name: { en: `Stop ${id.toUpperCase()}` },
   lat: +(LAT0 + row * 0.01).toFixed(6),
@@ -67,4 +68,10 @@ export const toyNetwork: Network = {
   fares: [],
   places: [],
   searchIndex: buildSearchIndex([]),
+};
+
+/** Straight-line metres along stops `ids` of `net`, as the planner measures a ride. */
+export const ridden = (net: Network, ids: string[]): number => {
+  const at = (id: string) => net.stops.find((s) => s.id === id)!;
+  return ids.slice(1).reduce((m, id, k) => m + haversine(at(ids[k]), at(id)), 0);
 };

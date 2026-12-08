@@ -93,6 +93,7 @@
   "plan.changes.1": "1 बदलाव",
   "plan.changes.2": "2 बदलाव",
   "plan.walking": "{distance} पैदल",
+  "plan.walk": "पैदल",
   "plan.then": "फिर",
   "plan.walkTo": "{stop} तक पैदल जाएँ",
   "plan.board": "{stop} से बस पकड़ें",

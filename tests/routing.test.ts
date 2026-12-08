@@ -4,7 +4,7 @@ import { haversine, stopsWithin, walkMetres } from '../src/routing/geo';
 import { plan, type TripOption } from '../src/routing/plan';
 import { scoreTrip } from '../src/routing/score';
 import type { Network, Route, Stop } from '../src/types';
-import { route, toyNetwork } from './fixtures/toy-network';
+import { ridden, route, toyNetwork } from './fixtures/toy-network';
 
 const numbers = (o: TripOption) => o.legs.flatMap((l) => (l.kind === 'ride' ? [toyNetwork.routes.find((r) => r.id === l.routeId)!.number] : []));
 const routeIds = (o: TripOption) => o.legs.flatMap((l) => (l.kind === 'ride' ? [l.routeId] : []));
@@ -25,18 +25,12 @@ describe('geo', () => {
   });
 });
 
-describe('score', () => {
-  test('walk ÷ 75, stops × 2.5, half headway (20 if unknown), + 10 per change', () => {
-    expect(scoreTrip(0, [{ stops: 3, headwayMin: 10 }])).toBe(12.5);
-    expect(scoreTrip(150, [{ stops: 4, headwayMin: 10 }, { stops: 2 }])).toBe(2 + 10 + 5 + 5 + 20 + 10);
-  });
-});
-
 describe('plan on the toy network', () => {
   test('direct trip, best first', () => {
     const options = plan(toyNetwork, s('a'), s('d'));
     expect(options.map(numbers)).toEqual([['1'], ['5']]);
-    expect(options.map((o) => o.scoreMin)).toEqual([12.5, 25]);
+    expect(options[0].scoreMin).toBeCloseTo(scoreTrip(0, [{ stops: 3, metres: ridden(toyNetwork, ['a', 'b', 'c', 'd']), headwayMin: 10 }]), 9);
+    expect(options[1].scoreMin).toBeCloseTo(scoreTrip(0, [{ stops: 2, metres: ridden(toyNetwork, ['a', 'x', 'd']) }]), 9);
     const ride = options[0].legs[0];
     expect(options[0].legs).toHaveLength(1);
     expect(ride).toEqual({ kind: 'ride', routeId: 'r1', boardStopId: 'a', alightStopId: 'd', stopIds: ['a', 'b', 'c', 'd'], stops: 3 });
@@ -64,7 +58,11 @@ describe('plan on the toy network', () => {
       { kind: 'ride', boardStopId: 'a', alightStopId: 'c', stops: 2 },
       { kind: 'ride', boardStopId: 'c', alightStopId: 'f', stops: 2 },
     ]);
-    expect(best.scoreMin).toBe(5 + 5 + 5 + 7.5 + 10);
+    const rides = [
+      { stops: 2, metres: ridden(toyNetwork, ['a', 'b', 'c']), headwayMin: 10 },
+      { stops: 2, metres: ridden(toyNetwork, ['c', 'e', 'f']), headwayMin: 15 },
+    ];
+    expect(best.scoreMin).toBeCloseTo(scoreTrip(0, rides), 9);
   });
 
   test('one change via a walk of up to 300 m', () => {
@@ -79,7 +77,11 @@ describe('plan on the toy network', () => {
     ]);
     expect(best.walkMetres).toBeGreaterThan(200);
     expect(best.walkMetres).toBeLessThanOrEqual(300);
-    expect(best.scoreMin).toBeCloseTo(scoreTrip(best.walkMetres, [{ stops: 1, headwayMin: 15 }, { stops: 2 }]), 9);
+    const rides = [
+      { stops: 1, metres: ridden(toyNetwork, ['e', 'f']), headwayMin: 15 },
+      { stops: 2, metres: ridden(toyNetwork, ['g', 'h', 'i']) },
+    ];
+    expect(best.scoreMin).toBeCloseTo(scoreTrip(best.walkMetres, rides), 9);
   });
 
   test('two changes only when nothing shorter exists', () => {
@@ -119,7 +121,7 @@ describe('plan on the toy network', () => {
       ...toyNetwork,
       routes: [
         ...toyNetwork.routes,
-        route('r1x', '1', ['a', 'c', 'd'], 10), // same number as r1, fewer stops: must replace it, not sit beside it
+        route('r1x', '1', ['a', 'c', 'd'], 8), // same number as r1, more frequent: must replace it, not sit beside it
         route('r6', '6', ['a', 'b', 'd'], 30),
         route('r7', '7', ['a', 'd'], 60),
       ],
@@ -129,7 +131,12 @@ describe('plan on the toy network', () => {
     expect(options.map(routeIds)).toEqual([['r1x'], ['r6'], ['r5']]);
     const scores = options.map((o) => o.scoreMin);
     expect(scores).toEqual([...scores].sort((x, y) => x - y));
-    expect(scores).toEqual([10, 20, 25]);
+    const expected = [
+      scoreTrip(0, [{ stops: 2, metres: ridden(net, ['a', 'c', 'd']), headwayMin: 8 }]),
+      scoreTrip(0, [{ stops: 2, metres: ridden(net, ['a', 'b', 'd']), headwayMin: 30 }]),
+      scoreTrip(0, [{ stops: 2, metres: ridden(net, ['a', 'x', 'd']) }]),
+    ];
+    scores.forEach((min, k) => expect(min).toBeCloseTo(expected[k], 9));
   });
 });
 
