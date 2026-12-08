@@ -46,6 +46,32 @@ test('a trip started far from the route waits for boarding: nothing passed, no a
   expect(await saved(page)).toMatchObject({ phase: 'toBoard', passed: -1 });
 });
 
+test('a trip started on the bus, past the next stop, tracks from the first fix (#84)', async ({ page, context }) => {
+  const [option] = plan(net, { stopId: STATE_BANK }, { stopId: KAIKAMBA });
+  const ids = rides(option)[0].stopIds;
+  const last = ids.length - 1;
+  const along = (k: number) => {
+    const [a, b] = [stop(ids[k]), stop(ids[k + 1])];
+    return { lat: a.lat + 0.7 * (b.lat - a.lat), lon: a.lon + 0.7 * (b.lon - a.lon) };
+  };
+  const seg = ids
+    .slice(1, -2)
+    .map((_, i) => i + 1)
+    .find((k) => ids.every((id, i) => haversine(stop(id), along(k)) > (i >= last - 1 ? ALERT_METRES : 150)));
+  test.skip(seg === undefined, 'No stretch of the ride is clear of stops');
+  const onBus = along(seg!);
+  await context.setGeolocation({ latitude: onBus.lat, longitude: onBus.lon });
+
+  await page.goto(`./#/plan?to=stop:${KAIKAMBA}&from=stop:${STATE_BANK}`);
+  await page.getByRole('main').getByRole('article').first().getByRole('button', { name: en['trip.start'] }).click();
+  await expect(page).toHaveURL(/#\/trip$/);
+
+  await expect(page.getByText(fill('trip.stopsLeft', { n: last - seg! }), { exact: true })).toBeVisible();
+  expect(await saved(page)).toMatchObject({ phase: 'onBoard', boarded: 0, passed: seg });
+  await expect(page.getByText(en['trip.passed'], { exact: true })).toHaveCount(seg! + 1);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
 test('the get-off alert fires one stop before the exit, and only once', async ({ page, context }, testInfo) => {
   test.skip(testInfo.project.name !== 'android-chromium', 'Notifications and vibration are spied on in Chromium');
   const [option] = plan(net, { stopId: STATE_BANK }, { stopId: KAIKAMBA });
