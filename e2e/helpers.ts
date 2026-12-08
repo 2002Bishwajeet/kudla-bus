@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { haversine } from '../src/routing/geo';
+import { ALERT_METRES } from '../src/trip';
 import type { Network } from '../src/types';
 
 export const read = <T>(path: string): T => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8'));
@@ -83,6 +85,15 @@ export async function evidence(page: Page, testInfo: TestInfo, name: string) {
   await scrollTo(false);
 }
 
+/** `evidence` in light and dark; `prepare` runs first in each scheme, for states that need setting up again. */
+export async function evidenceBoth(page: Page, testInfo: TestInfo, name: string, prepare?: () => Promise<void>) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await prepare?.();
+    await evidence(page, testInfo, `${name}-${colorScheme}`);
+  }
+}
+
 export const geoErrors = (page: Page) => page.evaluate(() => (window as unknown as { geoErrors: { n: number } }).geoErrors.n);
 
 export const settle = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 100))));
@@ -110,4 +121,22 @@ export async function stillMap(scope: Locator) {
       { timeout: 20_000 },
     )
     .toBe(true);
+}
+
+export async function startTrip(page: Page) {
+  await page.goto(planUrl(STATE_BANK, KAIKAMBA));
+  await expect(cards(page).first()).toBeVisible();
+  if (await page.locator('.pane-list').count()) await cards(page).first().getByRole('link').first().click();
+  await page.getByRole('main').getByRole('button', { name: en['trip.start'] }).first().click();
+  await expect(page).toHaveURL(/#\/trip$/);
+}
+
+/** Stops on the ride where the bus is clear of the get-off alert, each at its own spot. */
+export function quietStops(ids: string[]) {
+  const stop = (id: string) => net.stops.find((s) => s.id === id)!;
+  const unique = (id: string, i: number) => ids.every((o, j) => j === i || haversine(stop(o), stop(id)) > 0);
+  return ids
+    .slice(0, -2)
+    .map((id, i) => ({ id, passed: i, left: ids.length - 1 - i, unique: unique(id, i) }))
+    .filter((s) => s.unique && ids.slice(-2).every((o) => haversine(stop(s.id), stop(o)) > ALERT_METRES));
 }

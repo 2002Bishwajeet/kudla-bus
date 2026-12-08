@@ -2,7 +2,7 @@ import { expect, test, type BrowserContext, type Locator, type Page, type TestIn
 import { haversine } from '../src/routing/geo';
 import { plan } from '../src/routing/plan';
 import { advance, ALERT_METRES, rides, type ActiveTrip } from '../src/trip';
-import { evidence, cards, DESKTOP, en, fill, KAIKAMBA, net, noWebGL, plate, planUrl, serviceWorkerReady, settle, STATE_BANK, stillMap } from './helpers';
+import { evidence, quietStops, startTrip, cards, DESKTOP, en, fill, KAIKAMBA, net, noWebGL, plate, planUrl, serviceWorkerReady, settle, STATE_BANK, stillMap } from './helpers';
 
 const stop = (id: string) => net.stops.find((s) => s.id === id)!;
 const coords = (id: string) => ({ latitude: stop(id).lat, longitude: stop(id).lon });
@@ -13,23 +13,6 @@ const stopList = (page: Page) => page.getByRole('region', { name: en['trip.progr
 const toGo = (n: number) => `${n} ${en[n === 1 ? 'trip.stopToGo' : 'trip.stopsToGo']}`;
 const passedFold = (page: Page) => stopList(page).getByRole('button', { name: new RegExp(fill('trip.stopsPassed', { n: '\\d+' })) });
 const fontPx = (l: Locator) => l.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
-
-async function startTrip(page: Page) {
-  await page.goto(planUrl(STATE_BANK, KAIKAMBA));
-  await expect(cards(page).first()).toBeVisible();
-  if (await page.locator('.pane-list').count()) await cards(page).first().getByRole('link').first().click();
-  await main(page).getByRole('button', { name: en['trip.start'] }).first().click();
-  await expect(page).toHaveURL(/#\/trip$/);
-}
-
-/** Stops on the ride where the bus is clear of the get-off alert, each at its own spot. */
-function quietStops(ids: string[]) {
-  const unique = (id: string, i: number) => ids.every((o, j) => j === i || haversine(stop(o), stop(id)) > 0);
-  return ids
-    .slice(0, -2)
-    .map((id, i) => ({ id, passed: i, left: ids.length - 1 - i, unique: unique(id, i) }))
-    .filter((s) => s.unique && ids.slice(-2).every((o) => haversine(stop(s.id), stop(o)) > ALERT_METRES));
-}
 
 /** The stop list is in the sheet's pulled-up part on the map, and always shown in the list layout. */
 async function showStops(page: Page) {
