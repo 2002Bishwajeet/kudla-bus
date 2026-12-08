@@ -1,11 +1,12 @@
 import { useRef, useState } from 'preact/hooks';
-import { stopName, type NetworkData } from '../data';
+import type { NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
 import { href } from '../router';
 import { normalise } from '../routing/normalise';
 import type { Operator, Route, Stop } from '../types';
 import { Close, Search } from '../ui/icons';
 import { RoofEdge } from '../ui/RoofEdge';
+import { labelOf } from './SearchView';
 
 let lastQuery = '';
 
@@ -77,7 +78,7 @@ export function Routes({ data }: { data: NetworkData }) {
               <a class="list-item" href={href({ name: 'route', params: { id: r.id } })}>
                 <span class="route-number">{r.number}</span>
                 <span class="list-item-text">
-                  {stopName(data.stopById.get(r.from), lang)} → {stopName(data.stopById.get(r.to), lang)}
+                  {labelOf(data, 'stop', r.from, lang) || r.from} → {labelOf(data, 'stop', r.to, lang) || r.to}
                 </span>
                 <OperatorBadge operator={r.operator} />
               </a>

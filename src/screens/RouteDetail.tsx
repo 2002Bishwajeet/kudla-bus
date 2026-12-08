@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { stopName, type NetworkData } from '../data';
+import type { NetworkData } from '../data';
 import { mayHaveChanged, nextDepartures } from '../departures';
 import { fareText } from '../fares';
 import { getLang, t } from '../i18n/t';
@@ -9,6 +9,7 @@ import { recents } from '../storage';
 import type { Departures } from '../types';
 import { RoofEdge } from '../ui/RoofEdge';
 import { OperatorBadge } from './Routes';
+import { labelOf } from './SearchView';
 
 function useOnline(): boolean {
   const [online, setOnline] = useState(() => navigator.onLine);
@@ -51,7 +52,7 @@ export function RouteDetail({ id, data }: { id: string; data: NetworkData }) {
   }
 
   const lang = getLang();
-  const name = (stopId: string) => stopName(data.stopById.get(stopId), lang);
+  const name = (stopId: string) => labelOf(data, 'stop', stopId, lang) || stopId;
   const num = new Intl.NumberFormat(lang);
   const now = new Date();
   const departures = byStop(route.departures || [])
