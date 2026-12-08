@@ -54,8 +54,7 @@ function trigrams(term: string): Set<string> {
   return out;
 }
 
-/** Mangalore spelling variants (#132): "oo" is "u", doubled letters are single, a final "y" is "i". */
-const fold = (term: string) =>
+const foldSpellings = (term: string) =>
   term
     .replace(/oo/g, 'u')
     .replace(/([a-z])\1+/g, '$1')
@@ -80,7 +79,7 @@ function prepare(index: SearchIndex): Prepared {
   p = { terms: [], byGram: new Map() };
   for (let entry = 0; entry < index.t.length; entry++) {
     for (const text of index.t[entry] ? index.t[entry].split('|') : []) {
-      const folded = fold(text);
+      const folded = foldSpellings(text);
       const grams = trigrams(folded);
       for (const g of grams) {
         const list = p.byGram.get(g);
@@ -109,7 +108,7 @@ export function search(index: SearchIndex, text: string, opts: SearchOptions = {
   const q = normalise(text);
   if (!q) return [];
   const { terms, byGram } = prepare(index);
-  const fq = fold(q);
+  const fq = foldSpellings(q);
 
   // Best (score, matched term length) per entry.
   const best = new Map<number, { score: number; len: number }>();
