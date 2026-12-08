@@ -2,7 +2,7 @@ import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { haversine } from '../src/routing/geo';
 import { plan } from '../src/routing/plan';
 import { advance, ALERT_METRES, rides, type ActiveTrip } from '../src/trip';
-import { cards, en, fill, KAIKAMBA, net, planUrl, serviceWorkerReady, settle, STATE_BANK, stillMap } from './helpers';
+import { evidence, cards, en, fill, KAIKAMBA, net, planUrl, serviceWorkerReady, settle, STATE_BANK, stillMap } from './helpers';
 
 const stop = (id: string) => net.stops.find((s) => s.id === id)!;
 const coords = (id: string) => ({ latitude: stop(id).lat, longitude: stop(id).lon });
@@ -41,7 +41,7 @@ async function shootSchemes(page: Page, testInfo: TestInfo, name: string) {
     await page.emulateMedia({ colorScheme });
     if (dark !== (colorScheme === 'dark')) await expect.poll(() => drawn!.evaluate((c) => c.isConnected)).toBe(false);
     await stillMap(main(page));
-    await page.screenshot({ path: testInfo.outputPath(`${name}-${colorScheme}.png`), fullPage: true });
+    await evidence(page, testInfo, `${name}-${colorScheme}`);
   }
 }
 
@@ -246,10 +246,10 @@ test.describe('map first (#78)', () => {
         await context.setGeolocation({ latitude: at.lat, longitude: at.lon });
         await expect.poll(async () => (await saved(page)).phase).toBe(phase);
         await stillMap(main(page));
-        await page.screenshot({ path: testInfo.outputPath(`trip-map-${name}-${colorScheme}.png`), fullPage: true });
+        await evidence(page, testInfo, `trip-map-${name}-${colorScheme}`);
       }
       await showStops(page);
-      await page.screenshot({ path: testInfo.outputPath(`trip-map-stops-${colorScheme}.png`), fullPage: true });
+      await evidence(page, testInfo, `trip-map-stops-${colorScheme}`);
     }
   });
 });
@@ -273,7 +273,7 @@ test('without WebGL the trip keeps its list layout and never loads the map (#78)
     await expect(handle(page)).toHaveCount(0);
     await expect(main(page).getByRole('button', { name: en['map.show'] })).toBeVisible();
     if (testInfo.project.name === 'android-chromium') {
-      await page.screenshot({ path: testInfo.outputPath(`trip-list-${colorScheme}.png`), fullPage: true });
+      await evidence(page, testInfo, `trip-list-${colorScheme}`);
     }
   }
   await serviceWorkerReady(page);

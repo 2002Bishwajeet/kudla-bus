@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { STATE_BANK_BUS_STAND, en, KAIKAMBA, planUrl, prefix, read, STATE_BANK, stillMap } from './helpers';
+import { STATE_BANK_BUS_STAND, en, evidence, KAIKAMBA, planUrl, prefix, read, STATE_BANK, stillMap } from './helpers';
 
 const kn = read<Record<string, string>>('src/i18n/kn.json');
 const hi = read<Record<string, string>>('src/i18n/hi.json');
@@ -161,8 +161,7 @@ test.describe('evidence screenshots', () => {
     );
     const main = page.getByRole('main');
     const dialog = page.getByRole('dialog');
-    const shot = (name: string, fullPage = true) =>
-      page.screenshot({ path: testInfo.outputPath(`${name}.png`), fullPage, animations: 'disabled' });
+    const shot = (name: string) => evidence(page, testInfo, name);
 
     await context.clearPermissions();
     for (const colorScheme of ['light', 'dark'] as const) {
@@ -175,7 +174,7 @@ test.describe('evidence screenshots', () => {
 
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });
-      const themed = (screen: string, fullPage?: boolean) => shot(`${screen}-${colorScheme}`, fullPage);
+      const themed = (screen: string) => shot(`${screen}-${colorScheme}`);
 
       await page.goto('./');
       await expect(page.getByRole('heading', { level: 1, name: 'Kudla Bus' })).toBeVisible();
@@ -222,8 +221,7 @@ test.describe('evidence screenshots', () => {
       await expect(dialog.locator('canvas')).toBeVisible();
       await expect(dialog.getByRole('status')).toHaveCount(0, { timeout: 20_000 });
       await dialog.getByRole('button', { name: en['sheet.handle'] }).click();
-      // Not fullPage: Playwright grows the viewport to the page height, which stretches the full-screen map.
-      await themed('route-map', false);
+      await page.screenshot({ path: testInfo.outputPath(`route-map-${colorScheme}.png`), animations: 'disabled' });
       await page.keyboard.press('Escape');
       await expect(dialog).toHaveCount(0);
 
@@ -239,7 +237,6 @@ test.describe('evidence screenshots', () => {
       expect(lastBox, 'last section box').not.toBeNull();
       expect(navBox, 'nav bar box').not.toBeNull();
       expect(lastBox!.y + lastBox!.height, 'last section ends above the nav bar').toBeLessThanOrEqual(navBox!.y);
-      await themed('settings-end', false);
     }
   });
 });

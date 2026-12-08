@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { controlledByServiceWorker, en, net } from './helpers';
+import { evidence, controlledByServiceWorker, en, net } from './helpers';
 
 const route = net.routes.find((r) => r.number === '45C')!;
 
@@ -26,7 +26,7 @@ test('after "Download offline map" the map renders in airplane mode with no fail
   if (shoot) {
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });
-      await page.screenshot({ path: testInfo.outputPath(`settings-offline-map-ready-${colorScheme}.png`), fullPage: true });
+      await evidence(page, testInfo, `settings-offline-map-ready-${colorScheme}`);
     }
   }
 

@@ -1,7 +1,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { mapsLink } from '../src/maps-link';
 import { plan, type TripOption } from '../src/routing/plan';
-import { STATE_BANK_BUS_STAND, cards, en, fill, KAIKAMBA, net, pickStop, planEnd, planUrl, plate, STATE_BANK, stopName } from './helpers';
+import { evidence, STATE_BANK_BUS_STAND, cards, en, fill, KAIKAMBA, net, pickStop, planEnd, planUrl, plate, STATE_BANK, stopName } from './helpers';
 
 const NEAR_BUS_STAND = { latitude: 12.8622, longitude: 74.83735 };
 
@@ -21,7 +21,7 @@ const DESKTOP = { viewport: { width: 1440, height: 900 }, isMobile: false, hasTo
 
 async function shot(page: Page, testInfo: TestInfo, name: string) {
   if (testInfo.project.name !== 'android-chromium') return;
-  await page.screenshot({ path: testInfo.outputPath(`${name}.png`), fullPage: true });
+  await evidence(page, testInfo, name);
 }
 
 test('State Bank to Katipalla Kaikamba shows a direct 45C first', async ({ page }, testInfo) => {

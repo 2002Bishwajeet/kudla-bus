@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { controlledByServiceWorker, en } from './helpers';
+import { evidence, controlledByServiceWorker, en } from './helpers';
 
 const nav = (page: Page) => page.getByRole('navigation');
 const RECENT = [{ kind: 'route', id: '37A', label: '37A' }];
@@ -38,7 +38,7 @@ test('every screen works offline after the first visit', async ({ page, context 
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
     await expectScreen(page);
-    await page.screenshot({ path: testInfo.outputPath(`offline-plan-${colorScheme}.png`), fullPage: true });
+    await evidence(page, testInfo, `offline-plan-${colorScheme}`);
   }
 });
 
@@ -62,7 +62,7 @@ test('the home-screen banner shows once, on iOS only', async ({ page }, testInfo
   await expect(banner).toBeVisible();
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
-    await page.screenshot({ path: testInfo.outputPath(`ios-banner-${colorScheme}.png`), fullPage: true });
+    await evidence(page, testInfo, `ios-banner-${colorScheme}`);
   }
 
   await page.getByRole('button', { name: en['action.gotIt'] }).click();

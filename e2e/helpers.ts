@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 import type { Network } from '../src/types';
 
 export const read = <T>(path: string): T => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8'));
@@ -57,7 +57,22 @@ export async function failGeolocation(page: Page, code: 1 | 2) {
   }, code);
 }
 
-export const geoErrors = (page: Page) => page.evaluate(() => (window as unknown as { geoErrors: { n: number } }).geoErrors.n);
+/** Evidence screenshots as a rider sees them: the viewport at the top, then `<name>-end` scrolled to the bottom when the page is taller. */
+export async function evidence(page: Page, testInfo: TestInfo, name: string) {
+  const scrollTo = (end: boolean) =>
+    page.evaluate((end) => window.scrollTo({ top: end ? document.documentElement.scrollHeight : 0, behavior: 'instant' }), end);
+  const take = (file: string) => page.screenshot({ path: testInfo.outputPath(`${file}.png`), animations: 'disabled' });
+
+  await scrollTo(false);
+  await take(name);
+  const taller = await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight + 1);
+  if (!taller) return;
+  await scrollTo(true);
+  await take(`${name}-end`);
+  await scrollTo(false);
+}
+
+export const geoErrors =(page: Page) => page.evaluate(() => (window as unknown as { geoErrors: { n: number } }).geoErrors.n);
 
 export const settle = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 100))));
 

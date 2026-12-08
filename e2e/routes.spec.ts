@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { en, failGeolocation, fill, net, plate, read, stopName } from './helpers';
+import { evidence, en, failGeolocation, fill, net, plate, read, stopName } from './helpers';
 
 const kn = read<Record<string, string>>('src/i18n/kn.json');
 const hi = read<Record<string, string>>('src/i18n/hi.json');
@@ -141,11 +141,11 @@ test('evidence screenshots: routes list and route detail', async ({ page }, test
     await page.goto('./#/routes');
     await search(page).fill('45C');
     await expect(routeLink(page, '45C')).toBeVisible();
-    await page.screenshot({ path: testInfo.outputPath(`routes-list-${colorScheme}.png`), fullPage: true });
+    await evidence(page, testInfo, `routes-list-${colorScheme}`);
 
     await routeLink(page, '45C').click();
     await expect(page.getByRole('heading', { level: 1, name: plate('45C') })).toBeVisible();
-    await page.screenshot({ path: testInfo.outputPath(`route-detail-${colorScheme}.png`), fullPage: true });
+    await evidence(page, testInfo, `route-detail-${colorScheme}`);
   }
 });
 
@@ -204,7 +204,7 @@ test.describe('stops without a known location', () => {
       if (testInfo.project.name !== 'android-chromium') return;
       for (const colorScheme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme });
-        await page.screenshot({ path: testInfo.outputPath(`route-gaps-${colorScheme}.png`), fullPage: true });
+        await evidence(page, testInfo, `route-gaps-${colorScheme}`);
       }
     });
 
@@ -244,7 +244,7 @@ test.describe('stops without a known location', () => {
       if (testInfo.project.name !== 'android-chromium') return;
       for (const colorScheme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme });
-        await page.screenshot({ path: testInfo.outputPath(`route-timeline-here-${colorScheme}.png`), fullPage: true });
+        await evidence(page, testInfo, `route-timeline-here-${colorScheme}`);
       }
     });
 

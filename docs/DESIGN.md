@@ -134,6 +134,6 @@ Rules:
 
 ## Screenshots
 
-`docs/design/` holds screenshots of the real app, not mocks. The "evidence screenshots" test in `e2e/shell.spec.ts` takes them at Pixel 5, as `<screen>-light.png` and `<screen>-dark.png`: `nearby-location` (the first-open location card), `nearby`, `search`, `plan`, `plan-options`, `trip`, `routes`, `route`, `route-map` and `settings` (plus `settings-end`, scrolled to the bottom). CI uploads them in the `e2e-evidence` artifact; a PR that changes the look commits the new set to `docs/design/`.
+`docs/design/` holds screenshots of the real app, not mocks. The "evidence screenshots" test in `e2e/shell.spec.ts` takes them at Pixel 5, as `<screen>-light.png` and `<screen>-dark.png`: `nearby-location` (the first-open location card), `nearby`, `search`, `plan`, `plan-options`, `trip`, `routes`, `route`, `route-map` and `settings` (each with a `-end` twin, scrolled to the bottom, when the page is taller than the viewport). CI uploads them in the `e2e-evidence` artifact; a PR that changes the look commits the new set to `docs/design/`.
 
 `e2e/wide.spec.ts` takes the desktop and tablet screenshots, and `e2e/nearby.spec.ts` the location-off card.

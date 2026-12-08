@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { haversine } from '../src/routing/geo';
 import type { Stop } from '../src/types';
-import { STATE_BANK_BUS_STAND, en, BENGALURU, net, plate, prefix, searchDialog, serviceWorkerReady, stillMap, stopName } from './helpers';
+import { evidence, STATE_BANK_BUS_STAND, en, BENGALURU, net, plate, prefix, searchDialog, serviceWorkerReady, stillMap, stopName } from './helpers';
 
 const route = net.routes.find((r) => r.number === '45C')!;
 
@@ -303,7 +303,7 @@ test.describe('without WebGL', () => {
       await expect(sheet(page)).toHaveCount(0);
       await expect(main(page).getByRole('list', { name: en['route.stops'] }).getByRole('listitem')).toHaveCount(route.stopIds.length);
       if (testInfo.project.name === 'android-chromium') {
-        await page.screenshot({ path: testInfo.outputPath(`map-no-webgl-${colorScheme}.png`), fullPage: true });
+        await evidence(page, testInfo, `map-no-webgl-${colorScheme}`);
       }
     }
     await serviceWorkerReady(page);
