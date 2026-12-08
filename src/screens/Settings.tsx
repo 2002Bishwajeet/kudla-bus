@@ -138,14 +138,15 @@ export function Settings({ lang, onLang, net }: { lang: Lang; onLang: (l: Lang) 
         </a>
       </section>
 
-      {cleared && (
-        <div class="snackbar" role="status">
-          <span>{t('settings.recentsCleared')}</span>
+      {/* The live region is always mounted (empty) so setting its text is announced. */}
+      <div class="snackbar" hidden={!cleared}>
+        <span role="status">{cleared ? t('settings.recentsCleared') : ''}</span>
+        {cleared && (
           <button class="btn-text" type="button" onClick={undo}>
             {t('action.undo')}
           </button>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

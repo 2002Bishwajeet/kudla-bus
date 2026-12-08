@@ -338,6 +338,9 @@ button.list-item:focus-visible::before {
   font: var(--md-sys-typescale-body-medium);
   letter-spacing: 0.25px;
 }
+.snackbar[hidden] {
+  display: none;
+}
 .snackbar > :first-child {
   flex: 1;
 }
@@ -454,4 +457,35 @@ label.list-item:active::before {
 .radio:checked {
   border-color: var(--md-sys-color-primary);
   background-color: var(--md-sys-color-primary);
+}
+
+/* Loading: a pulsing bar and one line of text. */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 48px 16px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.loading-bar {
+  width: 96px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--md-sys-color-primary);
+  animation: loading-pulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes loading-pulse {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-bar {
+    animation: none;
+    opacity: 0.6;
+  }
 }
