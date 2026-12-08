@@ -76,18 +76,13 @@ const label = ({ departures: d }: Timed) => `${d.source} (${d.checked}): ${d.tim
 
 export function newerTimings(manual: Timed[], timetable: Timed[]): { kept: Timed[]; conflicts: TimetableReport['conflicts'] } {
   const at = (t: Timed) => `${t.route.id} ${t.departures.fromStopId}`;
-  const newest = (ts: Timed[]) => {
-    const by = new Map<string, Timed>();
-    for (const t of ts) if (!by.has(at(t)) || t.departures.checked > by.get(at(t))!.departures.checked) by.set(at(t), t);
-    return by;
+  const table = new Map(timetable.map((t) => [at(t), t]));
+  const older = (hand: Timed) => (table.get(at(hand))?.departures.checked ?? '') > hand.departures.checked;
+  const rivals = (t: Timed) => manual.filter((hand) => at(hand) === at(t));
+  const outdated = (t: Timed) => rivals(t).length > 0 && !rivals(t).some(older);
+  const row = (kept: Timed[], dropped: Timed) => ({ route: dropped.route.id, stop: dropped.departures.fromStopId, kept: kept.map(label).join('; '), dropped: label(dropped) });
+  return {
+    kept: [...manual.filter((t) => !older(t)), ...timetable.filter((t) => !outdated(t))],
+    conflicts: [...manual.filter(older).map((t) => row([table.get(at(t))!], t)), ...timetable.filter(outdated).map((t) => row(rivals(t), t))],
   };
-  const [hand, table] = [newest(manual), newest(timetable)];
-  const tableWins = (k: string) => table.has(k) && (!hand.has(k) || table.get(k)!.departures.checked > hand.get(k)!.departures.checked);
-  const conflicts = [...table.keys()]
-    .filter((k) => hand.has(k))
-    .map((k) => {
-      const [kept, dropped] = tableWins(k) ? [table.get(k)!, hand.get(k)!] : [hand.get(k)!, table.get(k)!];
-      return { route: kept.route.id, stop: kept.departures.fromStopId, kept: label(kept), dropped: label(dropped) };
-    });
-  return { kept: [...manual.filter((t) => !tableWins(at(t))), ...timetable.filter((t) => tableWins(at(t)))], conflicts };
 }

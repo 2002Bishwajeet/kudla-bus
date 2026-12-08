@@ -91,6 +91,30 @@ describe('newerTimings', () => {
     });
   });
 
+  test('compares each hand entry at a route and stop with the timetable and reports every dropped one', () => {
+    const onDays = (days: 'weekdays' | 'sundays', source: string, checked: string): Timed => {
+      const t = timed(source, checked, ['09:00']);
+      return { ...t, departures: { ...t.departures, days } };
+    };
+    const weekdays = onDays('weekdays', 'weekday board', '2025-01-01');
+    const sundays = onDays('sundays', 'sunday board', '2025-02-01');
+    const row = (dropped: string, kept: string) => ({ route: 'bondel', stop: 'ksrtc-bus-stand', kept, dropped });
+    const tableLabel = `${TIMETABLE_SOURCE} (2025-06-25): 07:00, 17:00`;
+    expect(newerTimings([weekdays, sundays], [table])).toEqual({
+      kept: [table],
+      conflicts: [row('weekday board (2025-01-01): 09:00', tableLabel), row('sunday board (2025-02-01): 09:00', tableLabel)],
+    });
+    const newSundays = onDays('sundays', 'sunday board', '2025-10-04');
+    expect(newerTimings([weekdays, newSundays], [table])).toEqual({
+      kept: [newSundays, table],
+      conflicts: [row('weekday board (2025-01-01): 09:00', tableLabel)],
+    });
+    const newWeekdays = onDays('weekdays', 'weekday board', '2025-10-04');
+    expect(newerTimings([newWeekdays, newSundays], [table]).conflicts).toEqual([
+      row(tableLabel, 'weekday board (2025-10-04): 09:00; sunday board (2025-10-04): 09:00'),
+    ]);
+  });
+
   test('a tie keeps the hand-entered timings, and no timetable changes nothing', () => {
     const same = timed('board', '2025-06-25', ['06:00']);
     expect(newerTimings([same], [table]).kept).toEqual([same]);
