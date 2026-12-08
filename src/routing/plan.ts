@@ -34,7 +34,7 @@ interface Index {
   stops: Map<string, Stop>;
   visits: Map<string, { route: Route; idx: number }[]>; // stopId → routes (and position) serving it
   nearby: Map<string, Near[]>; // stopId → other stops within TRANSFER_WALK
-  along: Map<Route, number[]>; // route → metres from its first stop to each of its stops
+  metresFromFirstStop: Map<Route, number[]>;
 }
 
 const indexes = new WeakMap<Network, Index>();
@@ -50,14 +50,14 @@ function indexFor(network: Network): Index {
   let ix = indexes.get(network);
   if (ix) return ix;
   const byId = new Map(network.stops.map((s) => [s.id, s]));
-  ix = { stops: byId, visits: new Map(), nearby: new Map(), along: new Map() };
+  ix = { stops: byId, visits: new Map(), nearby: new Map(), metresFromFirstStop: new Map() };
   for (const route of network.routes) {
     const along = [0];
     route.stopIds.forEach((stopId, idx) => {
       push(ix!.visits, stopId, { route, idx });
       if (idx) along.push(along[idx - 1] + haversine(byId.get(route.stopIds[idx - 1])!, byId.get(stopId)!));
     });
-    ix.along.set(route, along);
+    ix.metresFromFirstStop.set(route, along);
   }
   const { stops } = network;
   for (let a = 0; a < stops.length; a++)
@@ -80,9 +80,8 @@ interface Ride {
   min: number;
 }
 
-/** The ride, or undefined when it detours: rides over 2.5 × the straight line from board to alight (a loop, or the wrong way). */
 function rideOn(ix: Index, route: Route, i: number, j: number): Ride | undefined {
-  const along = ix.along.get(route)!;
+  const along = ix.metresFromFirstStop.get(route)!;
   const metres = Math.abs(along[j] - along[i]);
   if (metres > MAX_DETOUR * haversine(ix.stops.get(route.stopIds[i])!, ix.stops.get(route.stopIds[j])!)) return undefined;
   return { route, i, j, metres, min: rideMin(Math.abs(j - i), metres, route.headwayMin) };
