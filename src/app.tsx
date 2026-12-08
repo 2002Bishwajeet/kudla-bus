@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useNetwork } from './data';
 import { getLang, setLang, t, type Lang } from './i18n/t';
+import { applyUpdate, startPwa } from './pwa';
+import { syncThemeColor } from './themeColor';
 import { back, useRoute, type AppRoute } from './router';
 import { Nearby } from './screens/Nearby';
 import { Plan } from './screens/Plan';
@@ -10,7 +12,7 @@ import { ArrowBack, DirectionsBus, NearMe, Route, Settings as SettingsIcon } fro
 import { IosBanner } from './ui/Banner';
 import { Loading } from './ui/Loading';
 import { RoofEdge } from './ui/RoofEdge';
-import { UpdateSnackbar } from './ui/Snackbar';
+import { SnackbarHost, showSnackbar } from './ui/Snackbar';
 
 const BRAND = 'Kudla Bus';
 
@@ -36,6 +38,14 @@ export function App() {
     document.documentElement.lang = lang;
   }, [lang]);
   useEffect(() => scrollTo(0, 0), [route]);
+  useEffect(syncThemeColor, []);
+  useEffect(
+    () =>
+      startPwa(() =>
+        showSnackbar({ message: t('pwa.updated'), actionLabel: t('action.reload'), onAction: applyUpdate, sticky: true }),
+      ),
+    [],
+  );
 
   const changeLang = (l: Lang) => {
     setLang(l);
@@ -108,7 +118,7 @@ export function App() {
           </a>
         ))}
       </nav>
-      <UpdateSnackbar />
+      <SnackbarHost />
     </>
   );
 }
