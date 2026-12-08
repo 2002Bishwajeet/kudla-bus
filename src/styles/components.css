@@ -928,7 +928,8 @@ button.search-bar:focus-visible {
 }
 
 .nearby {
-  padding-bottom: 16px;
+  padding-bottom: 88px;
+  scroll-padding-bottom: 88px;
 }
 .nearby-status,
 .plan-note {
@@ -1039,7 +1040,13 @@ button.search-bar:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 .nearby-fab {
-  align-self: flex-end;
+  position: fixed;
+  right: max(16px, calc(50% - 344px));
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  z-index: 1;
+}
+body[data-snackbar] .nearby-fab {
+  bottom: calc(152px + env(safe-area-inset-bottom, 0px));
 }
 
 .loading {
@@ -1540,6 +1547,16 @@ p.map-float {
   }
   .nearby {
     padding-bottom: 0;
+    scroll-padding-bottom: 96px;
+  }
+  .nearby-fab {
+    position: sticky;
+    right: auto;
+    bottom: 24px;
+    align-self: flex-end;
+  }
+  body[data-snackbar] .nearby-fab {
+    bottom: 24px;
   }
 
   .trip-pinned {
