@@ -1,4 +1,5 @@
 // 5-route toy network for the routing tests. Grid unit = 0.01° (~1.1 km), so stops are far
+import { buildSearchIndex } from '../../src/routing/search';
 // apart (> 300 m walking) except f↔g, which are ~195 m apart (~254 m walking) for the walk transfer.
 //
 //   row 5:                                    j ─4→ k ─4→ l     (oneWay)
@@ -65,5 +66,5 @@ export const toyNetwork: Network = {
   ],
   fares: [],
   places: [],
-  searchIndex: null,
+  searchIndex: buildSearchIndex([]),
 };
