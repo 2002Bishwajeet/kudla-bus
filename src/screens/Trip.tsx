@@ -1,11 +1,12 @@
-import { Fragment } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
 import { distance } from '../format';
 import { getLang, t } from '../i18n/t';
 import { useLocation } from '../location';
-import { tripAnswer } from '../map/answer';
-import { ShowMap } from '../map/ShowMap';
+import { tripAnswer, tripFocus } from '../map/answer';
+import { MapStage } from '../map/MapStage';
+import { mapReachable } from '../map/offline';
+import { canDrawMap, ShowMap } from '../map/ShowMap';
 import { back, href } from '../router';
 import { walkMetres } from '../routing/geo';
 import {
@@ -20,13 +21,13 @@ import {
   saveTrip,
   usable,
   type ActiveTrip,
-  type Ride,
 } from '../trip';
+import { StandardSheet } from '../ui/BottomSheet';
 import { Notifications } from '../ui/icons';
 import { LocationPrompt } from '../ui/LocationPrompt';
 import { RideStop, RideStrip } from '../ui/RideStrip';
 import { RoutePlate } from '../ui/RoutePlate';
-import { labelOf } from './SearchView';
+import { RidePlates, routeNumber, stopLabel } from '../ui/TripCard';
 
 const PLAN = { name: 'plan', params: {} } as const;
 
@@ -89,6 +90,7 @@ interface OnTripProps {
 function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
   const lang = getLang();
   const loc = useLocation();
+  const [mapFirst, setMapFirst] = useState(() => canDrawMap() && mapReachable());
   useWakeLock();
 
   const fix = loc.status === 'fresh' && loc.fix && usable(loc.fix) ? loc.fix : undefined;
@@ -96,8 +98,7 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
   const { leg, phase, passed } = trip;
   const ride = all[leg];
   const last = ride.stopIds.length - 1;
-  const stop = (id: string) => labelOf(data, 'stop', id, lang) || id;
-  const routeNumber = (r: Ride) => data.routeById.get(r.routeId)!.number;
+  const stop = (id: string) => stopLabel(data, id);
   const exit = stop(ride.alightStopId);
   const [goTo, andBoard] = t('trip.toBoard', { stop: stop(ride.boardStopId) }).split('{route}');
   const left = last - Math.max(passed, 0);
@@ -142,49 +143,83 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
     );
   };
 
+  const alert = phase === 'nearGetOff' && (
+    <div class="alert" role="alert">
+      <Notifications />
+      <p>
+        <span class="alert-title">{t('getOffSoon')}</span>
+        {exit}
+      </p>
+    </div>
+  );
+  const summary = (
+    <>
+      <div class="trip-head">
+        <RidePlates data={data} rides={all} />
+        <button class="btn-secondary" type="button" onClick={onEnd}>
+          {t('trip.end')}
+        </button>
+      </div>
+      <h2 id="trip-exit" class="trip-exit">
+        {t('plan.getOff', { stop: exit })}
+      </h2>
+      {phase === 'toBoard' && (
+        <p class="card-title">
+          {goTo}
+          <RoutePlate number={routeNumber(data, ride)} />
+          {andBoard}
+        </p>
+      )}
+      {meta && <p class="card-meta">{meta}</p>}
+    </>
+  );
+  const help =
+    loc.status === 'idle' || loc.status === 'off' ? (
+      <LocationPrompt title={t('location.tripTitle')} why={t('location.tripWhy')} off={loc.status === 'off'} onUse={loc.request} />
+    ) : (
+      <p class="plan-note">{t('trip.keepOpen')}</p>
+    );
+  const progress = <RideStrip>{all.map((r, l) => r.stopIds.map((_, i) => row(l, i)))}</RideStrip>;
+
+  if (mapFirst)
+    return (
+      <div class="trip-view">
+        <div class="sheet-behind">
+          <MapStage
+            answer={tripAnswer(data, trip.option)}
+            loc={loc}
+            follow
+            focus={tripFocus(data, trip)}
+            onStale={() => setMapFirst(false)}
+          />
+        </div>
+        <StandardSheet
+          labelledBy="trip-exit"
+          peek={
+            <>
+              {alert}
+              <div>{summary}</div>
+              {help}
+            </>
+          }
+        >
+          <section aria-label={t('trip.progress')}>{progress}</section>
+        </StandardSheet>
+      </div>
+    );
+
   return (
     <div class="page">
       <div class="trip-pinned">
-        {phase === 'nearGetOff' && (
-          <div class="alert" role="alert">
-            <Notifications />
-            <p>
-              <span class="alert-title">{t('getOffSoon')}</span>
-              {exit}
-            </p>
-          </div>
-        )}
+        {alert}
         <section class="card" aria-labelledby="trip-exit">
-          <div class="trip-head">
-            <p class="trip-routes">
-              {all.map((r, l) => (
-                <Fragment key={`${l}-${r.routeId}`}>
-                  {l > 0 && <span class="plate-more">{t('plan.then')}</span>}
-                  <RoutePlate number={routeNumber(r)} size="large" />
-                </Fragment>
-              ))}
-            </p>
-            <button class="btn-secondary" type="button" onClick={onEnd}>
-              {t('trip.end')}
-            </button>
-          </div>
-          <h2 id="trip-exit" class="trip-exit">
-            {t('plan.getOff', { stop: exit })}
-          </h2>
-          {phase === 'toBoard' && (
-            <p class="card-title">
-              {goTo}
-              <RoutePlate number={routeNumber(ride)} />
-              {andBoard}
-            </p>
-          )}
-          {meta && <p class="card-meta">{meta}</p>}
+          {summary}
           <ShowMap
             answer={tripAnswer(data, trip.option)}
             title={
               <>
                 {all.map((r, l) => (
-                  <RoutePlate key={`${l}-${r.routeId}`} number={routeNumber(r)} />
+                  <RoutePlate key={`${l}-${r.routeId}`} number={routeNumber(data, r)} />
                 ))}
                 → {exit}
               </>
@@ -193,13 +228,9 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
           />
         </section>
       </div>
-      {loc.status === 'idle' || loc.status === 'off' ? (
-        <LocationPrompt title={t('location.tripTitle')} why={t('location.tripWhy')} off={loc.status === 'off'} onUse={loc.request} />
-      ) : (
-        <p class="plan-note">{t('trip.keepOpen')}</p>
-      )}
+      {help}
       <section class="card" aria-label={t('trip.progress')}>
-        <RideStrip>{all.map((r, l) => r.stopIds.map((_, i) => row(l, i)))}</RideStrip>
+        {progress}
       </section>
     </div>
   );

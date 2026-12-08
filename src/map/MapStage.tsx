@@ -1,0 +1,53 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { t } from '../i18n/t';
+import { liveFix, type LocationState } from '../location';
+import type { MapAnswer, TripFocus } from './answer';
+import type { MapView } from './index';
+import { loadMap } from './load';
+
+type MapModule = typeof import('./index');
+
+interface MapStageProps {
+  answer: MapAnswer;
+  loc: LocationState & { request: () => void };
+  /** Keep my location in view as it moves (the trip in progress). */
+  follow: boolean;
+  focus?: TripFocus;
+  onStale: () => void;
+}
+
+export function MapStage({ answer, loc, follow, focus, onStale }: MapStageProps) {
+  const el = useRef<HTMLDivElement>(null);
+  const [map, setMap] = useState<{ view: MapView; Controls: MapModule['MapControls'] }>();
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    let view: MapView | undefined;
+    (async () => {
+      const m = await loadMap();
+      if (!m) return live && onStale();
+      view = await m.mapView(el.current!, answer, liveFix(loc), [t('attr.osm'), t('attr.map')]);
+      if (!live) return view.remove();
+      await view.loaded;
+      if (live) setMap({ view, Controls: m.MapControls });
+    })().catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+      view?.remove();
+    };
+  }, []);
+
+  return (
+    <>
+      <div class="map" ref={el} />
+      {map ? (
+        <map.Controls view={map.view} loc={loc} follow={follow} focus={focus} />
+      ) : (
+        <p class="map-status" role="status">
+          {t(failed ? 'map.failed' : 'state.loading')}
+        </p>
+      )}
+    </>
+  );
+}

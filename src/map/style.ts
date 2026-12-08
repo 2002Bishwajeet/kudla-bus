@@ -1,6 +1,7 @@
 import type { MapOptions } from 'maplibre-gl';
 import { NEARBY_RADIUS, type Fix } from '../location';
 import { walkMetres, type LatLon } from '../routing/geo';
+import type { Stop } from '../types';
 import type { MapAnswer } from './answer';
 
 export type Style = Exclude<MapOptions['style'], string | undefined>;
@@ -46,23 +47,58 @@ function halo({ lat, lon }: LatLon, metres: number) {
   return { type: 'Feature' as const, geometry: { type: 'Polygon' as const, coordinates: [ring] }, properties: {} };
 }
 
-export const meData = (me?: Fix, heading?: number) => ({
+const line = (points: LatLon[]) => ({
+  type: 'Feature' as const,
+  geometry: { type: 'LineString' as const, coordinates: points.map(lonLat) },
+  properties: {},
+});
+
+export const meData = (me?: Fix, heading?: number, walkTo?: LatLon) => ({
   type: 'FeatureCollection' as const,
   features: me
     ? [
+        ...(walkTo ? [line([me, walkTo])] : []),
         ...(me.accuracy && !approximate(me) ? [halo(me, me.accuracy)] : []),
         point(me, heading === undefined ? {} : { heading }),
       ]
     : [],
 });
 
+const named = (s: Stop) => point(s, { name: s.name.en });
+
+export const nextData = (next?: Stop) => ({
+  type: 'FeatureCollection' as const,
+  features: next ? [named(next)] : [],
+});
+
 export const BEAM = 'beam';
 
 export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined, ink: Ink): Style {
   const round = { 'line-cap': 'round', 'line-join': 'round' } as const;
+  const names = (id: string, source: string): Layer => ({
+    id,
+    type: 'symbol',
+    source,
+    layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Medium'], 'text-size': 14, 'text-anchor': 'top', 'text-offset': [0, 0.8] },
+    paint: { 'text-color': ink.text, 'text-halo-color': ink.surface, 'text-halo-width': 2 },
+  });
   const layers: Layer[] = [
     { id: 'answer-casing', type: 'line', source: 'answer-lines', layout: round, paint: { 'line-color': ink.text, 'line-width': 8 } },
     { id: 'answer-line', type: 'line', source: 'answer-lines', layout: round, paint: { 'line-color': ink.brand, 'line-width': 4 } },
+    {
+      id: 'me-walk',
+      type: 'line',
+      source: 'me',
+      filter: ['==', ['geometry-type'], 'LineString'],
+      layout: round,
+      paint: { 'line-color': ink.text, 'line-width': 4, 'line-dasharray': [0, 2] },
+    },
+    {
+      id: 'answer-along',
+      type: 'circle',
+      source: 'answer-along',
+      paint: { 'circle-radius': 3, 'circle-color': ink.surface, 'circle-stroke-color': ink.text, 'circle-stroke-width': 2 },
+    },
     {
       id: 'answer-stops',
       type: 'circle',
@@ -70,12 +106,13 @@ export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined,
       paint: { 'circle-radius': 6, 'circle-color': ink.surface, 'circle-stroke-color': ink.text, 'circle-stroke-width': 3 },
     },
     {
-      id: 'answer-names',
-      type: 'symbol',
-      source: 'answer-stops',
-      layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Medium'], 'text-size': 14, 'text-anchor': 'top', 'text-offset': [0, 0.8] },
-      paint: { 'text-color': ink.text, 'text-halo-color': ink.surface, 'text-halo-width': 2 },
+      id: 'next-stop',
+      type: 'circle',
+      source: 'next',
+      paint: { 'circle-radius': 6, 'circle-color': ink.text, 'circle-stroke-color': ink.surface, 'circle-stroke-width': 2 },
     },
+    names('answer-names', 'answer-stops'),
+    names('next-name', 'next'),
     {
       id: 'me-halo',
       type: 'fill',
@@ -115,19 +152,23 @@ export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined,
           features: answer.lines.map((l) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: l.map(lonLat) }, properties: {} })),
         },
       },
-      'answer-stops': {
-        type: 'geojson',
-        data: { type: 'FeatureCollection', features: answer.stops.map((s) => point(s, { name: s.name.en })) },
-      },
+      'answer-along': { type: 'geojson', data: { type: 'FeatureCollection', features: (answer.along || []).map((s) => point(s)) } },
+      'answer-stops': { type: 'geojson', data: { type: 'FeatureCollection', features: answer.stops.map(named) } },
+      next: { type: 'geojson', data: nextData() },
       me: { type: 'geojson', data: meData(me) },
     },
     layers: [...style.layers, ...layers],
   };
 }
 
-export function frame(answer: MapAnswer, me?: LatLon): [[number, number], [number, number]] {
+type Bounds = [[number, number], [number, number]];
+
+export function frame(answer: MapAnswer, me?: LatLon): Bounds {
   const near = me && answer.stops.some((s) => walkMetres(me, s) <= NEARBY_RADIUS);
-  const points: LatLon[] = [...answer.lines.flat(), ...answer.stops, ...(near ? [me] : [])];
+  return bounds([...answer.lines.flat(), ...answer.stops, ...(near ? [me] : [])]);
+}
+
+export function bounds(points: LatLon[]): Bounds {
   const lons = points.map((p) => p.lon);
   const lats = points.map((p) => p.lat);
   return [

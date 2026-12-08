@@ -66,6 +66,8 @@ export async function offlineMapStatus(): Promise<OfflineMap> {
   return missing.length ? { state: 'none', bytes: sum(missing) } : { state: 'ready', bytes: sum(files), date: read(SAVED, 0) };
 }
 
+export const mapReachable = (): boolean => navigator.onLine || typeof read(SAVED, null) === 'number';
+
 export async function removeOfflineMap(): Promise<void> {
   await caches.delete(CACHE);
   write(SAVED, 'removed');
