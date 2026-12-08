@@ -76,9 +76,11 @@ export const meData = (me?: Fix, heading?: number, walkTo?: LatLon) => ({
     : [],
 });
 
+const stopPoint = (s: Stop, extra = {}) => point(s, { id: s.id, name: s.name.en, ...(s.approx && { approx: true }), ...extra });
+
 const stopFeatures = (stops: Stop[]) => [
   ...stops.filter((s) => s.approx).map((s) => circle(s, AREA_METRES, { id: s.id, approx: true })),
-  ...stops.map((s) => point(s, { id: s.id, name: s.name.en, ...(s.approx && { approx: true }) })),
+  ...stops.map((s) => stopPoint(s)),
 ];
 
 export const nextData = (next?: Stop) => ({
@@ -88,7 +90,7 @@ export const nextData = (next?: Stop) => ({
 
 export const exitData = (exit?: Stop, soon?: boolean) => ({
   type: 'FeatureCollection' as const,
-  features: exit ? [point(exit, { id: exit.id, name: exit.name.en, ...(exit.approx && { approx: true }), ...(soon && { soon: true }) })] : [],
+  features: exit ? [stopPoint(exit, soon && { soon: true })] : [],
 });
 
 const without = (...ids: (string | undefined)[]): FilterSpecification | null => {
