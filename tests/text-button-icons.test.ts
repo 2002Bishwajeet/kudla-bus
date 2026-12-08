@@ -31,3 +31,9 @@ test('Show map leads with the map icon (#133)', () => {
   expect(button.props.class).toBe('btn-text map-toggle');
   expect(leadIcon(button)).toBe(MapIcon);
 });
+
+test('the route page shows the map as an outlined button with the map icon (#136)', () => {
+  const [button] = children(ShowMap({ answer: { lines: [], stops: [] }, title: 'Route 2', outlined: true }) as Node);
+  expect(button.props.class).toBe('btn-secondary map-toggle');
+  expect(leadIcon(button)).toBe(MapIcon);
+});
