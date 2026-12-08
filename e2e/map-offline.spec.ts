@@ -1,5 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { evidence, controlledByServiceWorker, en, net } from './helpers';
+import { controlledByServiceWorker, en, net } from './helpers';
 
 const route = net.routes.find((r) => r.number === '45C')!;
 
@@ -14,22 +14,54 @@ test.skip(({ browserName }) => browserName !== 'chromium', 'Service-worker offli
 const shootBoth = async (page: Page, testInfo: TestInfo, name: string) => {
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
-    await evidence(page, testInfo, `${name}-${colorScheme}`);
+    await offlineSection(page).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.screenshot({ path: testInfo.outputPath(`${name}-${colorScheme}.png`), animations: 'disabled' });
   }
 };
 
+/** Streams the first chunk of each map file, then holds the rest until `releaseMap()` so the progress bar stays on screen. */
+const holdMapDownloads = (page: Page) =>
+  page.addInitScript((files) => {
+    const real = window.fetch.bind(window);
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    Object.assign(window, { releaseMap: release });
+    window.fetch = async (input, init) => {
+      const res = await real(input, init);
+      const href = input instanceof Request ? input.url : String(input);
+      if (!new RegExp(files).test(href) || !res.body) return res;
+      const reader = res.body.getReader();
+      let first = true;
+      const body = new ReadableStream<Uint8Array>({
+        async pull(controller) {
+          if (!first) await gate;
+          first = false;
+          const r = await reader.read();
+          if (r.done) controller.close();
+          else controller.enqueue(r.value);
+        },
+      });
+      return new Response(body, res);
+    };
+  }, MAP_FILES.source);
+
 test('after "Download offline map" the map renders in airplane mode with no failed map requests', async ({ page, context }, testInfo) => {
   test.slow();
+  const shoot = testInfo.project.name === 'android-chromium';
+  if (shoot) await holdMapDownloads(page);
   await page.goto('./');
   await controlledByServiceWorker(page);
 
   await page.goto('./#/settings');
   await expect(offlineNote(page)).toContainText(en['offlineMap.none']);
-  const shoot = testInfo.project.name === 'android-chromium';
   if (shoot) await shootBoth(page, testInfo, 'settings-offline-map-none');
   await offlineSection(page).getByRole('button', { name: /^Download/ }).click();
   const progress = offlineSection(page).locator('progress');
-  if (shoot && (await progress.isVisible())) await shootBoth(page, testInfo, 'settings-offline-map-downloading');
+  if (shoot) {
+    await expect(progress).toBeVisible();
+    await shootBoth(page, testInfo, 'settings-offline-map-downloading');
+    await page.evaluate(() => (window as unknown as { releaseMap: () => void }).releaseMap());
+  }
   await expect(offlineSection(page).getByRole('button', { name: en['offlineMap.remove'] })).toBeVisible({ timeout: 60_000 });
   await expect(offlineNote(page)).toContainText(en['offlineMap.ready'].split(' ·')[0]);
 
