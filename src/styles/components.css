@@ -211,8 +211,8 @@ button.list-item:focus-visible::before {
   font: var(--label-large);
 }
 .btn {
-  background: var(--primary);
-  color: var(--on-primary);
+  background: var(--filled);
+  color: var(--on-filled);
 }
 .btn-secondary {
   border: 1px solid var(--outline-variant);

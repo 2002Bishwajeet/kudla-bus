@@ -78,6 +78,10 @@ for (const [theme, colors] of Object.entries(themes)) {
       expect(contrast(colors[fg], colors[bg])).toBeGreaterThanOrEqual(3);
     });
 
+    test.each(SURFACES)('filled button against %s ≥ 3:1', (bg) => {
+      expect(contrast(colors.filled, colors[bg])).toBeGreaterThanOrEqual(3);
+    });
+
     test('route plate digits ≥ 4.5:1', () => {
       expect(contrast(fixed['plate-ink'], fixed.plate)).toBeGreaterThanOrEqual(4.5);
     });

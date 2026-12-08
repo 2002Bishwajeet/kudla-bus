@@ -18,7 +18,7 @@ At a Mangalore bus stop, everyone looks for the route number, so it stays the on
 npx tsx scripts/gen-tokens.ts
 ```
 
-`tests/tokens.test.ts` fails if the file and the generator drift apart. It also checks contrast in both themes: 4.5:1 for every `on-*` role on its pair, for `on-surface`, `on-surface-variant` and `primary` on every surface, and for `inverse-primary` on `inverse-surface`; 3:1 for `error` on `error-container`, `secondary` on every surface and `outline` on `surface`.
+`tests/tokens.test.ts` fails if the file and the generator drift apart. It also checks contrast in both themes: 4.5:1 for every `on-*` role on its pair, for `on-surface`, `on-surface-variant` and `primary` on every surface, and for `inverse-primary` on `inverse-surface`; 3:1 for `filled` against every surface, `error` on `error-container`, `secondary` on every surface and `outline` on `surface`.
 
 ### Colour
 
@@ -27,7 +27,8 @@ Colour roles come from `@material/material-color-utilities` (a dev dependency, u
 | Role | Used for |
 |---|---|
 | `primary-container` / `on-primary-container` | The yellow: the top app bar and field, the active nav indicator, the FAB, selected filter chips, the pressed pin toggle, the map attribution ⓘ. |
-| `primary` / `on-primary` | The one filled button per screen, text buttons, radios, the loading bar. |
+| `primary` / `on-primary` | Text buttons, radios, the loading bar. |
+| `filled` / `on-filled` | The one filled button per screen, in the route-plate look: the plate black with yellow text in light, the brand yellow with plate-black text in dark (the plate black vanishes on dark surfaces). Not Material roles; set in `scripts/gen-tokens.ts`. |
 | `secondary` | The focus ring. On the yellow field the ring is `on-primary-container`, and in the snackbar it takes the text colour. |
 | `secondary-container` / `on-secondary-container` | The selected route row in the desktop list pane. |
 | `surface` / `on-surface` / `on-surface-variant` | The page and its text; supporting text, icons, hints. |
@@ -103,7 +104,7 @@ Every `font` in the CSS is one of these tokens. Only the plates set their own di
 | Card | `surface-container-high`, large corners, 16 px padding, 12 px apart. Tonal, with no border and no shadow. A card that opens something (stop and trip cards) scales to 98% on press; on desktop the selected one gets a 2 px `on-surface` outline. |
 | List | Segmented: large-corner group, rows 56 px on `surface-container-high`, 2 px apart. The stop list on a route is one continuous group so its timeline line is unbroken. |
 | `RideStrip` | Vertical line in `on-surface`. Hollow dot = board, filled dot = get off, dotted `on-surface-variant` = walk or passed. |
-| Buttons | Filled (`primary`), outlined (`outline-variant`) and text. 48 px, full pill, morph to medium corners on press. One filled button per screen. |
+| Buttons | Filled (`filled`), outlined (`outline-variant`) and text. 48 px, full pill, morph to medium corners on press. One filled button per screen. |
 | FAB | 56 px, `primary-container`, large corners: Nearby's "Locate me". We did not add a "Plan a trip" FAB, because Plan is already a nav destination and Nearby has its one FAB. |
 | Filter chips (`OperatorFilter`) | 36 px chips in a 48 px target. Outlined at rest; selected = `primary-container` with a check icon and a bold label. |
 | Assist chips | Pinned and recent stops and routes on the yellow field: 36 px, `surface-container-low` with no outline, in a 48 px target. |
