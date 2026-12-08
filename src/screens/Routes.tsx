@@ -3,8 +3,10 @@ import type { NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
 import { href } from '../router';
 import { normalise } from '../routing/normalise';
+import { busFilter } from '../storage';
 import type { Operator, Route, Stop } from '../types';
 import { Close, Search } from '../ui/icons';
+import { OperatorFilter, useBusFilter } from '../ui/OperatorFilter';
 import { RoutePlate } from '../ui/RoutePlate';
 import { labelOf } from './SearchView';
 
@@ -38,9 +40,11 @@ export const OperatorBadge = ({ operator }: { operator: Operator }) => (
 
 export function Routes({ data }: { data: NetworkData }) {
   const [query, setQuery] = useState(lastQuery);
+  const [filter, setFilter] = useBusFilter();
   const input = useRef<HTMLInputElement>(null);
   const lang = getLang();
-  const list = filterRoutes(data.network.routes, data.stopById, query);
+  const matches = filterRoutes(data.network.routes, data.stopById, query);
+  const list = matches.filter((r) => busFilter.shows(filter, r.operator));
 
   const update = (q: string) => {
     lastQuery = q;
@@ -50,6 +54,16 @@ export function Routes({ data }: { data: NetworkData }) {
     update('');
     input.current?.focus();
   };
+  const empty = (line: string, action: string, onAction: () => void) => (
+    <div class="page">
+      <div class="card empty">
+        <p>{line}</p>
+        <button class="btn" type="button" onClick={onAction}>
+          {action}
+        </button>
+      </div>
+    </div>
+  );
 
   return (
     <>
@@ -71,6 +85,7 @@ export function Routes({ data }: { data: NetworkData }) {
           </button>
         )}
       </div>
+      <OperatorFilter value={filter} onChange={setFilter} />
       {list.length ? (
         <ul class="list">
           {list.map((r) => (
@@ -85,15 +100,10 @@ export function Routes({ data }: { data: NetworkData }) {
             </li>
           ))}
         </ul>
+      ) : matches.length ? (
+        empty(t('filter.noRoutes', { operator: t(`operator.${filter}`) }), t('filter.showAll'), () => setFilter('all'))
       ) : (
-        <div class="page">
-          <div class="card empty">
-            <p>{t('routes.none', { q: query })}</p>
-            <button class="btn" type="button" onClick={clear}>
-              {t('routes.clear')}
-            </button>
-          </div>
-        </div>
+        empty(t('routes.none', { q: query }), t('routes.clear'), clear)
       )}
     </>
   );

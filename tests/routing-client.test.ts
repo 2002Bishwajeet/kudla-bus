@@ -43,4 +43,11 @@ describe('planTrip', () => {
     w2.onmessage!({ data: { id: w2.posted[0].id, options: [] } } as MessageEvent);
     await expect(p3).resolves.toEqual([]);
   });
+
+  test('sends the operator filter with the request', async () => {
+    const { planTrip } = await import('../src/routing/client');
+    void planTrip(ep, ep, 'ksrtc');
+    void planTrip(ep, ep);
+    expect(FakeWorker.instances[0].posted).toMatchObject([{ operator: 'ksrtc' }, { operator: undefined }]);
+  });
 });

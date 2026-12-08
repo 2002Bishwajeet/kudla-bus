@@ -4,10 +4,11 @@ import { distance, minutes, walkMinutes } from '../format';
 import { getLang, t } from '../i18n/t';
 import { nearby, routesAt, useLocation } from '../location';
 import { href } from '../router';
-import { pinned, recents } from '../storage';
+import { busFilter, pinned, recents } from '../storage';
 import { IosBanner } from '../ui/Banner';
 import { DirectionsWalk, History, MyLocation, PushPin, Search } from '../ui/icons';
 import { MapsLink } from '../ui/MapsLink';
+import { useBusFilter } from '../ui/OperatorFilter';
 import { RoutePlate } from '../ui/RoutePlate';
 import { TopArea, type TopBar } from '../ui/TopArea';
 import { labelOf, SearchView, stopName, targetOf } from './SearchView';
@@ -20,6 +21,7 @@ export function Nearby({ data, top }: { data: NetworkData; top: TopBar }) {
   const [searching, setSearching] = useState(false);
   const [pins, setPins] = useState(pinned.get);
   const [note, setNote] = useState('');
+  const [filter, setFilter] = useBusFilter();
   const searchBar = useRef<HTMLButtonElement>(null);
   const near = useMemo(() => loc.fix && nearby(data.network, loc.fix), [data, loc.fix]);
 
@@ -53,14 +55,15 @@ export function Nearby({ data, top }: { data: NetworkData; top: TopBar }) {
     setPins(pinned.get());
   };
 
-  const empty = (line: string) => (
+  const empty = (line: string, action = t('nearby.search'), onAction = openSearch) => (
     <div class="card empty">
       <p>{line}</p>
-      <button class="btn" type="button" onClick={openSearch}>
-        {t('nearby.search')}
+      <button class="btn" type="button" onClick={onAction}>
+        {action}
       </button>
     </div>
   );
+  const routesNear = (stopId: string) => routesAt(data.network, stopId).filter((r) => busFilter.shows(filter, r.operator));
 
   let body;
   if (loc.status === 'off') body = empty(t('state.locationOff'));
@@ -85,10 +88,13 @@ export function Nearby({ data, top }: { data: NetworkData; top: TopBar }) {
             {t('locating')}
           </p>
         )}
+        {filter !== 'all' &&
+          near.stops.every(({ stop }) => !routesNear(stop.id).length) &&
+          empty(t('filter.noStops', { operator: t(`operator.${filter}`) }), t('filter.showAll'), () => setFilter('all'))}
         <ul class="stop-cards">
           {near.stops.map(({ stop, metres }) => {
             const name = stopName(stop, lang);
-            const routes = routesAt(data.network, stop.id);
+            const routes = routesNear(stop.id);
             const more = routes.length - ROUTE_PLATES;
             return (
               <li class="card stop-card" key={stop.id}>

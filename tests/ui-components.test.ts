@@ -2,6 +2,7 @@ import type { ComponentChildren, VNode } from 'preact';
 import { afterEach, describe, expect, test } from 'vitest';
 import { setLang } from '../src/i18n/t';
 import { BrandMark } from '../src/ui/BrandMark';
+import { OperatorFilter } from '../src/ui/OperatorFilter';
 import { RideStop, RideStrip } from '../src/ui/RideStrip';
 import { RoutePlate } from '../src/ui/RoutePlate';
 import { TopArea } from '../src/ui/TopArea';
@@ -98,5 +99,33 @@ describe('RideStrip', () => {
 
   test('no right column when there is nothing to show', () => {
     expect(children(RideStop({ children: 'Hampankatta' }) as Node)[1]).toBeFalsy();
+  });
+});
+
+describe('OperatorFilter', () => {
+  const radios = (group: Node) => children(children(group)[1]).map((label) => children(label));
+
+  test('a named group of three radios, the chosen one checked', () => {
+    const group = OperatorFilter({ value: 'private', onChange: () => {} }) as Node;
+    expect(group.type).toBe('fieldset');
+    const [legend] = children(group);
+    expect(legend.props).toMatchObject({ class: 'visually-hidden', children: 'Buses to show' });
+    const options = radios(group);
+    expect(options.map(([, text]) => spoken(text))).toEqual(['All buses', 'Private', 'KSRTC']);
+    expect(options.map(([input]) => input.props.type)).toEqual(['radio', 'radio', 'radio']);
+    expect(new Set(options.map(([input]) => input.props.name)).size).toBe(1);
+    expect(options.map(([input]) => input.props.checked)).toEqual([false, true, false]);
+  });
+
+  test('picking an option reports it', () => {
+    const picked: string[] = [];
+    const group = OperatorFilter({ value: 'all', onChange: (v) => picked.push(v) }) as Node;
+    radios(group).forEach(([input]) => (input.props.onChange as () => void)());
+    expect(picked).toEqual(['all', 'private', 'ksrtc']);
+  });
+
+  test('Settings shows the label as a list header', () => {
+    const [legend] = children(OperatorFilter({ value: 'all', onChange: () => {}, showLabel: true }) as Node);
+    expect(legend.props.class).toBe('list-header');
   });
 });
