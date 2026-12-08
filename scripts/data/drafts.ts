@@ -126,11 +126,12 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
 
   const joined = new Map<WikiRoute, CsvRoute>();
   const secondary: Draft[] = [];
+  const hasOldNumber = new Set<Draft>();
   for (const w of wiki) {
     const c = sameNumber(w).find((x) => orient(x, w));
     if (c) joined.set(w, c);
     const number = w.oldNumber ?? w.number;
-    secondary.push({
+    const draft: Draft = {
       label: `${number} (Wikipedia ${w.number}${w.oldNumber ? `, old ${w.oldNumber}` : ''}${c ? ` + CSV row ${c.id}` : ''})`,
       number,
       numberConfidence: 'old',
@@ -140,7 +141,9 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
       ...(w.headwayMin ? { headwayMin: w.headwayMin } : {}),
       oneWay: false,
       searchNumbers: w.number === number ? [] : [w.number],
-    });
+    };
+    secondary.push(draft);
+    if (w.oldNumber) hasOldNumber.add(draft);
   }
   const usedCsv = new Set(joined.values());
   const oldNumbers = new Set(wiki.map((w) => w.oldNumber));
@@ -197,12 +200,13 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
   const timed = secondary.filter((d) => d.headwayText !== UNKNOWN_HEADWAY);
   const onRoute = (name: string, i: number) => primaryKeys[i].some((x) => sameKey(key(name), x));
   const byFrequency = (a: Draft, b: Draft) => (a.headwayMin ?? Infinity) - (b.headwayMin ?? Infinity);
+  const sameFrequency = (a: Draft, b: Draft) => (a.headwayMin ? a.headwayMin === b.headwayMin : !b.headwayMin && a.headwayText === b.headwayText);
   const ownRows = new Map<Draft, Draft[]>();
   const ownRoute = new Map<Draft, Draft>();
   primary.forEach((p, i) => {
-    const rows = timed.filter((d) => d.number === p.number && onRoute(d.names[0], i) && onRoute(last(d.names), i)).sort(byFrequency);
+    const rows = timed.filter((d) => hasOldNumber.has(d) && d.number === p.number && onRoute(d.names[0], i) && onRoute(last(d.names), i)).sort(byFrequency);
     for (const d of rows) ownRoute.set(d, p);
-    if (rows.length) ownRows.set(p, rows.filter((d) => d.headwayText === rows[0].headwayText));
+    if (rows.length) ownRows.set(p, rows.filter((d) => sameFrequency(d, rows[0])));
   });
 
   const byRoute = fits.filter((f) => !ownRoute.has(f.d));
@@ -216,7 +220,7 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
   primary.forEach((p, i) => {
     const own = ownRows.get(p);
     const rows = own ?? rowsOf(p);
-    if (rows.length && rows.every((d) => d.headwayText === rows[0].headwayText)) {
+    if (rows.length && rows.every((d) => sameFrequency(d, rows[0]))) {
       const [{ headwayText, headwayMin }] = rows;
       Object.assign(p, { headwayText, frequencyFrom: rows.map((d) => d.label).join(', ') }, headwayMin ? { headwayMin } : {});
       if (own?.every((d) => !sameEnds(keys(d), primaryKeys[i], sameKey))) p.shorterTrip = true;

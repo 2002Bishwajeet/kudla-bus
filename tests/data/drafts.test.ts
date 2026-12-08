@@ -189,6 +189,19 @@ describe('a Wikipedia frequency goes to the route the row is, not the route with
     expect(unusedFrequencies).toEqual([]);
   });
 
+  test('rows by old number that spell the same frequency differently all count, and none is reported unused', () => {
+    const wiki = [old19('12', 'State Bank', 'Bondel', 'Every hour', 60), old19('12C', 'Bejai', 'Pachanady', 'Every 1 hour', 60)];
+    const { drafts, unusedFrequencies } = sourceDrafts(wiki, [], snapshot([['19', mb19]]), key);
+    expect(drafts.map((d) => [d.headwayText, d.headwayMin, d.frequencyFrom])).toEqual([['Every hour', 60, '19 (Wikipedia 12, old 19), 19 (Wikipedia 12C, old 19)']]);
+    expect(unusedFrequencies).toEqual([]);
+  });
+
+  test('a row with no old number never takes a route by its new number', () => {
+    const { oldNumber: _, ...noOld } = old19('19', 'State Bank', 'Bondel', 'Every 10 mins', 10);
+    const { drafts } = sourceDrafts([{ ...noOld, via: ['Kulai', 'Surathkal', 'Panambur'] }], [], snapshot([['19', mb19]]), key);
+    expect(drafts.map((d) => [d.number, d.headwayText])).toEqual([['19', 'Unknown']]);
+  });
+
   test('a row with the route’s own ends is not a shorter trip', () => {
     const { drafts } = sourceDrafts([old19('12A', 'Pachanady', 'State Bank', 'Every hour', 60)], [], snapshot([['19', mb19]]), key);
     expect(drafts.map((d) => [d.headwayText, d.shorterTrip])).toEqual([['Every hour', undefined]]);
