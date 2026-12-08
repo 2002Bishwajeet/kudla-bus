@@ -71,7 +71,7 @@ M3 Expressive springs. `scripts/gen-tokens.ts` samples each spring once per fram
 
 | Token | Spring (damping, stiffness) | Duration | Used for |
 |---|---|---|---|
-| `--spring-fast-spatial` | 0.6, 800 | 350 ms | Shape morph on press, the nav indicator growing in |
+| `--spring-fast-spatial` | 0.6, 800 | 350 ms | Shape morph on press, the nav indicator growing in, the get-off alert popping in |
 | `--spring-default-spatial` | 0.8, 380 | 500 ms | Sheet open and close, card press, snackbar rise |
 | `--spring-fast-effects` | 1, 3800 | 150 ms | State layers, chip colour, the nav indicator fading in |
 | `--spring-default-effects` | 1, 1600 | 200 ms | The map dialog fading in and out, snackbar fade |
@@ -84,12 +84,13 @@ The phone's system fonts (`--font`) with the M3 type scale. No web fonts: Kannad
 
 | Token | Size / line | Used for |
 |---|---|---|
-| `--headline-medium-em` | 28/36, 500 | The trip's "Get off at …" |
+| `--display-small-em` | 36/44, 500 | The number of stops left on a trip (tabular), the largest text in the app |
+| `--headline-medium-em` | 28/36, 500 | The trip's "Get off at …" and "Board … at …", the alert headline |
 | `--headline-small-em` | 24/32, 500 | Screen titles (`.title`) |
-| `--title-large-em` | 22/28, 500 | The top app bar title, the alert headline, the trip time |
-| `--title-medium` | 16/24, 500 | Card and sheet titles, plan ends |
+| `--title-large-em` | 22/28, 500 | The top app bar title, the stop in the alert, the trip time |
+| `--title-medium` | 16/24, 500 | Card and sheet titles, plan ends, the trip's "Next: …" and "then get off at …" |
 | `--body-large` | 16/24, 400 | Body text, the search field, ride strips |
-| `--body-medium` | 14/20, 400 | Supporting text, meta, notes, the snackbar |
+| `--body-medium` | 14/20, 400 | Supporting text, meta, notes, the snackbar, "stops to go", "passed" in ride strips |
 | `--label-large` / `-em` | 14/20, 500 / 700 | Buttons, chips, badges, nav labels; `-em` for the selected chip and the active nav label |
 
 Every `font` in the CSS is one of these tokens. Only the plates set their own digit size and weight, and the search field keeps 16 px so iOS does not zoom. `<strong>` uses the browser's bold. `tests/css-rules.test.ts` enforces this.
@@ -110,7 +111,9 @@ Every `font` in the CSS is one of these tokens. Only the plates set their own di
 | Filter chips (`OperatorFilter`) | 36 px chips in a 48 px target. Outlined at rest; selected = `primary-container` with a check icon and a bold label. |
 | Assist chips | Pinned and recent stops and routes on the yellow field: 36 px, `surface-container-low` with no outline, in a 48 px target. |
 | `NavBar` | `surface-container`, 72 px. The active item gets a 56×32 `primary-container` pill that springs in behind the icon, with a bold label. On desktop it becomes the rail list, where the active row is the pill. |
-| Alert | `alert` fill with `on-alert` text and a 32 px icon in `on-alert`, `title-large-em` headline. Only for the get-off alert. |
+| Alert | `alert` fill with `on-alert` text and a 32 px icon in `on-alert`, `headline-medium-em` headline over the stop name in `title-large-em`. It pops in once with the fast spatial spring; not under reduced motion. Only for the get-off alert. |
+| Trip summary | The sheet's peek (the pinned card without the map), biggest first. Before boarding: "Board [plate] at stop" in `headline-medium-em`, room under it for the next departures, "then get off at …" in `title-medium`, the walk or distance in meta, and "Keep the app open…". On board: the stops-left count in `display-small-em` over "stops to go", the ride's plate and End trip in one row, then "Get off at …" and "Next: stop" in `title-medium`; "Keep the app open…" moves to the pulled-up part. While the alert shows, it replaces the "Get off at" line (kept for screen readers). End trip ends at once, with a "Trip ended" snackbar whose Undo brings the trip back. |
+| Trip stop list | A `RideStrip`; passed stops fold into one "N stops passed" text button that unfolds them, and the next stop is `aria-current="step"`, which the sheet scrolls to the centre when pulled up. |
 | `Snackbar` | `inverse-surface`, `inverse-primary` action. It rises with the default spatial spring. |
 | `BottomSheet` | Standard sheet: `surface-container-low`, extra-large top corners, a 32×4 drag handle, no outline. The focus ring wraps only the handle pill. |
 | Map attribution | MapLibre's compact control as a `surface-container` chip: a round chip with a yellow ⓘ that expands to the credits on a large-corner chip, wrapping onto a second line on narrow screens so the OSM and Protomaps credit stays readable. It is open on first show, collapses when the map is dragged, and the ⓘ toggles it. |

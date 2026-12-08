@@ -102,7 +102,7 @@ function rawMotion(text: string): string[] {
   );
 }
 
-const PLATES = /^\.(plate|plate-large|brand-plate)$/;
+const PLATES = /^\.(plate|plate-large|plate-small|brand-plate)$/;
 
 function rawType(css: string): string[] {
   return [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]*)\{([^{}]*)\}/g)].flatMap(([, s, body]) => {

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { haversine } from '../src/routing/geo';
 import type { Stop } from '../src/types';
-import { evidence, STATE_BANK_BUS_STAND, en, BENGALURU, net, plate, prefix, searchDialog, serviceWorkerReady, stillMap, stopName } from './helpers';
+import { evidence, STATE_BANK_BUS_STAND, en, BENGALURU, net, plate, searchDialog, serviceWorkerReady, stillMap, stopName } from './helpers';
 
 const route = net.routes.find((r) => r.number === '45C')!;
 
@@ -198,13 +198,13 @@ test.describe('with WebGL', () => {
     const near = (north: number) => ({ latitude: lonely.lat + north, longitude: lonely.lon });
     test.use({ geolocation: near(0.001), permissions: ['geolocation'] });
 
-    test('Nearby says about how far; the map draws an area, and a tap on it explains, with Google Maps and I am here', async ({ page, context }, testInfo) => {
+    test('Nearby says how far, without "about"; the map draws an area, and a tap on it explains, with Google Maps and I am here', async ({ page, context }, testInfo) => {
       for (const colorScheme of ['light', 'dark'] as const) {
         await context.setGeolocation(near(0.001));
         await page.emulateMedia({ colorScheme });
         await page.goto('./');
         const card = main(page).locator('.stop-card').filter({ hasText: lonely.name.en });
-        await expect(card.locator('.stop-card-meta')).toHaveText(prefix('distance.about'));
+        await expect(card.locator('.stop-card-meta')).toHaveText(/^\d[\d,.]*\s?k?m\b/);
         await card.getByRole('button', { name: en['map.show'] }).click();
         await stillMap(sheet(page));
 
@@ -272,13 +272,13 @@ test.describe('with WebGL', () => {
       });
     });
 
-    test('search says about how far to an approximate stop', async ({ page }) => {
+    test('search says how far to an approximate stop, without "about"', async ({ page }) => {
       await page.goto('./');
       await expect(main(page).locator('.stop-card').filter({ hasText: lonely.name.en })).toBeVisible();
       await page.getByRole('button', { name: en['search.hint'] }).click();
       await searchDialog(page).getByRole('searchbox', { name: en['search.hint'] }).fill(lonely.name.en);
       const row = searchDialog(page).getByRole('region', { name: en['search.stops'] }).getByRole('button').filter({ hasText: lonely.name.en });
-      await expect(row.locator('.list-item-supporting')).toHaveText(prefix('distance.about'));
+      await expect(row.locator('.list-item-supporting')).toHaveText(/^\d[\d,.]*\s?k?m$/);
     });
   });
 

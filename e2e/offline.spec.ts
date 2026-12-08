@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { evidence, controlledByServiceWorker, en } from './helpers';
+import { evidence, controlledByServiceWorker, en, fill } from './helpers';
 
 const nav = (page: Page) => page.getByRole('navigation');
 const RECENT = [{ kind: 'route', id: '37A', label: '37A' }];
@@ -50,7 +50,7 @@ test('a first visit without network says to open once online', async ({ page }) 
 });
 
 test('the home-screen banner shows once, on iOS only', async ({ page }, testInfo) => {
-  const banner = page.getByText(en['pwa.iosInstall']);
+  const banner = page.getByText(fill('pwa.iosInstall', { icon: '' }));
   await page.goto('./');
   await expect(nav(page)).toBeVisible();
 
@@ -60,6 +60,7 @@ test('the home-screen banner shows once, on iOS only', async ({ page }, testInfo
   }
 
   await expect(banner).toBeVisible();
+  await expect(banner.locator('svg'), 'the Share icon sits in the sentence').toHaveCount(1);
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
     await evidence(page, testInfo, `ios-banner-${colorScheme}`);

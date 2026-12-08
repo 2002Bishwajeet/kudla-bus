@@ -7,14 +7,16 @@ export function RideStrip({ children }: { children: ComponentChildren }) {
 export function RideStop({
   kind,
   aside,
+  current,
   children,
 }: {
   kind?: 'walk' | 'passed' | 'off';
   aside?: ComponentChildren;
+  current?: boolean;
   children: ComponentChildren;
 }) {
   return (
-    <li class={kind ? `ride-stop ride-${kind}` : 'ride-stop'}>
+    <li class={kind ? `ride-stop ride-${kind}` : 'ride-stop'} aria-current={current ? 'step' : undefined}>
       <span>{children}</span>
       {aside && <span class="ride-aside">{aside}</span>}
     </li>

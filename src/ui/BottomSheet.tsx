@@ -76,6 +76,9 @@ interface StandardSheetProps {
 export function StandardSheet({ labelledBy, peek, children }: StandardSheetProps) {
   const sheet = useRef<HTMLElement>(null);
   const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    if (expanded) sheet.current!.querySelector('[aria-current="step"]')?.scrollIntoView({ block: 'center' });
+  }, [expanded]);
   return (
     <section class="sheet sheet-standard" ref={sheet} aria-labelledby={labelledBy}>
       <SheetHandle sheet={sheet} expanded={expanded} onExpand={setExpanded} />
