@@ -9,6 +9,7 @@ import { recents } from '../storage';
 import type { Stop } from '../types';
 import { ArrowBack, Close, DirectionsBus, History, MyLocation, NearMe, Route as RouteIcon } from '../ui/icons';
 import { RoutePlate } from '../ui/RoutePlate';
+import { trapFocus } from '../ui/focusTrap';
 
 const DEBOUNCE_MS = 80;
 
@@ -82,10 +83,12 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
       closeRef.current();
     };
     addEventListener('popstate', onPop);
+    const untrap = trapFocus(dialog.current!, () => history.back());
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       removeEventListener('popstate', onPop);
+      untrap();
       document.body.style.overflow = overflow;
       setInert(false);
     };
@@ -154,14 +157,7 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
     );
 
   return (
-    <div
-      ref={dialog}
-      class="search-view"
-      role="dialog"
-      aria-modal="true"
-      aria-label={t('search.hint')}
-      onKeyDown={(e) => e.key === 'Escape' && close()}
-    >
+    <div ref={dialog} class="search-view" role="dialog" aria-modal="true" aria-label={t('search.hint')}>
       <form
         class="search-view-bar"
         role="search"

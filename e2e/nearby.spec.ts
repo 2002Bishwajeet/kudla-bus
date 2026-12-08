@@ -110,6 +110,8 @@ test.describe('near the service bus stand', () => {
 
     await page.keyboard.press('Shift+Tab');
     await expect(dialog.getByRole('button', { name: en['action.back'] })).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(page.locator('.rail')).toHaveJSProperty('inert', false);
