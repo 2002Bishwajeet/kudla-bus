@@ -1,12 +1,192 @@
-// Placeholder until the Plan issue lands.
-import { t } from '../i18n/t';
-import { RoofEdge } from '../ui/RoofEdge';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { useNetwork, type NetworkData } from '../data';
+import { getLang, t } from '../i18n/t';
+import { useLocation } from '../location';
+import { href, useRoute, type Ref } from '../router';
+import { planTrip } from '../routing/client';
+import type { Endpoint, TripOption } from '../routing/plan';
+import type { SearchKind } from '../routing/search';
+import { pinned, recents } from '../storage';
+import { PushPin, SwapVert } from '../ui/icons';
+import { Loading } from '../ui/Loading';
+import { TripCard } from '../ui/TripCard';
+import { labelOf, SearchView, targetOf } from './SearchView';
+
+interface Ends {
+  from?: Ref;
+  to?: Ref;
+}
+
+const refKey = (r?: { kind: string; id: string }) => (r ? `${r.kind}:${r.id}` : 'here');
+const planHref = (ends: Ends) => href({ name: 'plan', params: ends });
+
+let persistAsked = false;
+function persistStorageOnce() {
+  if (persistAsked) return;
+  persistAsked = true;
+  navigator.storage?.persist?.().catch(() => {});
+}
 
 export function Plan() {
+  const net = useNetwork();
+  return net.status === 'ready' ? <PlanScreen data={net.data} /> : null;
+}
+
+function PlanScreen({ data }: { data: NetworkData }) {
+  const lang = getLang();
+  const route = useRoute();
+  const loc = useLocation();
+  const [searching, setSearching] = useState<keyof Ends>();
+  const [pins, setPins] = useState(pinned.get);
+  const [pinsFullAt, setPinsFullAt] = useState('');
+  const [result, setResult] = useState<{ refs: string; options?: TripOption[] }>();
+  const [attempt, setAttempt] = useState(0);
+  const fields = { from: useRef<HTMLButtonElement>(null), to: useRef<HTMLButtonElement>(null) };
+
+  const name = (r: Ref) => labelOf(data, r.kind, r.id, lang);
+  const known = (r?: Ref) => (r && name(r) ? r : undefined);
+  const params = route.name === 'plan' ? route.params : {};
+  const ends: Ends = { from: known(params.from), to: known(params.to) };
+  const dest = ends.to;
+  const chosen = !!(ends.from || dest);
+  const hereEnd: keyof Ends | undefined = !ends.from ? 'from' : !dest ? 'to' : undefined;
+  const toName = dest ? name(dest)! : hereEnd === 'to' ? t('plan.here') : '';
+
+  const fix = loc.status === 'off' ? undefined : loc.fix;
+  const point = (r: Ref): Endpoint => (r.kind === 'stop' ? { stopId: r.id } : data.network.places[+r.id]);
+  const from = ends.from ? point(ends.from) : fix;
+  const to = dest ? point(dest) : hereEnd === 'to' ? fix : undefined;
+  const refs = `${refKey(ends.from)}>${refKey(dest)}`;
+  const near = hereEnd && fix ? `${fix.lat.toFixed(3)},${fix.lon.toFixed(3)}` : '';
+
+  useEffect(() => {
+    if (!from || !to) return;
+    let live = true;
+    planTrip(from, to).then(
+      (options) => {
+        if (!live) return;
+        setResult({ refs, options });
+        if (options.length) persistStorageOnce();
+      },
+      () => live && setResult({ refs }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [refs, near, attempt]);
+
+  const toId = dest && refKey(dest);
+  useEffect(() => {
+    if (dest) recents.add({ ...dest, label: toName });
+  }, [toId]);
+
+  const pin = dest && pins.find((p) => refKey(p) === toId);
+  const togglePin = (r: Ref) => {
+    const at = r.kind === 'stop' ? data.stopById.get(r.id)! : data.network.places[+r.id];
+    if (pin) pinned.remove(pin.name);
+    else if (!pinned.add({ name: toName, kind: r.kind, id: r.id, lat: at.lat, lon: at.lon })) setPinsFullAt(refKey(r));
+    setPins(pinned.get());
+  };
+
+  const closeSearch = () => {
+    setSearching(undefined);
+    if (searching) fields[searching].current?.focus();
+  };
+  const choose = ({ kind, id }: { kind: SearchKind; id: string }) => {
+    const next = kind === 'route' ? targetOf(kind, id) : planHref({ ...ends, [searching!]: { kind, id } });
+    if (next === location.hash) history.back();
+    else location.replace(next);
+    closeSearch();
+  };
+  const swap = () => location.replace(planHref({ from: dest, to: ends.from }));
+  const retry = () => {
+    setResult(undefined);
+    setAttempt((n) => n + 1);
+  };
+
+  const emptyState = (line: string, action: string, onAction: () => void) => (
+    <div class="placeholder">
+      <p role="status">{line}</p>
+      <button class="btn" type="button" onClick={onAction}>
+        {action}
+      </button>
+    </div>
+  );
+
+  const current = result && result.refs === refs ? result : undefined;
+  const options = current?.options;
+  const noFix = t(loc.status === 'off' ? 'state.locationOff' : 'locating');
+  let body;
+  if (!chosen) body = emptyState(t('plan.pickTo'), t('nearby.search'), () => setSearching('to'));
+  else if (!from || !to) body = emptyState(noFix, t('nearby.search'), () => setSearching(hereEnd));
+  else if (!current) body = <Loading />;
+  else if (!options) body = emptyState(t('state.offlineFirst'), t('action.retry'), retry);
+  else if (!options.length) body = emptyState(t('state.noRoute'), t('plan.changeTo'), () => setSearching('to'));
+  else
+    body = (
+      <section aria-labelledby="plan-options">
+        <h2 id="plan-options" class="title-large">
+          {t('plan.options')}
+        </h2>
+        <p class="plan-note">{t('plan.estimates')}</p>
+        <ol class="trip-cards">
+          {options.map((o) => (
+            <li key={o.legs.flatMap((l) => (l.kind === 'ride' ? [l.routeId] : [])).join('>')}>
+              <TripCard option={o} data={data} toName={toName} />
+            </li>
+          ))}
+        </ol>
+      </section>
+    );
+
   return (
-    <section class="placeholder">
-      <RoofEdge class="roof-field" />
-      <h2 class="headline-small">{t('nav.plan')}</h2>
-    </section>
+    <div class="plan">
+      <div class="card plan-ends">
+        <div class="plan-end">
+          <button class="list-item" type="button" ref={fields.from} onClick={() => setSearching('from')}>
+            <span class="plan-end-label">{t('plan.from')}</span>{' '}
+            <span class="list-item-text plan-end-value">{ends.from ? name(ends.from) : t('plan.here')}</span>
+          </button>
+        </div>
+        <div class="plan-end">
+          <button class="list-item" type="button" ref={fields.to} onClick={() => setSearching('to')}>
+            <span class="plan-end-label">{t('plan.to')}</span>{' '}
+            <span class={toName ? 'list-item-text plan-end-value' : 'list-item-text plan-end-hint'}>
+              {toName || t('plan.whereTo')}
+            </span>
+          </button>
+          {dest && (
+            <button
+              class="icon-btn"
+              type="button"
+              aria-label={t('nearby.pin', { name: toName })}
+              aria-pressed={!!pin}
+              onClick={() => togglePin(dest)}
+            >
+              <PushPin />
+            </button>
+          )}
+        </div>
+        <button class="icon-btn plan-swap" type="button" aria-label={t('plan.swap')} disabled={!chosen} onClick={swap}>
+          <SwapVert />
+        </button>
+      </div>
+
+      {pinsFullAt === toId && (
+        <p class="plan-note" role="status">
+          {t('nearby.pinsFull')}
+        </p>
+      )}
+      {hereEnd && from && to && loc.status === 'locating' && (
+        <p class="plan-note" role="status">
+          {t('locating')}
+        </p>
+      )}
+      <p class="sr-only" aria-live="polite">
+        {options?.length ? t('plan.count', { n: options.length }) : ''}
+      </p>
+      {body}
+      {searching && <SearchView data={data} near={fix} onClose={closeSearch} onPick={choose} />}
+    </div>
   );
 }
