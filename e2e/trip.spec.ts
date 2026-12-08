@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page, type TestInfo } from '@playwrigh
 import { haversine } from '../src/routing/geo';
 import { plan } from '../src/routing/plan';
 import { ALERT_METRES, rides } from '../src/trip';
-import { coords, evidence, quietStops, saved, shootPhases, startTrip, stop, cards, DESKTOP, en, fill, KAIKAMBA, net, noWebGL, plate, planUrl, serviceWorkerReady, settle, STATE_BANK, stillMap } from './helpers';
+import { coords, directRide, evidence, saved, shootPhases, startTrip, stop, cards, DESKTOP, en, fill, KAIKAMBA, net, noWebGL, plate, planUrl, serviceWorkerReady, settle, STATE_BANK, stillMap } from './helpers';
 
 const main = (page: Page) => page.getByRole('main');
 const handle = (page: Page) => page.getByRole('button', { name: en['sheet.handle'] });
@@ -102,13 +102,8 @@ test('a trip started on the bus, past the next stop, tracks from the first fix (
 
 test('the get-off alert fires one stop before the exit, and only once', async ({ page, context }, testInfo) => {
   test.skip(testInfo.project.name !== 'android-chromium', 'Notifications and vibration are spied on in Chromium');
-  const [option] = plan(net, { stopId: STATE_BANK }, { stopId: KAIKAMBA });
-  test.skip(!option || option.changes > 0, 'No direct bus from State Bank to Katipalla Kaikamba');
-
-  const ids = rides(option)[0].stopIds;
+  const { ids, quiet } = directRide();
   const beforeExit = ids[ids.length - 2];
-  const quiet = quietStops(ids);
-  test.skip(!quiet.length, 'Every stop on the ride is within the alert radius');
 
   await page.addInitScript(() => {
     const calls: unknown[][] = [];

@@ -19,6 +19,7 @@ export const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage
 export const stopName = (id: string) => stop(id).name.en;
 
 export const STATE_BANK_BUS_STAND = { latitude: 12.86317, longitude: 74.83735 };
+export const NEAR_BUS_STAND = { latitude: 12.8622, longitude: 74.83735 };
 export const BENGALURU = { latitude: 12.9716, longitude: 77.5946 };
 export const STATE_BANK = 'state-bank';
 export const KAIKAMBA = 'katipalla-kaikamba';
@@ -102,24 +103,24 @@ export async function evidence(page: Page, testInfo: TestInfo, name: string) {
   await scrollTo(false);
 }
 
-export async function shootBoth(page: Page, testInfo: TestInfo, name: string, prepare: () => Promise<void>) {
+async function bothSchemes(page: Page, prepare: (() => Promise<void>) | undefined, shoot: (colorScheme: 'light' | 'dark') => Promise<unknown>) {
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
-    await prepare();
-    await page.screenshot({ path: testInfo.outputPath(`${name}-${colorScheme}.png`), animations: 'disabled' });
+    await prepare?.();
+    await shoot(colorScheme);
   }
 }
+
+export const shootBoth = (page: Page, testInfo: TestInfo, name: string, prepare: () => Promise<void>) =>
+  bothSchemes(page, prepare, (colorScheme) =>
+    page.screenshot({ path: testInfo.outputPath(`${name}-${colorScheme}.png`), animations: 'disabled' }),
+  );
 
 export const shootGapRow = (page: Page, testInfo: TestInfo, name: string) =>
   shootBoth(page, testInfo, name, () => gapRow(page).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' })));
 
-export async function evidenceBoth(page: Page, testInfo: TestInfo, name: string, prepare?: () => Promise<void>) {
-  for (const colorScheme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme });
-    await prepare?.();
-    await evidence(page, testInfo, `${name}-${colorScheme}`);
-  }
-}
+export const evidenceBoth = (page: Page, testInfo: TestInfo, name: string, prepare?: () => Promise<void>) =>
+  bothSchemes(page, prepare, (colorScheme) => evidence(page, testInfo, `${name}-${colorScheme}`));
 
 export const geoErrors = (page: Page) => page.evaluate(() => (window as unknown as { geoErrors: { n: number } }).geoErrors.n);
 

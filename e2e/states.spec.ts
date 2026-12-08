@@ -3,6 +3,7 @@ import { stopsWithin } from '../src/routing/geo';
 import {
   BENGALURU,
   KAIKAMBA,
+  NEAR_BUS_STAND,
   STATE_BANK,
   STATE_BANK_BUS_STAND,
   cards,
@@ -25,7 +26,6 @@ import {
 const kn = read<Record<string, string>>('src/i18n/kn.json');
 const hi = read<Record<string, string>>('src/i18n/hi.json');
 
-const NEAR_BUS_STAND = { latitude: 12.8622, longitude: 74.83735 };
 const PHONE_320 = { width: 320, height: 640 };
 const main = (page: Page) => page.getByRole('main');
 const snackbar = (page: Page) => page.locator('.snackbar');
