@@ -1,5 +1,22 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { evidence, en, failGeolocation, fill, net, plate, prefix, read, stopName } from './helpers';
+import {
+  evidence,
+  evidenceBoth,
+  en,
+  failGeolocation,
+  fill,
+  gapName,
+  gapRoute,
+  gapRow,
+  HERE,
+  imHere,
+  net,
+  plate,
+  prefix,
+  read,
+  shootGapRow,
+  stopName,
+} from './helpers';
 
 const kn = read<Record<string, string>>('src/i18n/kn.json');
 const hi = read<Record<string, string>>('src/i18n/hi.json');
@@ -13,7 +30,7 @@ const search = (page: Page) => page.getByRole('searchbox', { name: en['routes.se
 const routeLink = (page: Page, number: string) =>
   main(page).getByRole('link').filter({ has: page.getByRole('img', { name: plate(number), exact: true }) });
 
-test('the list shows every route and the search narrows it by number', async ({ page }) => {
+test('the list shows every route and the search narrows it by number', async ({ page }, testInfo) => {
   await page.goto('./#/routes');
   await expect(rows(page)).toHaveCount(net.routes.length);
 
@@ -26,6 +43,7 @@ test('the list shows every route and the search narrows it by number', async ({ 
   await search(page).fill('zzzz');
   await expect(rows(page)).toHaveCount(0);
   await expect(main(page)).toContainText(fill('routes.none', { q: 'zzzz' }));
+  if (testInfo.project.name === 'android-chromium') await evidenceBoth(page, testInfo, 'routes-none');
   // The empty state's button; the search bar's icon button has the same name but no text.
   await main(page).getByRole('button').filter({ hasText: en['routes.clear'] }).click();
   await expect(rows(page)).toHaveCount(net.routes.length);
@@ -125,9 +143,10 @@ test('tapping a stop plans a trip to it; back keeps the filtered list', async ({
   await expect(search(page)).toHaveValue('45C');
 });
 
-test('an unknown route says so and links back to the list', async ({ page }) => {
+test('an unknown route says so and links back to the list', async ({ page }, testInfo) => {
   await page.goto('./#/route/no-such-route');
   await expect(main(page)).toContainText(en['route.notFound']);
+  if (testInfo.project.name === 'android-chromium') await evidenceBoth(page, testInfo, 'route-not-found');
   await expect(page.getByRole('img', { name: plate('no-such-route') })).toHaveCount(0);
   await expect(page).toHaveTitle('Kudla Bus');
   await main(page).getByRole('link', { name: en['route.all'] }).click();
@@ -231,13 +250,8 @@ test('a route with mostly approximate stops says so once, and a timed route show
 });
 
 test.describe('stops without a known location', () => {
-  const HERE = { latitude: 12.88123, longitude: 74.84321 };
-  const gapRoute = net.routes.find((r) => r.missing?.some((m) => m.after >= 0))!;
-  const gapName = gapRoute.missing!.find((m) => m.after >= 0)!.names[0];
   const gapsAfter = (i: number) => (gapRoute.missing ?? []).filter((m) => m.after === i).flatMap((m) => m.names);
   const stopList = (page: Page) => main(page).getByRole('list', { name: en['route.stops'] });
-  const gapRow = (page: Page) => stopList(page).getByRole('listitem').filter({ hasText: gapName }).filter({ hasText: en['route.unlocated'] }).first();
-  const imHere = (page: Page) => gapRow(page).getByRole('button', { name: `${en['here.button']}: ${gapName}`, exact: true });
   const geoCalls = (page: Page) => page.evaluate(() => (window as unknown as { geoCalls: { n: number } }).geoCalls.n);
 
   test.beforeEach(async ({ page }) => {
@@ -276,8 +290,8 @@ test.describe('stops without a known location', () => {
       const url = new URL((await send.getAttribute('href'))!);
       expect(url.origin + url.pathname).toBe('https://github.com/2002Bishwajeet/kudla-bus/issues/new');
       expect(url.searchParams.get('template')).toBe('stop-location.yml');
-      expect(url.searchParams.get('title')).toBe(`Stop location: ${gapName}`);
-      expect(url.searchParams.get('stop')).toBe(gapName);
+      expect(url.searchParams.get('title')).toBe(`Stop location: ${gapName()}`);
+      expect(url.searchParams.get('stop')).toBe(gapName());
       expect(url.searchParams.get('route')).toBe(gapRoute.number);
       expect(url.searchParams.get('coordinates')).toBe('12.88123, 74.84321');
       expect(url.searchParams.get('details')).toContain('Accuracy: 12 m');
@@ -354,6 +368,7 @@ test.describe('stops without a known location', () => {
       const steps = testInfo.project.name === 'android-chromium' ? 'location.help.androidBrowser' : 'location.help.iphoneBrowser';
       await expect(gapRow(page).getByText(en[steps])).toBeVisible();
       await expect(gapRow(page).getByRole('button', { name: en['action.retry'] })).toBeVisible();
+      if (testInfo.project.name === 'android-chromium') await shootGapRow(page, testInfo, 'here-off');
     });
   });
 
@@ -373,12 +388,13 @@ test.describe('stops without a known location', () => {
   test.describe('with a rough fix', () => {
     test.use({ geolocation: { ...HERE, accuracy: 200 }, permissions: ['geolocation'] });
 
-    test('says the fix is rough and offers Try again or Send anyway', async ({ page }) => {
+    test('says the fix is rough and offers Try again or Send anyway', async ({ page }, testInfo) => {
       await page.goto(`./#/route/${gapRoute.id}`);
       await imHere(page).click();
       await expect(gapRow(page).getByRole('status')).toHaveText(fill('here.rough', { m: 200 }));
       await expect(gapRow(page).getByRole('button', { name: en['action.retry'] })).toBeVisible();
       await expect(gapRow(page).getByRole('link', { name: en['here.sendAnyway'] })).toHaveAttribute('href', /template=stop-location\.yml/);
+      if (testInfo.project.name === 'android-chromium') await shootGapRow(page, testInfo, 'here-rough');
     });
   });
 });

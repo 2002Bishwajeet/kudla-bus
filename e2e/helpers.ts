@@ -35,6 +35,19 @@ export function noWebGL(page: Page) {
   });
 }
 
+export const HERE = { latitude: 12.88123, longitude: 74.84321 };
+export const gapRoute = net.routes.find((r) => r.missing?.some((m) => m.after >= 0))!;
+export const gapName = () => gapRoute.missing!.find((m) => m.after >= 0)!.names[0];
+export const gapRow = (page: Page) =>
+  page
+    .getByRole('main')
+    .getByRole('list', { name: en['route.stops'] })
+    .getByRole('listitem')
+    .filter({ hasText: gapName() })
+    .filter({ hasText: en['route.unlocated'] })
+    .first();
+export const imHere = (page: Page) => gapRow(page).getByRole('button', { name: `${en['here.button']}: ${gapName()}`, exact: true });
+
 export const cards = (page: Page) => page.getByRole('main').getByRole('article');
 export const searchDialog = (page: Page) => page.getByRole('dialog', { name: en['search.hint'] });
 export const planEnd = (page: Page, key: 'plan.from' | 'plan.to') =>
@@ -96,6 +109,9 @@ export async function shootBoth(page: Page, testInfo: TestInfo, name: string, pr
     await page.screenshot({ path: testInfo.outputPath(`${name}-${colorScheme}.png`), animations: 'disabled' });
   }
 }
+
+export const shootGapRow = (page: Page, testInfo: TestInfo, name: string) =>
+  shootBoth(page, testInfo, name, () => gapRow(page).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' })));
 
 export async function evidenceBoth(page: Page, testInfo: TestInfo, name: string, prepare?: () => Promise<void>) {
   for (const colorScheme of ['light', 'dark'] as const) {

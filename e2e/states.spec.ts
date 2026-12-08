@@ -9,13 +9,17 @@ import {
   en,
   evidenceBoth,
   failGeolocation,
-  fill,
+  gapRoute,
+  gapRow,
+  HERE,
+  imHere,
   net,
   planUrl,
   plate,
   read,
   searchDialog,
   shootBoth,
+  shootGapRow,
 } from './helpers';
 
 const kn = read<Record<string, string>>('src/i18n/kn.json');
@@ -206,9 +210,13 @@ test.describe('Plan', () => {
   });
 
   test('a timing that may have changed', async ({ page }, testInfo) => {
-    const departure = net.routes.flatMap((r) => r.departures ?? []).find((d) => d.fromStopId === 'ksrtc-bus-stand');
-    test.skip(!departure, 'No timetable from the KSRTC bus stand');
-    const [y, m, d] = departure!.checked.split('-').map(Number);
+    const checked = net.routes
+      .flatMap((r) => r.departures ?? [])
+      .filter((d) => d.fromStopId === 'ksrtc-bus-stand')
+      .map((d) => d.checked)
+      .sort();
+    test.skip(!checked.length, 'No timetable from the KSRTC bus stand');
+    const [y, m, d] = checked.at(-1)!.split('-').map(Number);
     await page.clock.setFixedTime(new Date(Date.UTC(y, m - 1 + 7, d, 4)));
     await page.goto(planUrl('ksrtc-bus-stand', 'polali'));
     await expect(cards(page).filter({ hasText: en.mayHaveChanged }).first()).toBeVisible();
@@ -250,19 +258,6 @@ test.describe('Routes', () => {
     await evidenceBoth(page, testInfo, 'route-detail-320');
   });
 
-  test('a search with no results', async ({ page }, testInfo) => {
-    await page.goto('./#/routes');
-    await page.getByRole('searchbox', { name: en['routes.search'] }).fill('zzzz');
-    await expect(main(page)).toContainText(fill('routes.none', { q: 'zzzz' }));
-    await evidenceBoth(page, testInfo, 'routes-none');
-  });
-
-  test('a route that is not in the data', async ({ page }, testInfo) => {
-    await page.goto('./#/route/no-such-route');
-    await expect(main(page)).toContainText(en['route.notFound']);
-    await evidenceBoth(page, testInfo, 'route-not-found');
-  });
-
   test('a number that may have changed', async ({ page }, testInfo) => {
     const route = net.routes.find((r) => r.numberConfidence === 'old');
     test.skip(!route, 'No route has an old number');
@@ -272,45 +267,12 @@ test.describe('Routes', () => {
   });
 
   test.describe('the I am here panel', () => {
-    const HERE = { latitude: 12.88123, longitude: 74.84321 };
-    const gapRoute = net.routes.find((r) => r.missing?.some((m) => m.after >= 0))!;
-    const gapName = gapRoute.missing!.find((m) => m.after >= 0)!.names[0];
-    const gapRow = (page: Page) =>
-      main(page)
-        .getByRole('list', { name: en['route.stops'] })
-        .getByRole('listitem')
-        .filter({ hasText: gapName })
-        .filter({ hasText: en['route.unlocated'] })
-        .first();
-    const imHere = (page: Page) => gapRow(page).getByRole('button', { name: `${en['here.button']}: ${gapName}`, exact: true });
-    const centre = (page: Page) => gapRow(page).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-
     test('finding your location', async ({ page }, testInfo) => {
       await hangGeolocation(page);
       await page.goto(`./#/route/${gapRoute.id}`);
       await imHere(page).click();
       await expect(gapRow(page).getByText(en['here.locating'])).toBeVisible();
-      await shootBoth(page, testInfo, 'here-locating', () => centre(page));
-    });
-
-    test('location is off', async ({ page }, testInfo) => {
-      await failGeolocation(page, 1);
-      await page.goto(`./#/route/${gapRoute.id}`);
-      await imHere(page).click();
-      await expect(gapRow(page).getByRole('status')).toHaveText(en['here.off']);
-      await gapRow(page).getByText(en['location.howOn']).click();
-      await shootBoth(page, testInfo, 'here-off', () => centre(page));
-    });
-
-    test.describe('with a rough fix', () => {
-      test.use({ geolocation: { ...HERE, accuracy: 200 }, permissions: ['geolocation'] });
-
-      test('says the fix is rough', async ({ page }, testInfo) => {
-        await page.goto(`./#/route/${gapRoute.id}`);
-        await imHere(page).click();
-        await expect(gapRow(page).getByRole('status')).toHaveText(fill('here.rough', { m: 200 }));
-        await shootBoth(page, testInfo, 'here-rough', () => centre(page));
-      });
+      await shootGapRow(page, testInfo, 'here-locating');
     });
 
     test.describe('with a good fix', () => {
@@ -321,7 +283,7 @@ test.describe('Routes', () => {
         await context.setOffline(true);
         await imHere(page).click();
         await expect(gapRow(page).getByText(en['report.offline'])).toBeVisible();
-        await shootBoth(page, testInfo, 'here-offline', () => centre(page));
+        await shootGapRow(page, testInfo, 'here-offline');
       });
     });
   });
