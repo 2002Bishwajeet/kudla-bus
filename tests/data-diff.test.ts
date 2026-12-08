@@ -180,4 +180,21 @@ describe('monthly-data workflow', () => {
     expect(wf).not.toContain('\t');
     for (const k of ['name:', 'on:', 'permissions:', 'jobs:']) expect(wf).toMatch(new RegExp(`^${k}`, 'm'));
   });
+
+  // No YAML parser is a dependency, so this catches the usual hand-edit mistakes (actionlint is not run in CI).
+  test('is well-formed: 2-space indentation, balanced expressions, steps are list items', () => {
+    const lines = wf.split('\n');
+    lines.forEach((l, i) => {
+      if (l.trim() === '') return;
+      const indent = l.length - l.trimStart().length;
+      expect(indent % 2, `odd indentation on line ${i + 1}: ${l}`).toBe(0);
+    });
+    expect(wf.split('${{').length).toBe(wf.split('}}').length);
+    expect(wf.match(/^\s*\$\{\{/gm), 'expression at line start must be quoted').toBeNull();
+    const stepsAt = lines.findIndex((l) => l === '    steps:');
+    expect(stepsAt).toBeGreaterThan(-1);
+    for (const l of lines.slice(stepsAt + 1)) {
+      if (/^ {6}\S/.test(l)) expect(l, 'step entries must start with "- "').toMatch(/^ {6}- /);
+    }
+  });
 });
