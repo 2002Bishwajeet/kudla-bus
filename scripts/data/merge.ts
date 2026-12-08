@@ -3,17 +3,16 @@ import { haversine, type LatLon } from '../../src/routing/geo';
 import { normalise } from '../../src/routing/normalise';
 import { buildSearchIndex, type SearchEntry } from '../../src/routing/search';
 import type { Departures, Fare, Network, Operator, Place, Route, Stop } from '../../src/types';
+import type { MbusSnapshot } from '../fetch-mangalurubus';
 import type { SlimElement } from '../fetch-raw';
-import { jaroWinkler } from './jaro-winkler';
-import { createMatcher, FUZZY_MIN, isLandmark, SAME_STOP_M, TIERS, type Aliases, type ManualStop, type Match, type Tier } from './match';
-import { parseCsv, parseWikipedia, type CsvRoute, type WikiRoute } from './parse';
+import { last, sourceDrafts, UNKNOWN_HEADWAY, type Comparison, type Draft } from './drafts';
+import { createMatcher, isLandmark, SAME_STOP_M, TIERS, type Aliases, type ManualStop, type Match, type Tier } from './match';
+import { parseCsv, parseWikipedia } from './parse';
 import { snapStops } from './snap';
 
 /** Consecutive stops farther apart than this are a likely wrong match (spec → Testing → Data validation). */
 export const MAX_HOP_M = 5000;
 export const NEAR_STOP_M = 800;
-/** headwayText for routes whose source publishes no frequency (the CSV, KSRTC entries without one). */
-export const UNKNOWN_HEADWAY = 'Unknown';
 export const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export interface ManualRoute {
@@ -38,10 +37,17 @@ export type Correction = { source: string; date: string } & (
   | { type: 'renumber'; routeId: string; number: string }
   | { type: 'discontinue'; routeId: string }
 );
+/** Stops a source leaves out between two stops it lists one after the other, more than MAX_HOP_M apart. */
+export interface Gap {
+  between: [string, string];
+  via: string[];
+  source: string;
+}
 export interface ManualData {
   aliases: Aliases;
   stops: (ManualStop | UnlocatedStop)[];
   ksrtc: ManualRoute[];
+  gaps: Gap[];
   corrections: Correction[];
   timings: Timing[];
   fares: Fare[];
@@ -50,6 +56,7 @@ export interface RawData {
   wikipedia: string;
   csv: string;
   overpass: { elements: SlimElement[] };
+  mangalurubus: MbusSnapshot;
   manifest: { sources: Network['sources'] };
 }
 
@@ -65,6 +72,7 @@ export interface Report {
   ambiguous: { name: string; routes: number; candidates: string[] }[];
   fuzzy: { name: string; routes: number; osm: string[] }[];
   unconfirmed: { wiki: string; csv: string }[];
+  comparison: Comparison;
   wrongMatches: { route: string; stop: string; km: number }[];
   /** Stops moved onto a real bus stop, platform or bus station (#76). */
   snaps: { name: string; routes: number; from: string; to: string; metres: number; reason: string }[];
@@ -73,21 +81,8 @@ export interface Report {
   partial: { route: string; missing: string[] }[];
 }
 
-interface Draft {
-  label: string;
-  number: string;
-  oldNumber?: string;
-  numberConfidence: Route['numberConfidence'];
-  operator: Operator;
-  names: string[];
-  headwayText: string;
-  headwayMin?: number;
-  oneWay: boolean;
-}
-
 const round5 = (x: number) => Math.round(x * 1e5) / 1e5;
 const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-const last = <T>(a: T[]) => a[a.length - 1];
 export const slug = (s: string) =>
   s
     .normalize('NFKD')
@@ -121,77 +116,41 @@ export function longestChain(pts: LatLon[]): number[] {
 }
 
 export function buildNetwork(raw: RawData, manual: ManualData): { network: Network; report: Report } {
-  const wiki = parseWikipedia(raw.wikipedia);
-  const csv = parseCsv(raw.csv);
-  const matcher = createMatcher(raw.overpass.elements, manual.aliases, manual.stops.filter((s): s is ManualStop => 'lat' in s));
+  const mbusStops = raw.mangalurubus.places.flatMap((p): ManualStop[] =>
+    p.busStop ? [{ name: p.name, lat: p.busStop.lat, lon: p.busStop.lon, source: `mangaluru-bus.in/location/${p.slug}`, exact: true }] : [],
+  );
+  const matcher = createMatcher(raw.overpass.elements, manual.aliases, manual.stops.filter((s): s is ManualStop => 'lat' in s), mbusStops);
   const { key } = matcher;
   const unlocated = new Set(manual.stops.filter((s) => !('lat' in s)).map((s) => key(s.name)));
+  const busStopDescriptionByKey = new Map(raw.mangalurubus.places.flatMap((p) => (p.busStop?.description ? [[key(p.name), p.busStop.description] as const] : [])));
 
-  // Merge rule 3: endpoints "roughly match" when the shorter name is a run of words in the longer one ("Mukka" in
-  // "NITK Mukka", "J.M. Road" in "Bajal J M Road"), or when the names are close ignoring spaces ("Eliyar Padavu").
-  const sameName = (a: string, b: string) => {
-    const [x, y] = [key(a), key(b)].sort((p, q) => p.length - q.length);
-    const n = x.split(' ').length;
-    const yw = y.split(' ');
-    for (let i = 0; i + n <= yw.length; i++) if (jaroWinkler(x, yw.slice(i, i + n).join(' ')) >= FUZZY_MIN) return true;
-    return jaroWinkler(x.replace(/ /g, ''), y.replace(/ /g, '')) >= FUZZY_MIN;
-  };
-  /** The CSV stops in Wikipedia's start → end direction, or undefined when the endpoints do not match. */
-  const orient = (c: CsvRoute, w: WikiRoute) => {
-    const [first, end] = [c.stops[0], last(c.stops)];
-    if (sameName(first, w.start) && sameName(end, w.end)) return c.stops;
-    if (sameName(first, w.end) && sameName(end, w.start)) return [...c.stops].reverse();
-    return undefined;
-  };
-  const sameNumber = (w: WikiRoute) => csv.filter((c) => c.busNumber === w.oldNumber);
-
-  // Merge rules 2–5: a Wikipedia route takes the first CSV sequence that confirms, else it is built from
-  // start → via → end; CSV routes whose number is no Wikipedia old number stay as "old"; KSRTC comes from ksrtc.json.
-  const joined = new Map<WikiRoute, CsvRoute>();
-  const drafts: Draft[] = [];
-  for (const w of wiki) {
-    const c = sameNumber(w).find((x) => orient(x, w));
-    if (c) joined.set(w, c);
-    drafts.push({
-      label: `${w.number} (Wikipedia${w.oldNumber ? `, old ${w.oldNumber}` : ''}${c ? ` + CSV row ${c.id}` : ''})`,
-      number: w.number,
-      ...(w.oldNumber ? { oldNumber: w.oldNumber } : {}),
-      numberConfidence: 'current',
-      operator: 'private',
-      names: c ? orient(c, w)! : [w.start, ...w.via, w.end],
-      headwayText: w.headwayText,
-      ...(w.headwayMin ? { headwayMin: w.headwayMin } : {}),
-      oneWay: false,
+  const sources = sourceDrafts(parseWikipedia(raw.wikipedia), parseCsv(raw.csv), raw.mangalurubus, key);
+  const bridge = (names: string[]) =>
+    names.flatMap((n, i) => {
+      const [a, b] = [key(names[i - 1] ?? ''), key(n)];
+      for (const g of manual.gaps) {
+        const [x, y] = g.between.map(key);
+        if (a === x && b === y) return [...g.via, n];
+        if (a === y && b === x) return [...g.via].reverse().concat(n);
+      }
+      return [n];
     });
-  }
-  const usedCsv = new Set(joined.values());
-  const oldNumbers = new Set(wiki.map((w) => w.oldNumber));
-  // Pairs that share a number but not their endpoints, unless both sides found a confirmed partner elsewhere.
-  const unconfirmed = wiki.flatMap((w) =>
-    sameNumber(w)
-      .filter((c) => !orient(c, w) && (!joined.has(w) || !usedCsv.has(c)))
-      .map((c) => ({
-        wiki: `${w.number} (old ${w.oldNumber}): ${w.start} → ${w.end}`,
-        csv: `row ${c.id} (${c.busNumber}): ${c.stops[0]} → ${last(c.stops)}`,
-      })),
-  );
-  const confirmsSome = (c: CsvRoute) => wiki.some((w) => w.oldNumber === c.busNumber && orient(c, w));
-  for (const c of csv) {
-    if (oldNumbers.has(c.busNumber)) continue;
-    drafts.push({ label: `${c.busNumber} (CSV row ${c.id})`, number: c.busNumber, numberConfidence: 'old', operator: 'private', names: c.stops, headwayText: UNKNOWN_HEADWAY, oneWay: false });
-  }
-  for (const k of manual.ksrtc) {
-    drafts.push({
-      label: `${k.number} (ksrtc.json)`,
-      number: k.number,
-      numberConfidence: 'current',
-      operator: 'ksrtc',
-      names: k.stops,
-      headwayText: k.headwayText ?? UNKNOWN_HEADWAY,
-      ...(k.headwayMin ? { headwayMin: k.headwayMin } : {}),
-      oneWay: !!k.oneWay,
-    });
-  }
+  const drafts: Draft[] = [
+    ...sources.drafts,
+    ...manual.ksrtc.map(
+      (k): Draft => ({
+        label: `${k.number} (ksrtc.json)`,
+        number: k.number,
+        numberConfidence: 'current',
+        operator: 'ksrtc',
+        names: k.stops,
+        headwayText: k.headwayText ?? UNKNOWN_HEADWAY,
+        ...(k.headwayMin ? { headwayMin: k.headwayMin } : {}),
+        oneWay: !!k.oneWay,
+        searchNumbers: [],
+      }),
+    ),
+  ].map((d) => ({ ...d, names: bridge(d.names) }));
   // Identical drafts (two Wikipedia rows joined to one CSV row, repeated CSV rows) become one route.
   const signatures = new Set<string>();
   const unique = drafts.filter((d) => {
@@ -241,7 +200,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
       const [kn, hi] = [tag('name:kn'), tag('name:hi')];
       // OSM spellings first, so "Someshwara" wins over the source's "SOMESHWARA".
       const seen = new Set([normalise(en)]);
-      const aliases = [...m.elements.map((e) => e.tags.name ?? ''), ...names]
+      const aliases = [...m.elements.map((e) => e.tags.name ?? ''), ...names, ...ks.map((k) => busStopDescriptionByKey.get(k) ?? '')]
         .filter((n) => n && !seen.has(normalise(n)) && seen.add(normalise(n)))
         .sort(byText);
       return { id, name: { en, ...(kn ? { kn } : {}), ...(hi ? { hi } : {}) }, lat: round5(m.lat), lon: round5(m.lon), aliases };
@@ -271,7 +230,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     return runs;
   };
   const takenRoutes = new Set<string>();
-  const routeNames = new Map<Route, string[]>();
+  const draftOf = new Map<Route, Draft>();
   let routes: Route[] = [];
   for (const d of unique) {
     const matchedIds = dedupe(d.names.map((n) => stopIdByKey.get(key(n))).filter((id): id is string => !!id));
@@ -292,7 +251,6 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     const route: Route = {
       id: claim(takenRoutes, slug(d.number)),
       number: d.number,
-      ...(d.oldNumber ? { oldNumber: d.oldNumber } : {}),
       numberConfidence: d.numberConfidence,
       operator: d.operator,
       from: stopIds[0],
@@ -303,7 +261,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
       oneWay: d.oneWay,
     };
     routes.push(route);
-    routeNames.set(route, d.names);
+    draftOf.set(route, d);
   }
 
   for (const { routeId, ...dep } of manual.timings) {
@@ -319,7 +277,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
       const { number, stopIds, operator = 'private' } = c;
       const route: Route = { id: claim(takenRoutes, slug(number)), number, numberConfidence: 'current', operator, from: stopIds[0], to: last(stopIds), stopIds, headwayText: UNKNOWN_HEADWAY, oneWay: false };
       routes.push(route);
-      routeNames.set(route, []);
+      draftOf.set(route, { label: `${number} (corrections.json)`, number, numberConfidence: 'current', operator, names: [], headwayText: UNKNOWN_HEADWAY, oneWay: false, searchNumbers: [] });
       continue;
     }
     const r = routes.find((x) => x.id === c.routeId);
@@ -330,7 +288,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     else throw new Error(`${what}: unknown type`);
   }
   for (const r of routes) {
-    const gaps = unlocatedRuns(routeNames.get(r)!, r.stopIds);
+    const gaps = unlocatedRuns(draftOf.get(r)!.names, r.stopIds);
     if (gaps.length) r.missing = gaps;
   }
 
@@ -367,11 +325,11 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     placeTags.push(e.tags);
   }
 
-  // Search entries: place ids are their index in `places`.
+  const numbers = new Set(routes.map((r) => r.number));
   const entries: SearchEntry[] = [
     ...stops.map((s): SearchEntry => ({ kind: 'stop', id: s.id, names: [s.name.en, s.name.kn ?? '', s.name.hi ?? '', ...s.aliases] })),
     ...places.map((p, i): SearchEntry => ({ kind: 'place', id: String(i), names: [p.name, placeTags[i]['name:kn'] ?? '', placeTags[i]['name:hi'] ?? ''] })),
-    ...routes.map((r): SearchEntry => ({ kind: 'route', id: r.id, names: [r.number] })),
+    ...routes.map((r): SearchEntry => ({ kind: 'route', id: r.id, names: [r.number, ...draftOf.get(r)!.searchNumbers.filter((n) => !numbers.has(n))] })),
   ];
 
   const version = raw.manifest.sources
@@ -397,8 +355,12 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
   const unmatched = byImpact(
     unmatchedKeys.filter((k) => !unlocated.has(k)).map((k) => ({ ...named(k), spellings: commonest([k]), ambiguous: matches.get(k)!.kind === 'ambiguous' })),
   );
-  const csvUnused = csv.filter((c) => oldNumbers.has(c.busNumber) && !usedCsv.has(c));
-  const locatedRefs = routes.flatMap((r) => Array.from(new Set(routeNames.get(r)!.map(key))).map((k) => stopIdByKey.get(k) ?? '').filter((id) => r.stopIds.includes(id)));
+  const locatedRefs = routes.flatMap((r) =>
+    Array.from(new Set(draftOf.get(r)!.names.map(key)))
+      .map((k) => stopIdByKey.get(k) ?? '')
+      .filter((id) => r.stopIds.includes(id)),
+  );
+  const tierOf = (id: string) => groupOf.get(id)!.m.tier;
   const routesAt = (id: string) => routes.filter((r) => r.stopIds.includes(id)).length;
   const origin = (id: string) => {
     const { m } = groupOf.get(id)!;
@@ -407,13 +369,8 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
   const report: Report = {
     version,
     counts: {
-      wikipediaRows: wiki.length,
-      csvRows: csv.length,
+      ...sources.counts,
       ksrtcRoutes: manual.ksrtc.length,
-      joined: joined.size,
-      csvOld: csv.length - usedCsv.size - csvUnused.length,
-      csvUnconfirmed: csvUnused.filter((c) => !confirmsSome(c)).length,
-      csvSpare: csvUnused.filter(confirmsSome).length,
       duplicates: drafts.length - unique.length,
       routesOut: routes.length,
       ksrtcRoutesOut: routes.filter((r) => r.operator === 'ksrtc').length,
@@ -427,10 +384,13 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
       stopRefsMatched: refs(located),
       stopRefsLocated: locatedRefs.length,
       stopRefsOnStopByName: locatedRefs.filter((id) => onStop(id) && !groupOf.get(id)!.m.manual).length,
-      stopRefsOnStopBefore: locatedRefs.filter(onStop).length,
+      stopRefsOnStopBefore: locatedRefs.filter((id) => onStop(id) && tierOf(id) !== 'MangaluruBus').length,
+      stopRefsOnStopMbus: locatedRefs.filter(onStop).length,
       stopRefsOnStop: locatedRefs.filter((id) => onStop(id) || snapOf.has(id)).length,
       routesFiveStops: routes.filter((r) => r.stopIds.length >= 5).length,
       stopsOut: stops.length,
+      stopsOnStop: stops.filter((s) => !s.approx).length,
+      stopsOnMbus: stops.filter((s) => tierOf(s.id) === 'MangaluruBus').length,
       placesOut: places.length,
     },
     tiers: TIERS.map((tier) => {
@@ -451,7 +411,8 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
         return m.kind === 'matched' && m.tier.startsWith('fuzzy') ? [{ ...named(k), osm: m.elements.map(osmLabel) }] : [];
       }),
     ),
-    unconfirmed,
+    unconfirmed: sources.unconfirmed,
+    comparison: sources.comparison,
     wrongMatches,
     dropped,
     partial,

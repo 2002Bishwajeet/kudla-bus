@@ -37,6 +37,14 @@
       "fetched": "2026-12-08",
       "sha256": "661011516bf245898ada8a9e02a5e1e624a5926979af61fb21129bb2a3fe7c8b",
       "file": "news-karnataka-ksrtc-polali.txt"
+    },
+    {
+      "name": "MangaluruBus (mangaluru-bus.in)",
+      "url": "https://mangaluru-bus.in/",
+      "licence": "Used with its maintainer's permission (December 2026), with credit",
+      "fetched": "2026-12-08",
+      "sha256": "c517956084558b2fe054642e45610fe248e5acfa32e5d1ba7e9758615d794119",
+      "file": "mangalurubus/network.json"
     }
   ]
 }

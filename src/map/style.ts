@@ -1,11 +1,10 @@
-import type { GeoJSONSource, MapOptions } from 'maplibre-gl';
-import { NEARBY_RADIUS } from '../location';
+import type { MapOptions } from 'maplibre-gl';
+import { NEARBY_RADIUS, type Fix } from '../location';
 import { walkMetres, type LatLon } from '../routing/geo';
 import type { MapAnswer } from './answer';
 
 export type Style = Exclude<MapOptions['style'], string | undefined>;
 type Layer = Style['layers'][number];
-type GeoJSON = Parameters<GeoJSONSource['setData']>[0];
 
 interface Ink {
   text: string;
@@ -31,9 +30,35 @@ const point = (p: LatLon, properties = {}) => ({
   properties,
 });
 
-export const meData = (me?: LatLon): GeoJSON => ({ type: 'FeatureCollection', features: me ? [point(me)] : [] });
+const HALO_MAX_METRES = 500;
+const METRES_PER_DEGREE = 111_195;
+const HALO_STEPS = 64;
 
-export function withAnswer(style: Style, answer: MapAnswer, me: LatLon | undefined, ink: Ink): Style {
+export const approximate = (me?: Fix): boolean => (me?.accuracy ?? 0) > HALO_MAX_METRES;
+
+function halo({ lat, lon }: LatLon, metres: number) {
+  const dLat = metres / METRES_PER_DEGREE;
+  const dLon = dLat / Math.cos((lat * Math.PI) / 180);
+  const ring = Array.from({ length: HALO_STEPS + 1 }, (_, i) => {
+    const a = (2 * Math.PI * (i % HALO_STEPS)) / HALO_STEPS;
+    return [lon + dLon * Math.cos(a), lat + dLat * Math.sin(a)];
+  });
+  return { type: 'Feature' as const, geometry: { type: 'Polygon' as const, coordinates: [ring] }, properties: {} };
+}
+
+export const meData = (me?: Fix, heading?: number) => ({
+  type: 'FeatureCollection' as const,
+  features: me
+    ? [
+        ...(me.accuracy && !approximate(me) ? [halo(me, me.accuracy)] : []),
+        point(me, heading === undefined ? {} : { heading }),
+      ]
+    : [],
+});
+
+export const BEAM = 'beam';
+
+export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined, ink: Ink): Style {
   const round = { 'line-cap': 'round', 'line-join': 'round' } as const;
   const layers: Layer[] = [
     { id: 'answer-casing', type: 'line', source: 'answer-lines', layout: round, paint: { 'line-color': ink.text, 'line-width': 8 } },
@@ -52,9 +77,30 @@ export function withAnswer(style: Style, answer: MapAnswer, me: LatLon | undefin
       paint: { 'text-color': ink.text, 'text-halo-color': ink.surface, 'text-halo-width': 2 },
     },
     {
+      id: 'me-halo',
+      type: 'fill',
+      source: 'me',
+      filter: ['==', ['geometry-type'], 'Polygon'],
+      paint: { 'fill-color': ink.brand, 'fill-opacity': 0.3 },
+    },
+    {
+      id: 'me-beam',
+      type: 'symbol',
+      source: 'me',
+      filter: ['has', 'heading'],
+      layout: {
+        'icon-image': BEAM,
+        'icon-rotate': ['get', 'heading'],
+        'icon-rotation-alignment': 'map',
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+      },
+    },
+    {
       id: 'me',
       type: 'circle',
       source: 'me',
+      filter: ['==', ['geometry-type'], 'Point'],
       paint: { 'circle-radius': 8, 'circle-color': ink.brand, 'circle-stroke-color': ink.text, 'circle-stroke-width': 3 },
     },
   ];

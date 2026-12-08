@@ -3,7 +3,7 @@
 //
 // Deliberately NOT fetched: KSRTC timetables, kempubus.in (unclear terms), mangaloretaxi.com (no scraping).
 import { createHash } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { haversine, type LatLon } from '../src/routing/geo';
@@ -156,34 +156,48 @@ export class HttpError extends Error {
   }
 }
 
-type FetchDeps = {
+export type FetchDeps = {
   fetchImpl?: (url: string, init: any) => Promise<Response>;
   sleep?: (ms: number) => Promise<void>;
   retryPauseMs?: number;
+  retries?: number;
 };
 
-/** One request; retry once on 429/5xx after a pause; otherwise throw. */
+export const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/** One request; retry on 429/5xx (once by default), doubling the pause each time; otherwise throw. */
 export async function fetchWithRetry(url: string, init: { method?: string; headers?: Record<string, string>; body?: string } = {}, deps: FetchDeps = {}): Promise<Response> {
   const doFetch = deps.fetchImpl ?? ((u: string, i: any) => fetch(u, i));
-  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const sleep = deps.sleep ?? wait;
   const full = { ...init, headers: { 'User-Agent': USER_AGENT, ...init.headers } };
   for (let attempt = 0; ; attempt++) {
     const res = await doFetch(url, full);
     if (res.ok) return res;
     const retryable = res.status === 429 || res.status >= 500;
-    if (!retryable || attempt >= 1) throw new HttpError(res.status, url);
-    await sleep(deps.retryPauseMs ?? 30_000);
+    if (!retryable || attempt >= (deps.retries ?? 1)) throw new HttpError(res.status, url);
+    await sleep((deps.retryPauseMs ?? 30_000) * 2 ** attempt);
   }
 }
 
-type ManifestEntry = {
+export type ManifestEntry = {
   name: string;
   url: string;
   licence: string;
   fetched: string;
   sha256: string;
   revid?: number;
+  /** Path under data/raw/ when it is not one of FILES. */
+  file?: string;
 };
+
+/** Replace the manifest entries with these names and keep every other source, such as the cited KSRTC articles. */
+export async function updateManifest(dir: string, entries: ManifestEntry[]): Promise<void> {
+  const file = path.join(dir, FILES.manifest);
+  const old: ManifestEntry[] = await readFile(file, 'utf8').then((text) => JSON.parse(text).sources, () => []);
+  const fresh = new Map(entries.map((e) => [e.name, e]));
+  const sources = [...old.map((s) => fresh.get(s.name) ?? s), ...entries.filter((e) => !old.some((s) => s.name === e.name))];
+  await writeFile(file, JSON.stringify({ sources }, null, 2) + '\n');
+}
 
 /** One fetched, validated source, held in memory until every source has succeeded. */
 export type Snapshot = { file: string; content: string; entry: ManifestEntry };
@@ -274,14 +288,14 @@ async function fetchOverpass(fetched: string): Promise<Snapshot> {
   };
 }
 
-/** Fetch and validate all three sources first; only then write the snapshots and the manifest together. */
+/** Fetch and validate all three sources first; only then write the snapshots and update the manifest together. */
 export async function run(dir: string = RAW_DIR): Promise<void> {
   const fetched = utcDate();
   // One request at a time, in order.
   const snapshots = [await fetchWikipedia(fetched), await fetchCsv(fetched), await fetchOverpass(fetched)];
   await mkdir(dir, { recursive: true });
   for (const s of snapshots) await writeFile(path.join(dir, s.file), s.content);
-  await writeFile(path.join(dir, FILES.manifest), JSON.stringify({ sources: snapshots.map((s) => s.entry) }, null, 2) + '\n');
+  await updateManifest(dir, snapshots.map((s) => s.entry));
   console.log(`wrote ${snapshots.length} snapshots and ${FILES.manifest} to ${dir}`);
 }
 

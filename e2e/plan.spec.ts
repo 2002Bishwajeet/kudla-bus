@@ -34,9 +34,9 @@ async function shot(page: Page, testInfo: TestInfo, name: string) {
   await page.screenshot({ path: testInfo.outputPath(`${name}.png`), fullPage: true });
 }
 
-test('State Bank to Katipalla Kaikamba shows a direct 37A first', async ({ page }, testInfo) => {
-  const route = net.routes.find((r) => r.number === '37A');
-  test.skip(!route, 'The data has no 37A');
+test('State Bank to Katipalla Kaikamba shows a direct 45C first', async ({ page }, testInfo) => {
+  const route = net.routes.find((r) => r.number === '45C');
+  test.skip(!route, 'The data has no 45C');
   const fare = net.fares.find((f) => f.operator === route!.operator)!;
   const count = plan(net, { stopId: STATE_BANK }, { stopId: KAIKAMBA }).length;
 
@@ -47,7 +47,7 @@ test('State Bank to Katipalla Kaikamba shows a direct 37A first', async ({ page 
 
     const first = cards(page).first();
     await expect(first.locator('a.plate-link')).toHaveCount(1);
-    const plate = fill('route.plate', { number: '37A' });
+    const plate = fill('route.plate', { number: '45C' });
     await expect(first.getByRole('link', { name: plate, exact: true })).toHaveAttribute('href', `#/route/${route!.id}`);
     await expect(first).toContainText(en['plan.changes.0']);
     await expect(first).toContainText(fill('plan.board', { stop: stopName(STATE_BANK) }));
@@ -66,9 +66,9 @@ test('State Bank to Katipalla Kaikamba shows a direct 37A first', async ({ page 
   await expect(wrongBus).toHaveAttribute('target', '_blank');
   const q = new URL((await wrongBus.getAttribute('href'))!).searchParams;
   expect(q.get('template')).toBe('route-correction.yml');
-  expect(q.get('title')).toBe(`Wrong bus: 37A from ${from} to ${to}`);
+  expect(q.get('title')).toBe(`Wrong bus: 45C from ${from} to ${to}`);
   expect(q.get('trip')).toBe(`${from} → ${to}`);
-  expect(q.get('shown')).toMatch(new RegExp(`^37A: ${from} → ${to}\nStops: ${from}, `));
+  expect(q.get('shown')).toMatch(new RegExp(`^45C: ${from} → ${to}\nStops: ${from}, `));
   expect(q.get('version')).toBe(net.version);
 
   await expect(page.getByRole('main').getByText(en['notice.data'])).toBeVisible();

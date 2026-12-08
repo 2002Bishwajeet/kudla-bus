@@ -6,6 +6,8 @@ import type { Network, Route, Stop } from './types';
 export interface Fix extends LatLon {
   t: number;
   accuracy?: number;
+  /** Degrees clockwise from north; only while moving. */
+  heading?: number;
 }
 export interface NearStop {
   stop: Stop;
@@ -62,7 +64,14 @@ export function watchLocation(onFix: (f: Fix) => void, onError: (denied: boolean
   const start = () => {
     if (id !== null || denied || document.visibilityState === 'hidden') return;
     id = geo.watchPosition(
-      (p) => onFix({ lat: p.coords.latitude, lon: p.coords.longitude, t: p.timestamp, accuracy: p.coords.accuracy }),
+      ({ coords, timestamp }) =>
+        onFix({
+          lat: coords.latitude,
+          lon: coords.longitude,
+          t: timestamp,
+          accuracy: coords.accuracy,
+          ...(Number.isFinite(coords.heading) && { heading: coords.heading! }),
+        }),
       (e) => {
         if (e.code === 1) {
           denied = true;
