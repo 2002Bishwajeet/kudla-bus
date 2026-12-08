@@ -2,7 +2,7 @@
 import { haversine, type LatLon } from '../../src/routing/geo';
 import { normalise } from '../../src/routing/normalise';
 import { buildSearchIndex, type SearchEntry } from '../../src/routing/search';
-import type { Departures, Fare, Network, Place, Route, Stop } from '../../src/types';
+import type { Departures, Fare, Network, Operator, Place, Route, Stop } from '../../src/types';
 import type { MbusSnapshot } from '../fetch-mangalurubus';
 import type { SlimElement } from '../fetch-raw';
 import { last, sourceDrafts, UNKNOWN_HEADWAY, type Comparison, type Draft } from './drafts';
@@ -13,6 +13,7 @@ import { snapStops } from './snap';
 /** Consecutive stops farther apart than this are a likely wrong match (spec → Testing → Data validation). */
 export const MAX_HOP_M = 5000;
 export const NEAR_STOP_M = 800;
+export const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export interface ManualRoute {
   /** The route number, or KSRTC's destination name when it has none; kept as written. */
@@ -29,12 +30,13 @@ export interface UnlocatedStop {
   name: string;
   comment?: string;
 }
-export interface Correction {
-  routeId: string;
-  source?: string;
-  drop?: boolean;
-  set?: Partial<Omit<Route, 'id' | 'from' | 'to'>>;
-}
+/** A rider's or a board's word on a route; see data/manual/README.md. */
+export type Correction = { source: string; date: string } & (
+  | { type: 'addRoute'; number: string; stopIds: string[]; operator?: Operator }
+  | { type: 'replaceStops'; routeId: string; stopIds: string[] }
+  | { type: 'renumber'; routeId: string; number: string }
+  | { type: 'discontinue'; routeId: string }
+);
 /** Stops a source leaves out between two stops it lists one after the other, more than MAX_HOP_M apart. */
 export interface Gap {
   between: [string, string];
@@ -269,10 +271,21 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
   }
   // Merge rule 6: corrections.json last.
   for (const c of manual.corrections) {
+    const what = `corrections.json: ${c.type} ${c.type === 'addRoute' ? c.number : c.routeId}`;
+    if (!c.source?.trim() || !ISO_DATE.test(c.date ?? '')) throw new Error(`${what} needs a source and a date (YYYY-MM-DD)`);
+    if (c.type === 'addRoute') {
+      const { number, stopIds, operator = 'private' } = c;
+      const route: Route = { id: claim(takenRoutes, slug(number)), number, numberConfidence: 'current', operator, from: stopIds[0], to: last(stopIds), stopIds, headwayText: UNKNOWN_HEADWAY, oneWay: false };
+      routes.push(route);
+      draftOf.set(route, { label: `${number} (corrections.json)`, number, numberConfidence: 'current', operator, names: [], headwayText: UNKNOWN_HEADWAY, oneWay: false, searchNumbers: [] });
+      continue;
+    }
     const r = routes.find((x) => x.id === c.routeId);
-    if (!r) throw new Error(`corrections.json: no route "${c.routeId}"`);
-    if (c.drop) routes = routes.filter((x) => x !== r);
-    else Object.assign(r, c.set, { from: (c.set?.stopIds ?? r.stopIds)[0], to: last(c.set?.stopIds ?? r.stopIds) });
+    if (!r) throw new Error(`${what}: no such route`);
+    if (c.type === 'discontinue') routes = routes.filter((x) => x !== r);
+    else if (c.type === 'renumber') Object.assign(r, { number: c.number, numberConfidence: 'current' });
+    else if (c.type === 'replaceStops') Object.assign(r, { stopIds: c.stopIds, from: c.stopIds[0], to: last(c.stopIds) });
+    else throw new Error(`${what}: unknown type`);
   }
   for (const r of routes) {
     const gaps = unlocatedRuns(draftOf.get(r)!.names, r.stopIds);

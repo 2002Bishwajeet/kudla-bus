@@ -11,6 +11,7 @@ import { rides, startTrip } from '../trip';
 import { PushPin, SwapVert } from '../ui/icons';
 import { Loading } from '../ui/Loading';
 import { OperatorFilter, useBusFilter } from '../ui/OperatorFilter';
+import { DataNotice } from '../ui/Report';
 import { TripCard, WalkCard } from '../ui/TripCard';
 import { TwoPane } from '../ui/TwoPane';
 import { walkEnds } from '../walk-ends';
@@ -63,6 +64,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
   const hereEnd: keyof Ends | undefined = !ends.from ? 'from' : !dest ? 'to' : undefined;
   const idle = loc.status === 'idle';
   const toName = dest ? name(dest)! : hereEnd === 'to' && !idle ? t('plan.here') : '';
+  const fromName = ends.from ? name(ends.from)! : t('plan.here');
 
   const fix = liveFix(loc);
   const point = (r: Ref): Endpoint => (r.kind === 'stop' ? { stopId: r.id } : data.network.places[+r.id]);
@@ -146,7 +148,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
   const card = (o: TripOption, primary: boolean, select?: { href: string; current: boolean }) => {
     if (rides(o).length)
       return (
-        <TripCard option={o} data={data} toName={toName} select={select}>
+        <TripCard option={o} data={data} fromName={fromName} toName={toName} select={select}>
           {start(o, primary)}
         </TripCard>
       );
@@ -187,6 +189,9 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
             </li>
           ))}
         </ol>
+        <p class="plan-note">
+          <DataNotice version={data.network.version} />
+        </p>
       </section>
     );
 
