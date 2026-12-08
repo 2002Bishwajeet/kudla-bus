@@ -1,0 +1,26 @@
+{
+  "sources": [
+    {
+      "name": "Wikipedia: Mangaluru City Bus routes",
+      "url": "https://en.wikipedia.org/wiki/Mangalore_City_Bus_routes",
+      "licence": "CC BY-SA 4.0",
+      "fetched": "2026-12-08",
+      "sha256": "8dc5ef040af9f7c0e031dd5318c3d9acff6dd221b578f89e19df499b4a822b3d",
+      "revid": 1388141715
+    },
+    {
+      "name": "mrkushalsm/Mangalore-Bus-Routes bus-data.csv",
+      "url": "https://raw.githubusercontent.com/mrkushalsm/Mangalore-Bus-Routes/master/public/data/bus-data.csv",
+      "licence": "MIT",
+      "fetched": "2026-12-08",
+      "sha256": "d2f3cd799e349849e333cc3e2a47a8e96613afd3caed4d376b208c2d71b067c3"
+    },
+    {
+      "name": "OpenStreetMap via Overpass API",
+      "url": "https://overpass-api.de/api/interpreter",
+      "licence": "ODbL 1.0",
+      "fetched": "2026-12-08",
+      "sha256": "3d66c6cc00d9f2d7bf8e8a83a2ccddd004a0a2f4f7fe6579da9a518d75579d73"
+    }
+  ]
+}
