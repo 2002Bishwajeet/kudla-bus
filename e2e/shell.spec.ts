@@ -1,0 +1,152 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test, type Page } from '@playwright/test';
+
+const dict = (lang: string): Record<string, string> =>
+  JSON.parse(readFileSync(join(process.cwd(), 'src/i18n', `${lang}.json`), 'utf8'));
+const en = dict('en');
+const kn = dict('kn');
+const hi = dict('hi');
+// Every English UI string that renders as-is (templates render with values filled in).
+const english = new Set(Object.values(en).filter((s) => !s.includes('{')));
+
+/** Visible text nodes and accessible labels on the page. */
+function shownStrings(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const out: string[] = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const s = (n.nodeValue || '').trim();
+      if (s && n.parentElement && n.parentElement.getClientRects().length) out.push(s);
+    }
+    document.querySelectorAll('[aria-label]').forEach((e) => out.push(e.getAttribute('aria-label') || ''));
+    return out;
+  });
+}
+
+async function expectNoEnglish(page: Page, where: string) {
+  const leaks = (await shownStrings(page)).filter((s) => english.has(s));
+  expect(leaks, `English strings on ${where}`).toEqual([]);
+}
+
+const nav = (page: Page) => page.getByRole('navigation');
+
+test('tabs navigate and mark the current destination', async ({ page }) => {
+  await page.goto('./');
+  await expect(nav(page).getByRole('link', { name: en['nav.nearby'] })).toHaveAttribute('aria-current', 'page');
+
+  for (const [key, hash] of [
+    ['nav.plan', '#/plan'],
+    ['nav.routes', '#/routes'],
+    ['nav.nearby', '#/nearby'],
+  ]) {
+    const tab = nav(page).getByRole('link', { name: en[key] });
+    await tab.click();
+    await expect(page).toHaveURL(new RegExp(`${hash}$`));
+    await expect(tab).toHaveAttribute('aria-current', 'page');
+    await expect(nav(page).locator('[aria-current="page"]')).toHaveCount(1);
+  }
+
+  await page.getByRole('banner').getByRole('link', { name: en['nav.settings'] }).click();
+  await expect(page.getByRole('heading', { level: 1, name: en['nav.settings'] })).toBeVisible();
+  await expect(nav(page).locator('[aria-current="page"]')).toHaveCount(0);
+
+  await page.getByRole('button', { name: en['action.back'] }).click();
+  await expect(page).toHaveURL(/#\/nearby$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Kudla Bus' })).toBeVisible();
+});
+
+test('back from a cold deep link stays in the app', async ({ page }) => {
+  await page.goto('./#/settings');
+  await page.getByRole('button', { name: en['action.back'] }).click();
+  await expect(page).toHaveURL(/#\/nearby$/);
+});
+
+test('language switch changes every visible string', async ({ page }) => {
+  await page.goto('./#/settings');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+  for (const [lang, d, name] of [
+    ['kn', kn, 'ಕನ್ನಡ'],
+    ['hi', hi, 'हिन्दी'],
+  ] as const) {
+    await page.getByRole('radio', { name }).check();
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page.getByRole('heading', { level: 1, name: d['nav.settings'] })).toBeVisible();
+    await expectNoEnglish(page, `settings (${lang})`);
+
+    for (const key of ['nav.nearby', 'nav.plan', 'nav.routes']) {
+      await nav(page).getByRole('link', { name: d[key] }).click();
+      await expect(nav(page).getByRole('link', { name: d[key] })).toHaveAttribute('aria-current', 'page');
+      await expectNoEnglish(page, `${key} (${lang})`);
+    }
+
+    // The choice survives a reload.
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await page.getByRole('banner').getByRole('link', { name: d['nav.settings'] }).click();
+  }
+
+  await page.getByRole('radio', { name: 'English' }).check();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { level: 1, name: en['nav.settings'] })).toBeVisible();
+});
+
+test('theme choice sets data-theme and persists', async ({ page }) => {
+  const html = page.locator('html');
+  await page.goto('./#/settings');
+  await expect(html).not.toHaveAttribute('data-theme', /./);
+
+  await page.getByRole('radio', { name: en['settings.themeDark'] }).check();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('radio', { name: en['settings.themeDark'] })).toBeChecked();
+
+  await page.getByRole('radio', { name: en['settings.themeLight'] }).check();
+  await expect(html).toHaveAttribute('data-theme', 'light');
+
+  await page.getByRole('radio', { name: en['settings.themeSystem'] }).check();
+  await expect(html).not.toHaveAttribute('data-theme', /./);
+});
+
+test('clear recents confirms with an undo snackbar', async ({ page }) => {
+  await page.goto('./#/settings');
+  await page.evaluate(() =>
+    localStorage.setItem('mb:v1:recents', JSON.stringify([{ kind: 'route', id: '37A', label: '37A' }])),
+  );
+  await page.getByRole('button', { name: en['settings.clearRecents'] }).click();
+  await expect(page.getByRole('status')).toContainText(en['settings.recentsCleared']);
+  expect(await page.evaluate(() => localStorage.getItem('mb:v1:recents'))).toBe('[]');
+
+  await page.getByRole('button', { name: en['action.undo'] }).click();
+  await expect(page.getByRole('status')).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('mb:v1:recents') || '[]'))).toHaveLength(1);
+});
+
+test('evidence screenshots: settings and navigation bar', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken at Pixel 5 only');
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('./#/settings');
+    await expect(page.getByRole('heading', { level: 1, name: en['nav.settings'] })).toBeVisible();
+    // Viewport captures: a full-page capture paints the sticky nav bar at its first-screen
+    // position, over the middle of the page.
+    await page.screenshot({ path: testInfo.outputPath(`settings-${colorScheme}.png`) });
+
+    // Scrolled to the end, the last section clears the navigation bar.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const last = page.locator('main section').last();
+    await expect(last.getByRole('heading', { level: 2, name: en['settings.attribution'] })).toBeInViewport();
+    const lastBox = await last.boundingBox();
+    const navBox = await nav(page).boundingBox();
+    expect(lastBox, 'last section box').not.toBeNull();
+    expect(navBox, 'nav bar box').not.toBeNull();
+    expect(lastBox!.y + lastBox!.height, 'last section ends above the nav bar').toBeLessThanOrEqual(navBox!.y);
+    await page.screenshot({ path: testInfo.outputPath(`settings-${colorScheme}-end.png`) });
+
+    await nav(page).getByRole('link', { name: en['nav.nearby'] }).click();
+    await expect(nav(page).getByRole('link', { name: en['nav.nearby'] })).toHaveAttribute('aria-current', 'page');
+    await page.screenshot({ path: testInfo.outputPath(`nav-bar-${colorScheme}.png`), fullPage: true });
+  }
+});

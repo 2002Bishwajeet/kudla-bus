@@ -25,5 +25,18 @@
   "fareFrom": "₹{inr} ರಿಂದ",
   "studentFare": "ವಿದ್ಯಾರ್ಥಿ: ₹{inr}",
   "nextTimes": "ಮುಂದಿನದು: {times}",
-  "everyMin": "ಸುಮಾರು ಪ್ರತಿ {min} ನಿಮಿಷಕ್ಕೆ"
+  "everyMin": "ಸುಮಾರು ಪ್ರತಿ {min} ನಿಮಿಷಕ್ಕೆ",
+  "nav.trip": "ಪ್ರಯಾಣ",
+  "action.back": "ಹಿಂದೆ",
+  "action.retry": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+  "action.undo": "ರದ್ದುಮಾಡಿ",
+  "settings.pinnedEmpty": "ಇಲ್ಲಿ ಕಾಣಲು ಯೋಜನೆ ಅಥವಾ ಹುಡುಕಾಟದಿಂದ ಸ್ಥಳವನ್ನು ಪಿನ್ ಮಾಡಿ.",
+  "settings.unpin": "{name} ತೆಗೆದುಹಾಕಿ",
+  "settings.recentsCleared": "ಇತ್ತೀಚಿನವುಗಳನ್ನು ಅಳಿಸಲಾಗಿದೆ",
+  "settings.codeLicence": "ಕೋಡ್ ಪರವಾನಗಿ: MIT",
+  "settings.dataLicence": "ಡೇಟಾ ಪರವಾನಗಿ: ODbL ಮತ್ತು CC BY-SA",
+  "attr.osm": "© OpenStreetMap ಕೊಡುಗೆದಾರರು",
+  "attr.routes": "ಮಾರ್ಗ ಡೇಟಾ: Wikipedia ಕೊಡುಗೆದಾರರು (CC BY-SA 4.0), Mangalore-Bus-Routes (MIT)",
+  "attr.map": "ನಕ್ಷೆ: Protomaps",
+  "attr.icons": "ಐಕಾನ್‌ಗಳು: Google ನ Material Symbols (Apache 2.0)"
 }
