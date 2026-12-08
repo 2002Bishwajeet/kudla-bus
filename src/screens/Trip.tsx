@@ -1,10 +1,25 @@
 import { Fragment } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
+import { distance } from '../format';
 import { getLang, t } from '../i18n/t';
 import { useLocation } from '../location';
 import { back, href } from '../router';
-import { alertDue, alertGetOff, endTrip, loadTrip, progress, rides, saveTrip, type ActiveTrip } from '../trip';
+import { walkMetres } from '../routing/geo';
+import {
+  advance,
+  alertDue,
+  alertGetOff,
+  endTrip,
+  fromRoute,
+  loadTrip,
+  OFF_ROUTE_METRES,
+  rides,
+  saveTrip,
+  usable,
+  type ActiveTrip,
+  type Ride,
+} from '../trip';
 import { Notifications } from '../ui/icons';
 import { LocationPrompt } from '../ui/LocationPrompt';
 import { RideStop, RideStrip } from '../ui/RideStrip';
@@ -74,33 +89,42 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
   const loc = useLocation();
   useWakeLock();
 
-  const fix = loc.status === 'fresh' ? loc.fix : undefined;
-  const p = fix && progress(trip.option, fix, data.stopById);
+  const fix = loc.status === 'fresh' && loc.fix && usable(loc.fix) ? loc.fix : undefined;
   const all = rides(trip.option);
-  const leg = p ? p.leg : 0;
+  const { leg, phase, passed } = trip;
   const ride = all[leg];
   const last = ride.stopIds.length - 1;
   const stop = (id: string) => labelOf(data, 'stop', id, lang) || id;
+  const routeNumber = (r: Ride) => data.routeById.get(r.routeId)!.number;
   const exit = stop(ride.alightStopId);
-  const warn = p && trip.alerted.includes(leg) && p.passed < last;
-  const left = p && last - Math.max(p.passed, 0);
-  const meta =
-    left === undefined
-      ? loc.status === 'locating' && t('locating')
-      : left === 1
-        ? t('trip.stopLeft')
-        : t('trip.stopsLeft', { n: new Intl.NumberFormat(lang).format(left) });
+  const [goTo, andBoard] = t('trip.toBoard', { stop: stop(ride.boardStopId) }).split('{route}');
+  const left = last - Math.max(passed, 0);
+  const away = fix ? fromRoute(trip, fix, data.stopById) : 0;
+  const far = away > OFF_ROUTE_METRES;
+  const meta = !fix
+    ? (loc.status === 'locating' || loc.status === 'fresh') && t('locating')
+    : phase === 'toBoard'
+      ? far
+        ? t('trip.fromRoute', { distance: distance(away, lang) })
+        : t('plan.walking', { distance: distance(walkMetres(fix, data.stopById.get(ride.boardStopId)!), lang) })
+      : far && phase !== 'arrived'
+        ? t('trip.offRoute')
+        : left === 1
+          ? t('trip.stopLeft')
+          : t('trip.stopsLeft', { n: new Intl.NumberFormat(lang).format(left) });
 
   useEffect(() => {
-    if (!p || !alertDue(trip, p)) return;
-    onUpdate({ ...trip, alerted: [...trip.alerted, p.leg] });
-    alertGetOff(t('getOffSoon'), exit);
+    if (!fix) return;
+    const next = advance(trip, fix, data.stopById);
+    if (next === trip) return;
+    onUpdate(next);
+    if (alertDue(trip, next)) alertGetOff(t('getOffSoon'), exit);
   }, [fix]);
 
   const row = (l: number, i: number) => {
     const r = all[l];
-    const passed = l < leg || (l === leg && !!p && i <= p.passed);
-    const next = l === leg && !!p && i === p.passed + 1;
+    const gone = l < leg || (l === leg && i <= passed);
+    const next = l === leg && i === passed + 1;
     const isExit = i === r.stopIds.length - 1;
     const name = stop(r.stopIds[i]);
     const text =
@@ -108,8 +132,8 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
     return (
       <RideStop
         key={`${l}-${i}`}
-        kind={passed ? 'passed' : isExit ? 'off' : undefined}
-        aside={passed ? t('trip.passed') : next ? t('trip.next') : undefined}
+        kind={gone ? 'passed' : isExit ? 'off' : undefined}
+        aside={gone ? t('trip.passed') : next ? t('trip.next') : undefined}
       >
         {next || isExit ? <strong>{text}</strong> : text}
       </RideStop>
@@ -119,7 +143,7 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
   return (
     <div class="page">
       <div class="trip-pinned">
-        {warn && (
+        {phase === 'nearGetOff' && (
           <div class="alert" role="alert">
             <Notifications />
             <p>
@@ -134,7 +158,7 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
               {all.map((r, l) => (
                 <Fragment key={`${l}-${r.routeId}`}>
                   {l > 0 && <span class="plate-more">{t('plan.then')}</span>}
-                  <RoutePlate number={data.routeById.get(r.routeId)!.number} size="large" />
+                  <RoutePlate number={routeNumber(r)} size="large" />
                 </Fragment>
               ))}
             </p>
@@ -145,6 +169,13 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
           <h2 id="trip-exit" class="trip-exit">
             {t('plan.getOff', { stop: exit })}
           </h2>
+          {phase === 'toBoard' && (
+            <p class="card-title">
+              {goTo}
+              <RoutePlate number={routeNumber(ride)} />
+              {andBoard}
+            </p>
+          )}
           {meta && <p class="card-meta">{meta}</p>}
         </section>
       </div>
