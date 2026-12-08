@@ -24,6 +24,8 @@
   --inverse-surface: #353025;
   --inverse-on-surface: #faefdf;
   --inverse-primary: #f4bf1b;
+  --filled: #141414;
+  --on-filled: #ffc928;
 }
 [data-theme="dark"] {
   color-scheme: dark;
@@ -49,6 +51,8 @@
   --inverse-surface: #ebe1d1;
   --inverse-on-surface: #353025;
   --inverse-primary: #765a00;
+  --filled: #ffc928;
+  --on-filled: #141414;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -75,6 +79,8 @@
     --inverse-surface: #ebe1d1;
     --inverse-on-surface: #353025;
     --inverse-primary: #765a00;
+    --filled: #ffc928;
+    --on-filled: #141414;
   }
 }
 :root {

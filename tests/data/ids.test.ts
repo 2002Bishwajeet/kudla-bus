@@ -90,6 +90,12 @@ describe('routeSuccessors', () => {
     expect(routeSuccessors(before, after, (id) => (id === 'bank' ? 'bank2' : id))).toEqual([{ kind: 'route', from: '45c', to: '45c-bank2-kai' }]);
   });
 
+  test('a bare number that becomes shared goes to the likest route with its number and ends, not the first', () => {
+    const before = [route('60', '60', ['bondel', 'surathkal', 'kai'])];
+    const after = [route('60-bondel-kai', '60', ['bondel', 'abbey', 'kai']), route('60-bondel-kai-2', '60', ['bondel', 'surathkal', 'kai'])];
+    expect(routeSuccessors(before, after, (id) => id)).toEqual([{ kind: 'route', from: '60', to: '60-bondel-kai-2' }]);
+  });
+
   test('else to a renumbering of it: the same ends and at least 70% of its stops in order', () => {
     const before = [route('9', '9', ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'])];
     const renumbered = (stopIds: string[]) => routeSuccessors(before, [route('8', '8', stopIds)], (id) => id);
