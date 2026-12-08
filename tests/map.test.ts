@@ -143,13 +143,18 @@ describe('map style', () => {
     expect(resolved.glyphs).toBe(`${DIR}glyphs/{fontstack}/{range}.pbf`);
     expect(resolved.sprite).toBe(`${DIR}sprites/v4/light`);
     expect(resolved.sources).toEqual({ protomaps: { type: 'vector', url: `pmtiles://${DIR}mangalore.pmtiles` } });
-    expect(resolved.layers).toBe(style.layers);
+    expect(resolved.layers.filter((l) => l.type !== 'background')).toEqual(style.layers.filter((l) => l.type !== 'background'));
+  });
+
+  test('paints the ground beyond the tiles as sea', () => {
+    const paint = (s: Style, type: string) => s.layers.find((l) => l.type === type)?.paint as Record<string, string>;
+    expect(paint(resolved, 'background')['background-color']).toBe(style.layers.find((l) => l.id === 'water')!.paint!['fill-color' as never]);
   });
 
   test('draws the answer above the basemap in theme colours, with English stop names', () => {
     const answer = routeAnswer(data, data.routeById.get('r2')!);
     const out = withAnswer(resolved, answer, undefined, ink);
-    expect(out.layers.slice(0, style.layers.length)).toEqual(style.layers);
+    expect(out.layers.slice(0, resolved.layers.length)).toEqual(resolved.layers);
     expect(out.layers.slice(style.layers.length).map((l) => l.id)).toEqual([
       'answer-areas',
       'next-area',

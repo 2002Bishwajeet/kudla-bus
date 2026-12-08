@@ -1327,7 +1327,10 @@ p.map-float {
 }
 .approx-stop .here {
   margin-left: -12px;
-  padding: 0;
+  padding: 0 0 4px;
+}
+.approx-stop .here > .btn {
+  margin-left: 12px;
 }
 .sheet {
   position: relative;
