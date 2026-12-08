@@ -174,6 +174,8 @@ test.describe('on a 390 × 844 phone', () => {
   const stopList = (page: Page) => main(page).getByRole('list', { name: en['route.stops'] });
 
   test('the route page shows at least five stops before scrolling (#136)', async ({ page }) => {
+    // The one-time iOS home-screen banner (offline.spec.ts) sits above the page until "Got it".
+    await page.addInitScript(() => localStorage.setItem('mb:v1:iosBanner', 'true'));
     await page.goto(`./#/route/${route.id}`);
     const stops = stopList(page).getByRole('listitem');
     await expect(stops.first()).toBeVisible();
