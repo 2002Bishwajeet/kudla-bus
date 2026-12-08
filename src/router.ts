@@ -72,11 +72,10 @@ function sync(state: unknown, own: boolean) {
   if ((state as { d?: unknown } | null)?.d !== depth) history.replaceState({ d: depth }, '')
 }
 
+if (typeof history !== 'undefined') sync(history.state, true)
+
 export function useRoute(): AppRoute {
-  const [route, setRoute] = useState(() => {
-    sync(history.state, true)
-    return parseRoute(location.hash)
-  })
+  const [route, setRoute] = useState(() => parseRoute(location.hash))
   useEffect(() => {
     const on = () => {
       const own = replacing

@@ -138,8 +138,11 @@ export function Settings({ lang, onLang, net }: { lang: Lang; onLang: (l: Lang) 
         </a>
       </section>
 
+      <div class="visually-hidden" role="status">
+        {cleared ? t('settings.recentsCleared') : ''}
+      </div>
       <div class="snackbar" hidden={!cleared}>
-        <span role="status">{cleared ? t('settings.recentsCleared') : ''}</span>
+        <span aria-hidden="true">{cleared ? t('settings.recentsCleared') : ''}</span>
         {cleared && (
           <button class="btn-text" type="button" onClick={undo}>
             {t('action.undo')}
