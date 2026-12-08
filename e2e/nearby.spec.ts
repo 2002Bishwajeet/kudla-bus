@@ -179,7 +179,7 @@ test.describe('nothing hidden under the nav bar or the Locate me button (#102)',
     { width: 320, height: 568 },
     { width: 430, height: 932 },
   ]) {
-    test(`at ${viewport.width} px, at the top, mid-scroll and at the end`, async ({ page }, testInfo) => {
+    test(`at ${viewport.width} px, scrolled to the end`, async ({ page }, testInfo) => {
       await page.setViewportSize(viewport);
       const cards = page.getByRole('main').getByRole('listitem').filter({ has: page.getByRole('heading', { level: 2 }) });
       const overlaps = (a: Box, b: Box) =>
@@ -188,18 +188,19 @@ test.describe('nothing hidden under the nav bar or the Locate me button (#102)',
         await page.emulateMedia({ colorScheme });
         await page.goto('./');
         await expect(cards).toHaveCount(3);
-        for (const at of ['top', 'middle', 'end'] as const) {
+        for (const at of ['top', 'end'] as const) {
           await page.evaluate((at) => {
             const end = document.documentElement.scrollHeight - innerHeight;
-            scrollTo(0, at === 'top' ? 0 : at === 'middle' ? end / 2 : end);
+            scrollTo(0, at === 'top' ? 0 : end);
           }, at);
           await settle(page);
 
           const fab = (await page.getByRole('button', { name: en['nearby.locate'] }).boundingBox())!;
           const nav = (await page.getByRole('navigation').boundingBox())!;
-          for (const card of await cards.all()) expect(overlaps((await card.boundingBox())!, fab)).toBe(false);
-          if (at === 'top') expect(fab.y + fab.height).toBeLessThanOrEqual(nav.y);
+          expect(fab.y + fab.height).toBeLessThanOrEqual(nav.y);
+          if (at === 'top') await shot(page, testInfo, `nearby-top-${viewport.width}-${colorScheme}`);
           if (at === 'end') {
+            for (const card of await cards.all()) expect(overlaps((await card.boundingBox())!, fab)).toBe(false);
             for (const card of await cards.all()) {
               const box = (await card.boundingBox())!;
               expect(box.y + box.height).toBeLessThanOrEqual(nav.y);

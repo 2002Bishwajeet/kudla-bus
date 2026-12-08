@@ -105,7 +105,7 @@ Every `font` in the CSS is one of these tokens. Only the plates set their own di
 | List | Segmented: large-corner group, rows 56 px on `surface-container-high`, 2 px apart. The stop list on a route is one continuous group so its timeline line is unbroken. |
 | `RideStrip` | Vertical line in `on-surface`. Hollow dot = board, filled dot = get off, dotted `on-surface-variant` = walk or passed. |
 | Buttons | Filled (`filled`), outlined (`outline-variant`) and text. 48 px, full pill, morph to medium corners on press. One filled button per screen. |
-| FAB | 56 px, `primary-container`, large corners: Nearby's "Locate me". We did not add a "Plan a trip" FAB, because Plan is already a nav destination and Nearby has its one FAB. |
+| FAB | 56 px, `primary-container`, large corners: Nearby's "Locate me", floating bottom right 16 px above the nav bar (sticky at the bottom of the pane on desktop); the list pads its end so the last card clears it. We did not add a "Plan a trip" FAB, because Plan is already a nav destination and Nearby has its one FAB. |
 | Filter chips (`OperatorFilter`) | 36 px chips in a 48 px target. Outlined at rest; selected = `primary-container` with a check icon and a bold label. |
 | Assist chips | Pinned and recent stops and routes on the yellow field: 36 px, `surface-container-low` with no outline, in a 48 px target. |
 | `NavBar` | `surface-container`, 72 px. The active item gets a 56×32 `primary-container` pill that springs in behind the icon, with a bold label. On desktop it becomes the rail list, where the active row is the pill. |

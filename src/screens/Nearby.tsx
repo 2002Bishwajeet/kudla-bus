@@ -143,9 +143,6 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
 
   const list = (
     <div class="page nearby">
-      <button class="fab nearby-fab" type="button" aria-label={t('nearby.locate')} onClick={loc.request}>
-        <MyLocation />
-      </button>
       {(idle || off) && (
         <LocationPrompt title={t('location.nearbyTitle')} why={t('location.nearbyWhy')} off={off} onUse={loc.request}>
           {off && (
@@ -156,6 +153,9 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
         </LocationPrompt>
       )}
       {body}
+      <button class="fab nearby-fab" type="button" aria-label={t('nearby.locate')} onClick={loc.request}>
+        <MyLocation />
+      </button>
     </div>
   );
   const picked = selected ? data.stopById.get(selected) : undefined;
