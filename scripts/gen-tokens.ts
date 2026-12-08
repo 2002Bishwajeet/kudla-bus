@@ -12,7 +12,6 @@ import {
 export const BRAND = '#ffc928';
 const TOKENS = new URL('../src/styles/tokens.css', import.meta.url);
 
-/** The M3 colour roles the components use. Fidelity keeps the brand yellow as primary-container in both themes. */
 const ROLES: Record<string, DynamicColor> = {
   primary: M.primary,
   'on-primary': M.onPrimary,
@@ -43,7 +42,6 @@ export function colorRoles(dark: boolean): Record<string, string> {
   return Object.fromEntries(Object.entries(ROLES).map(([name, role]) => [name, hexFromArgb(role.getArgb(scheme))]));
 }
 
-/** The route plate is the brand element: the same black plate and yellow digits in both themes. */
 const PLATE = { plate: '#141414', 'plate-ink': BRAND };
 
 const CORNERS = {
@@ -56,7 +54,6 @@ const CORNERS = {
   'corner-full': '9999px',
 };
 
-/** M3 type scale on the system stack (spec: no web fonts; Kannada and Devanagari use the phone's own fonts). */
 const TYPE = {
   font: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Kannada', 'Noto Sans Devanagari', sans-serif",
   'headline-medium-em': '500 28px/36px var(--font)',
@@ -71,7 +68,6 @@ const TYPE = {
 
 const SPACING = { gap: '12px', margin: '16px' };
 
-/** M3 Expressive springs: damping ratio and stiffness (Compose tokens), duration and cubic-bezier from the M3 web table. */
 export const SPRINGS = {
   'fast-spatial': { damping: 0.6, stiffness: 800, ms: 350, bezier: '0.42, 1.67, 0.21, 0.9' },
   'default-spatial': { damping: 0.8, stiffness: 380, ms: 500, bezier: '0.38, 1.21, 0.22, 1' },
@@ -81,7 +77,6 @@ export const SPRINGS = {
 
 const FRAME_MS = 16;
 
-/** Position of a unit-mass spring released from 0 towards 1, sampled once per frame and ending exactly on 1. */
 export function springCurve(damping: number, stiffness: number, ms: number): number[] {
   const w = Math.sqrt(stiffness);
   const wd = w * Math.sqrt(Math.max(0, 1 - damping * damping));

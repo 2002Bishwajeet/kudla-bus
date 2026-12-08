@@ -86,8 +86,6 @@ button.list-item:focus-visible::before {
   cursor: default;
 }
 
-/* Resting corners are the first scale step at or above half the control's height: they draw fully round
-   and still animate to the pressed step (a 9999px corner would sit at full for almost the whole spring). */
 .btn,
 .btn-secondary,
 .btn-text,
