@@ -1,19 +1,9 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { plan } from '../src/routing/plan';
-import type { Network, Operator } from '../src/types';
+import type { Operator } from '../src/types';
+import { BUS_STAND, cards, en, fill, KAIKAMBA, net, planUrl, prefix, STATE_BANK } from './helpers';
 
-const read = <T>(path: string): T => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8'));
-const en = read<Record<string, string>>('src/i18n/en.json');
-const net = read<Network>('public/data/network.json');
-const fill = (key: string, vars: Record<string, string | number>) =>
-  en[key].replace(/\{(\w+)\}/g, (_, k) => String(vars[k]));
 const runBy = (operator: Operator) => net.routes.filter((r) => r.operator === operator).length;
-
-const BUS_STAND = { latitude: 12.86317, longitude: 74.83735 };
-const STATE_BANK = 'state-bank';
-const KAIKAMBA = 'katipalla-kaikamba';
 
 const main = (page: Page) => page.getByRole('main');
 const group = (page: Page) => main(page).getByRole('group', { name: en['filter.label'] });
@@ -21,7 +11,6 @@ const option = (page: Page, key: string) => group(page).getByRole('radio', { nam
 const pick = (page: Page, key: string) => group(page).getByText(en[key], { exact: true }).click();
 const showAll = (page: Page) => main(page).getByRole('button', { name: en['filter.showAll'] });
 const routeRows = (page: Page) => main(page).getByRole('listitem');
-const tripCards = (page: Page) => main(page).getByRole('article');
 const stored = (page: Page) => page.evaluate(() => localStorage.getItem('mb:v1:operator'));
 
 async function shot(page: Page, testInfo: TestInfo, name: string) {
@@ -77,26 +66,26 @@ test('Plan: the planner searches only the chosen buses', async ({ page }, testIn
   const count = (operator?: Operator) => plan(net, { stopId: STATE_BANK }, { stopId: KAIKAMBA }, operator).length;
   test.skip(!count(), 'State Bank and Kaikamba are not connected');
 
-  await page.goto(`./#/plan?to=stop:${KAIKAMBA}&from=stop:${STATE_BANK}`);
-  await expect(tripCards(page)).toHaveCount(count());
+  await page.goto(planUrl(STATE_BANK, KAIKAMBA));
+  await expect(cards(page)).toHaveCount(count());
 
   await pick(page, 'operator.private');
-  await expect(tripCards(page)).toHaveCount(count('private'));
+  await expect(cards(page)).toHaveCount(count('private'));
 
   await pick(page, 'operator.ksrtc');
   if (count('ksrtc')) {
-    await expect(tripCards(page)).toHaveCount(count('ksrtc'));
+    await expect(cards(page)).toHaveCount(count('ksrtc'));
     return;
   }
   await expect(main(page)).toContainText(fill('filter.noTrip', { operator: en['operator.ksrtc'] }));
-  await expect(tripCards(page)).toHaveCount(0);
+  await expect(cards(page)).toHaveCount(0);
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
     await shot(page, testInfo, `plan-ksrtc-empty-${colorScheme}`);
   }
   await showAll(page).click();
   await expect(option(page, 'filter.all')).toBeChecked();
-  await expect(tripCards(page)).toHaveCount(count());
+  await expect(cards(page)).toHaveCount(count());
 });
 
 test.describe('Nearby', () => {
@@ -108,7 +97,7 @@ test.describe('Nearby', () => {
     await pick(page, 'operator.ksrtc');
 
     await page.goto('./');
-    const plates = main(page).getByRole('list', { name: new RegExp('^' + en['nearby.routesAt'].split('{')[0]) });
+    const plates = main(page).getByRole('list', { name: prefix('nearby.routesAt') });
     await expect(main(page)).toContainText(fill('filter.noStops', { operator: en['operator.ksrtc'] }));
     await expect(plates).toHaveCount(0);
     await shot(page, testInfo, 'nearby-ksrtc-empty-light');

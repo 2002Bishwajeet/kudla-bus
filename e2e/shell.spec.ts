@@ -1,12 +1,8 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { BUS_STAND, en, KAIKAMBA, planUrl, prefix, read, STATE_BANK } from './helpers';
 
-const dict = (lang: string): Record<string, string> =>
-  JSON.parse(readFileSync(join(process.cwd(), 'src/i18n', `${lang}.json`), 'utf8'));
-const en = dict('en');
-const kn = dict('kn');
-const hi = dict('hi');
+const kn = read<Record<string, string>>('src/i18n/kn.json');
+const hi = read<Record<string, string>>('src/i18n/hi.json');
 // Every English UI string that renders as-is (templates render with values filled in).
 const english = new Set(Object.values(en).filter((s) => !s.includes('{')));
 
@@ -141,14 +137,14 @@ test('clear recents confirms with an undo snackbar', async ({ page }) => {
 
 test('a route number in the app bar is a plate', async ({ page }) => {
   await page.goto('./#/route/45f');
-  const plate = page.getByRole('banner').getByRole('img', { name: 'Bus 45F' });
-  await expect(plate).toHaveText('45F');
+  const appBarPlate = page.getByRole('banner').getByRole('img', { name: 'Bus 45F' });
+  await expect(appBarPlate).toHaveText('45F');
   await expect(page.getByRole('heading', { level: 1, name: 'Bus 45F' })).toBeVisible();
   await expect(page).toHaveTitle('45F · Kudla Bus');
 });
 
 test.describe('evidence screenshots', () => {
-  test.use({ geolocation: { latitude: 12.86317, longitude: 74.83735 }, permissions: ['geolocation', 'notifications'] });
+  test.use({ geolocation: BUS_STAND, permissions: ['geolocation', 'notifications'] });
 
   test('every phone screen in light and dark, for docs/design (docs/DESIGN.md)', async ({ page, context }, testInfo) => {
     test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken at Pixel 5 only');
@@ -184,7 +180,7 @@ test.describe('evidence screenshots', () => {
       await page.goto('./');
       await expect(page.getByRole('heading', { level: 1, name: 'Kudla Bus' })).toBeVisible();
       await expect(page.getByRole('search').getByRole('link')).toHaveCount(3);
-      await expect(main.getByRole('list', { name: new RegExp('^' + en['nearby.routesAt'].split('{')[0]) })).toHaveCount(3);
+      await expect(main.getByRole('list', { name: prefix('nearby.routesAt') })).toHaveCount(3);
       await expect(page.getByText(en['locating'])).toHaveCount(0);
       await themed('nearby');
 
@@ -199,7 +195,7 @@ test.describe('evidence screenshots', () => {
       await expect(main.getByText(en['plan.pickTo'])).toBeVisible();
       await themed('plan');
 
-      await page.goto('./#/plan?to=stop:katipalla-kaikamba&from=stop:state-bank');
+      await page.goto(planUrl(STATE_BANK, KAIKAMBA));
       const option = main.getByRole('article').first();
       await expect(option).toBeVisible();
       await themed('plan-options');

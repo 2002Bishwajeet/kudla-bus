@@ -1,11 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import type { Network } from '../src/types';
+import { controlledByServiceWorker, en, net } from './helpers';
 
-const read = <T>(path: string): T => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8'));
-const en = read<Record<string, string>>('src/i18n/en.json');
-const net = read<Network>('public/data/network.json');
 const route = net.routes.find((r) => r.number === '37A')!;
 
 const MAP_FILES = /\/map\/|\/assets\/(map|maplibre-gl-worker)-/;
@@ -19,9 +14,7 @@ test.skip(({ browserName }) => browserName !== 'chromium', 'Service-worker offli
 test('after "Download offline map" the map renders in airplane mode with no failed map requests', async ({ page, context }, testInfo) => {
   test.slow();
   await page.goto('./');
-  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
-  await page.reload();
-  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await controlledByServiceWorker(page);
 
   await page.goto('./#/settings');
   await expect(offlineNote(page)).toContainText(en['offlineMap.none'].split(' ·')[0]);

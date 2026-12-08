@@ -1,14 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-
-const en: Record<string, string> = JSON.parse(readFileSync(join(process.cwd(), 'src/i18n/en.json'), 'utf8'));
-const prefix = (key: string) => new RegExp('^' + en[key].split('{')[0]);
-
-// The service bus stand at State Bank, Hampankatta.
-const BUS_STAND = { latitude: 12.86317, longitude: 74.83735 };
-// Bengaluru: far from every Mangalore stop.
-const FAR_AWAY = { latitude: 12.9716, longitude: 77.5946 };
+import { BUS_STAND, en, FAR_AWAY, prefix } from './helpers';
 
 /** Evidence screenshots, once per run (Pixel 5). */
 async function shot(page: Page, testInfo: TestInfo, name: string) {

@@ -1,24 +1,12 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import type { Network } from '../src/types';
-
-const read = <T>(path: string): T => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8'));
-const en = read<Record<string, string>>('src/i18n/en.json');
-const net = read<Network>('public/data/network.json');
+import { BUS_STAND, en, FAR_AWAY, net, plate, serviceWorkerReady, stopName } from './helpers';
 
 const route = net.routes.find((r) => r.number === '37A')!;
-const stopName = (id: string) => net.stops.find((s) => s.id === id)!.name.en;
-const plate = en['route.plate'].replace('{number}', route.number);
 
 const main = (page: Page) => page.getByRole('main');
 const showMap = (page: Page) => main(page).getByRole('button', { name: en['map.show'] });
 const sheet = (page: Page) => page.getByRole('dialog');
 const MAP_FILES = /\/assets\/(map|maplibre-gl-worker)-|\/map\/style-/;
-
-// The service bus stand at State Bank, Hampankatta, and Bengaluru, far from every stop.
-const BUS_STAND = { latitude: 12.86317, longitude: 74.83735 };
-const FAR_AWAY = { latitude: 12.9716, longitude: 77.5946 };
 
 async function openRouteMap(page: Page) {
   await page.goto(`./#/route/${route.id}`);
@@ -34,7 +22,7 @@ test.describe('with WebGL', () => {
   test("a route's map opens in a sheet with the route, attribution and its stops", async ({ page }) => {
     await openRouteMap(page);
     const title = sheet(page).getByRole('heading', { level: 2 });
-    await expect(title.getByRole('img', { name: plate, exact: true })).toBeVisible();
+    await expect(title.getByRole('img', { name: plate(route.number), exact: true })).toBeVisible();
     await expect(title).toContainText(`${stopName(route.from)} → ${stopName(route.to)}`);
     await expect(sheet(page)).toContainText(en['attr.osm']);
     await expect(sheet(page)).toContainText(en['attr.map']);
@@ -191,7 +179,7 @@ test.describe('without WebGL', () => {
         await page.screenshot({ path: testInfo.outputPath(`map-no-webgl-${colorScheme}.png`), fullPage: true });
       }
     }
-    await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+    await serviceWorkerReady(page);
     expect(mapRequests).toEqual([]);
   });
 });

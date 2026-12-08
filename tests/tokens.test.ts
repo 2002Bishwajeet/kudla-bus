@@ -1,7 +1,7 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { BRAND, SPRINGS, springCurve, tokensCss } from '../scripts/gen-tokens';
+import { files, srcDir } from './helpers/files';
 
 const css = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8');
 
@@ -125,13 +125,7 @@ describe('spring curves', () => {
   });
 });
 
-function cssFiles(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory() ? cssFiles(join(dir, e.name)) : e.name.endsWith('.css') ? [join(dir, e.name)] : [],
-  );
-}
-
-const rules = cssFiles(new URL('../src', import.meta.url).pathname).flatMap((file) =>
+const rules = files(srcDir, /\.css$/).flatMap((file) =>
   [...readFileSync(file, 'utf8').matchAll(/([^{}]*)\{([^{}]*)\}/g)].map(([, selector, body]) => ({
     selector: selector.trim(),
     body,
