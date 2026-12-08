@@ -1,5 +1,3 @@
-// Snapshot KSRTC's Mangaluru bus stand timetable into data/raw/ (#142), only once data/manual/sources.json says KSRTC permitted it.
-// Run: npm run data:fetch:ksrtc. Needs pdftotext and pdfinfo (poppler-utils).
 import { execFileSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -12,7 +10,6 @@ export const KSRTC_FILE = 'ksrtc/mangaluru-timetable.txt';
 const KSRTC_SOURCE = 'KSRTC: Mangaluru bus stand departure details';
 const KSRTC_LICENCE = 'Timings: KSRTC (ksrtc.karnataka.gov.in), used with permission';
 
-/** The PDF as `pdftotext -layout` text under an "Exported: YYYY-MM-DD" line taken from its creation date. */
 async function pdfText(pdf: Uint8Array, dir: string): Promise<string> {
   const file = path.join(dir, 'timetable.pdf');
   await writeFile(file, pdf);

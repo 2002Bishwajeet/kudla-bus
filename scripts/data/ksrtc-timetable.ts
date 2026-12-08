@@ -1,12 +1,9 @@
-// KSRTC's Mangaluru bus stand timetable → departures on our KSRTC routes (#142, docs/SPEC.md → Data pipeline → Timings).
 import type { Departures, Route } from '../../src/types';
 
 export const TIMETABLE_URL = 'https://ksrtc.karnataka.gov.in/storage/pdf-files/Time%20Table/Mangaluru.pdf';
 export const TIMETABLE_SOURCE = `KSRTC Mangaluru bus stand timetable: ${TIMETABLE_URL}`;
-/** The Bejai stand every row departs from, by its name in data/manual/ksrtc.json. */
 export const STAND = 'KSRTC Bus Stand';
 
-/** data/manual/sources.json: KSRTC permits re-publishing with prior permission by email and credit. */
 export interface ManualSources {
   ksrtcTimetable: { permitted: boolean };
 }
@@ -16,12 +13,10 @@ export interface TimetableRow {
   time: string;
 }
 export interface Timetable {
-  /** The PDF's own export date: the date its timings were checked. */
   exported: string;
   rows: TimetableRow[];
 }
 export type Timed = { route: Route; departures: Departures };
-/** What data/report.md lists about the timetable. */
 export interface TimetableReport {
   rows: number;
   matched: number;
@@ -32,7 +27,6 @@ export interface TimetableReport {
 /** `pdftotext -layout` output: Sl.No, From, To, Service Class, Via Place, Departure Time, columns two or more spaces apart. */
 const ROW = /^\s*\d+\s+\S.*?\s{2,}(\S.*?)\s{2,}\S.*?\s{2,}(\S.*?)\s{2,}(\d{1,2})[.:](\d{2})\s*$/;
 
-/** The rows of a snapshot written by scripts/fetch-ksrtc.ts, whose first line is "Exported: YYYY-MM-DD". */
 export function parseTimetable(text: string): Timetable {
   const exported = /^Exported: (\d{4}-\d{2}-\d{2})$/m.exec(text)?.[1];
   if (!exported) throw new Error('KSRTC timetable snapshot has no "Exported: YYYY-MM-DD" export date');
@@ -43,10 +37,6 @@ export function parseTimetable(text: string): Timetable {
   return { exported, rows };
 }
 
-/**
- * A row is the one KSRTC route through the stand that ends at its destination and stops at every via place;
- * rows that fit no route, or several, are grouped for data/report.md.
- */
 export function matchTimetable(
   { exported, rows }: Timetable,
   routes: Route[],
@@ -84,7 +74,6 @@ export function matchTimetable(
 
 const label = ({ departures: d }: Timed) => `${d.source} (${d.checked}): ${d.times.join(', ')}`;
 
-/** Per route and boarding stop, the newer of the hand-entered timings and the timetable's; a tie keeps the hand-entered ones. */
 export function newerTimings(manual: Timed[], timetable: Timed[]): { kept: Timed[]; conflicts: TimetableReport['conflicts'] } {
   const at = (t: Timed) => `${t.route.id} ${t.departures.fromStopId}`;
   const newest = (ts: Timed[]) => {

@@ -53,7 +53,6 @@ function offlineMapNote(status: OfflineMap, lang: Lang): string {
   return t('offlineMap.downloading', { percent });
 }
 
-/** `sources`: network.json's; KSRTC's timetable is credited only once the build uses it (#142). */
 export function Credits({ sources }: { sources: Network['sources'] }) {
   return (
     <section>

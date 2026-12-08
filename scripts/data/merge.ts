@@ -64,7 +64,6 @@ export interface RawData {
   overpass: { elements: SlimElement[] };
   mangalurubus: MbusSnapshot;
   manifest: { sources: Network['sources'] };
-  /** The KSRTC timetable snapshot, only while data/manual/sources.json permits it (#142). */
   ksrtcTimetable?: string;
 }
 
@@ -93,7 +92,6 @@ export interface Report {
   approx: { name: string; routes: number; from: string }[];
   dropped: { route: string; matched: number; total: number }[];
   partial: { route: string; missing: string[] }[];
-  /** Only when the KSRTC timetable is in the build (#142). */
   timetable?: TimetableReport;
 }
 
