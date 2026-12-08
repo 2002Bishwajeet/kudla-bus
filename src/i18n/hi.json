@@ -121,5 +121,10 @@
   "filter.noTrip": "2 बदलाव के भीतर कोई {operator} बस इन्हें नहीं जोड़ती।",
   "filter.noStops": "आपके पास कोई {operator} बस नहीं रुकती।",
   "maps.directions": "Directions",
-  "maps.open": "Open in Maps"
+  "maps.open": "Open in Maps",
+  "action.close": "बंद करें",
+  "map.show": "नक्शा दिखाएँ",
+  "map.noWebgl": "नक्शे के लिए WebGL चाहिए; ऊपर की सूची में सब कुछ है।",
+  "map.failed": "नक्शा लोड नहीं हुआ। सूची में सब कुछ है।",
+  "sheet.handle": "विवरण दिखाएँ"
 }

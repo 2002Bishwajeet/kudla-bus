@@ -30,10 +30,10 @@ export default defineConfig({
         ],
       },
       // Precache everything Nearby, Plan and Routes need: shell, worker chunk, network.json, icons.
-      // The map (public/map/**) downloads separately, on Wi-Fi or from Settings.
+      // The map (public/map/**, the lazy MapLibre chunk and its worker) downloads separately, on Wi-Fi or from Settings.
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,json,webmanifest}'],
-        globIgnores: ['map/**'],
+        globIgnores: ['map/**', 'assets/map-*', 'assets/maplibre-gl-worker-*'],
       },
     }),
   ],

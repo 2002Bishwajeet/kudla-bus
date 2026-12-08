@@ -3,6 +3,8 @@ import type { NetworkData } from '../data';
 import { distance, minutes, walkMinutes } from '../format';
 import { getLang, t } from '../i18n/t';
 import { nearby, routesAt, useLocation } from '../location';
+import { stopAnswer } from '../map/answer';
+import { ShowMap } from '../map/ShowMap';
 import { href } from '../router';
 import { busFilter, pinned, recents } from '../storage';
 import { IosBanner } from '../ui/Banner';
@@ -125,6 +127,7 @@ export function Nearby({ data, top }: { data: NetworkData; top: TopBar }) {
                   </ul>
                 )}
                 <MapsLink mode="place" stop={stop} name={name} />
+                <ShowMap answer={stopAnswer(stop)} title={name} />
               </li>
             );
           })}

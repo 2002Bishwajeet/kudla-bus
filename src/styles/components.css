@@ -1140,3 +1140,160 @@ body[data-snackbar] .nearby-fab {
   font-weight: 700;
   letter-spacing: -0.01em;
 }
+
+.map-toggle {
+  margin: 8px 0 0 -12px;
+}
+.stop-card > .btn-text + .map-toggle {
+  margin-left: 0;
+}
+.map-note {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.sheet-dialog {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--text);
+  transition: opacity var(--motion);
+  animation: sheet-fade var(--motion);
+}
+.sheet-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.sheet-dialog.closing {
+  opacity: 0;
+}
+.sheet-behind {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  isolation: isolate;
+}
+.sheet-behind .map {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  font: 14px/20px var(--font);
+}
+.sheet-behind .maplibregl-ctrl-bottom-right {
+  bottom: 16px;
+}
+.sheet-behind .maplibregl-ctrl-attrib.maplibregl-compact {
+  margin: 12px;
+}
+.sheet-behind .maplibregl-ctrl-attrib-button::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  bottom: -12px;
+  left: -12px;
+}
+.map-status {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  padding: 0 var(--margin);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}
+.sheet {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  margin: -16px auto 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--surface);
+  transition: transform var(--motion);
+  animation: sheet-rise var(--motion);
+}
+.closing .sheet {
+  transform: translateY(100%);
+}
+.sheet-handle {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px 16px 0 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+.sheet-handle::before {
+  content: '';
+  width: 32px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--muted);
+}
+.sheet-handle:focus-visible {
+  outline-offset: -4px;
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 8px var(--margin);
+}
+.sheet-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.sheet-body {
+  max-height: 40vh;
+  max-height: 40dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px var(--margin) 16px;
+  border-top: 1px solid var(--rule);
+}
+.sheet-stops {
+  margin: 0;
+  padding-left: 24px;
+  font-size: 15px;
+  line-height: 28px;
+}
+@keyframes sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sheet-rise {
+  from {
+    transform: translateY(100%);
+  }
+}

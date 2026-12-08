@@ -121,5 +121,10 @@
   "filter.noTrip": "No {operator} bus connects these within 2 changes.",
   "filter.noStops": "No {operator} bus stops near you.",
   "maps.directions": "Directions",
-  "maps.open": "Open in Maps"
+  "maps.open": "Open in Maps",
+  "action.close": "Close",
+  "map.show": "Show map",
+  "map.noWebgl": "Map needs WebGL; the list above has everything.",
+  "map.failed": "The map did not load. The list has everything.",
+  "sheet.handle": "Show details"
 }

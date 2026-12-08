@@ -4,6 +4,8 @@ import { mayHaveChanged, nextDepartures } from '../departures';
 import { fareText } from '../fares';
 import { distance, minutes, walkMinutes } from '../format';
 import { getLang, t } from '../i18n/t';
+import { tripAnswer } from '../map/answer';
+import { ShowMap } from '../map/ShowMap';
 import { href } from '../router';
 import type { TripOption } from '../routing/plan';
 import { labelOf } from '../screens/SearchView';
@@ -134,6 +136,17 @@ export function TripCard({ option, data, toName, children }: TripCardProps) {
           ))}
         </ul>
       )}
+      <ShowMap
+        answer={tripAnswer(data, option)}
+        title={
+          <>
+            {tripRides.map((r) => (
+              <RoutePlate key={rideKey(r)} number={routeOf(r.routeId).number} />
+            ))}
+            → {toName}
+          </>
+        }
+      />
       {children}
     </article>
   );
