@@ -6,6 +6,7 @@ The **code** in this repository is MIT licensed (see `LICENSE`). The **bus netwo
 |---|---|---|
 | `public/data/network.json`, `data/manual/*.json`, `data/report.md` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | Built from OpenStreetMap stop coordinates (ODbL). |
 | Route numbers, frequencies, via points in that output | also [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Taken from Wikipedia, *Mangaluru City Bus routes*. |
+| `public/map/mangalore.pmtiles` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | Protomaps basemap extract built from OpenStreetMap. |
 | `data/raw/` snapshots | each source's own licence | Kept unmodified for reproducible builds. |
 
 ## Attribution (shown in the app's Settings and on the map)

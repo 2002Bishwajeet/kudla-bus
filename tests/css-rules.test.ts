@@ -1,0 +1,52 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, test } from 'vitest';
+
+const srcDir = new URL('../src', import.meta.url).pathname;
+
+function files(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? files(join(dir, e.name)) : /\.(css|tsx)$/.test(e.name) ? [join(dir, e.name)] : [],
+  );
+}
+
+function violations(text: string): string[] {
+  const out: string[] = [];
+  for (const [, v] of text.matchAll(/box-shadow\s*:\s*([^;}\n]*)/gi)) {
+    if (v.trim() !== 'none') out.push(`box-shadow: ${v.trim()}`);
+  }
+  if (/-gradient\(/i.test(text)) out.push('gradient');
+  if (/url\(\s*(?!['"]?#)(?!['"]?data:image\/svg)/i.test(text)) out.push('url()');
+  if (/@font-face/i.test(text)) out.push('@font-face');
+  if (/@import\s+url/i.test(text)) out.push('@import url');
+  for (const [, n, unit] of text.matchAll(/font-size\s*:\s*([\d.]+)(px|rem)\b/gi)) {
+    const small = unit === 'px' ? Number(n) < 14 : Number(n) < 0.875;
+    if (small) out.push(`font-size ${n}${unit}`);
+  }
+  for (const [, n] of text.matchAll(/fontSize\s*:\s*['"]?([\d.]+)/g)) {
+    if (Number(n) < 14) out.push(`fontSize ${n}`);
+  }
+  return out;
+}
+
+describe('theme rules in src', () => {
+  for (const file of files(srcDir)) {
+    test(file.slice(srcDir.length + 1), () => {
+      expect(violations(readFileSync(file, 'utf8'))).toEqual([]);
+    });
+  }
+
+  test('detector catches banned patterns', () => {
+    expect(violations('a{box-shadow: 0 1px 2px #000}')).toHaveLength(1);
+    expect(violations('a{box-shadow: none}')).toEqual([]);
+    expect(violations('a{background: linear-gradient(red, blue)}')).toHaveLength(1);
+    expect(violations('a{background: url(x.png)}')).toHaveLength(1);
+    expect(violations('@font-face{font-family:x}')).toHaveLength(1);
+    expect(violations('@import url(x.css);')).not.toEqual([]);
+    expect(violations('a{font-size: 12px}')).toHaveLength(1);
+    expect(violations('a{font-size: 0.75rem}')).toHaveLength(1);
+    expect(violations('a{font-size: 0.875rem}')).toEqual([]);
+    expect(violations('<i style={{ fontSize: 12 }} />')).toHaveLength(1);
+    expect(violations('fill={`url(#${id})`}')).toEqual([]);
+  });
+});

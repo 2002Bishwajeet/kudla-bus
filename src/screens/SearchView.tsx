@@ -1,0 +1,185 @@
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { NetworkData } from '../data';
+import { distance } from '../format';
+import { getLang, t, type Lang } from '../i18n/t';
+import { href } from '../router';
+import { walkMetres, type LatLon } from '../routing/geo';
+import { search, type SearchKind } from '../routing/search';
+import { recents } from '../storage';
+import type { Stop } from '../types';
+import { ArrowBack, Close, DirectionsBus, History, NearMe, Route as RouteIcon } from '../ui/icons';
+
+const DEBOUNCE_MS = 80;
+
+export const stopName = (s: Stop, lang: Lang): string => s.name[lang] || s.name.en;
+
+export function labelOf(data: NetworkData, kind: SearchKind, id: string, lang: Lang): string | undefined {
+  if (kind === 'stop') {
+    const s = data.stopById.get(id);
+    return s && stopName(s, lang);
+  }
+  if (kind === 'place') return data.network.places[+id]?.name;
+  return data.routeById.get(id)?.number;
+}
+
+export const targetOf = (kind: SearchKind, id: string): string =>
+  kind === 'route' ? href({ name: 'route', params: { id } }) : href({ name: 'plan', params: { to: { kind, id } } });
+
+function coordsOf(data: NetworkData, kind: SearchKind, id: string): LatLon | undefined {
+  return kind === 'stop' ? data.stopById.get(id) : kind === 'place' ? data.network.places[+id] : undefined;
+}
+
+interface Item {
+  kind: SearchKind;
+  id: string;
+}
+
+const GROUPS: [SearchKind, string][] = [
+  ['stop', 'search.stops'],
+  ['place', 'search.places'],
+  ['route', 'search.routes'],
+];
+const ICONS = { stop: DirectionsBus, place: NearMe, route: RouteIcon };
+
+export function SearchView({ data, near, onClose }: { data: NetworkData; near?: LatLon; onClose: () => void }) {
+  const lang = getLang();
+  const [text, setText] = useState('');
+  const [query, setQuery] = useState('');
+  const [saved] = useState(recents.get);
+  const input = useRef<HTMLInputElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
+  useEffect(() => {
+    input.current?.focus();
+    history.pushState({ search: true }, '');
+    const onPop = () => closeRef.current();
+    addEventListener('popstate', onPop);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      removeEventListener('popstate', onPop);
+      document.body.style.overflow = overflow;
+    };
+  }, []);
+
+  useEffect(() => {
+    const id = setTimeout(() => setQuery(text), DEBOUNCE_MS);
+    return () => clearTimeout(id);
+  }, [text]);
+
+  const results = useMemo<Item[]>(
+    () => (query ? search(data.network.searchIndex, query, { near, coords: (k, id) => coordsOf(data, k, id) }) : []),
+    [data, query, near],
+  );
+
+  const isRecent = (r: Item) => saved.some((s) => s.kind === r.kind && s.id === r.id);
+  const recent: Item[] = query ? results.filter(isRecent) : saved.filter((s) => labelOf(data, s.kind, s.id, lang));
+  const groups = GROUPS.map(([kind, title]) => [title, results.filter((r) => r.kind === kind && !isRecent(r))] as const);
+
+  const close = () => history.back();
+  const clear = () => {
+    setText('');
+    setQuery('');
+    input.current?.focus();
+  };
+  const pick = ({ kind, id }: Item) => {
+    recents.add({ kind, id, label: labelOf(data, kind, id, lang) || id });
+    location.replace(targetOf(kind, id));
+  };
+
+  const supporting = ({ kind, id }: Item): string | undefined => {
+    if (kind === 'route') {
+      const r = data.routeById.get(id);
+      const end = (sid: string) => labelOf(data, 'stop', sid, lang) || sid;
+      return r && `${end(r.from)} → ${end(r.to)}`;
+    }
+    const at = coordsOf(data, kind, id);
+    const away = near && at ? distance(walkMetres(near, at), lang) : undefined;
+    const stopId = kind === 'place' ? data.network.places[+id]?.nearStopIds[0] : undefined;
+    const by = stopId && t('search.near', { name: labelOf(data, 'stop', stopId, lang) || stopId });
+    return [by, away].filter(Boolean).join(' · ') || undefined;
+  };
+
+  const row = (item: Item, Icon = ICONS[item.kind]) => {
+    const more = supporting(item);
+    return (
+      <li key={item.kind + item.id}>
+        <button class="list-item" type="button" onClick={() => pick(item)}>
+          <Icon />
+          <span class="list-item-text">
+            {labelOf(data, item.kind, item.id, lang)}
+            {more && <span class="list-item-supporting">{more}</span>}
+          </span>
+        </button>
+      </li>
+    );
+  };
+
+  const section = (title: string, items: Item[], icon?: typeof History) =>
+    items.length > 0 && (
+      <section key={title} aria-label={t(title)}>
+        <h2 class="list-header">{t(title)}</h2>
+        <ul class="list">{items.map((i) => row(i, icon))}</ul>
+      </section>
+    );
+
+  return (
+    <div
+      class="search-view"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('search.hint')}
+      onKeyDown={(e) => e.key === 'Escape' && close()}
+    >
+      <form
+        class="search-view-bar"
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const first = recent[0] || groups.map(([, g]) => g[0]).find(Boolean);
+          if (first) pick(first);
+        }}
+      >
+        <div class="search-bar">
+          <button class="icon-btn" type="button" aria-label={t('action.back')} onClick={close}>
+            <ArrowBack />
+          </button>
+          <input
+            ref={input}
+            type="search"
+            enterKeyHint="search"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellcheck={false}
+            placeholder={t('search.hint')}
+            aria-label={t('search.hint')}
+            value={text}
+            onInput={(e) => setText(e.currentTarget.value)}
+          />
+          {text && (
+            <button class="icon-btn" type="button" aria-label={t('search.clear')} onClick={clear}>
+              <Close />
+            </button>
+          )}
+        </div>
+      </form>
+      <div class="search-results">
+        <p class="sr-only" aria-live="polite">
+          {query && t('search.count', { n: results.length })}
+        </p>
+        {section('search.recent', recent, History)}
+        {groups.map(([title, items]) => section(title, items))}
+        {query && results.length === 0 && (
+          <div class="placeholder">
+            <p>{t('search.none')}</p>
+            <button class="btn-text" type="button" onClick={clear}>
+              {t('search.clear')}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
