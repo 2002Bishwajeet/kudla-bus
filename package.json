@@ -24,6 +24,7 @@
     "preact": "^11.3.0"
   },
   "devDependencies": {
+    "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.2",
     "@preact/preset-vite": "^2.10.6",
     "@protomaps/basemaps": "^5.7.2",
