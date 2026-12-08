@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { LatLon } from '../src/routing/geo';
+import { haversine, type LatLon } from '../src/routing/geo';
 import { plan, type TripOption } from '../src/routing/plan';
 import {
   advance,
+  ALERT_METRES,
   alertDue,
   endTrip,
   fromRoute,
@@ -14,8 +15,9 @@ import {
 } from '../src/trip';
 import { toyNetwork } from './fixtures/toy-network';
 
-const stops = new Map(toyNetwork.stops.map((s) => [s.id, s]));
+const stops = new Map<string, LatLon>(toyNetwork.stops.map((s) => [s.id, s]));
 const at = (id: string, dLat = 0, dLon = 0) => ({ lat: stops.get(id)!.lat + dLat, lon: stops.get(id)!.lon + dLon });
+stops.set('p', at('a', 0, 0.0025)).set('q', at('a', 0, 0.0009));
 const NEAR = 0.0018;
 const KM = 0.009;
 
@@ -118,13 +120,37 @@ describe('on board (direct a → b → c → d)', () => {
     ]);
   });
 
-  it('never alerts on the fix that boards', () => {
-    expect(final(direct, [at('c')])).toEqual({ leg: 0, phase: 'onBoard', passed: 2, alerts: 0 });
+  it('never alerts while waiting at a boarding stop next to the exit', () => {
+    expect(final(direct, [at('c'), at('c'), at('c')])).toEqual({ leg: 0, phase: 'onBoard', passed: 2, alerts: 0 });
   });
 
   it('on a one-stop ride, does not alert while waiting at the boarding stop', () => {
     expect(final(oneStop, [at('a'), at('a'), at('a')])).toEqual({ leg: 0, phase: 'onBoard', passed: 0, alerts: 0 });
     expect(final(oneStop, [at('a'), at('b', 0, -NEAR)])).toEqual({ leg: 0, phase: 'nearGetOff', passed: 0, alerts: 1 });
+  });
+});
+
+describe('a ride whose second stop is under 300 m from the boarding stop', () => {
+  const via = (stop: string): TripOption => ({
+    legs: [{ kind: 'ride', routeId: 'r1', boardStopId: 'a', alightStopId: 'c', stopIds: ['a', stop, 'c'], stops: 2 }],
+    changes: 0,
+    walkMetres: 0,
+    scoreMin: 16,
+  });
+
+  it.each([
+    ['p', 270],
+    ['q', 100],
+  ])('does not alert while waiting at the boarding stop (a → %s, %i m)', (stop, metres) => {
+    expect(haversine(at('a'), at(stop))).toBeCloseTo(metres, -1);
+    expect(final(via(stop), [at('a'), at('a'), at('a')])).toEqual({ leg: 0, phase: 'onBoard', passed: 0, alerts: 0 });
+  });
+
+  it('alerts once after leaving the boarding stop', () => {
+    const left = at('a', 0, 0.0016);
+    expect(haversine(at('a'), left)).toBeGreaterThan(150);
+    expect(haversine(at('p'), left)).toBeLessThan(ALERT_METRES);
+    expect(track(via('p'), [at('a'), at('a'), left, at('p')]).map((s) => s.alerts)).toEqual([0, 0, 1, 1]);
   });
 });
 

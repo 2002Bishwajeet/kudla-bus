@@ -66,10 +66,11 @@ export function advance(trip: ActiveTrip, fix: LatLon & { accuracy?: number }, s
     return boarded < 0 ? trip : next('onBoard', boarded);
   }
   const { metres, seg } = nearestSegmentAhead(trip, fix, stops);
-  let passed = Math.max(trip.passed, nearest(trip.passed + 1, seg + 1));
+  let passed = Math.max(trip.passed, nearest(trip.passed, seg + 1));
   if (metres <= CORRIDOR_METRES && away(seg + 1) < away(seg)) passed = Math.max(passed, seg);
   if (trip.phase === 'onBoard') {
-    const soon = away(last) <= ALERT_METRES || (last > 1 && away(last - 1) <= ALERT_METRES);
+    const leftStop = passed > trip.passed || away(trip.passed) > AT_STOP_METRES;
+    const soon = leftStop && (away(last) <= ALERT_METRES || (last > 1 && away(last - 1) <= ALERT_METRES));
     return next(soon ? 'nearGetOff' : 'onBoard', passed);
   }
   if (passed < last) return next('nearGetOff', passed);
