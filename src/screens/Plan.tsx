@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { currentId, currentTripKey, useNetwork, type NetworkData } from '../data';
+import { number } from '../format';
 import { getLang, t } from '../i18n/t';
 import { askOnNextScreen, liveFix, useLocation, type LocationState } from '../location';
 import { mapsLink } from '../maps-link';
@@ -9,6 +10,7 @@ import { planTrip } from '../routing/client';
 import type { Endpoint, TripOption } from '../routing/plan';
 import { pinned, recents, type Pinned } from '../storage';
 import { rides, startTrip } from '../trip';
+import type { Operator } from '../types';
 import { EmptyState } from '../ui/EmptyState';
 import { PushPin, SwapVert } from '../ui/icons';
 import { Loading } from '../ui/Loading';
@@ -33,6 +35,7 @@ const NO_FIX: Record<LocationState['status'], string> = {
   unavailable: 'here.off',
   off: 'state.locationOff',
 };
+const OTHER: Record<Operator, Operator> = { private: 'ksrtc', ksrtc: 'private' };
 const tripKey = (o: TripOption) => o.legs.flatMap((l) => (l.kind === 'ride' ? [l.routeId] : [])).join('>') || 'walk';
 
 let persistAsked = false;
@@ -59,7 +62,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
   const loc = useLocation();
   const [searching, setSearching] = useState<keyof Ends>();
   const [pinsFullAt, setPinsFullAt] = useState('');
-  const [result, setResult] = useState<{ refs: string; options?: TripOption[] }>();
+  const [result, setResult] = useState<{ refs: string; options?: TripOption[]; others?: number }>();
   const [attempt, setAttempt] = useState(0);
   const [filter, setFilter] = useBusFilter();
   const fields = { from: useRef<HTMLButtonElement>(null), to: useRef<HTMLButtonElement>(null) };
@@ -88,14 +91,20 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
   useEffect(() => {
     if (!from || !to) return;
     let live = true;
-    planTrip(from, to, filter === 'all' ? undefined : filter).then(
-      (options) => {
-        if (!live) return;
-        setResult({ refs, options });
-        if (options.length) persistStorageOnce();
-      },
-      () => live && setResult({ refs }),
-    );
+    const operator = filter === 'all' ? undefined : filter;
+    planTrip(from, to, operator)
+      .then(async (options) => {
+        const others = !options.length && operator ? (await planTrip(from, to, OTHER[operator])).length : 0;
+        return { refs, options, others };
+      })
+      .then(
+        (found) => {
+          if (!live) return;
+          setResult(found);
+          if (found.options.length) persistStorageOnce();
+        },
+        () => live && setResult({ refs }),
+      );
     return () => {
       live = false;
     };
@@ -136,6 +145,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
 
   const current = result && result.refs === refs ? result : undefined;
   const options = current?.options;
+  const firstRide = options?.find((o) => rides(o).length > 0);
   const action = (primary: boolean) => (primary ? 'btn trip-start' : 'btn-secondary trip-start');
   const start = (o: TripOption, primary: boolean) => (
     <button
@@ -156,6 +166,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
       return (
         <TripCard option={o} data={data} fromName={fromName} toName={toName} select={select}>
           {start(o, primary)}
+          {idle && (primary || o === firstRide) && <p class="plan-note">{t('plan.alertNote')}</p>}
         </TripCard>
       );
     const walk = walkEnds(data, { ...ends, to: dest! });
@@ -172,17 +183,18 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
   else if (!from) body = emptyState(t(NO_FIX[loc.status]), t('nearby.search'), () => setSearching('from'));
   else if (!current) body = <Loading />;
   else if (!options) body = emptyState(t('state.offlineFirst'), t('action.retry'), retry);
-  else if (!options.length && filter !== 'all')
-    body = emptyState(t('filter.noTrip', { operator: t(`operator.${filter}`) }), t('filter.showAll'), () => setFilter('all'));
-  else if (!options.length) body = emptyState(t('state.noRoute'), t('plan.changeTo'), () => setSearching('to'));
+  else if (!options.length && filter !== 'all') {
+    const others = current.others!;
+    const key = others === 0 ? 'filter.noTrip' : others === 1 ? 'filter.otherTrip' : 'filter.otherTrips';
+    const message = t(key, { operator: t(`operator.${filter}`), other: t(`operator.${OTHER[filter]}`), n: number(others, lang) });
+    body = emptyState(message, t('filter.showAll'), () => setFilter('all'));
+  } else if (!options.length) body = emptyState(t('state.noRoute'), t('plan.changeTo'), () => setSearching('to'));
   else
     body = (
       <section aria-labelledby="plan-options">
-        <h2 id="plan-options" class="title">
+        <h2 id="plan-options" class="visually-hidden">
           {t('plan.options')}
         </h2>
-        <p class="plan-note">{t('plan.estimates')}</p>
-        {idle && <p class="plan-note">{t('plan.alertNote')}</p>}
         <ol class="trip-cards">
           {options.map((o) => (
             <li key={tripKey(o)}>

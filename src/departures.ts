@@ -23,9 +23,13 @@ export function mayHaveChanged(checked: string, now: Date): boolean {
   return now.getTime() + IST_MS >= Date.UTC(y, m - 1 + 6, d + 1)
 }
 
-/** "about every 10 min", or the published text for an irregular route. */
+/** "about every 10 min", the published text for an irregular route, or "" when nobody knows. */
 export const frequency = (route: Route): string =>
-  route.headwayMin ? t('everyMin', { min: number(route.headwayMin, getLang()) }) : route.headwayText
+  route.headwayMin
+    ? t('everyMin', { min: number(route.headwayMin, getLang()) })
+    : route.headwayText === 'Unknown'
+      ? ''
+      : route.headwayText
 
 /** "Next: 10:40, 10:55" from these departures, and whether their timing may have changed; undefined when no bus is left. */
 export function upcoming(departures: Departures[], now: Date): { next: string; stale: boolean } | undefined {

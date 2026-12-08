@@ -1171,7 +1171,7 @@ body[data-snackbar] .nearby-fab {
   display: flex;
   flex-direction: column;
   gap: var(--gap);
-  margin: 12px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -1189,8 +1189,7 @@ body[data-snackbar] .nearby-fab {
   gap: 8px;
 }
 .trip-time {
-  margin-left: auto;
-  text-align: end;
+  flex-basis: 100%;
 }
 .trip-time .card-title {
   font: var(--title-large-em);
@@ -1198,31 +1197,42 @@ body[data-snackbar] .nearby-fab {
 }
 .trip-cards .ride-stop {
   flex-wrap: wrap;
+  row-gap: 0;
 }
 .trip-cards .ride-aside {
-  flex: 0 1 auto;
-  margin-left: auto;
+  flex: 0 0 100%;
+  font: var(--body-medium);
 }
 
 .trip-fares {
-  display: grid;
-  gap: 4px;
   margin: 12px 0 0;
   padding: 12px 0 0;
   border-top: 1px solid var(--outline-variant);
-  list-style: none;
   font-variant-numeric: tabular-nums;
-}
-.trip-student {
-  display: block;
 }
 .trip-start {
   width: 100%;
   margin-top: 16px;
 }
-.card > .report {
-  margin-left: -12px;
-  padding: 8px 0 0;
+.trip-start + .plan-note {
+  margin-top: 8px;
+}
+.trip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 8px -12px 0;
+}
+.trip-actions .map-toggle {
+  margin: 0;
+}
+.trip-actions .report {
+  padding: 0;
+}
+.trip-actions .map-note {
+  flex-basis: 100%;
+  order: 1;
+  margin: 0 12px;
 }
 .trip-cards + .plan-note {
   margin-top: var(--gap);
