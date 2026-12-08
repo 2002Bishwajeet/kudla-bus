@@ -4,6 +4,7 @@ import { getLang, setLang, t, type Lang } from './i18n/t';
 import { back, useRoute, type AppRoute } from './router';
 import { Nearby } from './screens/Nearby';
 import { Plan } from './screens/Plan';
+import { RouteDetail } from './screens/RouteDetail';
 import { Routes } from './screens/Routes';
 import { Settings } from './screens/Settings';
 import { ArrowBack, DirectionsBus, NearMe, Route, Settings as SettingsIcon } from './ui/icons';
@@ -57,8 +58,8 @@ export function App() {
     document.title = title === BRAND ? BRAND : `${title} · ${BRAND}`;
   }, [title]);
 
-  // Route detail and trip get their screens in later issues; until then only their app bar shows.
-  const Screen = route.name === 'nearby' ? Nearby : route.name === 'plan' ? Plan : route.name === 'routes' ? Routes : null;
+  // Trip gets its screen in a later issue; until then only its app bar shows.
+  const Screen = route.name === 'nearby' ? Nearby : route.name === 'plan' ? Plan : null;
   const body =
     route.name === 'settings' ? (
       <Settings lang={lang} onLang={changeLang} net={net} />
@@ -70,10 +71,14 @@ export function App() {
           {t('action.retry')}
         </button>
       </div>
-    ) : net.status === 'ready' && Screen ? (
-      <Screen />
+    ) : net.status !== 'ready' ? (
+      route.name !== 'trip' && <Loading />
+    ) : route.name === 'routes' ? (
+      <Routes data={net.data} />
+    ) : route.name === 'route' ? (
+      <RouteDetail id={route.params.id} data={net.data} />
     ) : Screen ? (
-      <Loading />
+      <Screen />
     ) : null;
 
   return (

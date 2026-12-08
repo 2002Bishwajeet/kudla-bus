@@ -467,6 +467,122 @@ label.list-item:active::before {
   background-color: var(--md-sys-color-primary);
 }
 
+.screen-search {
+  margin: 8px 16px;
+}
+.search-bar input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.route-number {
+  flex: none;
+  min-width: 48px;
+  font: var(--md-sys-typescale-title-medium);
+  letter-spacing: 0.15px;
+  font-variant-numeric: tabular-nums;
+}
+.badge {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font: var(--md-sys-typescale-label-large);
+  letter-spacing: 0.1px;
+}
+.badge-ksrtc {
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+}
+
+.route-head {
+  padding: 16px 16px 8px;
+}
+.route-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 8px;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: 0.25px;
+}
+.facts {
+  display: grid;
+  gap: 12px;
+  margin: 8px 16px;
+  padding: 16px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container);
+}
+.facts dt {
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-large);
+  letter-spacing: 0.1px;
+}
+.facts dd {
+  margin: 0;
+}
+.facts dd + dd {
+  margin-top: 8px;
+}
+.facts-note {
+  display: block;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: 0.25px;
+}
+
+.stops > li {
+  position: relative;
+}
+.stops > li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 27px;
+  width: 2px;
+  background: var(--md-sys-color-primary);
+}
+.stops > li:first-child::before {
+  top: 50%;
+}
+.stops > li:last-child::before {
+  bottom: 50%;
+}
+.stops .list-item {
+  padding-left: 56px;
+}
+.stops .list-item::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 21px;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border: 2px solid var(--md-sys-color-primary);
+  border-radius: 50%;
+  background: var(--md-sys-color-surface);
+}
+.stops > li:first-child .list-item::after,
+.stops > li:last-child .list-item::after {
+  background: var(--md-sys-color-primary);
+}
+
+.report {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 4px 0;
+}
+.report > p {
+  flex: 1 1 100%;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
