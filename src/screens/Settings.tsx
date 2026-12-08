@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { NetworkState } from '../data';
 import { t, type Lang } from '../i18n/t';
-import { downloadOfflineMap, offlineMapStatus, removeOfflineMap, type OfflineMap } from '../map/offline';
+import { downloadOfflineMap, removeOfflineMap, watchOfflineMap, type OfflineMap } from '../map/offline';
 import { mapSupported } from '../map/support';
 import { pinned, read, recents, write, type Pinned } from '../storage';
 import { Close, History, PushPin } from '../ui/icons';
@@ -45,6 +45,7 @@ function offlineMapNote(status: OfflineMap, lang: Lang): string {
     new Intl.NumberFormat(lang, { style: 'unit', unit: 'megabyte', unitDisplay: 'short', maximumFractionDigits: 1 }).format(bytes / 1e6);
   if (status.state === 'none') return t('offlineMap.none', { size: size(status.bytes) });
   if (status.state === 'ready') {
+    if (status.date === undefined) return t('offlineMap.readyUndated', { size: size(status.bytes) });
     const date = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'long', day: 'numeric' }).format(status.date);
     return t('offlineMap.ready', { size: size(status.bytes), date });
   }
@@ -77,19 +78,11 @@ export function Credits() {
 
 function OfflineMapSection({ lang }: { lang: Lang }) {
   const [status, setStatus] = useState<OfflineMap>();
-  const refresh = () => offlineMapStatus().then(setStatus, () => setStatus(undefined));
+  useEffect(() => watchOfflineMap(setStatus), []);
   const download = () =>
-    downloadOfflineMap((done, total) => setStatus({ state: 'downloading', done, total })).then(refresh, () => {
-      void refresh();
-      showSnackbar({ message: 'offlineMap.failed', actionLabel: 'action.retry', onAction: download });
-    });
-
-  useEffect(() => {
-    offlineMapStatus().then((s) => {
-      setStatus(s);
-      if (s.state === 'downloading') void download();
-    }, () => {});
-  }, []);
+    downloadOfflineMap().catch(() =>
+      showSnackbar({ message: 'offlineMap.failed', actionLabel: 'action.retry', onAction: download }),
+    );
 
   if (!status) return null;
   const busy = status.state === 'downloading';
@@ -104,7 +97,7 @@ function OfflineMapSection({ lang }: { lang: Lang }) {
           class="list-item"
           type="button"
           aria-disabled={busy}
-          onClick={busy ? undefined : status.state === 'ready' ? () => removeOfflineMap().then(refresh) : download}
+          onClick={busy ? undefined : status.state === 'ready' ? removeOfflineMap : download}
         >
           <span class="list-item-text">{t(status.state === 'ready' ? 'offlineMap.remove' : 'offlineMap.download')}</span>
         </button>
@@ -124,7 +117,6 @@ interface SettingsProps {
 export function Settings({ lang, onLang, net, pins, onPins }: SettingsProps) {
   const [theme, setTheme] = useState(readTheme);
   const [filter, setFilter] = useBusFilter();
-  const [canMap] = useState(mapSupported);
 
   const pickTheme = (v: Theme) => {
     setTheme(v);
@@ -211,7 +203,7 @@ export function Settings({ lang, onLang, net, pins, onPins }: SettingsProps) {
         <p class="list-note">{dataVersion(net.status === 'ready' ? net.data.network.version : undefined, lang)}</p>
       </section>
 
-      {canMap && <OfflineMapSection lang={lang} />}
+      {mapSupported() && <OfflineMapSection lang={lang} />}
 
       <Credits />
     </div>

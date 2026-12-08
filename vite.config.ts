@@ -1,14 +1,19 @@
 /// <reference types="vitest/config" />
-import { readdirSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { MAP_CACHE } from './src/map/offline';
 
 // GitHub Pages serves the repo under /kudla-bus/ until the custom domain is set; then BASE=/.
 const base = process.env.BASE ?? '/kudla-bus/';
-const MAP_CHUNK = /^assets\/(map|maplibre-gl-worker)-/;
+const MAP_CHUNKS = ['map', 'maplibre-gl-worker'].map((name) => `assets/${name}-`);
 const MAP_PUBLIC = 'public/map';
+
+const rev = (content: string | Uint8Array) => createHash('sha256').update(content).digest('hex').slice(0, 12);
+const entry = (path: string, content: string | Uint8Array) => ({ path, bytes: Buffer.byteLength(content), rev: rev(content) });
 
 function offlineMapList(): Plugin {
   return {
@@ -17,12 +22,11 @@ function offlineMapList(): Plugin {
     enforce: 'post',
     generateBundle(_, bundle) {
       const chunks = Object.values(bundle)
-        .filter((f) => MAP_CHUNK.test(f.fileName))
-        .map((f) => ({ path: f.fileName, bytes: Buffer.byteLength(f.type === 'chunk' ? f.code : f.source) }));
+        .filter((f) => MAP_CHUNKS.some((c) => f.fileName.startsWith(c)))
+        .map((f) => entry(f.fileName, f.type === 'chunk' ? f.code : f.source));
       const files = readdirSync(MAP_PUBLIC, { recursive: true, encoding: 'utf8' })
-        .map((p) => ({ path: `map/${p}`, stat: statSync(join(MAP_PUBLIC, p)) }))
-        .filter((f) => f.stat.isFile() && f.path !== 'map/README.md')
-        .map((f) => ({ path: f.path, bytes: f.stat.size }));
+        .filter((p) => p !== 'README.md' && statSync(join(MAP_PUBLIC, p)).isFile())
+        .map((p) => entry(`map/${p}`, readFileSync(join(MAP_PUBLIC, p))));
       this.emitFile({ type: 'asset', fileName: 'offline-map.json', source: JSON.stringify([...chunks, ...files]) });
     },
   };
@@ -55,18 +59,18 @@ export default defineConfig({
       // The map (public/map/**, the lazy MapLibre chunk and its worker) downloads separately, on Wi-Fi or from Settings.
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,json,webmanifest}'],
-        globIgnores: ['map/**', 'assets/map-*', 'assets/maplibre-gl-worker-*'],
+        globIgnores: ['map/**', ...MAP_CHUNKS.map((c) => `${c}*`)],
         runtimeCaching: [
           {
-            urlPattern: new RegExp(`${base}(map/|assets/(map|maplibre-gl-worker)-)`),
+            urlPattern: new RegExp(`${base}(map/|${MAP_CHUNKS.join('|')})`),
             handler: 'CacheFirst',
             // MapLibre reads mangalore.pmtiles in byte ranges: only the whole file (200) is stored, and ranges are cut from it.
             // Servers may answer with `Vary: Origin`, and module imports send Origin while the download's fetch() does not.
             options: {
-              cacheName: 'kudla-bus-map',
+              cacheName: MAP_CACHE,
               rangeRequests: true,
               cacheableResponse: { statuses: [200] },
-              matchOptions: { ignoreVary: true },
+              matchOptions: { ignoreVary: true, ignoreSearch: true },
             },
           },
         ],
