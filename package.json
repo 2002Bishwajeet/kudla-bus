@@ -18,6 +18,7 @@
     "e2e": "playwright test",
     "data:fetch": "tsx scripts/fetch-raw.ts",
     "map:fetch": "tsx scripts/fetch-map.ts",
+    "data:build": "tsx scripts/build-data.ts",
     "tokens": "tsx scripts/gen-tokens.ts"
   },
   "dependencies": {

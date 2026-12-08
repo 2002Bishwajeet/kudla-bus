@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { href, parseRoute } from '../src/router'
+import { backTarget, href, nextDepth, parseRoute } from '../src/router'
 
 describe('parseRoute', () => {
   it('defaults to nearby', () => {
@@ -61,5 +61,30 @@ describe('href', () => {
     expect(
       href({ name: 'plan', params: { to: { kind: 'stop', id: 'urwa' }, from: { kind: 'stop', id: 'state-bank' } } }),
     ).toBe('#/plan?to=stop:urwa&from=stop:state-bank')
+  })
+})
+
+describe('back after a cold deep link', () => {
+  const routes = { name: 'routes', params: {} } as const
+  const detail = { name: 'route', params: { id: '37A' } } as const
+  const nearby = { name: 'nearby', params: {} } as const
+
+  it('deep link -> back -> back never leaves the app', () => {
+    let d = nextDepth(null, 0, true)
+    expect(d).toBe(0)
+    const first = backTarget(d, detail, routes)
+    expect(first).toEqual(routes)
+    d = nextDepth(null, d, true)
+    expect(d).toBe(0)
+    expect(backTarget(d, routes, routes)).toEqual(nearby)
+  })
+
+  it('uses history.back() once the app has pushed entries', () => {
+    let d = nextDepth(null, 0, true)
+    d = nextDepth(null, d, false)
+    expect(d).toBe(1)
+    expect(backTarget(d, detail, routes)).toBeNull()
+    d = nextDepth({ d: 0 }, d, false)
+    expect(backTarget(d, routes, routes)).toEqual(nearby)
   })
 })
