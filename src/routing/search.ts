@@ -11,7 +11,7 @@ export interface SearchEntry {
 export interface SearchResult {
   kind: SearchKind;
   id: string;
-  score: number; // 3 exact, 2 prefix, (0, 1] trigram similarity (Dice)
+  score: number; // 3 exact, 2 prefix, 1 spelling variant, (0, 1] trigram similarity (Dice)
 }
 export interface LatLon {
   lat: number;
@@ -33,7 +33,8 @@ export interface SearchIndex {
 const KINDS: Record<string, SearchKind> = { s: 'stop', p: 'place', r: 'route' };
 const EXACT = 3;
 const PREFIX = 2;
-const MIN_OVERLAP = 0.5; // share of the query's trigrams a fuzzy match must contain
+const VARIANT = 1;
+const MIN_OVERLAP = 0.6; // share of the query's trigrams a fuzzy match must contain
 const MAX_RESULTS = 20;
 
 export function buildSearchIndex(entries: SearchEntry[]): SearchIndex {
@@ -53,8 +54,16 @@ function trigrams(term: string): Set<string> {
   return out;
 }
 
+/** Mangalore spelling variants (#132): "oo" is "u", doubled letters are single, a final "y" is "i". */
+const fold = (term: string) =>
+  term
+    .replace(/oo/g, 'u')
+    .replace(/([a-z])\1+/g, '$1')
+    .replace(/(?<=[a-z])y(?= |$)/g, 'i');
+
 interface Term {
   text: string;
+  folded: string;
   entry: number;
   grams: number;
 }
@@ -71,13 +80,14 @@ function prepare(index: SearchIndex): Prepared {
   p = { terms: [], byGram: new Map() };
   for (let entry = 0; entry < index.t.length; entry++) {
     for (const text of index.t[entry] ? index.t[entry].split('|') : []) {
-      const grams = trigrams(text);
+      const folded = fold(text);
+      const grams = trigrams(folded);
       for (const g of grams) {
         const list = p.byGram.get(g);
         if (list) list.push(p.terms.length);
         else p.byGram.set(g, [p.terms.length]);
       }
-      p.terms.push({ text, entry, grams: grams.size });
+      p.terms.push({ text, folded, entry, grams: grams.size });
     }
   }
   cache.set(index, p);
@@ -99,6 +109,7 @@ export function search(index: SearchIndex, text: string, opts: SearchOptions = {
   const q = normalise(text);
   if (!q) return [];
   const { terms, byGram } = prepare(index);
+  const fq = fold(q);
 
   // Best (score, matched term length) per entry.
   const best = new Map<number, { score: number; len: number }>();
@@ -110,9 +121,10 @@ export function search(index: SearchIndex, text: string, opts: SearchOptions = {
   terms.forEach((t) => {
     if (t.text === q) offer(t.entry, EXACT, t.text.length);
     else if (atWordStart(t.text, q)) offer(t.entry, PREFIX, t.text.length);
+    else if (atWordStart(t.folded, fq)) offer(t.entry, VARIANT, t.text.length);
   });
 
-  const qGrams = trigrams(q);
+  const qGrams = trigrams(fq);
   if (Array.from(q).length >= 3) {
     const shared = new Map<number, number>();
     for (const g of qGrams) for (const ti of byGram.get(g) ?? []) shared.set(ti, (shared.get(ti) ?? 0) + 1);
