@@ -72,7 +72,7 @@ function OfflineMapSection({ lang }: { lang: Lang }) {
   return (
     <section>
       <h2 class="list-header">{t('offlineMap.title')}</h2>
-      <p class="list-note" role="status">
+      <p class="list-note" aria-live="polite">
         {offlineMapNote(status, lang)}
       </p>
       <div class="list">

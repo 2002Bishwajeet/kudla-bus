@@ -12,6 +12,7 @@ const MAP_FILES = /\/map\/|\/assets\/(map|maplibre-gl-worker)-/;
 const sheet = (page: Page) => page.getByRole('dialog');
 const offlineSection = (page: Page) =>
   page.locator('section', { has: page.getByRole('heading', { name: en['offlineMap.title'], exact: true }) });
+const offlineNote = (page: Page) => offlineSection(page).locator('p[aria-live]');
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'Service-worker offline and the WebGL2 map run in Chromium');
 
@@ -23,10 +24,10 @@ test('after "Download offline map" the map renders in airplane mode with no fail
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
 
   await page.goto('./#/settings');
-  await expect(offlineSection(page).getByRole('status')).toContainText(en['offlineMap.none'].split(' ·')[0]);
+  await expect(offlineNote(page)).toContainText(en['offlineMap.none'].split(' ·')[0]);
   await offlineSection(page).getByRole('button', { name: en['offlineMap.download'] }).click();
   await expect(offlineSection(page).getByRole('button', { name: en['offlineMap.remove'] })).toBeVisible({ timeout: 60_000 });
-  await expect(offlineSection(page).getByRole('status')).toContainText(en['offlineMap.ready'].split(' ·')[0]);
+  await expect(offlineNote(page)).toContainText(en['offlineMap.ready'].split(' ·')[0]);
 
   const shoot = testInfo.project.name === 'android-chromium';
   if (shoot) {

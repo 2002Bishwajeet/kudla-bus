@@ -26,7 +26,7 @@ const listeners = new Set<Progress>();
 async function plan() {
   const files: MapFile[] = await (await fetch(url('offline-map.json'))).json();
   const cache = await caches.open(CACHE);
-  const cached = await Promise.all(files.map((f) => cache.match(url(f.path))));
+  const cached = await Promise.all(files.map((f) => cache.match(url(f.path), { ignoreVary: true })));
   return { cache, files, missing: files.filter((_, i) => !cached[i]) };
 }
 

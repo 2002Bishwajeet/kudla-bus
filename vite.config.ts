@@ -61,7 +61,13 @@ export default defineConfig({
             urlPattern: new RegExp(`${base}(map/|assets/(map|maplibre-gl-worker)-)`),
             handler: 'CacheFirst',
             // MapLibre reads mangalore.pmtiles in byte ranges: only the whole file (200) is stored, and ranges are cut from it.
-            options: { cacheName: 'kudla-bus-map', rangeRequests: true, cacheableResponse: { statuses: [200] } },
+            // Servers may answer with `Vary: Origin`, and module imports send Origin while the download's fetch() does not.
+            options: {
+              cacheName: 'kudla-bus-map',
+              rangeRequests: true,
+              cacheableResponse: { statuses: [200] },
+              matchOptions: { ignoreVary: true },
+            },
           },
         ],
       },
