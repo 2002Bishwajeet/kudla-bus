@@ -1,12 +1,9 @@
-import { expect, test, type BrowserContext, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { haversine } from '../src/routing/geo';
 import { plan } from '../src/routing/plan';
-import { advance, ALERT_METRES, rides, type ActiveTrip } from '../src/trip';
-import { evidence, quietStops, startTrip, cards, DESKTOP, en, fill, KAIKAMBA, net, noWebGL, plate, planUrl, serviceWorkerReady, settle, STATE_BANK, stillMap } from './helpers';
+import { ALERT_METRES, rides } from '../src/trip';
+import { coords, evidence, quietStops, saved, shootPhases, startTrip, stop, cards, DESKTOP, en, fill, KAIKAMBA, net, noWebGL, plate, planUrl, serviceWorkerReady, settle, STATE_BANK, stillMap } from './helpers';
 
-const stop = (id: string) => net.stops.find((s) => s.id === id)!;
-const coords = (id: string) => ({ latitude: stop(id).lat, longitude: stop(id).lon });
-const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('mb:v1:trip')!));
 const main = (page: Page) => page.getByRole('main');
 const handle = (page: Page) => page.getByRole('button', { name: en['sheet.handle'] });
 const stopList = (page: Page) => page.getByRole('region', { name: en['trip.progress'] });
@@ -292,47 +289,6 @@ test.describe('map first (#78)', () => {
     });
   });
 });
-
-async function shootPhases(
-  page: Page,
-  context: BrowserContext,
-  testInfo: TestInfo,
-  name: string,
-  after?: (colorScheme: 'light' | 'dark') => Promise<void>,
-) {
-  const [option] = plan(net, { stopId: STATE_BANK }, { stopId: KAIKAMBA });
-  test.skip(!option || option.changes > 0, 'No direct bus from State Bank to Katipalla Kaikamba');
-  const ids = rides(option)[0].stopIds;
-  const quiet = quietStops(ids);
-  test.skip(!quiet.length, 'Every stop on the ride is within the alert radius');
-
-  const stops = new Map(net.stops.map((s) => [s.id, s]));
-  const begin: ActiveTrip = { option, leg: 0, phase: 'toBoard', boarded: -1, passed: -1 };
-  const board = stop(ids[0]);
-  const walking = [-1, 0, 1]
-    .flatMap((n) => [-1, 0, 1].map((e) => ({ lat: board.lat + n * 0.004, lon: board.lon + e * 0.004 })))
-    .find((p) => advance(begin, p, stops) === begin);
-  test.skip(!walking, 'Every spot a short walk from the boarding stop is on the route');
-
-  const phases = [
-    ['to-board', walking!, 'toBoard'],
-    ['on-board', stop(quiet[quiet.length - 1].id), 'onBoard'],
-    ['near-get-off', stop(ids[ids.length - 2]), 'nearGetOff'],
-  ] as const;
-  for (const colorScheme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-    await context.setGeolocation({ latitude: walking!.lat, longitude: walking!.lon });
-    await startTrip(page);
-    for (const [phaseName, at, phase] of phases) {
-      await context.setGeolocation({ latitude: at.lat, longitude: at.lon });
-      await expect.poll(async () => (await saved(page)).phase).toBe(phase);
-      await stillMap(main(page));
-      await expect(main(page).getByText(en['attr.osm'])).toBeHidden({ timeout: 10_000 });
-      await evidence(page, testInfo, `${name}-${phaseName}-${colorScheme}`);
-    }
-    await after?.(colorScheme);
-  }
-}
 
 test('without WebGL the trip keeps its list layout and never loads the map (#78)', async ({ page, context }, testInfo) => {
   await noWebGL(page);

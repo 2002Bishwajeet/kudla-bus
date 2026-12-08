@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { evidence, controlledByServiceWorker, en, fill } from './helpers';
+import { evidence, evidenceBoth, controlledByServiceWorker, en, fill } from './helpers';
 
 const nav = (page: Page) => page.getByRole('navigation');
 const RECENT = [{ kind: 'route', id: '37A', label: '37A' }];
@@ -42,11 +42,12 @@ test('every screen works offline after the first visit', async ({ page, context 
   }
 });
 
-test('a first visit without network says to open once online', async ({ page }) => {
+test('a first visit without network says to open once online', async ({ page }, testInfo) => {
   await page.route('**/data/network.json', (route) => route.abort());
   await page.goto('./#/plan');
   await expect(page.getByText(en['state.offlineFirst'])).toBeVisible();
   await expect(page.getByRole('button', { name: en['action.retry'] })).toBeVisible();
+  if (testInfo.project.name === 'android-chromium') await evidenceBoth(page, testInfo, 'offline-first');
 });
 
 test('the home-screen banner shows once, on iOS only', async ({ page }, testInfo) => {

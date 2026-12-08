@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type BrowserContext, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { haversine } from '../src/routing/geo';
-import { ALERT_METRES } from '../src/trip';
+import { plan } from '../src/routing/plan';
+import { advance, ALERT_METRES, rides, type ActiveTrip } from '../src/trip';
 import type { Network } from '../src/types';
 
 export const read = <T>(path: string): T => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8'));
@@ -12,7 +13,10 @@ export const fill = (key: string, vars: Record<string, string | number>) =>
   en[key].replace(/\{(\w+)\}/g, (_, k) => String(vars[k]));
 export const prefix = (key: string) => new RegExp('^' + en[key].split('{')[0]);
 export const plate = (number: string) => fill('route.plate', { number });
-export const stopName = (id: string) => net.stops.find((s) => s.id === id)!.name.en;
+export const stop = (id: string) => net.stops.find((s) => s.id === id)!;
+export const coords = (id: string) => ({ latitude: stop(id).lat, longitude: stop(id).lon });
+export const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('mb:v1:trip')!));
+export const stopName = (id: string) => stop(id).name.en;
 
 export const STATE_BANK_BUS_STAND = { latitude: 12.86317, longitude: 74.83735 };
 export const BENGALURU = { latitude: 12.9716, longitude: 77.5946 };
@@ -85,6 +89,15 @@ export async function evidence(page: Page, testInfo: TestInfo, name: string) {
   await scrollTo(false);
 }
 
+/** Light and dark shots of the viewport as `prepare` leaves it: no scroll to the top or the end. */
+export async function shootBoth(page: Page, testInfo: TestInfo, name: string, prepare: () => Promise<void>) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await prepare();
+    await page.screenshot({ path: testInfo.outputPath(`${name}-${colorScheme}.png`), animations: 'disabled' });
+  }
+}
+
 export async function evidenceBoth(page: Page, testInfo: TestInfo, name: string, prepare?: () => Promise<void>) {
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
@@ -132,10 +145,51 @@ export async function startTrip(page: Page) {
 
 /** Stops on the ride where the bus is clear of the get-off alert, each at its own spot. */
 export function quietStops(ids: string[]) {
-  const stop = (id: string) => net.stops.find((s) => s.id === id)!;
   const unique = (id: string, i: number) => ids.every((o, j) => j === i || haversine(stop(o), stop(id)) > 0);
   return ids
     .slice(0, -2)
     .map((id, i) => ({ id, passed: i, left: ids.length - 1 - i, unique: unique(id, i) }))
     .filter((s) => s.unique && ids.slice(-2).every((o) => haversine(stop(s.id), stop(o)) > ALERT_METRES));
+}
+
+/** Screenshots the map-first trip in light and dark, each once the map is redrawn in that scheme and at rest. */
+export async function shootPhases(
+  page: Page,
+  context: BrowserContext,
+  testInfo: TestInfo,
+  name: string,
+  after?: (colorScheme: 'light' | 'dark') => Promise<void>,
+) {
+  const [option] = plan(net, { stopId: STATE_BANK }, { stopId: KAIKAMBA });
+  test.skip(!option || option.changes > 0, 'No direct bus from State Bank to Katipalla Kaikamba');
+  const ids = rides(option)[0].stopIds;
+  const quiet = quietStops(ids);
+  test.skip(!quiet.length, 'Every stop on the ride is within the alert radius');
+
+  const stops = new Map(net.stops.map((s) => [s.id, s]));
+  const begin: ActiveTrip = { option, leg: 0, phase: 'toBoard', boarded: -1, passed: -1 };
+  const board = stop(ids[0]);
+  const walking = [-1, 0, 1]
+    .flatMap((n) => [-1, 0, 1].map((e) => ({ lat: board.lat + n * 0.004, lon: board.lon + e * 0.004 })))
+    .find((p) => advance(begin, p, stops) === begin);
+  test.skip(!walking, 'Every spot a short walk from the boarding stop is on the route');
+
+  const phases = [
+    ['to-board', walking!, 'toBoard'],
+    ['on-board', stop(quiet[quiet.length - 1].id), 'onBoard'],
+    ['near-get-off', stop(ids[ids.length - 2]), 'nearGetOff'],
+  ] as const;
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await context.setGeolocation({ latitude: walking!.lat, longitude: walking!.lon });
+    await startTrip(page);
+    for (const [phaseName, at, phase] of phases) {
+      await context.setGeolocation({ latitude: at.lat, longitude: at.lon });
+      await expect.poll(async () => (await saved(page)).phase).toBe(phase);
+      await stillMap(page.getByRole('main'));
+      await expect(page.getByRole('main').getByText(en['attr.osm'])).toBeHidden({ timeout: 10_000 });
+      await evidence(page, testInfo, `${name}-${phaseName}-${colorScheme}`);
+    }
+    await after?.(colorScheme);
+  }
 }

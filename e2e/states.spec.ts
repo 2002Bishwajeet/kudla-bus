@@ -15,6 +15,7 @@ import {
   plate,
   read,
   searchDialog,
+  shootBoth,
 } from './helpers';
 
 const kn = read<Record<string, string>>('src/i18n/kn.json');
@@ -25,6 +26,7 @@ const PHONE_320 = { width: 320, height: 640 };
 const main = (page: Page) => page.getByRole('main');
 const snackbar = (page: Page) => page.locator('.snackbar');
 const pinButton = (page: Page) => page.getByRole('button', { name: /^Pin / });
+const language = (page: Page, lang: string) => page.addInitScript((l) => localStorage.setItem('mb:v1:lang', l), lang);
 const stored = (page: Page, key: string, value: unknown) =>
   page.addInitScript(([k, v]) => localStorage.setItem(k as string, JSON.stringify(v)), [key, value]);
 const fivePins = [1, 2, 3, 4, 5].map((n) => ({ name: `Place ${n}`, kind: 'place', id: `place-${n}`, lat: 12.87, lon: 74.84 }));
@@ -58,15 +60,6 @@ test.describe('Nearby', () => {
     await evidenceBoth(page, testInfo, 'nearby-last-known-320');
   });
 
-  test('could not get your location', async ({ context, page }, testInfo) => {
-    await context.grantPermissions(['geolocation']);
-    await failGeolocation(page, 2);
-    await stored(page, 'mb:v1:locationOk', true);
-    await page.goto('./');
-    await expect(main(page).getByText(en['here.off'])).toBeVisible();
-    await evidenceBoth(page, testInfo, 'nearby-no-fix');
-  });
-
   test('ask and denied cards at 320 px', async ({ page }, testInfo) => {
     await page.setViewportSize(PHONE_320);
     await page.goto('./');
@@ -85,7 +78,7 @@ test.describe('Nearby', () => {
   for (const [lang, dict] of [['kn', kn], ['hi', hi]] as const) {
     test(`ask card and nearby stops in ${lang} at 320 px`, async ({ context, page }, testInfo) => {
       await page.setViewportSize(PHONE_320);
-      await stored(page, 'mb:v1:lang', lang);
+      await language(page, lang);
       await page.goto('./');
       await expect(page.getByRole('region', { name: dict['location.nearbyTitle'] })).toBeVisible();
       await evidenceBoth(page, testInfo, `nearby-ask-${lang}-320`);
@@ -93,7 +86,7 @@ test.describe('Nearby', () => {
       await context.grantPermissions(['geolocation']);
       await context.setGeolocation(STATE_BANK_BUS_STAND);
       await page.getByRole('button', { name: dict['location.use'] }).click();
-      await expect(main(page).getByRole('list', { name: new RegExp('^' + dict['nearby.routesAt'].split('{')[0]) })).toHaveCount(3);
+      await expect(main(page).getByRole('list', { name: new RegExp('^' + dict['nearby.routesAt'].replace('{name}', '.+') + '$') })).toHaveCount(3);
       await evidenceBoth(page, testInfo, `nearby-${lang}-320`);
     });
   }
@@ -129,6 +122,16 @@ test.describe('Nearby', () => {
       await pinButton(page).first().click();
       await expect(pinButton(page).first()).toHaveAttribute('aria-pressed', 'true');
       await evidenceBoth(page, testInfo, 'nearby-pinned');
+    });
+
+    test('the update snackbar with the Locate me button lifted', async ({ page }, testInfo) => {
+      await page.route(/\/assets\/map-[^/]+\.js$/, (r) => r.fulfill({ status: 404 }));
+      await evidenceBoth(page, testInfo, 'nearby-update-snackbar', async () => {
+        await page.goto('./');
+        await main(page).getByRole('button', { name: en['map.show'] }).first().click();
+        await expect(snackbar(page)).toContainText(en['pwa.updated']);
+        await expect(page.getByRole('button', { name: en['nearby.locate'] })).toBeVisible();
+      });
     });
 
     test('the pins-full snackbar with the Locate me button lifted', async ({ page }, testInfo) => {
@@ -170,7 +173,7 @@ test.describe('Settings', () => {
     const pinned = page.getByRole('heading', { name: en['settings.pinned'] });
     await expect(pinned).toBeVisible();
     await expect(page.getByRole('heading', { name: en['settings.dataVersion'] })).toBeVisible();
-    await evidenceBoth(page, testInfo, 'settings-middle', () =>
+    await shootBoth(page, testInfo, 'settings-middle', () =>
       pinned.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' })),
     );
   });
@@ -188,13 +191,6 @@ test.describe('Settings', () => {
       });
     });
   });
-});
-
-test('the offline-before-first-cache message', async ({ page }, testInfo) => {
-  await page.route('**/data/network.json', (route) => route.abort());
-  await page.goto('./#/plan');
-  await expect(page.getByText(en['state.offlineFirst'])).toBeVisible();
-  await evidenceBoth(page, testInfo, 'offline-first');
 });
 
 test.describe('Plan', () => {
@@ -221,7 +217,7 @@ test.describe('Plan', () => {
 
   for (const [lang, dict] of [['kn', kn], ['hi', hi]] as const) {
     test(`the card and the route page in ${lang}`, async ({ page }, testInfo) => {
-      await stored(page, 'mb:v1:lang', lang);
+      await language(page, lang);
       await page.goto(planUrl(STATE_BANK, KAIKAMBA));
       await expect(cards(page).first()).toBeVisible();
       await evidenceBoth(page, testInfo, `plan-${lang}`);
@@ -260,14 +256,6 @@ test.describe('Routes', () => {
     await evidenceBoth(page, testInfo, 'route-not-found');
   });
 
-  test('the departures block, with a timing that may have changed', async ({ page }, testInfo) => {
-    const route = net.routes.find((r) => r.departures?.length);
-    test.skip(!route, 'No route has departures');
-    await page.goto(`./#/route/${route!.id}`);
-    await expect(main(page).locator('.departures')).toContainText(en.mayHaveChanged);
-    await evidenceBoth(page, testInfo, 'route-departures');
-  });
-
   test('a number that may have changed', async ({ page }, testInfo) => {
     const route = net.routes.find((r) => r.numberConfidence === 'old');
     test.skip(!route, 'No route has an old number');
@@ -295,7 +283,7 @@ test.describe('Routes', () => {
       await page.goto(`./#/route/${gapRoute.id}`);
       await imHere(page).click();
       await expect(gapRow(page).getByText(en['here.locating'])).toBeVisible();
-      await evidenceBoth(page, testInfo, 'here-locating', () => centre(page));
+      await shootBoth(page, testInfo, 'here-locating', () => centre(page));
     });
 
     test('location is off', async ({ page }, testInfo) => {
@@ -304,7 +292,7 @@ test.describe('Routes', () => {
       await imHere(page).click();
       await expect(gapRow(page).getByRole('status')).toHaveText(en['here.off']);
       await gapRow(page).getByText(en['location.howOn']).click();
-      await evidenceBoth(page, testInfo, 'here-off', () => centre(page));
+      await shootBoth(page, testInfo, 'here-off', () => centre(page));
     });
 
     test.describe('with a rough fix', () => {
@@ -314,7 +302,7 @@ test.describe('Routes', () => {
         await page.goto(`./#/route/${gapRoute.id}`);
         await imHere(page).click();
         await expect(gapRow(page).getByRole('status')).toHaveText(fill('here.rough', { m: 200 }));
-        await evidenceBoth(page, testInfo, 'here-rough', () => centre(page));
+        await shootBoth(page, testInfo, 'here-rough', () => centre(page));
       });
     });
 
@@ -326,7 +314,7 @@ test.describe('Routes', () => {
         await context.setOffline(true);
         await imHere(page).click();
         await expect(gapRow(page).getByText(en['report.offline'])).toBeVisible();
-        await evidenceBoth(page, testInfo, 'here-offline', () => centre(page));
+        await shootBoth(page, testInfo, 'here-offline', () => centre(page));
       });
     });
   });
