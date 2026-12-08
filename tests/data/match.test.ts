@@ -92,6 +92,13 @@ describe('createMatcher', () => {
     const manual = createMatcher(elements, {}, [{ name: 'Jyothi Circle', lat: 12.9, lon: 74.9, source: 'osm node 1' }]);
     expect(manual.match(manual.key('Jyothi'))).toMatchObject({ kind: 'matched', tier: 'manual', lat: 12.9, lon: 74.9, elements: [] });
   });
+
+  test('a manual pin also locates its name with Cross, Market or Bus Stand, approximately', () => {
+    const manual = createMatcher(elements, {}, [{ name: 'Jeppu', lat: 12.85, lon: 74.85, source: 'osm way 1' }]);
+    const m = manual.match(manual.key('Jeppu Market'));
+    expect(m).toMatchObject({ kind: 'matched', tier: 'manual', approx: true, lat: 12.85, lon: 74.85 });
+    if (m.kind === 'matched') expect(m.manual?.name).toBe('Jeppu');
+  });
 });
 
 describe('matching tiers', () => {
@@ -123,6 +130,8 @@ describe('matching tiers', () => {
       node(36, 12.89, 74.82, { name: 'Urwa Market Bus Stop', highway: 'bus_stop' }),
       node(37, 12.892, 74.82, { name: 'Urwa', place: 'suburb' }),
       node(38, 12.95, 74.81, { name: 'Surathkal', railway: 'station' }),
+      node(39, 12.7924, 74.855, { name: 'Ullal', railway: 'station' }),
+      node(40, 12.8181, 74.8459, { name: 'Ullal', place: 'town' }), // 3 km from the station
     ],
     {},
     [],
@@ -145,6 +154,8 @@ describe('matching tiers', () => {
   });
 
   test('uses a railway station only when no place has the name', () => {
+    expect(area('Ullal')).toMatchObject({ kind: 'matched', tier: 'place', approx: true });
+    expect(ids(area('Ullal'))).toEqual([40]);
     expect(area('Surathkal')).toMatchObject({ kind: 'matched', tier: 'railway station', approx: true });
   });
 });

@@ -233,6 +233,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
   const partial: Report['partial'] = [];
   const dedupe = (ids: string[]) => ids.filter((id, i) => id !== ids[i - 1]);
   const takenRoutes = new Set<string>();
+  const routeKeys = new Map<Route, string[]>();
   let routes: Route[] = [];
   for (const d of unique) {
     const matchedIds = dedupe(d.names.map((n) => stopIdByKey.get(key(n))).filter((id): id is string => !!id));
@@ -250,7 +251,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     }
     const missing = Array.from(new Set(d.names.filter((n) => !stopIdByKey.has(key(n)))));
     if (missing.length) partial.push({ route: d.label, missing });
-    routes.push({
+    const route: Route = {
       id: claim(takenRoutes, slug(d.number)),
       number: d.number,
       ...(d.oldNumber ? { oldNumber: d.oldNumber } : {}),
@@ -262,7 +263,9 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
       ...(d.headwayMin ? { headwayMin: d.headwayMin } : {}),
       headwayText: d.headwayText,
       oneWay: d.oneWay,
-    });
+    };
+    routes.push(route);
+    routeKeys.set(route, Array.from(new Set(d.names.map(key))));
   }
 
   for (const { routeId, ...dep } of manual.timings) {
@@ -351,7 +354,8 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
       stopNamesAmbiguous: unmatched.filter((u) => u.ambiguous).length,
       stopNamesApprox: located.filter((k) => matchedBy(k).approx).length,
       stopRefs: refs(keys),
-      stopRefsLocated: refs(located),
+      stopRefsMatched: refs(located),
+      stopRefsLocated: routes.reduce((n, r) => n + routeKeys.get(r)!.filter((k) => r.stopIds.includes(stopIdByKey.get(k) ?? '')).length, 0),
       routesFiveStops: routes.filter((r) => r.stopIds.length >= 5).length,
       stopsOut: stops.length,
       placesOut: places.length,

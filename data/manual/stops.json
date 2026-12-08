@@ -140,13 +140,6 @@
     "comment": "amenity=public_building \"Mangalore City Corporation\", the Lalbagh landmark; OSM node 11975082640 next to it has addr:street \"…, Lalbagh\". Between Ballalbagh and Saibeen Complex/Ladyhill, as in the CSV sequences."
   },
   {
-    "name": "Moger",
-    "lat": 12.8505079,
-    "lon": 74.8697442,
-    "source": "osm node 3265470537",
-    "comment": "place=neighbourhood \"Jeppinamogaru\"; OSM way 561165980 there spells it addr:street \"Jeppina Mogeru\". Wikipedia's Moger sits between Kankanadi and Thokkottu, which is where Jeppinamogaru is; the other OSM mogarus (Amblamogaru, Panjimogaru) are off that road."
-  },
-  {
     "name": "Pumpwell",
     "lat": 12.8684269,
     "lon": 74.8639989,
@@ -169,10 +162,10 @@
   },
   {
     "name": "Katipalla",
-    "lat": 12.993748,
-    "lon": 74.8348059,
-    "source": "osm way 847230625",
-    "comment": "amenity=post_office \"Katipalla Sub Post Office\", by the Kaikamba stop. The CSV sequences reach Katipalla from Krishnapura and go on to Mangalpete/Kaikamba."
+    "lat": 13.0005004,
+    "lon": 74.8310385,
+    "source": "osm way 850140111",
+    "comment": "amenity=college \"Katipalla Government College\", in Katipalla between Krishnapura and Mangalapete as the CSV sequences go Krishnapura > Katipalla > Mangalpete > Kaikamba."
   },
   {
     "name": "Car Street",
@@ -222,13 +215,6 @@
     "lon": 74.8218732,
     "source": "osm way 130514071",
     "comment": "landuse=industrial \"Baikampady Industrial Area\" (centre of the area), between Baikampady and Jokatte as in the CSV sequences."
-  },
-  {
-    "name": "Chelair Colony",
-    "lat": 13.0272516,
-    "lon": 74.8034406,
-    "source": "osm node 6370740114",
-    "comment": "place=village \"Chelairu\". Wikipedia's 41A ends at Chelair Colony where its CSV row (41A) ends at Chelairpadavu."
   },
   {
     "name": "NMPT",
@@ -327,5 +313,89 @@
     "lon": 74.8687861,
     "source": "osm way 320044840",
     "comment": "amenity=school \"Capitanio School\", after Falnir in the CSV sequence."
+  },
+  {
+    "name": "Padil Railway Station",
+    "lat": 12.8752966,
+    "lon": 74.894361,
+    "source": "osm node 300062249",
+    "comment": "railway=station \"Padil\", the station itself; the Padil suburb node is 900 m west. Before KPT in the CSV sequence."
+  },
+  {
+    "name": "Ganeshapura",
+    "lat": 13.001461,
+    "lon": 74.8346178,
+    "source": "osm node 8400091339",
+    "comment": "amenity=place_of_worship \"Ganeshpura Temple\" (name:kn ಗಣೇಶಪುರ ದೇವಸ್ಥಾನ) in Katipalla; the Kaikamba bus stop beside it (node 3357164088) has name:kn ಗಣೇಶಪುರ."
+  },
+  {
+    "name": "Akashabhavan",
+    "lat": 12.912735,
+    "lon": 74.8441486,
+    "source": "osm way 315595435",
+    "comment": "highway=tertiary \"Akashabhava road\" (centre of the segment), 1.4 km from Kottara and 1.9 km from Konchadi, the stops before it in the CSV sequences. aliases.json maps Akashbhavana here."
+  },
+  {
+    "name": "Azizzudin Road",
+    "lat": 12.8660017,
+    "lon": 74.8334982,
+    "source": "osm way 27189536",
+    "comment": "highway=tertiary \"Azizuddin Road\" (centre of the segment), between State Bank and Kandathpalli as in the CSV sequence."
+  },
+  {
+    "name": "Kandathpalli",
+    "lat": 12.8704158,
+    "lon": 74.8319132,
+    "source": "osm way 910871232",
+    "comment": "amenity=place_of_worship \"Kandath Palli Jumma Masjid\", between Azizzudin Road and Kudroli as in the CSV sequence."
+  },
+  {
+    "name": "Gokarnath Temple",
+    "lat": 12.8758763,
+    "lon": 74.8313831,
+    "source": "osm way 319705592",
+    "comment": "amenity=place_of_worship \"Sri Gokarnatheshwara Temple\" at Kudroli, the stop after it in the CSV sequence."
+  },
+  {
+    "name": "ESI",
+    "lat": 12.8741748,
+    "lon": 74.8611177,
+    "source": "osm way 184750305",
+    "comment": "amenity=hospital \"ESI Hospital\", between Bendoorwell and Nanthoor as in the CSV sequence."
+  },
+  {
+    "name": "Shivabagh",
+    "lat": 12.8792429,
+    "lon": 74.858863,
+    "source": "osm node 8187964221",
+    "comment": "amenity=bank \"State Bank of India\" with addr:full \"Shivabhag, … Shivabagh, Mallikatte, Kadri\" (no OSM feature is named Shivabagh), between ESI and Nanthoor as in the CSV sequence."
+  },
+  {
+    "name": "Kadri Temple",
+    "lat": 12.8858906,
+    "lon": 74.8553654,
+    "source": "osm way 143861136",
+    "comment": "amenity=place_of_worship \"Kadri Manjunatha Temple\", between Pumpwell and Bejai as in the CSV sequence."
+  },
+  {
+    "name": "RTO",
+    "lat": 12.8613454,
+    "lon": 74.839564,
+    "source": "osm way 143831531",
+    "comment": "amenity=public_building \"Regional Transport Office\", between State Bank and Pandeshwar as in the CSV sequence."
+  },
+  {
+    "name": "Bejai Church",
+    "lat": 12.8840049,
+    "lon": 74.846583,
+    "source": "osm way 1358318470",
+    "comment": "amenity=community_centre \"Bejai Church Hall\", between KPT and Lalbagh as in the CSV sequence."
+  },
+  {
+    "name": "Mangala Jyothi",
+    "lat": 12.9098055,
+    "lon": 74.8944697,
+    "source": "osm way 378249531",
+    "comment": "amenity=school \"SDM Mangala Jyothi Integrated School\", between Kudpu Temple (Kudupu) and Moodushedde as in the CSV sequence."
   }
 ]

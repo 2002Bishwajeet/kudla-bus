@@ -9,9 +9,15 @@ import { haversine } from '../src/routing/geo';
 const read = (file: string) => JSON.parse(readFileSync(path.join(ROOT, file), 'utf8'));
 
 describe('npm run data:build', () => {
-  test('locates at least 85% of route-stop references', () => {
+  test('matches at least 85% of route-stop references to coordinates', () => {
     const { counts } = build().report;
-    expect(counts.stopRefsLocated / counts.stopRefs).toBeGreaterThanOrEqual(0.85);
+    expect(counts.stopRefsMatched / counts.stopRefs).toBeGreaterThanOrEqual(0.85);
+  });
+
+  test('puts no two stops within 50 m of each other', () => {
+    const { stops } = build().network;
+    const close = stops.flatMap((a, i) => stops.slice(i + 1).filter((b) => haversine(a, b) < 50).map((b) => `${a.id} ~ ${b.id}`));
+    expect(close).toEqual([]);
   });
 
   test('takes every manual coordinate from an OSM feature it cites by id', () => {

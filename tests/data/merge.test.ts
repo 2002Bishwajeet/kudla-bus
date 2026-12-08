@@ -103,7 +103,11 @@ describe('buildNetwork', () => {
       { tier: 'place', names: 2, routes: 3 },
       { tier: 'fuzzy stop', names: 1, routes: 1 },
     ]);
-    expect(report.counts).toMatchObject({ stopRefs: 26, stopRefsLocated: 15, stopNamesApprox: 2, routesFiveStops: 0 });
+    expect(report.counts).toMatchObject({ stopRefs: 26, stopRefsMatched: 15, stopNamesApprox: 2, routesFiveStops: 0 });
+  });
+
+  test('counts a route-stop reference as located only when its stop stays in an output route', () => {
+    expect(report.counts.stopRefsLocated).toBe(12);
   });
 
   test('keeps places within 800 m of a stop, with their nearby stops', () => {

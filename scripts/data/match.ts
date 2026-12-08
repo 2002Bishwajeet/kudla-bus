@@ -131,15 +131,19 @@ export function createMatcher(elements: SlimElement[], aliases: Aliases, manual:
     }
   };
 
+  const pinned = (k: string, approx: boolean): Match | undefined => {
+    const m = manualByKey.get(k);
+    return m && { kind: 'matched', tier: 'manual', approx, lat: m.lat, lon: m.lon, elements: [], manual: m };
+  };
+
   return {
     key,
     match(k) {
-      const m = manualByKey.get(k);
-      if (m) return { kind: 'matched', tier: 'manual', approx: false, lat: m.lat, lon: m.lon, elements: [], manual: m };
       const b = bare(k);
       return (
+        pinned(k, false) ??
         locate(k, exactTiers, exact, false) ??
-        (b ? locate(b, exactTiers, exact, true) : undefined) ??
+        (b ? pinned(b, true) ?? locate(b, exactTiers, exact, true) : undefined) ??
         locate(k, fuzzyTiers, fuzzy, false) ?? { kind: 'unmatched' }
       );
     },

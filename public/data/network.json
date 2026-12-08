@@ -22,6 +22,18 @@
  ],
  "stops": [
   {
+   "id": "addoor",
+   "name": {
+    "en": "Addoor",
+    "kn": "ಅಡ್ಡೂರು"
+   },
+   "lat": 12.92629,
+   "lon": 74.95123,
+   "aliases": [
+    "Adduru"
+   ]
+  },
+  {
    "id": "adyapadi",
    "name": {
     "en": "Adyapadi",
@@ -29,7 +41,10 @@
    },
    "lat": 12.94902,
    "lon": 74.88416,
-   "aliases": []
+   "aliases": [
+    "Bajpe Adyapadi",
+    "Bajpe Adyapady"
+   ]
   },
   {
    "id": "adyar",
@@ -40,6 +55,30 @@
    "lat": 12.86862,
    "lon": 74.92929,
    "aliases": []
+  },
+  {
+   "id": "airport",
+   "name": {
+    "en": "Airport",
+    "kn": "ಮಂಗಳೂರು ಅಂತಾರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣ"
+   },
+   "lat": 12.95485,
+   "lon": 74.88384,
+   "aliases": [
+    "Kenjar Airport",
+    "Mangalore International Airport"
+   ]
+  },
+  {
+   "id": "akashabhavan",
+   "name": {
+    "en": "Akashabhavan"
+   },
+   "lat": 12.91274,
+   "lon": 74.84415,
+   "aliases": [
+    "Akashbhavana"
+   ]
   },
   {
    "id": "akashavani",
@@ -89,6 +128,15 @@
    },
    "lat": 12.86055,
    "lon": 74.84806,
+   "aliases": []
+  },
+  {
+   "id": "azizzudin-road",
+   "name": {
+    "en": "Azizzudin Road"
+   },
+   "lat": 12.866,
+   "lon": 74.8335,
    "aliases": []
   },
   {
@@ -164,6 +212,15 @@
    },
    "lat": 12.89092,
    "lon": 74.84127,
+   "aliases": []
+  },
+  {
+   "id": "bejai-church",
+   "name": {
+    "en": "Bejai Church"
+   },
+   "lat": 12.884,
+   "lon": 74.84658,
    "aliases": []
   },
   {
@@ -281,13 +338,18 @@
    ]
   },
   {
-   "id": "chelair-colony",
+   "id": "chelairpadavu",
    "name": {
-    "en": "Chelair Colony"
+    "en": "Chelairpadavu",
+    "kn": "ಚೇಳೈರು"
    },
    "lat": 13.02725,
    "lon": 74.80344,
-   "aliases": []
+   "aliases": [
+    "Chelair Colony",
+    "Chelair Padav",
+    "Chelairu"
+   ]
   },
   {
    "id": "chilimbi",
@@ -347,6 +409,15 @@
    "aliases": []
   },
   {
+   "id": "esi",
+   "name": {
+    "en": "ESI"
+   },
+   "lat": 12.87417,
+   "lon": 74.86112,
+   "aliases": []
+  },
+  {
    "id": "ekkur",
    "name": {
     "en": "Ekkur"
@@ -373,6 +444,15 @@
    },
    "lat": 12.86814,
    "lon": 74.85076,
+   "aliases": []
+  },
+  {
+   "id": "gokarnath-temple",
+   "name": {
+    "en": "Gokarnath Temple"
+   },
+   "lat": 12.87588,
+   "lon": 74.83138,
    "aliases": []
   },
   {
@@ -421,7 +501,9 @@
    },
    "lat": 12.84876,
    "lon": 74.84894,
-   "aliases": []
+   "aliases": [
+    "Jeppu Market"
+   ]
   },
   {
    "id": "jokatte",
@@ -501,12 +583,30 @@
    ]
   },
   {
+   "id": "kadri-temple",
+   "name": {
+    "en": "Kadri Temple"
+   },
+   "lat": 12.88589,
+   "lon": 74.85537,
+   "aliases": []
+  },
+  {
    "id": "kalavar",
    "name": {
     "en": "Kalavar"
    },
    "lat": 12.9777,
    "lon": 74.85369,
+   "aliases": []
+  },
+  {
+   "id": "kandathpalli",
+   "name": {
+    "en": "Kandathpalli"
+   },
+   "lat": 12.87042,
+   "lon": 74.83191,
    "aliases": []
   },
   {
@@ -534,8 +634,8 @@
    "name": {
     "en": "Katipalla"
    },
-   "lat": 12.99375,
-   "lon": 74.83481,
+   "lat": 13.0005,
+   "lon": 74.83104,
    "aliases": []
   },
   {
@@ -558,18 +658,6 @@
    "lat": 12.92535,
    "lon": 74.8577,
    "aliases": []
-  },
-  {
-   "id": "kenjar-airport",
-   "name": {
-    "en": "Kenjar Airport",
-    "kn": "ಮಂಗಳೂರು ಅಂತಾರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣ"
-   },
-   "lat": 12.95485,
-   "lon": 74.88384,
-   "aliases": [
-    "Mangalore International Airport"
-   ]
   },
   {
    "id": "kenjaru",
@@ -637,7 +725,9 @@
    },
    "lat": 12.90266,
    "lon": 74.8358,
-   "aliases": []
+   "aliases": [
+    "Kottara Cross"
+   ]
   },
   {
    "id": "kottara-chowki",
@@ -678,7 +768,9 @@
    },
    "lat": 12.90433,
    "lon": 74.89289,
-   "aliases": []
+   "aliases": [
+    "Kudpu Temple"
+   ]
   },
   {
    "id": "kuloor",
@@ -726,23 +818,21 @@
   {
    "id": "kuntikana",
    "name": {
-    "en": "Kuntikana",
-    "kn": "ಕುಂಟಿಕಾನ್"
+    "en": "Kuntikana"
    },
-   "lat": 12.89771,
-   "lon": 74.84371,
+   "lat": 12.89948,
+   "lon": 74.84402,
    "aliases": [
-    "Kuntikan"
+    "Kuntikan Junction"
    ]
   },
   {
    "id": "ladyhill",
    "name": {
-    "en": "Ladyhill",
-    "kn": "ಲೇಡಿಹಿಲ್"
+    "en": "Ladyhill"
    },
-   "lat": 12.88837,
-   "lon": 74.83737,
+   "lat": 12.88866,
+   "lon": 74.835,
    "aliases": []
   },
   {
@@ -776,6 +866,15 @@
    "aliases": [
     "Mallikatta"
    ]
+  },
+  {
+   "id": "mangala-jyothi",
+   "name": {
+    "en": "Mangala Jyothi"
+   },
+   "lat": 12.90981,
+   "lon": 74.89447,
+   "aliases": []
   },
   {
    "id": "mangaladevi",
@@ -888,11 +987,14 @@
   {
    "id": "moger",
    "name": {
-    "en": "Moger"
+    "en": "Moger",
+    "kn": "ಜೆಪ್ಪಿನಮೊಗರು"
    },
    "lat": 12.85051,
    "lon": 74.86974,
-   "aliases": []
+   "aliases": [
+    "Jeppinamogaru"
+   ]
   },
   {
    "id": "moodshedde",
@@ -1015,6 +1117,17 @@
    },
    "lat": 12.87216,
    "lon": 74.88676,
+   "aliases": [
+    "Alape"
+   ]
+  },
+  {
+   "id": "padil-railway-station",
+   "name": {
+    "en": "Padil Railway Station"
+   },
+   "lat": 12.8753,
+   "lon": 74.89436,
    "aliases": []
   },
   {
@@ -1091,6 +1204,15 @@
    "aliases": []
   },
   {
+   "id": "rto",
+   "name": {
+    "en": "RTO"
+   },
+   "lat": 12.86135,
+   "lon": 74.83956,
+   "aliases": []
+  },
+  {
    "id": "saibeen-complex",
    "name": {
     "en": "Saibeen Complex"
@@ -1132,6 +1254,15 @@
    "aliases": [
     "Shakthinagar"
    ]
+  },
+  {
+   "id": "shivabagh",
+   "name": {
+    "en": "Shivabagh"
+   },
+   "lat": 12.87924,
+   "lon": 74.85886,
+   "aliases": []
   },
   {
    "id": "someshwar",
@@ -1208,6 +1339,18 @@
    "lat": 12.81812,
    "lon": 74.84594,
    "aliases": []
+  },
+  {
+   "id": "urwa",
+   "name": {
+    "en": "Urwa",
+    "kn": "ಉರ್ವ"
+   },
+   "lat": 12.89827,
+   "lon": 74.83552,
+   "aliases": [
+    "Urva"
+   ]
   },
   {
    "id": "urwa-market",
@@ -1344,10 +1487,11 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "car-street",
+   "to": "urwa",
    "stopIds": [
     "state-bank",
-    "car-street"
+    "car-street",
+    "urwa"
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
@@ -1423,10 +1567,11 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "car-street",
+   "to": "urwa",
    "stopIds": [
     "state-bank",
-    "car-street"
+    "car-street",
+    "urwa"
    ],
    "headwayMin": 20,
    "headwayText": "Every 20 mins",
@@ -1462,6 +1607,9 @@
    "to": "sulthan-bathery",
    "stopIds": [
     "state-bank",
+    "azizzudin-road",
+    "kandathpalli",
+    "gokarnath-temple",
     "kudroli",
     "bokkapatna",
     "boloor",
@@ -1597,7 +1745,7 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "konchadi",
+   "to": "akashabhavan",
    "stopIds": [
     "state-bank",
     "jyothi",
@@ -1612,9 +1760,11 @@
     "bharat-mall",
     "ksrtc-bus-stand",
     "kapikad",
+    "kottara",
     "kuntikana",
     "derebail",
-    "konchadi"
+    "konchadi",
+    "akashabhavan"
    ],
    "headwayMin": 20,
    "headwayText": "Every 20 mins",
@@ -1678,6 +1828,7 @@
     "bharat-mall",
     "ksrtc-bus-stand",
     "kapikad",
+    "kottara",
     "kuntikana",
     "konchadi",
     "kavoor",
@@ -1868,6 +2019,8 @@
     "state-bank",
     "falnir",
     "bendoorwell",
+    "esi",
+    "shivabagh",
     "nanthoor",
     "saripalla"
    ],
@@ -2505,6 +2658,7 @@
     "pandeshwar",
     "hoige-bazar",
     "bolar",
+    "jeppu",
     "morgans-gate"
    ],
    "headwayMin": 60,
@@ -2545,6 +2699,7 @@
     "pandeshwar",
     "yemmekere",
     "bolar",
+    "jeppu",
     "morgans-gate"
    ],
    "headwayMin": 60,
@@ -2979,11 +3134,12 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "kuloor",
-   "to": "surathkal",
+   "to": "chelairpadavu",
    "stopIds": [
     "kuloor",
     "panamboor",
-    "surathkal"
+    "surathkal",
+    "chelairpadavu"
    ],
    "headwayText": "Irregular",
    "oneWay": false
@@ -2994,13 +3150,22 @@
    "oldNumber": "41A",
    "numberConfidence": "current",
    "operator": "private",
-   "from": "kuloor",
-   "to": "chelair-colony",
+   "from": "state-bank",
+   "to": "chelairpadavu",
    "stopIds": [
+    "state-bank",
+    "k-s-rao-road",
+    "pvs",
+    "empire-mall",
+    "ballalbagh",
+    "lalbagh",
+    "ladyhill",
     "kuloor",
-    "panamboor",
+    "baikampady",
     "surathkal",
-    "chelair-colony"
+    "krishnapura",
+    "katipalla",
+    "chelairpadavu"
    ],
    "headwayText": "Irregular",
    "oneWay": false
@@ -3012,13 +3177,13 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "kunjathbail",
-   "to": "chelair-colony",
+   "to": "chelairpadavu",
    "stopIds": [
     "kunjathbail",
     "kuloor",
     "panamboor",
     "surathkal",
-    "chelair-colony"
+    "chelairpadavu"
    ],
    "headwayText": "Irregular",
    "oneWay": false
@@ -3030,12 +3195,12 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "kuloor",
-   "to": "chelair-colony",
+   "to": "chelairpadavu",
    "stopIds": [
     "kuloor",
     "panamboor",
     "surathkal",
-    "chelair-colony"
+    "chelairpadavu"
    ],
    "headwayText": "Irregular",
    "oneWay": false
@@ -3047,12 +3212,12 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "kuloor",
-   "to": "chelair-colony",
+   "to": "chelairpadavu",
    "stopIds": [
     "kuloor",
     "panamboor",
     "surathkal",
-    "chelair-colony"
+    "chelairpadavu"
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
@@ -3080,6 +3245,7 @@
     "bharat-mall",
     "ksrtc-bus-stand",
     "kapikad",
+    "kottara",
     "kuntikana",
     "kavoor"
    ],
@@ -3109,6 +3275,7 @@
     "bharat-mall",
     "ksrtc-bus-stand",
     "kapikad",
+    "kottara",
     "kuntikana",
     "kavoor"
    ],
@@ -3137,6 +3304,7 @@
     "bharat-mall",
     "ksrtc-bus-stand",
     "kapikad",
+    "kottara",
     "kuntikana",
     "kavoor"
    ],
@@ -3150,10 +3318,12 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "konchadi",
-   "to": "kavoor",
+   "to": "adyapadi",
    "stopIds": [
     "konchadi",
-    "kavoor"
+    "kavoor",
+    "airport",
+    "adyapadi"
    ],
    "headwayText": "Irregular",
    "oneWay": false
@@ -3186,10 +3356,12 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "konchadi",
-   "to": "kavoor",
+   "to": "bajpe",
    "stopIds": [
     "konchadi",
-    "kavoor"
+    "kavoor",
+    "airport",
+    "bajpe"
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
@@ -3224,10 +3396,11 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "kudupu",
-   "to": "vamanjoor",
+   "to": "adyapadi",
    "stopIds": [
     "kudupu",
-    "vamanjoor"
+    "vamanjoor",
+    "adyapadi"
    ],
    "headwayText": "9am 12pm 5pm",
    "oneWay": false
@@ -3267,6 +3440,7 @@
     "kudupu",
     "vamanjoor",
     "gurupura",
+    "addoor",
     "polali"
    ],
    "headwayText": "Irregular",
@@ -4052,6 +4226,7 @@
     "valencia",
     "nanthoor",
     "kpt",
+    "bejai-church",
     "lalbagh",
     "ladyhill",
     "kodikal",
@@ -4171,11 +4346,14 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "mangaladevi",
-   "to": "nanthoor",
+   "to": "moodshedde",
    "stopIds": [
     "mangaladevi",
     "valencia",
-    "nanthoor"
+    "nanthoor",
+    "kudupu",
+    "mangala-jyothi",
+    "moodshedde"
    ],
    "headwayMin": 20,
    "headwayText": "Every 20 mins",
@@ -4361,13 +4539,26 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "mangaladevi",
-   "to": "nmpt",
+   "to": "chelairpadavu",
    "stopIds": [
     "mangaladevi",
-    "kpt",
+    "morgans-gate",
+    "nandi-gudda",
+    "kankanady",
+    "mallikatte",
+    "kadri",
+    "nanthoor",
+    "akashavani",
+    "bejai",
     "ksrtc-bus-stand",
+    "bharat-mall",
+    "lalbagh",
+    "ladyhill",
     "kuloor",
-    "nmpt"
+    "baikampady",
+    "surathkal",
+    "krishnapura",
+    "chelairpadavu"
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
@@ -4748,6 +4939,7 @@
     "mangalore-jn",
     "padil",
     "pumpwell",
+    "kadri-temple",
     "bejai",
     "ladyhill",
     "kodikal"
@@ -4780,12 +4972,12 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "mangalore-jn",
-   "to": "kenjar-airport",
+   "to": "airport",
    "stopIds": [
     "mangalore-jn",
     "nanthoor",
     "kavoor",
-    "kenjar-airport"
+    "airport"
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
@@ -5068,6 +5260,7 @@
     "bharat-mall",
     "ksrtc-bus-stand",
     "kapikad",
+    "kottara",
     "kuntikana",
     "konchadi",
     "kavoor",
@@ -5097,6 +5290,7 @@
     "bharat-mall",
     "ksrtc-bus-stand",
     "kapikad",
+    "kottara",
     "kuntikana",
     "konchadi",
     "kavoor",
@@ -5111,11 +5305,12 @@
    "numberConfidence": "old",
    "operator": "private",
    "from": "state-bank",
-   "to": "pumpwell",
+   "to": "padil",
    "stopIds": [
     "state-bank",
     "jyothi",
-    "pumpwell"
+    "pumpwell",
+    "padil"
    ],
    "headwayText": "Unknown",
    "oneWay": false
@@ -5129,6 +5324,7 @@
    "to": "morgans-gate",
    "stopIds": [
     "state-bank",
+    "rto",
     "pandeshwar",
     "yemmekere",
     "mangaladevi",
@@ -5309,10 +5505,11 @@
    "numberConfidence": "old",
    "operator": "private",
    "from": "ladyhill",
-   "to": "kottara",
+   "to": "akashabhavan",
    "stopIds": [
     "ladyhill",
-    "kottara"
+    "kottara",
+    "akashabhavan"
    ],
    "headwayText": "Unknown",
    "oneWay": false
@@ -5322,9 +5519,10 @@
    "number": "62A",
    "numberConfidence": "old",
    "operator": "private",
-   "from": "kpt",
+   "from": "padil-railway-station",
    "to": "kuloor",
    "stopIds": [
+    "padil-railway-station",
     "kpt",
     "bondel",
     "kavoor",
@@ -5485,7 +5683,8 @@
     "hampankatta",
     "k-s-rao-road",
     "car-street",
-    "state-bank"
+    "state-bank",
+    "rto"
    ]
   },
   {
@@ -5501,6 +5700,7 @@
    "lat": 12.87104,
    "lon": 74.89578,
    "nearStopIds": [
+    "padil-railway-station",
     "saripalla"
    ]
   },
@@ -5574,7 +5774,8 @@
     "milagres",
     "attavar",
     "hampankatta",
-    "falnir"
+    "falnir",
+    "rto"
    ]
   },
   {
@@ -5609,6 +5810,7 @@
    "nearStopIds": [
     "bunts-hostel",
     "canara-college",
+    "bejai-church",
     "empire-mall",
     "jyothi",
     "balmatta",
@@ -5666,7 +5868,10 @@
    "nearStopIds": [
     "car-street",
     "alake",
+    "kandathpalli",
     "k-s-rao-road",
+    "azizzudin-road",
+    "gokarnath-temple",
     "pvs"
    ]
   },
@@ -5683,6 +5888,7 @@
    "lat": 12.9117,
    "lon": 74.89729,
    "nearStopIds": [
+    "mangala-jyothi",
     "vamanjoor"
    ]
   },
@@ -5695,12 +5901,22 @@
    ]
   },
   {
+   "name": "Baba Fakrudding Juma Masjid Polali & Baba Fakruddin Kadeem Maqbara",
+   "lat": 12.93158,
+   "lon": 74.95325,
+   "nearStopIds": [
+    "addoor"
+   ]
+  },
+  {
    "name": "Badria First Grade College",
    "lat": 12.86123,
    "lon": 74.83412,
    "nearStopIds": [
     "state-bank",
+    "azizzudin-road",
     "hoige-bazar",
+    "rto",
     "pandeshwar"
    ]
   },
@@ -5709,10 +5925,12 @@
    "lat": 12.8762,
    "lon": 74.83186,
    "nearStopIds": [
+    "gokarnath-temple",
     "kudroli",
     "alake",
     "bokkapatna",
     "mannagudda",
+    "kandathpalli",
     "pvs"
    ]
   },
@@ -5765,6 +5983,7 @@
    "lat": 12.90967,
    "lon": 74.89737,
    "nearStopIds": [
+    "mangala-jyothi",
     "kudupu"
    ]
   },
@@ -5793,8 +6012,8 @@
    "lat": 12.99905,
    "lon": 74.83111,
    "nearStopIds": [
-    "katipalla-kaikamba",
-    "katipalla"
+    "katipalla",
+    "katipalla-kaikamba"
    ]
   },
   {
@@ -5804,6 +6023,7 @@
    "nearStopIds": [
     "bokkapatna",
     "kudroli",
+    "gokarnath-temple",
     "mannagudda"
    ]
   },
@@ -5832,8 +6052,10 @@
    "lat": 12.88134,
    "lon": 74.85769,
    "nearStopIds": [
+    "shivabagh",
     "mallikatte",
-    "nanthoor"
+    "nanthoor",
+    "kadri-temple"
    ]
   },
   {
@@ -5865,8 +6087,10 @@
    "lat": 12.86174,
    "lon": 74.83281,
    "nearStopIds": [
+    "azizzudin-road",
     "state-bank",
-    "hoige-bazar"
+    "hoige-bazar",
+    "rto"
    ]
   },
   {
@@ -5922,7 +6146,8 @@
     "k-s-rao-road",
     "alake",
     "canara-college",
-    "car-street"
+    "car-street",
+    "gokarnath-temple"
    ]
   },
   {
@@ -5950,6 +6175,7 @@
     "ballalbagh",
     "bunts-hostel",
     "ksrtc-bus-stand",
+    "bejai-church",
     "saibeen-complex",
     "lalbagh"
    ]
@@ -5962,8 +6188,8 @@
     "lalbagh",
     "mannagudda",
     "saibeen-complex",
-    "ballalbagh",
     "ladyhill",
+    "ballalbagh",
     "bharat-mall",
     "ksrtc-bus-stand",
     "urwa-market",
@@ -5987,6 +6213,7 @@
    "nearStopIds": [
     "hoige-bazar",
     "pandeshwar",
+    "rto",
     "state-bank"
    ]
   },
@@ -6020,7 +6247,9 @@
     "car-street",
     "milagres",
     "hampankatta",
-    "k-s-rao-road"
+    "k-s-rao-road",
+    "rto",
+    "azizzudin-road"
    ]
   },
   {
@@ -6029,6 +6258,8 @@
    "lon": 74.8381,
    "nearStopIds": [
     "state-bank",
+    "rto",
+    "azizzudin-road",
     "car-street",
     "milagres",
     "hampankatta",
@@ -6073,6 +6304,7 @@
    "lat": 12.86101,
    "lon": 74.84016,
    "nearStopIds": [
+    "rto",
     "pandeshwar",
     "state-bank",
     "hoige-bazar"
@@ -6143,7 +6375,9 @@
    "lon": 74.85318,
    "nearStopIds": [
     "mallikatte",
-    "bunts-hostel"
+    "shivabagh",
+    "bunts-hostel",
+    "kadri-temple"
    ]
   },
   {
@@ -6155,7 +6389,8 @@
     "hampankatta",
     "k-s-rao-road",
     "car-street",
-    "state-bank"
+    "state-bank",
+    "rto"
    ]
   },
   {
@@ -6165,7 +6400,9 @@
    "nearStopIds": [
     "hoige-bazar",
     "state-bank",
-    "pandeshwar"
+    "rto",
+    "pandeshwar",
+    "azizzudin-road"
    ]
   },
   {
@@ -6174,7 +6411,9 @@
    "lon": 74.85651,
    "nearStopIds": [
     "bendoorwell",
+    "esi",
     "mallikatte",
+    "shivabagh",
     "balmatta"
    ]
   },
@@ -6211,7 +6450,9 @@
    "lon": 74.83808,
    "nearStopIds": [
     "state-bank",
+    "rto",
     "pandeshwar",
+    "azizzudin-road",
     "hoige-bazar",
     "milagres"
    ]
@@ -6266,6 +6507,7 @@
    "lat": 12.87388,
    "lon": 74.86687,
    "nearStopIds": [
+    "esi",
     "pumpwell",
     "capitanio"
    ]
@@ -6289,6 +6531,8 @@
     "car-street",
     "pvs",
     "k-s-rao-road",
+    "kandathpalli",
+    "gokarnath-temple",
     "empire-mall",
     "canara-college"
    ]
@@ -6307,6 +6551,7 @@
    "lat": 12.86094,
    "lon": 74.83955,
    "nearStopIds": [
+    "rto",
     "pandeshwar",
     "state-bank",
     "hoige-bazar"
@@ -6335,6 +6580,7 @@
    "nearStopIds": [
     "attavar",
     "milagres",
+    "rto",
     "pandeshwar"
    ]
   },
@@ -6353,7 +6599,9 @@
    "nearStopIds": [
     "kottara",
     "urwa-store",
+    "urwa",
     "derebail",
+    "kuntikana",
     "kapikad"
    ]
   },
@@ -6362,6 +6610,8 @@
    "lat": 12.87417,
    "lon": 74.86112,
    "nearStopIds": [
+    "esi",
+    "shivabagh",
     "bendoorwell",
     "pumpwell",
     "mallikatte"
@@ -6374,8 +6624,10 @@
    "nearStopIds": [
     "kottara",
     "urwa-store",
+    "urwa",
     "derebail",
-    "kottara-chowki"
+    "kottara-chowki",
+    "kuntikana"
    ]
   },
   {
@@ -6394,6 +6646,7 @@
    "nearStopIds": [
     "kottara",
     "urwa-store",
+    "urwa",
     "kapikad",
     "kuntikana"
    ]
@@ -6406,7 +6659,8 @@
     "pumpwell",
     "kankanady",
     "valencia",
-    "capitanio"
+    "capitanio",
+    "esi"
    ]
   },
   {
@@ -6428,6 +6682,7 @@
     "kankanady",
     "pumpwell",
     "valencia",
+    "esi",
     "bendoorwell"
    ]
   },
@@ -6439,7 +6694,8 @@
     "pumpwell",
     "kankanady",
     "valencia",
-    "capitanio"
+    "capitanio",
+    "esi"
    ]
   },
   {
@@ -6464,6 +6720,8 @@
    "lon": 74.83686,
    "nearStopIds": [
     "state-bank",
+    "rto",
+    "azizzudin-road",
     "pandeshwar",
     "hoige-bazar"
    ]
@@ -6484,6 +6742,7 @@
    "nearStopIds": [
     "pandeshwar",
     "hoige-bazar",
+    "rto",
     "state-bank"
    ]
   },
@@ -6493,8 +6752,10 @@
    "lon": 74.83641,
    "nearStopIds": [
     "car-street",
+    "kandathpalli",
     "alake",
     "k-s-rao-road",
+    "azizzudin-road",
     "state-bank",
     "hampankatta",
     "milagres"
@@ -6526,9 +6787,11 @@
    "lon": 74.83973,
    "nearStopIds": [
     "state-bank",
+    "rto",
     "milagres",
     "hampankatta",
     "car-street",
+    "azizzudin-road",
     "k-s-rao-road",
     "pandeshwar"
    ]
@@ -6538,8 +6801,8 @@
    "lat": 12.88751,
    "lon": 74.83292,
    "nearStopIds": [
-    "urwa-market",
     "ladyhill",
+    "urwa-market",
     "mannagudda",
     "lalbagh",
     "saibeen-complex"
@@ -6564,11 +6827,21 @@
    ]
   },
   {
+   "name": "Ganeshpura Temple",
+   "lat": 13.00146,
+   "lon": 74.83462,
+   "nearStopIds": [
+    "katipalla"
+   ]
+  },
+  {
    "name": "Gateway",
    "lat": 12.8619,
    "lon": 74.83533,
    "nearStopIds": [
     "state-bank",
+    "rto",
+    "azizzudin-road",
     "hoige-bazar",
     "pandeshwar"
    ]
@@ -6605,10 +6878,12 @@
    "lat": 12.86393,
    "lon": 74.84039,
    "nearStopIds": [
+    "rto",
     "state-bank",
     "milagres",
     "pandeshwar",
-    "hampankatta"
+    "hampankatta",
+    "azizzudin-road"
    ]
   },
   {
@@ -6661,6 +6936,7 @@
     "milagres",
     "hampankatta",
     "k-s-rao-road",
+    "rto",
     "state-bank",
     "car-street"
    ]
@@ -6671,8 +6947,11 @@
    "lon": 74.83553,
    "nearStopIds": [
     "car-street",
+    "kandathpalli",
     "alake",
+    "azizzudin-road",
     "k-s-rao-road",
+    "gokarnath-temple",
     "state-bank"
    ]
   },
@@ -6756,7 +7035,8 @@
     "hampankatta",
     "k-s-rao-road",
     "car-street",
-    "state-bank"
+    "state-bank",
+    "rto"
    ]
   },
   {
@@ -6764,7 +7044,8 @@
    "lat": 12.91297,
    "lon": 74.90016,
    "nearStopIds": [
-    "vamanjoor"
+    "vamanjoor",
+    "mangala-jyothi"
    ]
   },
   {
@@ -6887,6 +7168,7 @@
     "milagres",
     "hampankatta",
     "attavar",
+    "rto",
     "falnir",
     "k-s-rao-road"
    ]
@@ -6898,6 +7180,7 @@
    "nearStopIds": [
     "kottara",
     "urwa-store",
+    "urwa",
     "kodikal"
    ]
   },
@@ -6919,7 +7202,9 @@
    "nearStopIds": [
     "bendoorwell",
     "mallikatte",
+    "esi",
     "balmatta",
+    "shivabagh",
     "jyothi",
     "falnir"
    ]
@@ -7069,6 +7354,14 @@
    ]
   },
   {
+   "name": "Hotel Prince Dine",
+   "lat": 13.00322,
+   "lon": 74.83073,
+   "nearStopIds": [
+    "katipalla"
+   ]
+  },
+  {
    "name": "Hotel Prithvi Regency",
    "lat": 12.90403,
    "lon": 74.83519,
@@ -7076,6 +7369,7 @@
     "kottara",
     "urwa-store",
     "kodikal",
+    "urwa",
     "kottara-chowki"
    ]
   },
@@ -7118,6 +7412,7 @@
    "nearStopIds": [
     "milagres",
     "hampankatta",
+    "rto",
     "k-s-rao-road",
     "state-bank",
     "attavar"
@@ -7129,7 +7424,6 @@
    "lon": 74.83618,
    "nearStopIds": [
     "katipalla-kaikamba",
-    "katipalla",
     "mangalpete"
    ]
   },
@@ -7258,6 +7552,7 @@
    "nearStopIds": [
     "kudroli",
     "bokkapatna",
+    "gokarnath-temple",
     "mannagudda",
     "alake"
    ]
@@ -7347,7 +7642,9 @@
    "lat": 12.88053,
    "lon": 74.85436,
    "nearStopIds": [
-    "mallikatte"
+    "mallikatte",
+    "shivabagh",
+    "kadri-temple"
    ]
   },
   {
@@ -7365,6 +7662,7 @@
    "lat": 12.88589,
    "lon": 74.85537,
    "nearStopIds": [
+    "kadri-temple",
     "akashavani",
     "nanthoor",
     "kpt",
@@ -7377,6 +7675,7 @@
    "lon": 74.85619,
    "nearStopIds": [
     "akashavani",
+    "kadri-temple",
     "kpt",
     "kadri",
     "nanthoor"
@@ -7389,7 +7688,8 @@
    "nearStopIds": [
     "akashavani",
     "kpt",
-    "kadri"
+    "kadri",
+    "kadri-temple"
    ]
   },
   {
@@ -7398,8 +7698,11 @@
    "lon": 74.83482,
    "nearStopIds": [
     "car-street",
+    "kandathpalli",
     "alake",
-    "k-s-rao-road"
+    "azizzudin-road",
+    "k-s-rao-road",
+    "gokarnath-temple"
    ]
   },
   {
@@ -7408,6 +7711,7 @@
    "lon": 74.862,
    "nearStopIds": [
     "pumpwell",
+    "esi",
     "kankanady",
     "valencia",
     "bendoorwell",
@@ -7443,8 +7747,11 @@
    "lat": 12.87042,
    "lon": 74.83191,
    "nearStopIds": [
+    "kandathpalli",
     "alake",
     "car-street",
+    "azizzudin-road",
+    "gokarnath-temple",
     "kudroli"
    ]
   },
@@ -7474,6 +7781,7 @@
    "lat": 12.90843,
    "lon": 74.89668,
    "nearStopIds": [
+    "mangala-jyothi",
     "kudupu"
    ]
   },
@@ -7494,7 +7802,8 @@
    "lon": 74.82996,
    "nearStopIds": [
     "ashoknagar",
-    "urwa-market"
+    "urwa-market",
+    "urwa"
    ]
   },
   {
@@ -7504,6 +7813,7 @@
    "nearStopIds": [
     "kpt",
     "akashavani",
+    "kadri-temple",
     "kadri"
    ]
   },
@@ -7514,7 +7824,8 @@
    "nearStopIds": [
     "kpt",
     "akashavani",
-    "kadri"
+    "kadri",
+    "kadri-temple"
    ]
   },
   {
@@ -7536,7 +7847,15 @@
    "lat": 13.00061,
    "lon": 74.83337,
    "nearStopIds": [
-    "katipalla-kaikamba",
+    "katipalla",
+    "katipalla-kaikamba"
+   ]
+  },
+  {
+   "name": "Katipalla Government College",
+   "lat": 13.0005,
+   "lon": 74.83104,
+   "nearStopIds": [
     "katipalla"
    ]
   },
@@ -7547,6 +7866,7 @@
    "nearStopIds": [
     "urwa-store",
     "kottara",
+    "urwa",
     "ashoknagar"
    ]
   },
@@ -7597,6 +7917,7 @@
    "lat": 12.8713,
    "lon": 74.89824,
    "nearStopIds": [
+    "padil-railway-station",
     "saripalla"
    ]
   },
@@ -7614,7 +7935,9 @@
    "lat": 12.88057,
    "lon": 74.85464,
    "nearStopIds": [
-    "mallikatte"
+    "mallikatte",
+    "shivabagh",
+    "kadri-temple"
    ]
   },
   {
@@ -7645,8 +7968,8 @@
     "saibeen-complex",
     "lalbagh",
     "ballalbagh",
+    "bejai-church",
     "bejai",
-    "ladyhill",
     "empire-mall"
    ]
   },
@@ -7655,9 +7978,11 @@
    "lat": 12.87588,
    "lon": 74.8314,
    "nearStopIds": [
+    "gokarnath-temple",
     "kudroli",
     "alake",
     "bokkapatna",
+    "kandathpalli",
     "mannagudda"
    ]
   },
@@ -7666,11 +7991,13 @@
    "lat": 12.87661,
    "lon": 74.83327,
    "nearStopIds": [
+    "gokarnath-temple",
     "kudroli",
     "alake",
     "mannagudda",
     "pvs",
     "bokkapatna",
+    "kandathpalli",
     "car-street"
    ]
   },
@@ -7679,7 +8006,8 @@
    "lat": 12.90393,
    "lon": 74.89376,
    "nearStopIds": [
-    "kudupu"
+    "kudupu",
+    "mangala-jyothi"
    ]
   },
   {
@@ -7700,6 +8028,16 @@
    ]
   },
   {
+   "name": "Kuntikan",
+   "lat": 12.89771,
+   "lon": 74.84371,
+   "nearStopIds": [
+    "kapikad",
+    "kuntikana",
+    "bejai"
+   ]
+  },
+  {
    "name": "Kuruamba Temple, Kodikal",
    "lat": 12.90943,
    "lon": 74.8318,
@@ -7714,11 +8052,29 @@
    "lon": 74.83797,
    "nearStopIds": [
     "state-bank",
+    "rto",
+    "azizzudin-road",
     "car-street",
     "milagres",
     "hampankatta",
     "k-s-rao-road",
     "pandeshwar"
+   ]
+  },
+  {
+   "name": "Ladyhill",
+   "lat": 12.88837,
+   "lon": 74.83737,
+   "nearStopIds": [
+    "ladyhill",
+    "lalbagh",
+    "saibeen-complex",
+    "bharat-mall",
+    "bejai",
+    "chilimbi",
+    "ksrtc-bus-stand",
+    "ballalbagh",
+    "urwa-market"
    ]
   },
   {
@@ -7746,10 +8102,19 @@
    ]
   },
   {
+   "name": "M V Shetty College of Speech and Hearing",
+   "lat": 12.91872,
+   "lon": 74.8455,
+   "nearStopIds": [
+    "akashabhavan"
+   ]
+  },
+  {
    "name": "M V Shetty Speech and Hearing Institute",
    "lat": 12.86089,
    "lon": 74.83958,
    "nearStopIds": [
+    "rto",
     "pandeshwar",
     "state-bank",
     "hoige-bazar"
@@ -7760,8 +8125,11 @@
    "lat": 12.87974,
    "lon": 74.85835,
    "nearStopIds": [
+    "shivabagh",
     "mallikatte",
-    "nanthoor"
+    "nanthoor",
+    "esi",
+    "kadri-temple"
    ]
   },
   {
@@ -7770,6 +8138,7 @@
    "lon": 74.84718,
    "nearStopIds": [
     "bunts-hostel",
+    "bejai-church",
     "canara-college",
     "jyothi",
     "empire-mall",
@@ -7782,7 +8151,6 @@
    "lon": 74.83832,
    "nearStopIds": [
     "mangalpete",
-    "katipalla",
     "katipalla-kaikamba"
    ]
   },
@@ -7807,8 +8175,8 @@
    "lat": 12.8867,
    "lon": 74.83264,
    "nearStopIds": [
-    "urwa-market",
     "ladyhill",
+    "urwa-market",
     "mannagudda",
     "lalbagh",
     "saibeen-complex"
@@ -7831,7 +8199,8 @@
     "bunts-hostel",
     "balmatta",
     "jyothi",
-    "bendoorwell"
+    "bendoorwell",
+    "shivabagh"
    ]
   },
   {
@@ -7841,9 +8210,11 @@
    "nearStopIds": [
     "state-bank",
     "milagres",
+    "rto",
     "hampankatta",
     "k-s-rao-road",
     "car-street",
+    "azizzudin-road",
     "pandeshwar"
    ]
   },
@@ -7864,6 +8235,7 @@
    "nearStopIds": [
     "urwa-store",
     "kottara",
+    "urwa",
     "ashoknagar",
     "kapikad"
    ]
@@ -7886,6 +8258,7 @@
    "lat": 12.8634,
    "lon": 74.84324,
    "nearStopIds": [
+    "rto",
     "milagres",
     "attavar",
     "hampankatta",
@@ -7958,7 +8331,8 @@
     "kottara",
     "kodikal",
     "urwa-store",
-    "kottara-chowki"
+    "kottara-chowki",
+    "urwa"
    ]
   },
   {
@@ -7997,6 +8371,7 @@
     "milagres",
     "hampankatta",
     "attavar",
+    "rto",
     "falnir"
    ]
   },
@@ -8047,7 +8422,6 @@
    "lon": 74.83493,
    "nearStopIds": [
     "katipalla-kaikamba",
-    "katipalla",
     "mangalpete"
    ]
   },
@@ -8081,12 +8455,22 @@
    ]
   },
   {
+   "name": "Muhiyuddin Jumma Masjid",
+   "lat": 13.0026,
+   "lon": 74.83091,
+   "nearStopIds": [
+    "katipalla"
+   ]
+  },
+  {
    "name": "Muhyuddin Juma Masjid",
    "lat": 12.87355,
    "lon": 74.83067,
    "nearStopIds": [
+    "gokarnath-temple",
     "kudroli",
     "alake",
+    "kandathpalli",
     "bokkapatna",
     "car-street"
    ]
@@ -8132,8 +8516,10 @@
    "lon": 74.82969,
    "nearStopIds": [
     "kudroli",
+    "gokarnath-temple",
     "bokkapatna",
     "alake",
+    "kandathpalli",
     "mannagudda"
    ]
   },
@@ -8150,6 +8536,7 @@
    "lat": 12.999,
    "lon": 74.82966,
    "nearStopIds": [
+    "katipalla",
     "katipalla-kaikamba"
    ]
   },
@@ -8171,10 +8558,12 @@
    "lat": 12.87706,
    "lon": 74.83157,
    "nearStopIds": [
+    "gokarnath-temple",
     "kudroli",
     "alake",
     "bokkapatna",
     "mannagudda",
+    "kandathpalli",
     "pvs"
    ]
   },
@@ -8220,7 +8609,8 @@
     "hampankatta",
     "k-s-rao-road",
     "car-street",
-    "state-bank"
+    "state-bank",
+    "rto"
    ]
   },
   {
@@ -8240,7 +8630,9 @@
     "hampankatta",
     "k-s-rao-road",
     "car-street",
-    "state-bank"
+    "state-bank",
+    "rto",
+    "azizzudin-road"
    ]
   },
   {
@@ -8261,6 +8653,7 @@
     "milagres",
     "hampankatta",
     "attavar",
+    "rto",
     "falnir"
    ]
   },
@@ -8299,6 +8692,7 @@
    "lat": 12.8753,
    "lon": 74.89436,
    "nearStopIds": [
+    "padil-railway-station",
     "saripalla"
    ]
   },
@@ -8316,6 +8710,7 @@
    "lon": 74.86103,
    "nearStopIds": [
     "nanthoor",
+    "kadri-temple",
     "akashavani",
     "bikkarnakatta"
    ]
@@ -8336,6 +8731,7 @@
    "nearStopIds": [
     "hoige-bazar",
     "pandeshwar",
+    "rto",
     "state-bank"
    ]
   },
@@ -8346,6 +8742,7 @@
    "nearStopIds": [
     "pandeshwar",
     "hoige-bazar",
+    "rto",
     "yemmekere"
    ]
   },
@@ -8390,6 +8787,7 @@
    "lon": 74.84503,
    "nearStopIds": [
     "canara-college",
+    "bejai-church",
     "empire-mall",
     "bunts-hostel",
     "ballalbagh",
@@ -8439,10 +8837,10 @@
    "nearStopIds": [
     "lalbagh",
     "saibeen-complex",
-    "ladyhill",
     "bharat-mall",
     "ksrtc-bus-stand",
     "ballalbagh",
+    "ladyhill",
     "bejai",
     "empire-mall",
     "mannagudda"
@@ -8456,7 +8854,8 @@
     "mallikatte",
     "bunts-hostel",
     "jyothi",
-    "balmatta"
+    "balmatta",
+    "shivabagh"
    ]
   },
   {
@@ -8500,7 +8899,8 @@
     "saibeen-complex",
     "lalbagh",
     "bharat-mall",
-    "pvs"
+    "pvs",
+    "bejai-church"
    ]
   },
   {
@@ -8553,7 +8953,9 @@
     "state-bank",
     "milagres",
     "k-s-rao-road",
-    "hampankatta"
+    "hampankatta",
+    "azizzudin-road",
+    "rto"
    ]
   },
   {
@@ -8570,7 +8972,8 @@
    "lon": 74.83647,
    "nearStopIds": [
     "hoige-bazar",
-    "pandeshwar"
+    "pandeshwar",
+    "rto"
    ]
   },
   {
@@ -8582,6 +8985,7 @@
     "hampankatta",
     "attavar",
     "falnir",
+    "rto",
     "k-s-rao-road"
    ]
   },
@@ -8592,6 +8996,7 @@
    "nearStopIds": [
     "hoige-bazar",
     "pandeshwar",
+    "rto",
     "state-bank"
    ]
   },
@@ -8603,6 +9008,8 @@
     "bendoorwell",
     "mallikatte",
     "balmatta",
+    "esi",
+    "shivabagh",
     "jyothi"
    ]
   },
@@ -8618,6 +9025,7 @@
     "ksrtc-bus-stand",
     "lalbagh",
     "saibeen-complex",
+    "bejai-church",
     "bunts-hostel",
     "bharat-mall"
    ]
@@ -8627,6 +9035,7 @@
    "lat": 12.90981,
    "lon": 74.89447,
    "nearStopIds": [
+    "mangala-jyothi",
     "kudupu"
    ]
   },
@@ -8642,6 +9051,7 @@
     "ksrtc-bus-stand",
     "lalbagh",
     "saibeen-complex",
+    "bejai-church",
     "bharat-mall"
    ]
   },
@@ -8663,9 +9073,9 @@
     "bharat-mall",
     "lalbagh",
     "ksrtc-bus-stand",
-    "ladyhill",
     "ballalbagh",
     "bejai",
+    "ladyhill",
     "empire-mall"
    ]
   },
@@ -8717,8 +9127,8 @@
    "lat": 12.8911,
    "lon": 74.83474,
    "nearStopIds": [
-    "chilimbi",
     "ladyhill",
+    "chilimbi",
     "urwa-market",
     "bejai"
    ]
@@ -8730,6 +9140,7 @@
    "nearStopIds": [
     "canara-college",
     "bunts-hostel",
+    "bejai-church",
     "empire-mall",
     "jyothi",
     "ballalbagh",
@@ -8744,7 +9155,9 @@
    "lon": 74.85632,
    "nearStopIds": [
     "mallikatte",
-    "bendoorwell"
+    "shivabagh",
+    "bendoorwell",
+    "esi"
    ]
   },
   {
@@ -8752,7 +9165,8 @@
    "lat": 12.913,
    "lon": 74.89929,
    "nearStopIds": [
-    "vamanjoor"
+    "vamanjoor",
+    "mangala-jyothi"
    ]
   },
   {
@@ -8760,6 +9174,7 @@
    "lat": 12.9112,
    "lon": 74.90002,
    "nearStopIds": [
+    "mangala-jyothi",
     "vamanjoor"
    ]
   },
@@ -8768,6 +9183,7 @@
    "lat": 12.91108,
    "lon": 74.89913,
    "nearStopIds": [
+    "mangala-jyothi",
     "vamanjoor"
    ]
   },
@@ -8776,6 +9192,7 @@
    "lat": 12.90904,
    "lon": 74.89758,
    "nearStopIds": [
+    "mangala-jyothi",
     "kudupu"
    ]
   },
@@ -8785,7 +9202,9 @@
    "lon": 74.85666,
    "nearStopIds": [
     "bendoorwell",
-    "mallikatte"
+    "mallikatte",
+    "esi",
+    "shivabagh"
    ]
   },
   {
@@ -8834,6 +9253,7 @@
    "nearStopIds": [
     "attavar",
     "milagres",
+    "rto",
     "pandeshwar"
    ]
   },
@@ -8843,7 +9263,8 @@
    "lon": 74.83013,
    "nearStopIds": [
     "ashoknagar",
-    "urwa-market"
+    "urwa-market",
+    "urwa"
    ]
   },
   {
@@ -8863,6 +9284,7 @@
     "milagres",
     "hampankatta",
     "attavar",
+    "rto",
     "falnir",
     "k-s-rao-road"
    ]
@@ -8912,10 +9334,12 @@
    "lat": 12.87615,
    "lon": 74.83175,
    "nearStopIds": [
+    "gokarnath-temple",
     "kudroli",
     "alake",
     "bokkapatna",
     "mannagudda",
+    "kandathpalli",
     "pvs"
    ]
   },
@@ -8942,7 +9366,7 @@
     "pvs",
     "bharat-mall",
     "mannagudda",
-    "ladyhill"
+    "bejai-church"
    ]
   },
   {
@@ -8950,9 +9374,11 @@
    "lat": 12.87593,
    "lon": 74.83181,
    "nearStopIds": [
+    "gokarnath-temple",
     "kudroli",
     "alake",
     "bokkapatna",
+    "kandathpalli",
     "mannagudda",
     "pvs"
    ]
@@ -8980,6 +9406,7 @@
    "lon": 74.83352,
    "nearStopIds": [
     "mannagudda",
+    "gokarnath-temple",
     "kudroli",
     "bokkapatna",
     "pvs",
@@ -9019,9 +9446,11 @@
    "lat": 12.87576,
    "lon": 74.8313,
    "nearStopIds": [
+    "gokarnath-temple",
     "kudroli",
     "alake",
     "bokkapatna",
+    "kandathpalli",
     "mannagudda"
    ]
   },
@@ -9031,7 +9460,6 @@
    "lon": 74.83458,
    "nearStopIds": [
     "katipalla-kaikamba",
-    "katipalla",
     "mangalpete"
    ]
   },
@@ -9042,6 +9470,7 @@
    "nearStopIds": [
     "kottara",
     "urwa-store",
+    "urwa",
     "kapikad"
    ]
   },
@@ -9094,6 +9523,8 @@
     "hampankatta",
     "milagres",
     "alake",
+    "azizzudin-road",
+    "kandathpalli",
     "state-bank"
    ]
   },
@@ -9102,6 +9533,7 @@
    "lat": 12.88689,
    "lon": 74.85721,
    "nearStopIds": [
+    "kadri-temple",
     "akashavani",
     "nanthoor",
     "kpt"
@@ -9115,6 +9547,7 @@
     "bokkapatna",
     "kudroli",
     "mannagudda",
+    "gokarnath-temple",
     "alake"
    ]
   },
@@ -9139,6 +9572,7 @@
    "lat": 12.87235,
    "lon": 74.8631,
    "nearStopIds": [
+    "esi",
     "pumpwell",
     "capitanio"
    ]
@@ -9163,9 +9597,9 @@
     "empire-mall",
     "bharat-mall",
     "canara-college",
-    "ladyhill",
     "pvs",
-    "mannagudda"
+    "mannagudda",
+    "ladyhill"
    ]
   },
   {
@@ -9173,9 +9607,11 @@
    "lat": 12.87588,
    "lon": 74.83138,
    "nearStopIds": [
+    "gokarnath-temple",
     "kudroli",
     "alake",
     "bokkapatna",
+    "kandathpalli",
     "mannagudda"
    ]
   },
@@ -9216,7 +9652,9 @@
     "hampankatta",
     "alake",
     "milagres",
-    "pvs"
+    "pvs",
+    "kandathpalli",
+    "azizzudin-road"
    ]
   },
   {
@@ -9229,7 +9667,8 @@
     "jyothi",
     "balmatta",
     "empire-mall",
-    "pvs"
+    "pvs",
+    "bejai-church"
    ]
   },
   {
@@ -9241,6 +9680,7 @@
     "jyothi",
     "balmatta",
     "canara-college",
+    "bejai-church",
     "mallikatte"
    ]
   },
@@ -9290,8 +9730,11 @@
    "lon": 74.8349,
    "nearStopIds": [
     "car-street",
+    "kandathpalli",
     "alake",
-    "k-s-rao-road"
+    "azizzudin-road",
+    "k-s-rao-road",
+    "gokarnath-temple"
    ]
   },
   {
@@ -9299,6 +9742,8 @@
    "lat": 12.8761,
    "lon": 74.85923,
    "nearStopIds": [
+    "esi",
+    "shivabagh",
     "mallikatte",
     "bendoorwell"
    ]
@@ -9310,6 +9755,7 @@
    "nearStopIds": [
     "hoige-bazar",
     "pandeshwar",
+    "rto",
     "state-bank"
    ]
   },
@@ -9342,7 +9788,9 @@
    "lat": 12.87783,
    "lon": 74.85903,
    "nearStopIds": [
+    "shivabagh",
     "mallikatte",
+    "esi",
     "bendoorwell",
     "nanthoor"
    ]
@@ -9426,6 +9874,7 @@
    "nearStopIds": [
     "hoige-bazar",
     "pandeshwar",
+    "rto",
     "state-bank"
    ]
   },
@@ -9436,6 +9885,7 @@
    "nearStopIds": [
     "hoige-bazar",
     "pandeshwar",
+    "rto",
     "state-bank"
    ]
   },
@@ -9445,6 +9895,7 @@
    "lon": 74.83175,
    "nearStopIds": [
     "ashoknagar",
+    "urwa",
     "urwa-store",
     "kottara"
    ]
@@ -9482,8 +9933,10 @@
    "lon": 74.83737,
    "nearStopIds": [
     "state-bank",
+    "rto",
     "pandeshwar",
-    "hoige-bazar"
+    "hoige-bazar",
+    "azizzudin-road"
    ]
   },
   {
@@ -9492,6 +9945,8 @@
    "lon": 74.85771,
    "nearStopIds": [
     "mallikatte",
+    "shivabagh",
+    "esi",
     "bendoorwell"
    ]
   },
@@ -9658,6 +10113,8 @@
    "lon": 74.85346,
    "nearStopIds": [
     "mallikatte",
+    "shivabagh",
+    "kadri-temple",
     "bunts-hostel"
    ]
   },
@@ -9667,8 +10124,8 @@
    "lon": 74.83525,
    "nearStopIds": [
     "katipalla-kaikamba",
-    "katipalla",
-    "mangalpete"
+    "mangalpete",
+    "katipalla"
    ]
   },
   {
@@ -9681,6 +10138,8 @@
     "hampankatta",
     "milagres",
     "alake",
+    "azizzudin-road",
+    "kandathpalli",
     "state-bank"
    ]
   },
@@ -9727,9 +10186,10 @@
     "bharat-mall",
     "lalbagh",
     "ballalbagh",
-    "ladyhill",
     "empire-mall",
     "bejai",
+    "bejai-church",
+    "ladyhill",
     "canara-college"
    ]
   },
@@ -9759,7 +10219,9 @@
    "lon": 74.83935,
    "nearStopIds": [
     "state-bank",
+    "rto",
     "milagres",
+    "azizzudin-road",
     "pandeshwar",
     "hampankatta",
     "car-street",
@@ -9773,6 +10235,7 @@
    "nearStopIds": [
     "bendoorwell",
     "kankanady",
+    "esi",
     "pumpwell",
     "valencia"
    ]
@@ -9812,6 +10275,7 @@
    "nearStopIds": [
     "milagres",
     "hampankatta",
+    "rto",
     "state-bank",
     "k-s-rao-road",
     "car-street"
@@ -9850,24 +10314,13 @@
    ]
   },
   {
-   "name": "Urva",
-   "lat": 12.89827,
-   "lon": 74.83552,
-   "nearStopIds": [
-    "urwa-store",
-    "kottara",
-    "ashoknagar",
-    "chilimbi",
-    "kapikad"
-   ]
-  },
-  {
    "name": "Urva Store Market",
    "lat": 12.90049,
    "lon": 74.83605,
    "nearStopIds": [
     "urwa-store",
     "kottara",
+    "urwa",
     "ashoknagar",
     "kapikad",
     "chilimbi"
@@ -9879,8 +10332,8 @@
    "lon": 74.83108,
    "nearStopIds": [
     "urwa-market",
-    "ashoknagar",
     "ladyhill",
+    "ashoknagar",
     "chilimbi"
    ]
   },
@@ -9890,6 +10343,7 @@
    "lon": 74.82984,
    "nearStopIds": [
     "urwa-market",
+    "ladyhill",
     "boloor"
    ]
   },
@@ -9900,6 +10354,7 @@
    "nearStopIds": [
     "kottara",
     "urwa-store",
+    "urwa",
     "kodikal",
     "ashoknagar"
    ]
@@ -9958,6 +10413,7 @@
    "lon": 74.85974,
    "nearStopIds": [
     "nanthoor",
+    "kadri-temple",
     "akashavani",
     "kpt"
    ]
@@ -10013,7 +10469,8 @@
     "milagres",
     "attavar",
     "hampankatta",
-    "falnir"
+    "falnir",
+    "rto"
    ]
   },
   {
@@ -10032,6 +10489,7 @@
    "nearStopIds": [
     "bunts-hostel",
     "canara-college",
+    "bejai-church",
     "jyothi",
     "empire-mall",
     "balmatta"
@@ -10046,6 +10504,7 @@
     "mannagudda",
     "empire-mall",
     "ballalbagh",
+    "gokarnath-temple",
     "canara-college",
     "lalbagh",
     "alake",
@@ -10058,6 +10517,7 @@
    "lat": 12.88356,
    "lon": 74.84516,
    "nearStopIds": [
+    "bejai-church",
     "ksrtc-bus-stand",
     "bharat-mall",
     "canara-college",
@@ -10118,6 +10578,7 @@
    "lon": 74.83002,
    "nearStopIds": [
     "ashoknagar",
+    "urwa",
     "urwa-store",
     "kottara"
    ]
@@ -10129,6 +10590,7 @@
    "nearStopIds": [
     "kottara",
     "urwa-store",
+    "urwa",
     "kottara-chowki",
     "kodikal"
    ]
@@ -10243,15 +10705,19 @@
   }
  ],
  "searchIndex": {
-  "k": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+  "k": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
   "ids": [
+   "addoor",
    "adyapadi",
    "adyar",
+   "airport",
+   "akashabhavan",
    "akashavani",
    "alake",
    "ashoknagar",
    "assaigoli",
    "attavar",
+   "azizzudin-road",
    "baikampady",
    "baikampady-industrial-estate",
    "bajal",
@@ -10260,6 +10726,7 @@
    "ballalbagh",
    "balmatta",
    "bejai",
+   "bejai-church",
    "bendoorwell",
    "bharat-mall",
    "bikkarnakatta",
@@ -10271,15 +10738,17 @@
    "canara-college",
    "capitanio",
    "car-street",
-   "chelair-colony",
+   "chelairpadavu",
    "chilimbi",
    "chokkabettu",
    "dambel",
    "deralakatte",
    "derebail",
+   "esi",
    "ekkur",
    "empire-mall",
    "falnir",
+   "gokarnath-temple",
    "gurupura",
    "hampankatta",
    "harekala",
@@ -10292,13 +10761,14 @@
    "ksrtc-bus-stand",
    "kaana",
    "kadri",
+   "kadri-temple",
    "kalavar",
+   "kandathpalli",
    "kankanady",
    "kapikad",
    "katipalla",
    "katipalla-kaikamba",
    "kavoor",
-   "kenjar-airport",
    "kenjaru",
    "kodikal",
    "konaje",
@@ -10318,6 +10788,7 @@
    "lalbagh",
    "mrpl",
    "mallikatte",
+   "mangala-jyothi",
    "mangaladevi",
    "mangalore-jn",
    "mangalpete",
@@ -10341,6 +10812,7 @@
    "neermarga",
    "pvs",
    "padil",
+   "padil-railway-station",
    "panamboor",
    "panambur-beach",
    "pandeshwar",
@@ -10348,10 +10820,12 @@
    "pavoor",
    "polali",
    "pumpwell",
+   "rto",
    "saibeen-complex",
    "saripalla",
    "sashihitlu",
    "shaktinagar",
+   "shivabagh",
    "someshwar",
    "state-bank",
    "sulthan-bathery",
@@ -10359,6 +10833,7 @@
    "tannirbhavi-beach",
    "thokkottu",
    "ullal",
+   "urwa",
    "urwa-market",
    "urwa-store",
    "valencia",
@@ -10834,6 +11309,13 @@
    "466",
    "467",
    "468",
+   "469",
+   "470",
+   "471",
+   "472",
+   "473",
+   "474",
+   "475",
    "1",
    "1a",
    "1b",
@@ -11048,13 +11530,17 @@
    "65g"
   ],
   "t": [
-   "adyapadi|ಅದ್ಯಪಾಡಿ",
+   "addoor|ಅಡ್ಡೂರು|adduru",
+   "adyapadi|ಅದ್ಯಪಾಡಿ|bajpe adyapadi|bajpe adyapady",
    "adyar|ಅಡ್ಯಾರು",
+   "airport|ಮಂಗಳೂರು ಅಂತಾರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣ|kenjar airport|mangalore international airport",
+   "akashabhavan|akashbhavana",
    "akashavani",
    "alake|ಅಳಕೆ",
    "ashoknagar",
    "assaigoli|ಆಸೈಗೋಳಿ|asaigoli",
    "attavar|ಅತ್ತವರ",
+   "azizzudin road",
    "baikampady|ಬೈಕಂಪಾಡಿ",
    "baikampady industrial estate",
    "bajal|ಬಜಾಲು",
@@ -11063,6 +11549,7 @@
    "ballalbagh",
    "balmatta",
    "bejai",
+   "bejai church",
    "bendoorwell|ಬೆಂದೂರ್|bendoor",
    "bharat mall|bharath mall",
    "bikkarnakatta|ಬಿಕರ್ನಕಟ್ಟೆ|bikarnakatte",
@@ -11074,20 +11561,22 @@
    "canara college|ಕೆನರಾ ಕಾಲೇಜು",
    "capitanio",
    "car street|carstreet",
-   "chelair colony",
+   "chelairpadavu|ಚೇಳೈರು|chelair colony|chelair padav|chelairu",
    "chilimbi|ಚಿಲಿಂಬಿ",
    "chokkabettu|ಚೊಕ್ಕಬೆಟ್ಟು|chokkabetu",
    "dambel|ಡೊಂಬೆಲ್|dombel",
    "deralakatte|ದೇರಳಕಟ್ಟೆ|deralakatte kinya|deralakatte madaka",
    "derebail|ದೇರೆಬೈಲು",
+   "esi",
    "ekkur|yekkur",
    "empire mall",
    "falnir",
+   "gokarnath temple",
    "gurupura|ಗುರುಪುರ",
    "hampankatta|ಹಂಪನಕಟ್ಟೆ",
    "harekala|ಹರೇಕಳ",
    "hoige bazar",
-   "jeppu",
+   "jeppu|jeppu market",
    "jokatte|ಜೋಕಟ್ಟೆ|jokkatte",
    "jyothi|jyoti",
    "k s rao road",
@@ -11095,32 +11584,34 @@
    "ksrtc bus|ksrtc",
    "kaana|kana",
    "kadri|ಕದ್ರಿ|kadri market",
+   "kadri temple",
    "kalavar",
+   "kandathpalli",
    "kankanady|kankanadi",
    "kapikad",
    "katipalla",
    "katipalla kaikamba|kaikamba",
    "kavoor|ಕಾವೂರು",
-   "kenjar airport|ಮಂಗಳೂರು ಅಂತಾರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣ|mangalore international airport",
    "kenjaru|ಕೇಂಜರ|kenjar",
    "kodikal|ಕೋಡಿಕಲ್|kodical|kodikal cross",
    "konaje|ಕೋಣಾಜೆ",
    "konchadi|ಕೊಂಚಾಡಿ|konchady",
    "konimar|ಕೋಣಿಮಾರ್|neermarga konimar",
-   "kottara",
+   "kottara|kottara cross",
    "kottara chowki",
    "krishnapura|ಕೃಷ್ಣಾಪುರ|krishnapur",
    "kudroli|ಕುದ್ರೋಳಿ",
-   "kudupu|ಕುಡುಪು",
+   "kudupu|ಕುಡುಪು|kudpu temple",
    "kuloor",
    "kulshekar|ಕುಲಶೇಖರ|kulashekar|kulashekara",
    "kumpala",
    "kunjathbail|ಕುಂಜತ್ ಬೈಲು|kunjathabail",
-   "kuntikana|ಕುಂಟಿಕಾನ್|kuntikan",
-   "ladyhill|ಲೇಡಿಹಿಲ್",
+   "kuntikana|kuntikan",
+   "ladyhill",
    "lalbagh|lalbag",
    "mrpl",
    "mallikatte|ಮಲ್ಲಿಕಟ್ಟೆ|mallikatta",
+   "mangala jyothi",
    "mangaladevi|mangaldevi|mangaldevi temple",
    "mangalore jn|ಮಂಗಳೂರು ಜಂಕ್ಷನ್|मंगलुरु जंक्शन|mangalore|mangaluru",
    "mangalpete|ಮಂಗಲಪೇಟೆ|mangalapete",
@@ -11131,7 +11622,7 @@
    "maryhill",
    "merlapadav|neermarga merlapadav",
    "milagres",
-   "moger",
+   "moger|ಜೆಪ್ಪಿನಮೊಗರು|jeppinamogaru",
    "moodshedde|ಮೂಡುಶೆಡ್ಡೆ|moodushedde|mudushedde",
    "morgans gate",
    "mukka|ಮುಕ್ಕ",
@@ -11143,7 +11634,8 @@
    "natekal|ನತೆಕಲ್",
    "neermarga",
    "pvs",
-   "padil|ಪಡೀಲ್",
+   "padil|ಪಡೀಲ್|alape",
+   "padil railway station",
    "panamboor|ಪಣಂಬೂರು|panambur",
    "panambur beach",
    "pandeshwar|ಪಾಂಡೇಶ್ವರ|pandeshwara",
@@ -11151,10 +11643,12 @@
    "pavoor|ಪಾವೂರು|pavuru",
    "polali",
    "pumpwell",
+   "rto",
    "saibeen complex",
    "saripalla|ಸರಿಪಲ್ಲ",
    "sashihitlu|ಸಸಿಹಿತ್ಲು|sasihitlu",
    "shaktinagar|ಶಕ್ತಿನಗರ|shakthinagar",
+   "shivabagh",
    "someshwar|ಸೋಮೇಶ್ವರ|someshwar ullal|someshwara|ullal someshwara",
    "state bank",
    "sulthan bathery|ಸುಲ್ತನ್ ಬತ್ತೆರಿ|sulthan battery",
@@ -11162,6 +11656,7 @@
    "tannirbhavi beach",
    "thokkottu|ತೊಕ್ಕೊಟ್ಟು|thokottu",
    "ullal|ಉಳ್ಳಾಲ",
+   "urwa|ಉರ್ವ|urva",
    "urwa market",
    "urwa store|ಉರ್ವ ಸ್ಟೋರ್|urva store|urwastore",
    "valencia",
@@ -11200,6 +11695,7 @@
    "bcm hostel",
    "benaka 5 star hotel",
    "bgs school",
+   "baba fakrudding juma masjid polali baba fakruddin kadeem maqbara",
    "badria first grade college",
    "bagawan hanuman mandir|ಆಂಜನೇಯ ದೇವಸ್ಥಾನ",
    "benkinatheshwara temple|ಬೆಂಕಿನಾಥೇಶ್ವರ ದೇವಸ್ಥಾನ",
@@ -11284,6 +11780,7 @@
    "gandhinagar|ಗಾಂಧಿನಗರ",
    "gandhinagar|ಗಾಂಧಿನಗರ",
    "gandhinagar school|ಗಾಂಧಿನಗರ ಶಾಲೆ",
+   "ganeshpura temple|ಗಣೇಶಪುರ ದೇವಸ್ಥಾನ",
    "gateway",
    "ginger hotel",
    "girls hostel|ಬಾಲಕಿಯರ ವಸತಿ ನಿಲಯ",
@@ -11332,6 +11829,7 @@
    "hotel navarathna|ನವರತ್ನ",
    "hotel panch mahal",
    "hotel prestige",
+   "hotel prince dine",
    "hotel prithvi regency",
    "hotel sadanand",
    "hotel sai palace|ಹೋಟೆಲ್ ಸಾಯಿ ಪ್ಯಾಲೇಸ್",
@@ -11377,6 +11875,7 @@
    "karnataka polytechnic college kpt",
    "kasturba medical college|ಕಸ್ತೂರ್ಬಾ ವೈದ್ಯ ಕಾಲೇಜು",
    "katipalla colony park",
+   "katipalla government college|ಕಾಟಿಪಲ್ಲ ಸರ್ಕಾರಿ ಕಾಲೇಜು",
    "kavitha residency",
    "kavoor jumma masjid|ಕಾವೂರು ಜಮ ಮಸ್ಜಿದ್",
    "kavoor lake park",
@@ -11394,10 +11893,13 @@
    "kudupu ananthapadmanabha temple|ಆನಂತಪದ್ಮನಾಭ ದೇವಸ್ಥಾನ",
    "kulur|ಕುಲೂರ್",
    "kunjathbail|ಕುಂಜತ್ ಬೈಲು",
+   "kuntikan|ಕುಂಟಿಕಾನ್",
    "kuruamba temple kodikal|ಕುರುಅಂಬಾ ದೇವಸ್ಥಾನ",
    "lady goshan hospital mangalore",
+   "ladyhill|ಲೇಡಿಹಿಲ್",
    "ladyhill victoria girls high school",
    "leisure park in mrpl",
+   "m v shetty college of speech and hearing",
    "m v shetty speech and hearing institute",
    "mcc market",
    "mio hospital",
@@ -11430,6 +11932,7 @@
    "mooshik shrine",
    "mother theresa peace park",
    "moti mahal|ಮೋತಿ ಮಹಲ್",
+   "muhiyuddin jumma masjid|ಮುಹಿಯುದ್ದಿನ್ ಜುಮಾ ಮಸೀದಿ",
    "muhyuddin juma masjid|ಮುಹಿಯುದ್ದಿನ್ ಜುಮಾ ಮಸೀದಿ",
    "mukka|ಮುಕ್ಕ",
    "muller park",
@@ -11601,7 +12104,6 @@
    "university guest house",
    "university medical center kmc",
    "urban health centre|ಗ್ರಾಮಂತಾರ ಆರೋಗ್ಯ ಕೇಂದ್ರ",
-   "urva|ಉರ್ವ",
    "urva store market",
    "urwa marigudi|ಉರ್ವ ಮಾರಿಗುಡಿ",
    "urwa market|ಉರ್ವ ಮೈದಾನ",

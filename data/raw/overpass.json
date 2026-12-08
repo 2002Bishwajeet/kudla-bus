@@ -1,5 +1,5 @@
 {
-  "osm_base": "2026-12-08T06:36:19Z",
+  "osm_base": "2026-12-08T08:14:55Z",
   "bbox": {
     "south": 12.78,
     "west": 74.78,
@@ -92,6 +92,17 @@
     },
     {
       "type": "node",
+      "id": 286923514,
+      "lat": 12.8679005,
+      "lon": 74.8422839,
+      "tags": {
+        "name": "Hampanakatte Circle",
+        "name:kn": "ಹಂಪನಕಟ್ಟೆ ವೃತ್ತ",
+        "junction": "yes"
+      }
+    },
+    {
+      "type": "node",
       "id": 286937726,
       "lat": 12.8616672,
       "lon": 74.8373704,
@@ -121,6 +132,16 @@
         "name": "St. Aloysius School",
         "name:kn": "ಸಂತ ಅಲೋಶಿಯಸ್ ಶಾಲೆ",
         "amenity": "school"
+      }
+    },
+    {
+      "type": "node",
+      "id": 298347528,
+      "lat": 12.8827016,
+      "lon": 74.8394863,
+      "tags": {
+        "name": "Ballal Bagh",
+        "junction": "yes"
       }
     },
     {
@@ -225,6 +246,17 @@
         "name": "Urwa Market",
         "name:kn": "ಉರ್ವ ಮೈದಾನ",
         "amenity": "marketplace"
+      }
+    },
+    {
+      "type": "node",
+      "id": 567791078,
+      "lat": 13.0660002,
+      "lon": 74.8599141,
+      "tags": {
+        "name": "Moorukaveri",
+        "name:kn": "ಮೂರುಕಾವೇರಿ",
+        "junction": "yes"
       }
     },
     {
@@ -390,6 +422,17 @@
     },
     {
       "type": "node",
+      "id": 1449308697,
+      "lat": 12.910302,
+      "lon": 74.8362434,
+      "tags": {
+        "name": "Kottara Chowki",
+        "name:kn": "ಕೊಟ್ಟಾರ ಚೌಕಿ",
+        "junction": "yes"
+      }
+    },
+    {
+      "type": "node",
       "id": 1449555535,
       "lat": 12.8883693,
       "lon": 74.8373673,
@@ -486,6 +529,38 @@
     },
     {
       "type": "node",
+      "id": 1574290393,
+      "lat": 12.8615921,
+      "lon": 74.8367027,
+      "tags": {
+        "name": "State Bank Circle",
+        "name:kn": "ರಾಷ್ಟ್ರೀಯ ಬ್ಯಾಂಕ್ ವೃತ್ತ",
+        "alt_name": "Hamilton Circle",
+        "junction": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1574290394,
+      "lat": 12.872591,
+      "lon": 74.8485718,
+      "tags": {
+        "name": "Jyothi Junction",
+        "junction": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1574290395,
+      "lat": 12.8608957,
+      "lon": 74.8389466,
+      "tags": {
+        "name": "A B Shetty Circle",
+        "junction": "yes"
+      }
+    },
+    {
+      "type": "node",
       "id": 1596266563,
       "lat": 12.8701364,
       "lon": 74.8348177,
@@ -493,6 +568,17 @@
         "name": "Kalikamba Temple",
         "name:kn": "ಕಾಳಿಕಾಂಬ ದೇವಸ್ಥಾನ",
         "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1681954253,
+      "lat": 12.8746547,
+      "lon": 74.8400177,
+      "tags": {
+        "name": "Rashtrakavi Govinda Pai Circle",
+        "alt_name": "Navabharath Circle",
+        "junction": "yes"
       }
     },
     {
@@ -691,6 +777,16 @@
     },
     {
       "type": "node",
+      "id": 1705324670,
+      "lat": 12.8994826,
+      "lon": 74.8440172,
+      "tags": {
+        "name": "Kuntikan Junction",
+        "junction": "yes"
+      }
+    },
+    {
+      "type": "node",
       "id": 1705330571,
       "lat": 12.9512486,
       "lon": 74.8670937,
@@ -808,6 +904,16 @@
         "name": "Maroli",
         "name:kn": "ಮರೋಳಿ",
         "place": "neighbourhood"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1760597603,
+      "lat": 12.8838579,
+      "lon": 74.8637349,
+      "tags": {
+        "name": "Nanthur Junction",
+        "junction": "yes"
       }
     },
     {
@@ -1602,6 +1708,16 @@
     },
     {
       "type": "node",
+      "id": 2300506828,
+      "lat": 13.0857639,
+      "lon": 74.7943409,
+      "tags": {
+        "name": "Dr. K Shama Shetty Circle",
+        "junction": "yes"
+      }
+    },
+    {
+      "type": "node",
       "id": 2301040421,
       "lat": 12.9744024,
       "lon": 74.9893225,
@@ -2006,6 +2122,17 @@
         "name": "Umamaheshwari temple",
         "name:kn": "ಉಮಾ ಮಹೇಶ್ವರಿ ದೇವಸ್ಥಾನ",
         "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2878223013,
+      "lat": 12.8676104,
+      "lon": 74.8577984,
+      "tags": {
+        "name": "Father Muller Circle",
+        "name:kn": "ಫಾದರ್ ಮುಲ್ಲರ್ ವೃತ್ತ",
+        "junction": "yes"
       }
     },
     {
@@ -3309,6 +3436,16 @@
         "name": "Sunkadakatte",
         "name:kn": "ಸುಂಕದಕಟ್ಟೆ",
         "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3836707543,
+      "lat": 13.0630788,
+      "lon": 74.8471601,
+      "tags": {
+        "name": "Kinnigoli Junction",
+        "junction": "yes"
       }
     },
     {
@@ -5918,6 +6055,17 @@
     },
     {
       "type": "node",
+      "id": 11703424830,
+      "lat": 12.9102126,
+      "lon": 74.8363056,
+      "tags": {
+        "name": "Kottara Chowki",
+        "name:kn": "ಕೊಟ್ಟಾರ ಚೌಕಿ",
+        "junction": "yes"
+      }
+    },
+    {
+      "type": "node",
       "id": 11899048683,
       "lat": 12.8686557,
       "lon": 74.8705937,
@@ -6548,6 +6696,16 @@
     },
     {
       "type": "node",
+      "id": 14019882795,
+      "lat": 12.8733948,
+      "lon": 74.85213,
+      "tags": {
+        "name": "Collector Gate Junction",
+        "junction": "yes"
+      }
+    },
+    {
+      "type": "node",
       "id": 14051561752,
       "lat": 12.7974521,
       "lon": 74.9704491,
@@ -6740,6 +6898,16 @@
       }
     },
     {
+      "type": "node",
+      "id": 14333079059,
+      "lat": 12.8636437,
+      "lon": 74.8463027,
+      "tags": {
+        "name": "Ananda Shetty Circle",
+        "junction": "yes"
+      }
+    },
+    {
       "type": "way",
       "id": 26346595,
       "lat": 12.9548535,
@@ -6782,6 +6950,18 @@
       "tags": {
         "name": "University Medical Center (KMC)",
         "amenity": "hospital"
+      }
+    },
+    {
+      "type": "way",
+      "id": 27191053,
+      "lat": 12.8615563,
+      "lon": 74.8368266,
+      "tags": {
+        "name": "State Bank Circle",
+        "name:kn": "ರಾಷ್ಟ್ರೀಯ ಬ್ಯಾಂಕ್ ವೃತ್ತ",
+        "highway": "tertiary",
+        "junction": "roundabout"
       }
     },
     {
@@ -7027,6 +7207,29 @@
         "name": "Sharadha PU college",
         "name:kn": "ಶಾರದಾ ಪದವಿ ಪೂರ್ವ ಕಾಲೇಜು",
         "amenity": "college"
+      }
+    },
+    {
+      "type": "way",
+      "id": 155838426,
+      "lat": 12.8746407,
+      "lon": 74.8401013,
+      "tags": {
+        "name": "Kodailbail (Navabharath) Circle",
+        "name:kn": "ನವಭಾರತ ವೃತ್ತ",
+        "highway": "primary",
+        "junction": "roundabout"
+      }
+    },
+    {
+      "type": "way",
+      "id": 155838467,
+      "lat": 12.8886606,
+      "lon": 74.8349978,
+      "tags": {
+        "name": "Ladyhill Circle",
+        "highway": "primary",
+        "junction": "roundabout"
       }
     },
     {
@@ -7382,6 +7585,17 @@
         "name": "ESI Hospital",
         "name:kn": "ಇಎಸ್ಐ ಆಸ್ಪತ್ರೆ",
         "amenity": "hospital"
+      }
+    },
+    {
+      "type": "way",
+      "id": 184750317,
+      "lat": 12.8898431,
+      "lon": 74.8527558,
+      "tags": {
+        "name": "George Fernandes Road",
+        "highway": "primary",
+        "junction": "roundabout"
       }
     },
     {
@@ -8479,6 +8693,16 @@
         "name": "Shri Jarandaya Temple",
         "name:kn": "ಜಾರಂದಯ ದೇವಾಸ್ಥಾನ",
         "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 322815727,
+      "lat": 12.8764828,
+      "lon": 74.8480001,
+      "tags": {
+        "name": "Bunts Hostel Circle",
+        "junction": "yes"
       }
     },
     {
@@ -10046,6 +10270,16 @@
     },
     {
       "type": "way",
+      "id": 1214488237,
+      "lat": 12.8765481,
+      "lon": 74.8481176,
+      "tags": {
+        "name": "Bunts Hostel Circle",
+        "junction": "yes"
+      }
+    },
+    {
+      "type": "way",
       "id": 1216920107,
       "lat": 12.8200285,
       "lon": 74.8664233,
@@ -10236,6 +10470,17 @@
       "tags": {
         "name": "Saint Theresa's School",
         "amenity": "school"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1370062323,
+      "lat": 12.8907456,
+      "lon": 74.8539506,
+      "tags": {
+        "name": "Basaveshwara Circle",
+        "name:kn": "ಬಸವೇಶ್ವರ ವೃತ್ತ",
+        "junction": "yes"
       }
     },
     {
@@ -10549,6 +10794,17 @@
         "public_transport": "platform",
         "train": "yes",
         "railway": "platform"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1493582858,
+      "lat": 12.8456328,
+      "lon": 74.8529487,
+      "tags": {
+        "name": "Morgan Gate New Circle",
+        "highway": "tertiary",
+        "junction": "roundabout"
       }
     },
     {
