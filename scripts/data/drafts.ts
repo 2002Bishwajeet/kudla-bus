@@ -1,32 +1,12 @@
-import type { Operator, Route } from '../../src/types';
 import { PATHS, type MbusSnapshot } from '../fetch-mangalurubus';
+import { assignFrequencies, type UnusedFrequency } from './frequencies';
 import { jaroWinkler } from './jaro-winkler';
 import { FUZZY_MIN } from './match';
 import { cleanNumber, type CsvRoute, type WikiRoute } from './parse';
+import { best, ends, equal, last, sameEnds, UNKNOWN_HEADWAY, type Draft, type Fit, type Same } from './route-draft';
 
-/** headwayText for routes whose source publishes no frequency (the CSV, KSRTC entries without one). */
-export const UNKNOWN_HEADWAY = 'Unknown';
 /** A route with this share of its stops in another's order is that route: a Wikipedia or CSV route merges into MangaluruBus's (#83), and a monthly refresh reports a renumbering. */
 export const SAME_ROUTE_SHARE = 0.7;
-
-export interface Draft {
-  label: string;
-  number: string;
-  numberConfidence: Route['numberConfidence'];
-  operator: Operator;
-  names: string[];
-  headwayText: string;
-  headwayMin?: number;
-  oneWay: boolean;
-  /** Wikipedia's new numbers for it: searchable where no route carries them as its number. */
-  searchNumbers: string[];
-  /** The Wikipedia rows its frequency came from. */
-  frequencyFrom?: string;
-  /** Its frequency is from a shorter trip of the same bus: a row with its old number and both ends on it (#141). */
-  shorterTrip?: boolean;
-  /** The frequency Wikipedia's old number alone gave it, where that differs (the rule before #141). */
-  byNumber?: Pick<Draft, 'headwayText' | 'headwayMin' | 'frequencyFrom'>;
-}
 
 export interface Comparison {
   /** MangaluruBus routes no Wikipedia or CSV route matched. */
@@ -44,21 +24,8 @@ export interface Sources {
   counts: Record<string, number>;
   unconfirmed: { wiki: string; csv: string }[];
   comparison: Comparison;
-  /** Wikipedia rows whose frequency no route took, and why. */
-  unusedFrequencies: { row: string; frequency: string; why: string }[];
+  unusedFrequencies: UnusedFrequency[];
 }
-
-export const last = <T>(a: T[]) => a[a.length - 1];
-type Fit = { d: Draft; p: Draft; fit: number[] };
-const byFit = (a: Fit, b: Fit) => b.fit[0] - a.fit[0] || b.fit[1] - a.fit[1] || b.fit[2] - a.fit[2];
-const best = (fits: Fit[]) => fits.sort(byFit).filter((f, _, [top]) => byFit(f, top) === 0);
-const ends = (d: Draft) => `${d.names[0]} → ${last(d.names)}`;
-
-type Same<T> = (a: T, b: T) => boolean;
-const equal = <T>(a: T, b: T) => a === b;
-
-export const sameEnds = <T>(a: T[], b: T[], same: Same<T> = equal) =>
-  (same(a[0], b[0]) && same(last(a), last(b))) || (same(a[0], last(b)) && same(last(a), b[0]));
 
 function longestCommonRun<T>(a: T[], b: T[], same: Same<T>): number {
   let prev: number[] = new Array(b.length + 1).fill(0);
@@ -200,56 +167,7 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
     }
   }
 
-  const timed = secondary.filter((d) => d.headwayText !== UNKNOWN_HEADWAY);
-  const onRoute = (name: string, i: number) => primaryKeys[i].some((x) => sameKey(key(name), x));
-  const byFrequency = (a: Draft, b: Draft) => (a.headwayMin ?? Infinity) - (b.headwayMin ?? Infinity);
-  const sameFrequency = (a: Draft, b: Draft) => (a.headwayMin ? a.headwayMin === b.headwayMin : !b.headwayMin && a.headwayText === b.headwayText);
-  const ownRows = new Map<Draft, Draft[]>();
-  const ownRoute = new Map<Draft, Draft>();
-  primary.forEach((p, i) => {
-    const rows = timed.filter((d) => hasOldNumber.has(d) && d.number === p.number && onRoute(d.names[0], i) && onRoute(last(d.names), i)).sort(byFrequency);
-    for (const d of rows) ownRoute.set(d, p);
-    if (rows.length) ownRows.set(p, rows.filter((d) => sameFrequency(d, rows[0])));
-  });
-
-  const byRoute = fits.filter((f) => !ownRoute.has(f.d));
-  const routesOf = (d: Draft) => best(byRoute.filter((f) => f.d === d)).map((f) => f.p);
-  const onlyRoute = (d: Draft) => {
-    const routes = routesOf(d);
-    return routes.length === 1 ? routes[0] : undefined;
-  };
-  const rowsOf = (p: Draft) => best(byRoute.filter((f) => f.p === p && onlyRoute(f.d) === p)).map((f) => f.d);
-  const lent = new Set<Draft>();
-  primary.forEach((p, i) => {
-    const own = ownRows.get(p);
-    const rows = own ?? rowsOf(p);
-    if (rows.length && rows.every((d) => sameFrequency(d, rows[0]))) {
-      const [{ headwayText, headwayMin }] = rows;
-      Object.assign(p, { headwayText, frequencyFrom: rows.map((d) => d.label).join(', ') }, headwayMin ? { headwayMin } : {});
-      if (own?.every((d) => !sameEnds(keys(d), primaryKeys[i], sameKey))) p.shorterTrip = true;
-      for (const d of rows) lent.add(d);
-    }
-    const n = byNumber.get(p);
-    if ((n?.headwayText ?? UNKNOWN_HEADWAY) !== p.headwayText)
-      p.byNumber = n ? { headwayText: n.headwayText, ...(n.headwayMin ? { headwayMin: n.headwayMin } : {}), frequencyFrom: n.label } : { headwayText: UNKNOWN_HEADWAY };
-  });
-  const route = (p: Draft) => `${p.number} (${ends(p)})`;
-  const byOldNumber = (p: Draft) => `${route(p)} takes ${p.frequencyFrom}, its most frequent row by old number`;
-  const whyUnused = (d: Draft) => {
-    const mine = ownRoute.get(d);
-    if (mine) return byOldNumber(mine);
-    const clash = takenBy.get(d);
-    if (clash) return `left out: its number is MangaluruBus ${route(clash)}`;
-    const p = onlyRoute(d);
-    if (!p) return `matches ${routesOf(d).map(route).join(' and ')} equally`;
-    if (ownRows.has(p)) return byOldNumber(p);
-    const rows = rowsOf(p);
-    const labels = (xs: Draft[]) => xs.map((x) => x.label).join(', ');
-    return rows.includes(d) ? `${route(p)} matches ${labels(rows.filter((x) => x !== d))} as well` : `${route(p)} matches ${labels(rows)} better`;
-  };
-  const unusedFrequencies = timed
-    .filter((d) => !lent.has(d) && !kept.includes(d))
-    .map((d) => ({ row: `${d.label}: ${ends(d)}`, frequency: d.headwayText, why: whyUnused(d) }));
+  const unusedFrequencies = assignFrequencies({ primary, primaryKeys, secondary, hasOldNumber, kept, fits, byNumber, takenBy, key, sameKey });
   comparison.mbusOnly = primary.filter((p) => !matched.has(p)).map((p) => `${p.number}: ${ends(p)}`);
 
   const csvUnused = csv.filter((c) => oldNumbers.has(c.busNumber) && !usedCsv.has(c));
