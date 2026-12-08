@@ -1,7 +1,7 @@
 import type { ComponentChildren, VNode } from 'preact';
 import { afterEach, expect, test } from 'vitest';
 import { setLang, type Lang } from '../src/i18n/t';
-import { Credits } from '../src/screens/Settings';
+import { Credits, OfflineMapCard, dataVersion } from '../src/screens/Settings';
 
 type Node = VNode<{ children?: ComponentChildren; href?: string }>;
 const nodes = (n: ComponentChildren): Node[] => {
@@ -22,4 +22,37 @@ test.each(['en', 'kn', 'hi'] as Lang[])('Settings credits MangaluruBus, Wikipedi
   expect(routes).toMatch(/Wikipedia .*\(CC BY-SA 4\.0\), Mangalore-Bus-Routes \(MIT\)$/);
   const link = all.find((n) => n.type === 'a' && n.props.href === 'https://mangaluru-bus.in/');
   expect(text(link?.props.children)).toContain('MangaluruBus');
+});
+
+const find = (n: ComponentChildren, type: string) => nodes(n).find((v) => v.type === type);
+const card = (status: Parameters<typeof OfflineMapCard>[0]['status']) => OfflineMapCard({ status, lang: 'en', onDownload() {} });
+
+test('data version shows only the long date', () => {
+  expect(dataVersion('2026-03-05T10:20:30Z', 'en')).toBe('Updated March 5, 2026');
+  expect(dataVersion(undefined, 'en')).toBe('—');
+  expect(dataVersion('v7', 'en')).toBe('v7');
+});
+
+test('offline map card: not downloaded offers Download with size and no progress bar', () => {
+  const c = card({ state: 'none', bytes: 12_300_000 });
+  expect(text(find(c, 'p')?.props.children)).toBe('Not downloaded');
+  expect(text(find(c, 'button')?.props.children)).toBe('Download · 12.3 MB');
+  expect(text(find(c, 'h2')?.props.children)).toBe('Offline map');
+  expect(find(c, 'progress')).toBeUndefined();
+});
+
+test('offline map card: downloading shows progress and a disabled button', () => {
+  const c = card({ state: 'downloading', done: 5, total: 10 });
+  const bar = find(c, 'progress') as VNode<{ max: number; value: number }>;
+  expect([bar.props.max, bar.props.value]).toEqual([10, 5]);
+  expect(text(find(c, 'p')?.props.children)).toContain('50%');
+  const btn = find(c, 'button') as VNode<{ 'aria-disabled': boolean; onClick?: unknown }>;
+  expect(btn.props['aria-disabled']).toBe(true);
+  expect(btn.props.onClick).toBeUndefined();
+});
+
+test('offline map card: ready offers Remove and no progress bar', () => {
+  const c = card({ state: 'ready', bytes: 12_300_000, date: Date.UTC(2026, 2, 5) });
+  expect(text(find(c, 'button')?.props.children)).toBe('Remove offline map');
+  expect(find(c, 'progress')).toBeUndefined();
 });
