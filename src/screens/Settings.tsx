@@ -32,17 +32,19 @@ function readTheme(): Theme {
   return v === 'light' || v === 'dark' ? v : 'system';
 }
 
-/** "2026-12-08" (optionally with a suffix) plus the date in the reader's language. */
+/** "Updated December 8, 2026" from a "2026-12-08" version (optionally with a suffix). */
 function dataVersion(version: string | undefined, lang: Lang): string {
   if (!version) return '—';
   const d = /^\d{4}-\d{2}-\d{2}/.test(version) ? new Date(version.slice(0, 10)) : null;
   if (!d || isNaN(+d)) return version;
-  return `${version} · ${longDate(d, lang, 'UTC')}`;
+  return t('settings.dataUpdated', { date: longDate(d, lang, 'UTC') });
 }
 
+const megabytes = (bytes: number, lang: Lang) => unit(bytes / 1e6, 'megabyte', lang, 1, 0);
+
 function offlineMapNote(status: OfflineMap, lang: Lang): string {
-  const size = (bytes: number) => unit(bytes / 1e6, 'megabyte', lang, 1, 0);
-  if (status.state === 'none') return t('offlineMap.none', { size: size(status.bytes) });
+  const size = (bytes: number) => megabytes(bytes, lang);
+  if (status.state === 'none') return t('offlineMap.none');
   if (status.state === 'ready') {
     if (status.date === undefined) return t('offlineMap.readyUndated', { size: size(status.bytes) });
     return t('offlineMap.ready', { size: size(status.bytes), date: longDate(status.date, lang) });
@@ -84,20 +86,22 @@ function OfflineMapSection({ lang }: { lang: Lang }) {
 
   if (!status) return null;
   const busy = status.state === 'downloading';
+  const ready = status.state === 'ready';
   return (
     <section>
       <h2 class="list-header">{t('offlineMap.title')}</h2>
-      <p class="list-note" aria-live="polite">
-        {offlineMapNote(status, lang)}
-      </p>
-      <div class="list">
+      <div class="card offline-map">
+        <p class="offline-map-status" aria-live="polite">
+          {offlineMapNote(status, lang)}
+        </p>
+        {busy && <progress max={status.total || 1} value={status.done} aria-label={t('offlineMap.title')} />}
         <button
-          class="list-item"
+          class={ready ? 'btn-secondary' : 'btn'}
           type="button"
           aria-disabled={busy}
-          onClick={busy ? undefined : status.state === 'ready' ? removeOfflineMap : download}
+          onClick={busy ? undefined : ready ? removeOfflineMap : download}
         >
-          <span class="list-item-text">{t(status.state === 'ready' ? 'offlineMap.remove' : 'offlineMap.download')}</span>
+          {ready ? t('offlineMap.remove') : t('offlineMap.download', { size: megabytes(busy ? status.total : status.bytes, lang) })}
         </button>
       </div>
     </section>
@@ -162,6 +166,9 @@ export function Settings({ lang, onLang, net, pins, onPins }: SettingsProps) {
       </fieldset>
 
       <OperatorFilter value={filter} onChange={setFilter} showLabel />
+      <p class="list-note">{t('settings.busesNote')}</p>
+
+      {mapSupported() && <OfflineMapSection lang={lang} />}
 
       <section>
         <h2 class="list-header">{t('settings.pinned')}</h2>
@@ -200,8 +207,6 @@ export function Settings({ lang, onLang, net, pins, onPins }: SettingsProps) {
         <h2 class="list-header">{t('settings.dataVersion')}</h2>
         <p class="list-note">{dataVersion(net.status === 'ready' ? net.data.network.version : undefined, lang)}</p>
       </section>
-
-      {mapSupported() && <OfflineMapSection lang={lang} />}
 
       <Credits />
     </div>

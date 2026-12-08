@@ -17,8 +17,8 @@ test('after "Download offline map" the map renders in airplane mode with no fail
   await controlledByServiceWorker(page);
 
   await page.goto('./#/settings');
-  await expect(offlineNote(page)).toContainText(en['offlineMap.none'].split(' ·')[0]);
-  await offlineSection(page).getByRole('button', { name: en['offlineMap.download'] }).click();
+  await expect(offlineNote(page)).toContainText(en['offlineMap.none']);
+  await offlineSection(page).getByRole('button', { name: /^Download/ }).click();
   await expect(offlineSection(page).getByRole('button', { name: en['offlineMap.remove'] })).toBeVisible({ timeout: 60_000 });
   await expect(offlineNote(page)).toContainText(en['offlineMap.ready'].split(' ·')[0]);
 
@@ -64,9 +64,9 @@ test('after "Remove offline map" Settings says not downloaded, even once the map
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
 
   await page.goto('./#/settings');
-  await offlineSection(page).getByRole('button', { name: en['offlineMap.download'] }).click();
+  await offlineSection(page).getByRole('button', { name: /^Download/ }).click();
   await offlineSection(page).getByRole('button', { name: en['offlineMap.remove'] }).click({ timeout: 60_000 });
-  await expect(offlineNote(page)).toContainText(en['offlineMap.none'].split(' ·')[0]);
+  await expect(offlineNote(page)).toContainText(en['offlineMap.none']);
 
   await page.goto(`./#/route/${route.id}`);
   await page.getByRole('main').getByRole('button', { name: en['map.show'] }).click();
@@ -74,7 +74,7 @@ test('after "Remove offline map" Settings says not downloaded, even once the map
   await page.keyboard.press('Escape');
 
   await page.goto('./#/settings');
-  await expect(offlineNote(page)).toContainText(en['offlineMap.none'].split(' ·')[0]);
-  await expect(offlineSection(page).getByRole('button', { name: en['offlineMap.download'] })).toBeVisible();
+  await expect(offlineNote(page)).toContainText(en['offlineMap.none']);
+  await expect(offlineSection(page).getByRole('button', { name: /^Download/ })).toBeVisible();
   expect(errors).toEqual([]);
 });
