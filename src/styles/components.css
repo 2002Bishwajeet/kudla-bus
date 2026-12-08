@@ -1034,7 +1034,6 @@ button.search-bar:focus-visible {
   font: var(--body-medium);
   font-variant-numeric: tabular-nums;
 }
-/* Nav bar, the FAB and their gaps, so a focused link never scrolls in under either. */
 :root:has(.nearby-fab) {
   scroll-padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px));
 }
