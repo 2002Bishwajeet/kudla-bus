@@ -96,6 +96,7 @@
   "plan.walk": "पैदल",
   "plan.then": "फिर",
   "plan.walkTo": "{stop} तक पैदल जाएँ",
+  "plan.walkDirections": "पैदल रास्ता",
   "plan.board": "{stop} से बस पकड़ें",
   "plan.changeAt": "{stop} पर बस बदलें",
   "plan.getOff": "{stop} पर उतरें",
