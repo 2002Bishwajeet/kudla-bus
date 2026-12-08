@@ -7,8 +7,17 @@ const pending = new Map<number, { resolve: (o: TripOption[]) => void; reject: (e
 
 export function planTrip(from: Endpoint, to: Endpoint): Promise<TripOption[]> {
   if (!worker) {
-    worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-    worker.onmessage = (e: MessageEvent<{ id: number; options?: TripOption[]; error?: string }>) => {
+    const w = (worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }));
+    const fail = (message: string) => {
+      if (worker === w) worker = undefined;
+      w.terminate();
+      const err = new Error(message);
+      for (const p of pending.values()) p.reject(err);
+      pending.clear();
+    };
+    w.onerror = () => fail('Routing worker failed to load');
+    w.onmessageerror = () => fail('Routing worker sent an unreadable message');
+    w.onmessage = (e: MessageEvent<{ id: number; options?: TripOption[]; error?: string }>) => {
       const { id, options, error } = e.data;
       const p = pending.get(id);
       pending.delete(id);

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kudla Bus — direction mock</title>
+<style>
+:root{
+  --ground:#f5f3f1; --surface:#fff; --raised:#ecebe9; --border:#e6e3e0; --rule:#efedeb; --control:#d4d1ce;
+  --text:#0b0b0b; --muted:#5f5d5b; --primary:#141414; --on-primary:#fff;
+  --plate:#141414; --plate-ink:#ffc928; --alert:#c4242a; --alert-bg:#ffedea; --alert-ink:#831c1e;
+  --radius-card:8px; --radius-control:6px; --gap:12px;
+  --font: system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Kannada","Noto Sans Devanagari",sans-serif;
+}
+.dark{
+  --ground:#0b0b0b; --surface:#151515; --raised:#222; --border:#262626; --rule:#1d1d1d; --control:#444;
+  --text:#f5f5f5; --muted:#b4b4b4; --primary:#f5f5f5; --on-primary:#0b0b0b;
+  --plate:#000; --plate-ink:#ffc928; --alert:#ff6b6b; --alert-bg:#2c1a1a; --alert-ink:#ffb3ad;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--font);background:#d9d6d3;display:flex;gap:40px;padding:40px;align-items:flex-start}
+.phone{width:390px;min-height:820px;background:var(--ground);color:var(--text);border-radius:28px;overflow:hidden;display:flex;flex-direction:column;font-size:16px;line-height:24px}
+.cap{font:500 14px/20px var(--font);color:#3b3936;width:100%;margin-bottom:-28px}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}
+.mark{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.01em}
+.mark i{font-style:normal;background:var(--plate);color:var(--plate-ink);font:700 13px/1 var(--font);padding:6px 6px;border-radius:4px;letter-spacing:.02em}
+.icon{width:48px;height:48px;display:grid;place-items:center;border-radius:24px;color:var(--text)}
+.search{margin:10px 16px 0;height:52px;border-radius:26px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 18px;color:var(--muted)}
+.chips{display:flex;gap:8px;padding:12px 16px 0;overflow:hidden}
+.chip{height:36px;padding:0 14px;border-radius:18px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}
+h1{font-size:24px;line-height:32px;font-weight:600;padding:22px 16px 2px;letter-spacing:-.01em}
+.sub{font-size:14px;line-height:20px;color:var(--muted);padding:0 16px 12px}
+.card{margin:0 16px var(--gap);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);padding:16px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.name{font-size:17px;font-weight:600;line-height:24px}
+.dist{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.plates{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.plate{background:var(--plate);color:var(--plate-ink);font:700 16px/1 var(--font);font-variant-numeric:tabular-nums;padding:8px 9px;border-radius:5px;min-width:44px;text-align:center;letter-spacing:.02em}
+.plate.big{font-size:22px;padding:10px 12px}
+.more{font-size:14px;color:var(--muted);align-self:center;padding-left:4px}
+.nav{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-top:1px solid var(--border);padding:8px 0 14px}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--muted);text-decoration:none}
+.nav a span{width:56px;height:30px;border-radius:15px;display:grid;place-items:center}
+.nav a.on{color:var(--text);font-weight:600}.nav a.on span{background:var(--raised)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.strip{position:relative;margin-top:14px;padding-left:22px}
+.strip:before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:var(--text)}
+.stop{position:relative;font-size:15px;line-height:22px;padding:5px 0;display:flex;justify-content:space-between}
+.stop:before{content:"";position:absolute;left:-21px;top:11px;width:12px;height:12px;border-radius:6px;background:var(--surface);border:2px solid var(--text)}
+.stop.end:before{background:var(--text)}
+.stop.walk{color:var(--muted)}.stop.walk:before{border-style:dotted;border-color:var(--muted)}
+.stop b{font-weight:600}
+.meta{display:flex;gap:16px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule);font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.meta strong{color:var(--text);font-weight:600}
+.btn{display:flex;align-items:center;justify-content:center;height:48px;border-radius:24px;background:var(--primary);color:var(--on-primary);font-weight:600;font-size:15px;margin-top:14px}
+.alert{margin:0 16px var(--gap);border-radius:var(--radius-card);background:var(--alert-bg);color:var(--alert-ink);padding:14px 16px;display:flex;gap:12px;align-items:center;font-size:15px}
+.alert b{display:block;font-size:20px;line-height:26px;color:var(--alert)}
+.ft{display:flex;justify-content:space-between;padding:10px 0;font-size:15px;color:var(--muted)}
+.note{font-size:13px;line-height:18px;color:var(--muted);padding:0 16px}
+
+.bold .bar,.bold .hdr{background:#ffc928;color:#141414}
+.bold .hdr{padding:0 0 16px}
+.bold .hdr .search{background:#fff;border-color:#141414;color:#5f5d5b}
+.bold .hdr .chip{background:rgba(255,255,255,.55);border-color:transparent;color:#141414}
+.bold .mark i{background:#141414;color:#ffc928}
+.bold .nav a.on span{background:#ffc928;color:#141414}
+.bold .icon{color:#141414}
+</style></head><body>
+<div class="phone bold">
+  <div class="bar"><div class="mark"><i>KB</i>Kudla Bus</div><div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3 15.4H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 2.7-1.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></div></div>
+  <div class="hdr"><div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Where to?</div>
+  <div class="chips"><div class="chip">Stay</div><div class="chip">Work</div><div class="chip">Kankanady</div><div class="chip">Surathkal</div></div></div>
+  <h1>Stops near you</h1><div class="sub">Updated just now · Hampankatta</div>
+  <div class="card"><div class="row"><div class="name">Service Bus Stand</div><div class="dist">120 m · 2 min</div></div>
+    <div class="plates"><div class="plate">37A</div><div class="plate">2</div><div class="plate">15</div><div class="plate">44</div><div class="plate">45F</div><div class="more">+12</div></div></div>
+  <div class="card"><div class="row"><div class="name">Hampankatta</div><div class="dist">350 m · 5 min</div></div>
+    <div class="plates"><div class="plate">13</div><div class="plate">19</div><div class="plate">27</div><div class="plate">31B</div></div></div>
+  <div class="card"><div class="row"><div class="name">Town Hall</div><div class="dist">600 m · 8 min</div></div>
+    <div class="plates"><div class="plate">6</div><div class="plate">14A</div></div></div>
+  <div class="nav"><a class="on"><span><svg viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8-8-2z"/></svg></span>Nearby</a><a><span><svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/></svg></span>Plan</a><a><span><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="2"/><path d="M5 11h14M8 21v-3M16 21v-3"/></svg></span>Routes</a></div>
+</div>
+<div class="phone bold">
+  <div class="bar"><div class="mark"><i>KB</i>Kudla Bus</div></div>
+  <div class="card" style="margin-top:8px;padding:6px 16px"><div class="ft"><span>From</span><b style="color:var(--text)">My location</b></div><div style="border-top:1px solid var(--rule)"></div><div class="ft"><span>To</span><b style="color:var(--text)">Katipalla Kaikamba</b></div></div>
+  <h1>3 ways to get there</h1><div class="sub">Times are estimates from stop counts</div>
+  <div class="card">
+    <div class="row"><div class="plates" style="margin:0"><div class="plate big">37A</div></div><div style="text-align:right"><div class="name">about 45 min</div><div class="dist">direct · every 10 min</div></div></div>
+    <div class="strip">
+      <div class="stop walk"><span>Walk to Service Bus Stand</span><span>120 m</span></div>
+      <div class="stop"><span>Board at <b>Service Bus Stand</b></span><span class="dist">Next 10:40</span></div>
+      <div class="stop end"><span>Get off at <b>Katipalla Kaikamba</b></span><span class="dist">18 stops</span></div>
+    </div>
+    <div class="meta"><span>Fare <strong>from ₹13</strong></span><span>Students 60% off</span></div>
+    <div class="btn">Start trip</div>
+  </div>
+  <div class="card">
+    <div class="row"><div class="plates" style="margin:0"><div class="plate big">2</div><div class="more">then</div><div class="plate big">45F</div></div><div style="text-align:right"><div class="name">about 58 min</div><div class="dist">1 change</div></div></div>
+    <div class="meta" style="margin-top:12px"><span>Change at <strong>Surathkal</strong></span><span>Fare <strong>from ₹26</strong></span></div>
+  </div>
+  <div class="nav"><a><span><svg viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8-8-2z"/></svg></span>Nearby</a><a class="on"><span><svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/></svg></span>Plan</a><a><span><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="2"/><path d="M5 11h14M8 21v-3M16 21v-3"/></svg></span>Routes</a></div>
+</div>
+<div class="phone dark bold">
+  <div class="bar"><div class="mark"><i>KB</i>On bus 37A</div></div>
+  <div class="alert"><svg viewBox="0 0 24 24" style="color:var(--alert)"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><div><b>Get off at the next stop</b>Katipalla Kaikamba · 300 m</div></div>
+  <div class="card">
+    <div class="row"><div class="plates" style="margin:0"><div class="plate big">37A</div></div><div class="dist">16 of 18 stops</div></div>
+    <div class="strip">
+      <div class="stop walk"><span>Surathkal</span><span>passed</span></div>
+      <div class="stop walk"><span>Krishnapura</span><span>passed</span></div>
+      <div class="stop"><span><b>Katipalla 5th Block</b></span><span class="dist">now</span></div>
+      <div class="stop end"><span>Get off at <b>Katipalla Kaikamba</b></span><span class="dist">next</span></div>
+    </div>
+    <div class="btn">End trip</div>
+  </div>
+  <div class="note">Keep the app open and the screen on for the alert.</div>
+  <div class="nav"><a><span><svg viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8-8-2z"/></svg></span>Nearby</a><a class="on"><span><svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/></svg></span>Plan</a><a><span><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="2"/><path d="M5 11h14M8 21v-3M16 21v-3"/></svg></span>Routes</a></div>
+</div>
+</body></html>
