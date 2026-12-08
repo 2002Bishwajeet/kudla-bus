@@ -1,5 +1,4 @@
 // 5-route toy network for the routing tests. Grid unit = 0.01° (~1.1 km), so stops are far
-import { buildSearchIndex } from '../../src/routing/search';
 // apart (> 300 m walking) except f↔g, which are ~195 m apart (~254 m walking) for the walk transfer.
 //
 //   row 5:                                    j ─4→ k ─4→ l     (oneWay)
@@ -12,6 +11,7 @@ import { buildSearchIndex } from '../../src/routing/search';
 // Cases: direct (a→d), one change at a shared stop (a→f: 1 then 2 at c), one change via a walk
 // (e→i: 2, walk f→g, 3), two changes (a→i), two-way route in reverse (d→a), oneWay not reversed
 // (l→j), unreachable stop (m).
+import { buildSearchIndex } from '../../src/routing/search';
 import type { Network, Route, Stop } from '../../src/types';
 
 const LAT0 = 12.85;
