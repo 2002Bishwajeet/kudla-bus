@@ -342,6 +342,43 @@ describe('stable ids and the id history', () => {
     expect(after.idHistory).toEqual([]);
   });
 
+  test('a bare route id that becomes shared leads, with its timings, to the namesake on its stops, not the first one listed', () => {
+    const elements = [node(26, 12.91, 74.845, { name: 'Abbey', highway: 'bus_stop' })];
+    const places = [{ id: 'p-ab', name: 'Abbey', slug: 'abbey' }];
+    const sixty = (via: string) => mbusRoute('60', ['p-bondel', via, 'p-kai'], { id: `r-60-${via}` });
+    const timings = [...manual.timings, { ...manual.timings[0], routeId: '60', fromStopId: 'bondel', times: ['08:00'] }];
+    const committed = build({ routes: [sixty('p-sur')], places, elements }, { timings }).network;
+    expect(committed.routes.find((r) => r.id === '60')!.stopIds[1]).toBe('surathkal');
+    const after = build({ routes: [sixty('p-ab'), sixty('p-sur')], places, elements }, { timings }, committed);
+    const via = (id: string) => after.network.routes.find((r) => r.id === id)!;
+    expect(after.network.moved.route).toEqual({ '60': '60-bondel-kaikamba-2' });
+    expect(after.idHistory).toEqual([{ kind: 'route', from: '60', to: '60-bondel-kaikamba-2' }]);
+    expect(via('60-bondel-kaikamba-2')).toMatchObject({ stopIds: ['bondel', 'surathkal', 'kaikamba'], departures: [expect.objectContaining({ times: ['08:00'] })] });
+    expect(via('60-bondel-kaikamba').departures).toBeUndefined();
+  });
+
+  test('a stop only a correction uses keeps its id over an on-route namesake farther from it', () => {
+    const addRoute = (stop: string): Correction => ({ type: 'addRoute', number: '99', stopIds: ['surathkal', stop], source: 'test', date: '2026-12-08' });
+    const corrections = [addRoute('kodical')];
+    const pin = { name: 'Kodicál', lat: 12.93, lon: 74.84, source: 'test' };
+    const lone = mbusRoute('K1', ['p-kp'], { id: 'r-k1' });
+    const pinned = { id: 'p-kp', name: 'Kodicál', slug: 'kp' };
+    const committed = build({ routes: [lone], places: [pinned] }, { stops: [pin], corrections }).network;
+    expect(committed.routes.find((r) => r.id === '99')!.stopIds).toEqual(['surathkal', 'kodical']);
+    const elements = [node(27, 12.9345, 74.84, { name: 'Kodical', highway: 'bus_stop' })];
+    const places = [pinned, { id: 'p-kod', name: 'Kodical', slug: 'kodical' }];
+    const refresh = (more: Partial<ManualData>) =>
+      build({ routes: [lone, mbusRoute('K2', ['p-sur', 'p-kod'], { id: 'r-k2' })], places, elements }, { stops: [pin], corrections, ...more }, committed);
+    const after = refresh({});
+    expect(after.network.stops.filter((s) => s.id.startsWith('kodical')).map((s) => `${s.id} ${s.name.en}`).sort()).toEqual(['kodical Kodicál', 'kodical-2 Kodical']);
+    expect(after.network.routes.find((r) => r.id === '99')!.stopIds).toEqual(['surathkal', 'kodical']);
+    expect(after.idHistory).toEqual([]);
+    const idHistory = [{ kind: 'stop' as const, from: 'kodikal', to: 'kodical' }];
+    const throughHistory = refresh({ idHistory, corrections: [addRoute('kodikal')] });
+    expect(throughHistory.network.routes.find((r) => r.id === '99')!.stopIds).toEqual(['surathkal', 'kodical']);
+    expect(throughHistory.network.stops.find((s) => s.id === 'kodical')!.name.en).toBe('Kodicál');
+  });
+
   test('a namesake place added south of one leaves it its id', () => {
     const after = build({ elements: [node(25, 12.855, 74.841, { name: 'Town Hall', amenity: 'townhall' })] });
     expect(after.network.places.map((p) => `${p.id} ${p.lat}`)).toEqual(['town-hall-2 12.855', 'town-hall 12.861']);

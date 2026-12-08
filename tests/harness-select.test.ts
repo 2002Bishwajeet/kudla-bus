@@ -9,6 +9,7 @@ describe('harness select', () => {
   test('parses Depends on', () => {
     expect(parseDependsOn(body('Size: S\nDepends on: none'))).toEqual([]);
     expect(parseDependsOn(body('Depends on: #1, #4'))).toEqual([1, 4]);
+    expect(parseDependsOn(body('- Size: S\n- Depends on: #97'))).toEqual([97]);
     expect(parseDependsOn(body('Size: S'))).toBeNull();
   });
 
