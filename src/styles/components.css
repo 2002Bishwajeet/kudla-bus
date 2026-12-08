@@ -6,6 +6,7 @@
 .chip,
 .fab,
 .nav-item,
+.plate-link,
 a.list-item,
 button.list-item {
   position: relative;
@@ -21,6 +22,7 @@ button.list-item {
 .chip::before,
 .fab::before,
 .nav-indicator::before,
+.plate-link::before,
 a.list-item::before,
 button.list-item::before {
   content: '';
@@ -42,6 +44,7 @@ button.list-item::before {
   .chip:hover::before,
   .fab:hover::before,
   .nav-item:hover .nav-indicator::before,
+  .plate-link:hover::before,
   a.list-item:hover::before,
   button.list-item:hover::before {
     opacity: 0.08;
@@ -54,6 +57,7 @@ button.list-item::before {
 .chip:active::before,
 .fab:active::before,
 .nav-item:active .nav-indicator::before,
+.plate-link:active::before,
 a.list-item:active::before,
 button.list-item:active::before {
   opacity: 0.1;
@@ -65,6 +69,7 @@ button.list-item:active::before {
 .chip:focus-visible::before,
 .fab:focus-visible::before,
 .nav-item:focus-visible .nav-indicator::before,
+.plate-link:focus-visible::before,
 a.list-item:focus-visible::before,
 button.list-item:focus-visible::before {
   opacity: 0.1;
@@ -238,9 +243,12 @@ button.list-item:focus-visible::before {
   line-height: 20px;
   white-space: nowrap;
 }
-.chip::after {
+.chip::after,
+.plate-link::after {
   content: '';
   position: absolute;
+}
+.chip::after {
   top: -6px;
   right: 0;
   bottom: -6px;
@@ -777,10 +785,6 @@ button.search-bar:focus-visible {
   outline: 3px solid var(--text);
   outline-offset: 2px;
 }
-.stop-card .icon-btn,
-.stop-card .plate-link {
-  z-index: 1;
-}
 .stop-card-meta {
   display: flex;
   flex-wrap: wrap;
@@ -806,39 +810,18 @@ button.search-bar:focus-visible {
   margin: 12px 12px 0 0;
 }
 .plate-link {
-  position: relative;
   display: inline-block;
   flex: none;
   border-radius: var(--radius-plate);
-  text-decoration: none;
 }
 .plate-link::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  border-radius: inherit;
   background: var(--plate-ink);
-  opacity: 0;
-  pointer-events: none;
 }
 .plate-link::after {
-  content: '';
-  position: absolute;
   top: -8px;
   right: -4px;
   bottom: -8px;
   left: -4px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .plate-link:hover::before {
-    opacity: 0.12;
-  }
-}
-.plate-link:active::before {
-  opacity: 0.16;
 }
 .plate-more {
   padding: 0 4px;
