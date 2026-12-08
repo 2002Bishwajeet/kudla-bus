@@ -12,6 +12,7 @@ interface Ink {
   brand: string;
   surface: string;
   alert: string;
+  onAlert: string;
 }
 
 /** The extract ends west of the coast, so what lies beyond its tiles is drawn as sea, not as a grey strip. */
@@ -91,6 +92,11 @@ export const exitData = (exit?: Stop, soon?: boolean) => ({
 });
 
 export const BEAM = 'beam';
+/** An invisible stand-in for my dot that stop names collide with, since a circle layer takes no part in label placement. */
+export const ME_SPACE = 'me-space';
+const ME_RADIUS = 8;
+const ME_STROKE = 3;
+export const ME_PX = 2 * (ME_RADIUS + ME_STROKE);
 export const AREA_LAYERS = ['answer-areas', 'next-area'];
 export const TAP_LAYERS = [...AREA_LAYERS, 'answer-along', 'answer-stops', 'next-stop', 'exit-stop', 'answer-names', 'next-name', 'exit-name'];
 
@@ -179,18 +185,24 @@ export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined,
       type: 'circle',
       source: 'exit',
       filter: ['has', 'soon'],
-      paint: { 'circle-radius': 14, 'circle-opacity': 0, 'circle-stroke-color': ink.alert, 'circle-stroke-width': 3 },
+      paint: { 'circle-radius': 14, 'circle-opacity': 0, 'circle-stroke-color': dark ? ink.onAlert : ink.alert, 'circle-stroke-width': 3 },
     },
     {
       id: 'exit-stop',
       type: 'circle',
       source: 'exit',
-      filter: PIN,
       paint: { 'circle-radius': 9, 'circle-color': ink.text, 'circle-stroke-color': ink.brand, 'circle-stroke-width': 4 },
     },
     names('answer-names', 'answer-stops'),
     names('next-name', 'next'),
     names('exit-name', 'exit', 16),
+    {
+      id: 'me-space',
+      type: 'symbol',
+      source: 'me',
+      filter: ['==', ['geometry-type'], 'Point'],
+      layout: { 'icon-image': ME_SPACE, 'icon-allow-overlap': true },
+    },
     {
       id: 'me-halo',
       type: 'fill',
@@ -216,7 +228,7 @@ export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined,
       type: 'circle',
       source: 'me',
       filter: ['==', ['geometry-type'], 'Point'],
-      paint: { 'circle-radius': 8, 'circle-color': ink.brand, 'circle-stroke-color': ink.text, 'circle-stroke-width': 3 },
+      paint: { 'circle-radius': ME_RADIUS, 'circle-color': ink.brand, 'circle-stroke-color': ink.text, 'circle-stroke-width': ME_STROKE },
     },
   ];
   return {

@@ -6,7 +6,8 @@ import en from '../src/i18n/en.json';
 import { indexNetwork } from '../src/data';
 import { routeAnswer, stopAnswer, tripAnswer, tripFocus } from '../src/map/answer';
 import { compassHeading } from '../src/map/compass';
-import { AREA_LAYERS, AREA_METRES, approximate, TAP_LAYERS, tappedStopId, exitData, frame, meData, nextData, resolveStyle, withAnswer, type Style } from '../src/map/style';
+import { collapseOnce } from '../src/map/credits';
+import { AREA_LAYERS, AREA_METRES, approximate, ME_PX, ME_SPACE, TAP_LAYERS, tappedStopId, exitData, frame, meData, nextData, resolveStyle, withAnswer, type Style } from '../src/map/style';
 import { haversine } from '../src/routing/geo';
 import { loadMap } from '../src/map/load';
 import { plan } from '../src/routing/plan';
@@ -131,8 +132,12 @@ describe('trip focus (#78)', () => {
     expect(on(0, 'toBoard', -1)).toEqual({ next: stop('a'), target: stop('a'), walkTo: stop('a'), exit: stop('c') });
   });
 
-  test('on the bus: frames me with the next stop, so the camera stays at street level (#138)', () => {
-    expect(on(0, 'onBoard', 0)).toEqual({ next: stop('b'), target: stop('b'), exit: stop('c') });
+  test('on the bus: frames me with the next stop, and never zooms out past 13, so the camera stays at street level (#138)', () => {
+    expect(on(0, 'onBoard', 0)).toEqual({ next: stop('b'), target: stop('b'), exit: stop('c'), minZoom: 13 });
+  });
+
+  test('only on the bus is the zoom held, so on foot the boarding stop is always framed with me (#138)', () => {
+    for (const phase of ['toBoard', 'nearGetOff', 'arrived'] as const) expect(on(0, phase, 0), phase).not.toHaveProperty('minZoom');
   });
 
   test('near the exit: frames me with the stop to get off at and rings it', () => {
@@ -150,7 +155,7 @@ describe('map style', () => {
   const DIR = 'https://example.org/kudla-bus/map/';
   const style = JSON.parse(readFileSync(join(__dirname, '../public/map/style-light.json'), 'utf8')) as Style;
   const resolved = resolveStyle(style, DIR);
-  const ink = { text: '#0b0b0b', brand: '#ffc928', surface: '#ffffff', alert: '#ba1a1a' };
+  const ink = { text: '#0b0b0b', brand: '#ffc928', surface: '#ffffff', alert: '#ba1a1a', onAlert: '#ffdad6' };
   type Drawn = Record<string, unknown> & { paint: object; layout: object };
   const layerOf = (out: Style, id: string) => out.layers.find((l) => l.id === id) as unknown as Drawn;
 
@@ -188,6 +193,7 @@ describe('map style', () => {
       'answer-names',
       'next-name',
       'exit-name',
+      'me-space',
       'me-halo',
       'me-beam',
       'me',
@@ -202,6 +208,21 @@ describe('map style', () => {
     expect(out.sources.me).toEqual({ type: 'geojson', data: meData(undefined) });
     expect(out.sources.next).toEqual({ type: 'geojson', data: nextData(undefined) });
     expect(out.sources.exit).toEqual({ type: 'geojson', data: exitData(undefined) });
+  });
+
+  test('my dot has an invisible stand-in of its size that names collide with, placed before them so they move off it (#138)', () => {
+    const out = withAnswer(resolved, stopAnswer(stop('a')), undefined, ink);
+    expect(layerOf(out, 'me-space')).toMatchObject({
+      type: 'symbol',
+      source: 'me',
+      filter: ['==', ['geometry-type'], 'Point'],
+      layout: { 'icon-image': ME_SPACE, 'icon-allow-overlap': true },
+    });
+    expect(layerOf(out, 'me-space').layout).not.toHaveProperty('icon-ignore-placement');
+    const me = layerOf(out, 'me').paint as Record<string, number>;
+    expect(ME_PX).toBe(2 * (me['circle-radius'] + me['circle-stroke-width']));
+    const order = out.layers.map((l) => l.id);
+    for (const id of ['answer-names', 'next-name', 'exit-name']) expect(order.indexOf('me-space'), id).toBeGreaterThan(order.indexOf(id));
   });
 
   test('stop names move to whichever side has room, so the edge or my dot does not cut them (#138)', () => {
@@ -230,12 +251,17 @@ describe('map style', () => {
       expect(layerOf(out, 'exit-stop')).toMatchObject({
         type: 'circle',
         source: 'exit',
-        filter: ['!', ['has', 'approx']],
         paint: { 'circle-radius': 9, 'circle-color': ink.text, 'circle-stroke-color': ink.brand, 'circle-stroke-width': 4 },
       });
       expect(layerOf(out, 'exit-name')).toMatchObject({ type: 'symbol', source: 'exit', layout: { 'text-size': 16 } });
       expect(layerOf(out, 'answer-names').layout).toMatchObject({ 'text-size': 14 });
       for (const id of ['answer-stops', 'next-stop']) expect(layerOf(out, id).paint, id).not.toMatchObject({ 'circle-stroke-color': ink.brand });
+    });
+
+    test('keeps its marker when it is approximate, so it never looks like any other approximate stop', () => {
+      const area = { ...stop('c'), approx: true as const };
+      expect(exitData(area).features.map((f) => [f.geometry.type, f.properties])).toEqual([['Point', { id: 'c', name: 'Stop C', approx: true }]]);
+      expect(layerOf(out, 'exit-stop')).not.toHaveProperty('filter');
     });
 
     test('gets a hollow ring in the alert colour while the get-off alert is due', () => {
@@ -245,6 +271,11 @@ describe('map style', () => {
         filter: ['has', 'soon'],
         paint: { 'circle-radius': 14, 'circle-opacity': 0, 'circle-stroke-color': ink.alert },
       });
+    });
+
+    test('on the dark map the ring is the light on-alert tone, since the dark alert fill would vanish on the dark ground', () => {
+      const dark = withAnswer(resolved, stopAnswer(stop('a')), undefined, ink, true);
+      expect(layerOf(dark, 'exit-ring').paint).toMatchObject({ 'circle-stroke-color': ink.onAlert });
     });
 
     test("is tappable like any drawn stop, so a tap on it never opens a neighbour's area", () => {
@@ -423,6 +454,38 @@ describe('map style', () => {
     const near = { lat: stop('a').lat - 0.005, lon: stop('a').lon };
     expect(frame(answer, near)).toEqual([[stop('a').lon, near.lat], route[1]]);
     expect(frame(answer, { lat: 19.07, lon: 72.87 })).toEqual(route);
+  });
+});
+
+describe('credits collapse (#138)', () => {
+  afterEach(() => vi.useRealTimers());
+
+  const watch = () => {
+    let move = () => {};
+    const off = vi.fn();
+    const collapse = vi.fn();
+    collapseOnce(collapse, 4000, (cb) => ((move = cb), off));
+    return { collapse, off, move: () => move() };
+  };
+
+  test('after 4 s on their own, and never again, so credits reopened later stay open', () => {
+    vi.useFakeTimers();
+    const { collapse, off } = watch();
+    vi.advanceTimersByTime(3999);
+    expect(collapse).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(collapse).toHaveBeenCalledOnce();
+    expect(off).toHaveBeenCalledOnce();
+  });
+
+  test('at the first move if it comes sooner, and the timer no longer fires', () => {
+    vi.useFakeTimers();
+    const { collapse, off, move } = watch();
+    move();
+    expect(collapse).toHaveBeenCalledOnce();
+    expect(off).toHaveBeenCalledOnce();
+    vi.advanceTimersByTime(10_000);
+    expect(collapse).toHaveBeenCalledOnce();
   });
 });
 

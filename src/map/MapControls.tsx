@@ -47,8 +47,8 @@ export function MapControls({ view, loc, follow: followFromStart, focus = {}, ta
   const heading = beamOn ? (compass ?? me?.heading) : undefined;
   const zoomIn = useRef(followFromStart);
 
-  const { next, target, walkTo, exit, getOffSoon } = focus;
-  const aim = (me: LatLon, street: boolean) => (target ? view.fit([me, target]) : view.centre(me, street));
+  const { next, target, walkTo, exit, getOffSoon, minZoom } = focus;
+  const aim = (me: LatLon, street: boolean) => (target ? view.fit([me, target], minZoom) : view.centre(me, street));
 
   useEffect(() => view.onPan(() => setFollow(false)), []);
   useEffect(() => view.onStopTap(onStopTap), []);

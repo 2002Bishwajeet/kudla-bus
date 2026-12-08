@@ -18,7 +18,11 @@ export interface TripFocus {
   /** Where this ride ends, drawn unlike any other stop. */
   exit?: Stop;
   getOffSoon?: boolean;
+  /** On board the camera stays at least this close, even when the target is far, so street names stay readable. */
+  minZoom?: number;
 }
+
+const ON_BOARD_MIN_ZOOM = 13;
 
 const stopsOf = (data: NetworkData, ids: string[]): Stop[] => ids.flatMap((id) => data.stopById.get(id) || []);
 const unique = (ids: string[]) => ids.filter((id, i) => ids.indexOf(id) === i);
@@ -48,5 +52,5 @@ export function tripFocus(data: NetworkData, { option, leg, phase, passed }: Act
     return { next, target: board, walkTo: board, exit };
   }
   if (phase === 'nearGetOff') return { next, target: exit, exit, getOffSoon: true };
-  return phase === 'onBoard' ? { next, target: next, exit } : { next, exit };
+  return phase === 'onBoard' ? { next, target: next, exit, minZoom: ON_BOARD_MIN_ZOOM } : { next, exit };
 }

@@ -6,7 +6,8 @@ import type { Fix } from '../location';
 import type { LatLon } from '../routing/geo';
 import type { Stop } from '../types';
 import type { MapAnswer } from './answer';
-import { BEAM, bounds, exitData, frame, meData, nextData, resolveStyle, TAP_LAYERS, tappedStopId, withAnswer, type Style } from './style';
+import { collapseOnce } from './credits';
+import { BEAM, bounds, exitData, frame, ME_PX, ME_SPACE, meData, nextData, resolveStyle, TAP_LAYERS, tappedStopId, withAnswer, type Style } from './style';
 import { theme } from './theme';
 
 export { MapControls } from './MapControls';
@@ -22,7 +23,6 @@ const BEAM_SPREAD = Math.PI / 5;
 /** Keeps what the camera frames clear of the attribution, the centre-on-me button and the sheet's overlap, with room for names beside the dots. */
 const EDGES = { top: 48, right: 96, bottom: 112, left: 96 };
 const FIT = { padding: EDGES, maxZoom: 16, absolutePadding: true };
-const FIT_MIN_ZOOM = 13;
 const CREDITS_OPEN_MS = 4000;
 
 export interface MapView {
@@ -31,8 +31,8 @@ export interface MapView {
   locate(me?: Fix, heading?: number, walkTo?: LatLon): void;
   /** Eases to the point; `street` also zooms in to street level. */
   centre(p: LatLon, street?: boolean): void;
-  /** Eases to show every point; when they are too far apart for street level, eases to the first one instead. */
-  fit(points: LatLon[]): void;
+  /** Eases to show every point; when that would zoom out past `minZoom`, eases to the first one at `minZoom` instead. */
+  fit(points: LatLon[], minZoom?: number): void;
   markNext(stop?: Stop): void;
   markExit(stop?: Stop, soon?: boolean): void;
   /** Calls back when someone pans the map by hand; returns the unsubscribe. */
@@ -66,7 +66,7 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
       resolveStyle((await res.json()) as Style, MAP_DIR),
       answer,
       me,
-      { text: ink('--on-surface'), brand: ink('--primary-container'), surface: ink('--surface'), alert: ink('--alert') },
+      { text: ink('--on-surface'), brand: ink('--primary-container'), surface: ink('--surface'), alert: ink('--alert'), onAlert: ink('--on-alert') },
       scheme === 'dark',
     ),
     bounds: frame(answer, me),
@@ -74,6 +74,8 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
     attributionControl: { compact: true, customAttribution: attribution },
   });
   map.addImage(BEAM, beamImage(ink('--primary-container')), { pixelRatio: devicePixelRatio });
+  const space = Math.round(ME_PX * devicePixelRatio);
+  map.addImage(ME_SPACE, new ImageData(space, space), { pixelRatio: devicePixelRatio });
   const stops = new Map([...answer.stops, ...(answer.along || [])].map((s) => [s.id, s]));
   const collapseCredits = () => el.querySelector('.maplibregl-compact-show')?.classList.remove('maplibregl-compact-show');
   return {
@@ -82,16 +84,18 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
       map.fitBounds(frame(answer, me), { ...FIT, animate: false });
       map.triggerRepaint();
       await Promise.race([map.once('idle'), new Promise((done) => setTimeout(done, SETTLE_MS))]);
-      setTimeout(collapseCredits, CREDITS_OPEN_MS);
-      map.once('movestart', collapseCredits);
+      collapseOnce(collapseCredits, CREDITS_OPEN_MS, (cb) => {
+        const sub = map.on('movestart', cb);
+        return () => sub.unsubscribe();
+      });
     }),
     locate: (p, heading, walkTo) => map.getSource<GeoJSONSource>('me')?.setData(meData(p, heading, walkTo)),
     centre: (p, street) =>
       map.easeTo({ center: [p.lon, p.lat], zoom: street ? Math.max(map.getZoom(), STREET_ZOOM) : undefined, padding: EDGES }),
-    fit: (points) => {
+    fit: (points, minZoom = 0) => {
       const zoom = map.cameraForBounds(bounds(points), FIT)?.zoom ?? 0;
-      if (zoom >= FIT_MIN_ZOOM) map.fitBounds(bounds(points), FIT);
-      else map.easeTo({ center: [points[0].lon, points[0].lat], zoom: FIT_MIN_ZOOM, padding: EDGES });
+      if (zoom >= minZoom) map.fitBounds(bounds(points), FIT);
+      else map.easeTo({ center: [points[0].lon, points[0].lat], zoom: minZoom, padding: EDGES });
     },
     markNext: (stop) => map.getSource<GeoJSONSource>('next')?.setData(nextData(stop)),
     markExit: (stop, soon) => map.getSource<GeoJSONSource>('exit')?.setData(exitData(stop, soon)),
