@@ -120,7 +120,7 @@ test('clear recents confirms with an undo snackbar', async ({ page }) => {
   expect(await page.evaluate(() => localStorage.getItem('mb:v1:recents'))).toBe('[]');
 
   await page.getByRole('button', { name: en['action.undo'] }).click();
-  await expect(page.getByRole('status')).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('mb:v1:recents') || '[]'))).toHaveLength(1);
 });
 

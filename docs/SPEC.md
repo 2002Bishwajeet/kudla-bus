@@ -54,6 +54,8 @@ These are pass/fail. If a feature breaks one, cut the feature.
 
 The app follows Material 3, implemented by hand with CSS custom properties. Do not pull in @material/web or MUI: they would blow the 60 KB budget.
 
+> **Superseded (owner, 2026-12-08):** the theme below is replaced by `docs/DESIGN.md` (Kannada-flag yellow route plates, ink chrome, yellow header field). Layout, screens, states and hard constraints in this spec still apply.
+
 **Theme**
 
 - **Character: Material 3 structure, Mangalore materials.** The seed colour is Mangalore tile terracotta #B4532A (the red clay roof tiles the city is known for). Laterite stone and coastal teal come in as the M3 tertiary colour, so the generated palette feels like red roofs, laterite walls and the Arabian Sea.

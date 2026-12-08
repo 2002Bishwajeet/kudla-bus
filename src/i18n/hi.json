@@ -6,6 +6,7 @@
   "state.locationOff": "लोकेशन चालू करें, या स्टॉप खोजें।",
   "state.noStopNearby": "आस-पास कोई बस स्टॉप नहीं है। सबसे नज़दीकी {name} है, {distance} दूर।",
   "state.noRoute": "2 बदलाव के भीतर कोई बस इन्हें नहीं जोड़ती। पास की कोई जगह आज़माएँ।",
+  "state.loading": "लोड हो रहा है…",
   "state.offlineFirst": "ऑफ़लाइन उपयोग के लिए ऐप सेव करने हेतु एक बार इंटरनेट के साथ खोलें।",
   "settings.language": "भाषा",
   "settings.theme": "थीम",

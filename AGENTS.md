@@ -40,7 +40,7 @@ e2e/                 Playwright specs (CI only)
 
 ## Design (UI work)
 
-Material 3 by hand with CSS custom properties; seed `#B4532A` (Mangalore tile terracotta), tertiary teal `#00696D`. One motif: the tile-roof arc SVG. Tonal surfaces, no shadows, no gradients, no photos. Shapes 8/12/16/28/full; type never below 14 px; touch targets ≥ 48 px; contrast ≥ 4.5:1 in both themes. Details: `docs/SPEC.md` → "Screens and design".
+**Read `docs/DESIGN.md` before any UI work.** It is the source of truth for colour, type and components, with a reference mock (`docs/design/direction.html`): Kannada-flag yellow route plates (yellow digits on black), ink chrome, a yellow header field, red only for the get-off alert. Every route number renders through `RoutePlate`; shared UI lives once in `src/ui/`.
 
 Skills to load for UI issues (installed in `~/.claude/skills/`; skip any that is missing):
 
