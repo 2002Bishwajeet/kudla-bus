@@ -108,7 +108,7 @@ test.describe('near the service bus stand', () => {
     const dialog = searchDialog(page);
     await expect(dialog.getByRole('searchbox', { name: en['search.hint'] })).toBeFocused();
     for (const behind of ['.rail', '.nav-bar', '.nearby-fab']) {
-      await expect(page.locator(behind)).toHaveJSProperty('inert', true);
+      await expect.poll(() => page.locator(behind).evaluate((el) => !!el.closest('[inert]'))).toBe(true);
     }
 
     await page.keyboard.press('Shift+Tab');

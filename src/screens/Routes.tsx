@@ -7,6 +7,7 @@ import { busFilter } from '../storage';
 import type { Operator, Route, Stop } from '../types';
 import { Close, Search } from '../ui/icons';
 import { OperatorFilter, useBusFilter } from '../ui/OperatorFilter';
+import { DataNotice } from '../ui/Report';
 import { RoutePlate } from '../ui/RoutePlate';
 import { labelOf } from './SearchView';
 
@@ -116,6 +117,9 @@ export function Routes({ data, selected }: { data: NetworkData; selected?: strin
         )}
       </div>
       <OperatorFilter value={filter} onChange={setFilter} />
+      <p class="list-note">
+        <DataNotice version={data.network.version} />
+      </p>
       {list.length ? (
         <RouteList routes={list} data={data} selected={selected} />
       ) : matches.length ? (

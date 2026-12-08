@@ -1,0 +1,23 @@
+# Route corrections
+
+`corrections.json` holds what riders and the boards at the bus stands tell us. The build applies it last, so a correction always wins over Wikipedia and the CSV. Riders send corrections with the "Wrong bus?" link in the app, which opens the [route correction form](../../.github/ISSUE_TEMPLATE/route-correction.yml).
+
+## Writing one
+
+Every entry has a `type`, a `source` and a `date` (`YYYY-MM-DD`, the day the source was checked). The build stops if either is missing.
+
+- `source`: the issue it came from (`"#123"`), or the board you read (`"board photo State Bank stand 2026-12-08"`). Add a few words if the issue alone does not say why.
+- Stops are stop ids from `public/data/network.json`, in riding order. A stop the network does not have yet goes into `stops.json` first.
+
+| `type` | Fields | Does |
+|---|---|---|
+| `addRoute` | `number`, `stopIds`, `operator` (`private` by default, or `ksrtc`) | Adds a route the sources do not list. |
+| `replaceStops` | `routeId`, `stopIds` | Replaces a route's stops. |
+| `renumber` | `routeId`, `number` | Gives a route the number on the bus and marks it current. The route id stays the same. |
+| `discontinue` | `routeId` | Removes a route that no longer runs. |
+
+```json
+{ "type": "renumber", "routeId": "12", "number": "12A", "source": "#123", "date": "2026-12-08" }
+```
+
+Then run `npm run data:build` and check the route in the app and in `data/report.md`.

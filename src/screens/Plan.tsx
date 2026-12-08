@@ -10,6 +10,7 @@ import { rides, startTrip } from '../trip';
 import { PushPin, SwapVert } from '../ui/icons';
 import { Loading } from '../ui/Loading';
 import { OperatorFilter, useBusFilter } from '../ui/OperatorFilter';
+import { DataNotice } from '../ui/Report';
 import { TripCard, WalkCard } from '../ui/TripCard';
 import { TwoPane } from '../ui/TwoPane';
 import { labelOf, SearchView } from './SearchView';
@@ -67,6 +68,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
   const chosen = !!(ends.from || dest);
   const idle = loc.status === 'idle';
   const toName = dest ? name(dest)! : '';
+  const fromName = ends.from ? name(ends.from)! : t('plan.here');
 
   const fix = liveFix(loc);
   const point = (r: Ref): Endpoint => (r.kind === 'stop' ? { stopId: r.id } : data.network.places[+r.id]);
@@ -172,17 +174,21 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
                 <TripCard
                   option={o}
                   data={data}
+                  fromName={fromName}
                   toName={toName}
                   select={{ href: planHref({ ...ends, trip: tripKey(o) }), current: tripKey(o) === params.trip }}
                 />
               ) : (
-                <TripCard option={o} data={data} toName={toName}>
+                <TripCard option={o} data={data} fromName={fromName} toName={toName}>
                   {start(o, o === firstBus)}
                 </TripCard>
               )}
             </li>
           ))}
         </ol>
+        <p class="plan-note">
+          <DataNotice version={data.network.version} />
+        </p>
       </section>
     );
 
@@ -247,7 +253,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
           list={page}
           detail={
             picked && (
-              <TripCard option={picked} data={data} toName={toName}>
+              <TripCard option={picked} data={data} fromName={fromName} toName={toName}>
                 {start(picked, true)}
               </TripCard>
             )

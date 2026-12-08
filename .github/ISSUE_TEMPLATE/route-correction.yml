@@ -1,0 +1,53 @@
+name: Route correction
+description: The app suggested the wrong bus, or a route's number or stops are wrong.
+title: "Route correction: "
+labels: ["route-correction", "data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Riders and the boards at the bus stands know the routes better than our sources do.
+        A maintainer writes this into `data/manual/corrections.json` with this issue as its source.
+        Nothing here is sent until you press Submit.
+  - type: textarea
+    id: shown
+    attributes:
+      label: What the app showed
+      description: Route number, from → to, and its stops. Filled in by the app.
+  - type: input
+    id: trip
+    attributes:
+      label: Your trip
+      description: Where you searched from and to.
+      placeholder: "Kinya → Valencia"
+  - type: input
+    id: bus
+    attributes:
+      label: Which bus actually goes there
+      description: The route number on the bus.
+    validations:
+      required: true
+  - type: textarea
+    id: stops
+    attributes:
+      label: Its stops, in order, as far as you know
+  - type: dropdown
+    id: how
+    attributes:
+      label: How do you know?
+      options:
+        - I ride it
+        - I board it at the stand
+        - The bus signboard says so
+    validations:
+      required: true
+  - type: textarea
+    id: photo
+    attributes:
+      label: Photo (optional)
+      description: A photo of the bus signboard or the board at the stand. Drag it here or tap to attach.
+  - type: input
+    id: version
+    attributes:
+      label: Data version
+      description: Filled in by the app.

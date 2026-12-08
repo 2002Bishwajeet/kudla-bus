@@ -2,9 +2,8 @@
 import { haversine } from '../../src/routing/geo';
 import type { Network } from '../../src/types';
 import { BBOX } from '../fetch-raw';
-import { MAX_HOP_M } from './merge';
+import { ISO_DATE, MAX_HOP_M } from './merge';
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const inBbox = (p: { lat: number; lon: number }) => p.lat >= BBOX.south && p.lat <= BBOX.north && p.lon >= BBOX.west && p.lon <= BBOX.east;
 const dated = (x: { source?: string; checked?: string }) => !!x.source && ISO_DATE.test(x.checked ?? '');
 
