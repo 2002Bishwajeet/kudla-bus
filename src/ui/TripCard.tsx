@@ -13,6 +13,7 @@ import { rides, type Ride } from '../trip';
 import type { Route } from '../types';
 import { DirectionsWalk } from './icons';
 import { MapsLink } from './MapsLink';
+import { shownRide, WrongBus } from './Report';
 import { RideStop, RideStrip } from './RideStrip';
 import { RoutePlate } from './RoutePlate';
 
@@ -57,12 +58,13 @@ const rideKey = (r: Ride) => `${r.routeId}@${r.boardStopId}`;
 interface TripCardProps {
   option: TripOption;
   data: NetworkData;
+  fromName: string;
   toName: string;
   select?: { href: string; current: boolean };
   children?: ComponentChildren;
 }
 
-export function TripCard({ option, data, toName, select, children }: TripCardProps) {
+export function TripCard({ option, data, fromName, toName, select, children }: TripCardProps) {
   const lang = getLang();
   const now = new Date();
   const stop = (id: string) => labelOf(data, 'stop', id, lang) || id;
@@ -170,6 +172,13 @@ export function TripCard({ option, data, toName, select, children }: TripCardPro
         }
       />
       {children}
+      <WrongBus
+        report={{
+          shown: tripRides.map((r) => shownRide(data, routeOf(r.routeId).number, r.stopIds)),
+          trip: { from: fromName, to: toName },
+          version: data.network.version,
+        }}
+      />
     </article>
   );
 }

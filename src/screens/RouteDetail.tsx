@@ -1,33 +1,19 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect } from 'preact/hooks';
 import type { NetworkData } from '../data';
 import { mayHaveChanged, nextDepartures } from '../departures';
 import { fareText } from '../fares';
 import { getLang, t } from '../i18n/t';
 import { routeAnswer } from '../map/answer';
 import { ShowMap } from '../map/ShowMap';
-import { reportMailto, reportIssueHref } from '../report';
 import { href } from '../router';
 import { recents } from '../storage';
 import type { Departures } from '../types';
+import { shownRide, useOnline, WrongBus } from '../ui/Report';
 import { RoutePlate } from '../ui/RoutePlate';
 import { OperatorBadge } from './Routes';
 import { RouteStops } from './RouteStops';
 import { labelOf } from './SearchView';
-
-function useOnline(): boolean {
-  const [online, setOnline] = useState(() => navigator.onLine);
-  useEffect(() => {
-    const on = () => setOnline(navigator.onLine);
-    addEventListener('online', on);
-    addEventListener('offline', on);
-    return () => {
-      removeEventListener('online', on);
-      removeEventListener('offline', on);
-    };
-  }, []);
-  return online;
-}
 
 function byStop(departures: Departures[]): Departures[][] {
   const groups = new Map<string, Departures[]>();
@@ -68,7 +54,6 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
     }))
     .filter((d) => d.times.length);
   const fare = fareText(data.network.fares, route.operator);
-  const report = { route: route.number, version: data.network.version };
 
   return (
     <article class="route-detail">
@@ -124,27 +109,7 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
 
       <RouteStops key={route.id} route={route} data={data} name={name} online={online} />
 
-      <div class="report">
-        {online ? (
-          <>
-            <a class="btn-text" href={reportIssueHref(report)} target="_blank" rel="noopener">
-              {t('report')}
-            </a>
-            <a class="btn-text" href={reportMailto(report)}>
-              {t('report.email')}
-            </a>
-          </>
-        ) : (
-          <>
-            <button class="btn-text" type="button" disabled aria-describedby="report-offline">
-              {t('report')}
-            </button>
-            <p id="report-offline" class="list-note">
-              {t('report.offline')}
-            </p>
-          </>
-        )}
-      </div>
+      <WrongBus report={{ shown: [shownRide(data, route.number, route.stopIds)], version: data.network.version }} />
     </article>
   );
 }

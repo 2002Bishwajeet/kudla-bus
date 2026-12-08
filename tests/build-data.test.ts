@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { build, buildData, ROOT } from '../scripts/build-data';
 import { SAME_STOP_M, type ManualStop } from '../scripts/data/match';
-import type { Correction, ManualData, ManualRoute } from '../scripts/data/merge';
+import { ISO_DATE, type Correction, type ManualData, type ManualRoute } from '../scripts/data/merge';
 import { busStopFilter, sha256, type SlimElement } from '../scripts/fetch-raw';
 import { haversine, type LatLon } from '../src/routing/geo';
 
@@ -78,8 +78,11 @@ describe('npm run data:build', () => {
     }
   });
 
-  test('cites a source for every correction', () => {
-    for (const c of read('data/manual/corrections.json') as Correction[]) expect(c.source, c.routeId).toMatch(/\S/);
+  test('cites a source and a date for every correction', () => {
+    for (const c of read('data/manual/corrections.json') as Correction[]) {
+      expect(c.source, JSON.stringify(c)).toMatch(/\S/);
+      expect(c.date, c.source).toMatch(ISO_DATE);
+    }
   });
 
   test('adds every ksrtc.json route as a KSRTC route that cites its source', () => {

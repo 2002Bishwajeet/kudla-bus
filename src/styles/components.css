@@ -560,7 +560,7 @@ label.list-item {
   margin: -6px 0;
 }
 .screen-search + .operator-filter,
-.operator-filter + .list {
+.operator-filter + .list-note {
   margin-top: 6px;
 }
 .filter-chip {
@@ -1161,6 +1161,13 @@ body[data-snackbar] .nearby-fab {
 .trip-start {
   width: 100%;
   margin-top: 16px;
+}
+.card > .report {
+  margin-left: -12px;
+  padding: 8px 0 0;
+}
+.trip-cards + .plan-note {
+  margin-top: var(--gap);
 }
 
 .trip-pinned {

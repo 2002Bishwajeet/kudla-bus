@@ -6,6 +6,7 @@ import type { Network } from '../src/types';
 const read = <T>(path: string): T => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8'));
 const en = read<Record<string, string>>('src/i18n/en.json');
 const kn = read<Record<string, string>>('src/i18n/kn.json');
+const hi = read<Record<string, string>>('src/i18n/hi.json');
 const net = read<Network>('public/data/network.json');
 const fill = (key: string, vars: Record<string, string | number>) =>
   en[key].replace(/\{(\w+)\}/g, (_, k) => String(vars[k]));
@@ -38,6 +39,18 @@ test('the list shows every route and the search narrows it by number', async ({ 
   await main(page).getByRole('button').filter({ hasText: en['routes.clear'] }).click();
   await expect(rows(page)).toHaveCount(net.routes.length);
   await expect(search(page)).toBeFocused();
+});
+
+test('the list says where bus numbers come from, with a link to the correction form, in every language', async ({ page }) => {
+  await page.goto('./#/routes');
+  for (const [lang, dict] of [['en', en], ['kn', kn], ['hi', hi]] as const) {
+    await page.evaluate((l) => localStorage.setItem('mb:v1:lang', l), lang);
+    await page.reload();
+    await expect(main(page).getByText(dict['notice.data'])).toBeVisible();
+    const fix = main(page).getByRole('link', { name: dict['notice.fix'] });
+    await expect(fix).toHaveAttribute('target', '_blank');
+    expect(new URL((await fix.getAttribute('href'))!).searchParams.get('template')).toBe('route-correction.yml');
+  }
 });
 
 test('a place name finds the routes that call there', async ({ page }) => {
@@ -80,16 +93,18 @@ test('route detail shows stops, frequency, fare and a prefilled report link', as
   );
   await expect(maps.first()).toHaveAttribute('target', '_blank');
 
-  const report = page.getByRole('link', { name: en.report });
-  await expect(report).toHaveAttribute(
-    'href',
-    /^https:\/\/github\.com\/2002Bishwajeet\/kudla-bus\/issues\/new\?labels=data&title=[^&]+&body=/,
-  );
+  const report = page.getByRole('link', { name: en['report.wrongBus'] });
+  await expect(report).toHaveAttribute('target', '_blank');
   const url = new URL((await report.getAttribute('href'))!);
-  expect(url.searchParams.get('title')).toContain('37A');
-  expect(url.searchParams.get('body')).toContain('Route: 37A');
-  expect(url.searchParams.get('body')).toContain(`Data version: ${net.version}`);
-  await expect(page.getByRole('link', { name: en['report.email'] })).toHaveAttribute('href', /^mailto:\?subject=.+&body=/);
+  expect(url.origin + url.pathname).toBe('https://github.com/2002Bishwajeet/kudla-bus/issues/new');
+  const names = route.stopIds.map(stopName);
+  expect(Object.fromEntries(url.searchParams)).toEqual({
+    template: 'route-correction.yml',
+    title: 'Wrong bus: 37A',
+    shown: `37A: ${names[0]} → ${names[names.length - 1]}\nStops: ${names.join(', ')}`,
+    version: net.version,
+  });
+  await expect(page.getByRole('link', { name: en['report.email'] })).toHaveCount(0);
 
   await expect
     .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('mb:v1:recents') || '[]')))
@@ -102,8 +117,8 @@ test('report is disabled with a hint while offline', async ({ page, context }) =
 
   await context.setOffline(true);
   await routeLink(page, '37A').click();
-  await expect(page.getByRole('button', { name: en.report })).toBeDisabled();
-  await expect(page.getByRole('link', { name: en.report })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: en['report.wrongBus'] })).toBeDisabled();
+  await expect(page.getByRole('link', { name: en['report.wrongBus'] })).toHaveCount(0);
   await expect(main(page)).toContainText(en['report.offline']);
 });
 
@@ -192,7 +207,7 @@ test.describe('stops without a known location', () => {
       expect(url.searchParams.get('coordinates')).toBe('12.88123, 74.84321');
       expect(url.searchParams.get('details')).toContain('Accuracy: 12 m');
       await expect(send).toHaveAttribute('target', '_blank');
-      await expect(gapRow(page).getByRole('link', { name: en['report.email'] })).toHaveAttribute('href', /^mailto:\?subject=Stop%20location/);
+      await expect(gapRow(page).getByRole('link', { name: en['report.email'] })).toHaveCount(0);
 
       if (testInfo.project.name !== 'android-chromium') return;
       for (const colorScheme of ['light', 'dark'] as const) {

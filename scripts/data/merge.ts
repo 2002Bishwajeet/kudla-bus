@@ -14,6 +14,7 @@ export const MAX_HOP_M = 5000;
 export const NEAR_STOP_M = 800;
 /** headwayText for routes whose source publishes no frequency (the CSV, KSRTC entries without one). */
 export const UNKNOWN_HEADWAY = 'Unknown';
+export const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export interface ManualRoute {
   /** The route number, or KSRTC's destination name when it has none; kept as written. */
@@ -30,12 +31,13 @@ export interface UnlocatedStop {
   name: string;
   comment?: string;
 }
-export interface Correction {
-  routeId: string;
-  source?: string;
-  drop?: boolean;
-  set?: Partial<Omit<Route, 'id' | 'from' | 'to'>>;
-}
+/** A rider's or a board's word on a route; see data/manual/README.md. */
+export type Correction = { source: string; date: string } & (
+  | { type: 'addRoute'; number: string; stopIds: string[]; operator?: Operator }
+  | { type: 'replaceStops'; routeId: string; stopIds: string[] }
+  | { type: 'renumber'; routeId: string; number: string }
+  | { type: 'discontinue'; routeId: string }
+);
 export interface ManualData {
   aliases: Aliases;
   stops: (ManualStop | UnlocatedStop)[];
@@ -311,10 +313,21 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
   }
   // Merge rule 6: corrections.json last.
   for (const c of manual.corrections) {
+    const what = `corrections.json: ${c.type} ${c.type === 'addRoute' ? c.number : c.routeId}`;
+    if (!c.source?.trim() || !ISO_DATE.test(c.date ?? '')) throw new Error(`${what} needs a source and a date (YYYY-MM-DD)`);
+    if (c.type === 'addRoute') {
+      const { number, stopIds, operator = 'private' } = c;
+      const route: Route = { id: claim(takenRoutes, slug(number)), number, numberConfidence: 'current', operator, from: stopIds[0], to: last(stopIds), stopIds, headwayText: UNKNOWN_HEADWAY, oneWay: false };
+      routes.push(route);
+      routeNames.set(route, []);
+      continue;
+    }
     const r = routes.find((x) => x.id === c.routeId);
-    if (!r) throw new Error(`corrections.json: no route "${c.routeId}"`);
-    if (c.drop) routes = routes.filter((x) => x !== r);
-    else Object.assign(r, c.set, { from: (c.set?.stopIds ?? r.stopIds)[0], to: last(c.set?.stopIds ?? r.stopIds) });
+    if (!r) throw new Error(`${what}: no such route`);
+    if (c.type === 'discontinue') routes = routes.filter((x) => x !== r);
+    else if (c.type === 'renumber') Object.assign(r, { number: c.number, numberConfidence: 'current' });
+    else if (c.type === 'replaceStops') Object.assign(r, { stopIds: c.stopIds, from: c.stopIds[0], to: last(c.stopIds) });
+    else throw new Error(`${what}: unknown type`);
   }
   for (const r of routes) {
     const gaps = unlocatedRuns(routeNames.get(r)!, r.stopIds);

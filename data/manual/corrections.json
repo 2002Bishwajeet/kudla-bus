@@ -1,37 +1,37 @@
 [
   {
+    "type": "replaceStops",
     "routeId": "51",
+    "stopIds": ["state-bank", "balmatta", "jyothi", "kankanady", "pumpwell", "moger", "thokkottu", "deralakatte", "mangalore-university", "konaje"],
     "source": "Wikipedia route 51, State Bank to Konaje via Kankanadi, Moger, Thokkottu: Moger goes between Pumpwell and Thokkottu, which CSV row 154 lists 5.7 km apart with no stop between.",
-    "set": {
-      "stopIds": ["state-bank", "balmatta", "jyothi", "kankanady", "pumpwell", "moger", "thokkottu", "deralakatte", "mangalore-university", "konaje"]
-    }
+    "date": "2026-12-08"
   },
   {
+    "type": "replaceStops",
     "routeId": "51a",
+    "stopIds": ["state-bank", "balmatta", "jyothi", "kankanady", "pumpwell", "moger", "thokkottu", "deralakatte", "mangalore-university", "konaje"],
     "source": "Wikipedia route 51A, State Bank to Konaje Inoli via Kankanadi, Moger, Thokkottu: Moger goes between Pumpwell and Thokkottu, which CSV row 155 lists 5.7 km apart with no stop between.",
-    "set": {
-      "stopIds": ["state-bank", "balmatta", "jyothi", "kankanady", "pumpwell", "moger", "thokkottu", "deralakatte", "mangalore-university", "konaje"]
-    }
+    "date": "2026-12-08"
   },
   {
+    "type": "replaceStops",
     "routeId": "53",
+    "stopIds": ["state-bank", "balmatta", "jyothi", "kankanady", "pumpwell", "moger", "thokkottu", "beeri", "madoor", "natekal", "manjanady"],
     "source": "Wikipedia route 53, State Bank to Thoudugoli via Kankanadi, Moger, Thokkottu: Moger goes between Pumpwell and Thokkottu, which CSV row 168 lists 5.7 km apart with no stop between.",
-    "set": {
-      "stopIds": ["state-bank", "balmatta", "jyothi", "kankanady", "pumpwell", "moger", "thokkottu", "beeri", "madoor", "natekal", "manjanady"]
-    }
+    "date": "2026-12-08"
   },
   {
+    "type": "replaceStops",
     "routeId": "48",
+    "stopIds": ["state-bank", "balmatta", "jyothi", "kankanady", "pumpwell", "moger", "thokkottu", "kotekar", "beeri", "talapady"],
     "source": "CSV row 123 (old 42), State Bank to Talapady via Pumpwell, Thokottu, Kotekar, Beeri: Moger goes between Pumpwell and Thokkottu, as on Wikipedia routes 51, 51A and 53; the CSV lists them 5.7 km apart with no stop between.",
-    "set": {
-      "stopIds": ["state-bank", "balmatta", "jyothi", "kankanady", "pumpwell", "moger", "thokkottu", "kotekar", "beeri", "talapady"]
-    }
+    "date": "2026-12-08"
   },
   {
+    "type": "replaceStops",
     "routeId": "43b",
+    "stopIds": ["state-bank", "balmatta", "jyothi", "kankanady", "pumpwell", "moger", "thokkottu", "kotekar", "beeri", "talapady", "kinya"],
     "source": "CSV row 124 (43B), State Bank to Kinya via Pumpwell, Thokottu, Kotekar, Beeri, Talapady: Moger goes between Pumpwell and Thokkottu, as on Wikipedia routes 51, 51A and 53; the CSV lists them 5.7 km apart with no stop between.",
-    "set": {
-      "stopIds": ["state-bank", "balmatta", "jyothi", "kankanady", "pumpwell", "moger", "thokkottu", "kotekar", "beeri", "talapady", "kinya"]
-    }
+    "date": "2026-12-08"
   }
 ]
