@@ -141,3 +141,14 @@ describe('1,000 entries', () => {
     expect(JSON.parse(json)).toEqual(bigIndex);
   });
 });
+
+describe('multi-word prefix at any word', () => {
+  const idx = buildSearchIndex([
+    { kind: 'place', id: 'lady-hill', names: ['Lady Hill Victoria Girls High School'] },
+    { kind: 'stop', id: 'victoria-hall', names: ['Victoria Hall'] },
+  ]);
+  test.each(['victoria girls', 'hill victoria'])('"%s" ranks Lady Hill first as a prefix', (q) => {
+    const r = search(idx, q);
+    expect(r[0]).toMatchObject({ id: 'lady-hill', score: 2 });
+  });
+});
