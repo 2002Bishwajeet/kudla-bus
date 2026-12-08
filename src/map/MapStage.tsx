@@ -3,6 +3,7 @@ import { t } from '../i18n/t';
 import { liveFix, type LocationState } from '../location';
 import type { Stop } from '../types';
 import type { MapAnswer, TripFocus } from './answer';
+import { ApproxStop } from './ApproxStop';
 import type { MapView } from './index';
 import { loadMap } from './load';
 import { onThemeChange, theme } from './theme';
@@ -57,6 +58,7 @@ function Stage({ answer, loc, follow, focus, onStale, tapped, onStopTap }: MapSt
   return (
     <>
       <div class="map" ref={el} />
+      {tapped && <ApproxStop key={tapped.id} stop={tapped} onClose={() => onStopTap()} />}
       {map ? (
         <map.Controls view={map.view} loc={loc} follow={follow} focus={focus} tapped={tapped} onStopTap={onStopTap} />
       ) : (
