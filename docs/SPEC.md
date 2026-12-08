@@ -76,7 +76,7 @@ The app follows Material 3, implemented by hand with CSS custom properties. Do n
 | Plan | Search bar, cards | "From" defaults to my location once location is allowed; until then it is empty, with "My location" in its picker (owner decision 2026-12-08). "To" uses live search. Up to 3 trip cards: walk to stop → bus number chip → get off at stop → (change bus) → walk. Each card shows transfers, total walking, next departures or frequency, fare and student fare. A "Start trip" button turns on the get-off alert. |
 | Trip in progress | Card pinned at top, progress list | Stops passed, next stop, "Get off at X" in large type. Keeps the screen on (Wake Lock). Vibrates and notifies one stop before. "End trip" button. |
 | Routes | Search bar, list | All routes, searchable by number or place. Each row: number, from → to, operator badge (Private / KSRTC). |
-| Route detail | Top app bar with back, list | Ordered stop list, frequency, departure times if known, fare, operator, old number if renumbered, "Report a problem" text button. |
+| Route detail | Top app bar with back, list | Ordered stop list, frequency, departure times if known, fare, operator, "Report a problem" text button. |
 | Map (optional) | Bottom sheet over full-screen map | Opened from any card. Shows my location, the stops in the answer and the route line. Lazy-loaded. |
 | Settings | List with radio buttons | Language, theme (system/light/dark), pinned places, "Clear recents", data version and date, offline map status, attribution and licences. |
 
@@ -133,14 +133,14 @@ type Network = {
   version: string;          // e.g. "2026-12-08"
   sources: { name: string; url: string; licence: string; fetched: string }[];
   stops: {
-    id: string;             // stable slug, e.g. "urwa-store": of its manual or MangaluruBus pin's name, else its OSM feature's name minus a trailing "Bus Stop", so source spellings never rename it
+    id: string;             // slug of name.en, e.g. "urwa-store"; stops on a route claim theirs before stops only corrections use
     name: { en: string; kn?: string; hi?: string };
     lat: number; lon: number;
     aliases: string[];
     approx?: true;          // placed at the area or landmark it is named after, not on a known bus stop
   }[];
   routes: {
-    id: string;             // slug of the number ("45c"); of number + from + to when routes share a number ("50-state-bank-surathkal"), so a refresh that adds a namesake renames the existing route; -2, -3 by stop sequence for the rest
+    id: string;             // slug of the number ("45c"); of number + from + to for every route that shares its number ("45c-state-bank-kaikamba"); -2, -3 by stop sequence for the rest
     number: string;         // current number, e.g. "37A"
     numberConfidence: "current" | "old";
     operator: "private" | "ksrtc";
@@ -165,10 +165,16 @@ type Network = {
     studentNote: string;          // e.g. "with student card"
     source: string; checked: string;
   }[];
-  places: { name: string; lat: number; lon: number; nearStopIds: string[] }[];
+  places: {
+    id: string;             // slug of the name, e.g. "kadri-park"; -2, -3 from south to north for namesakes more than 150 m apart
+    name: string; lat: number; lon: number; nearStopIds: string[];
+  }[];
+  moved: Record<"stop" | "place" | "route", Record<string, string>>;  // old id → current id, see Id history
   searchIndex: unknown;       // prebuilt at build time, see Live search
 };
 ```
+
+**Id history:** ids end up in links, pins, recents and a saved trip, so a refresh must not break them. The build compares its output with the committed network.json and appends every stop, place or route id that changed (old → new) to data/manual/id-history.json, which never loses an entry. A gone stop or place moved to the nearest new one within 800 m that shares one of its names; a gone route to the route with its number and ends, else to its renumbering (the same ends and 70% of its stops in order). network.json ships the history as `moved`, each old id resolved to the id in use now, and the app looks every id it reads up through it. corrections.json and timings.json may use an old id; the build resolves them the same way.
 
 **Monthly refresh:** a GitHub Action on the 1st of each month re-fetches data/raw/, rebuilds, and opens a pull request with the diff and the new report.md. It never deploys by itself, because a changed route list needs a human look. Merging the PR deploys.
 

@@ -226,7 +226,6 @@ export function buildNetwork(
   const takenStops = new Set<string>();
   const stopIdByKey = new Map<string, string>();
   const groupOf = new Map<string, Group>();
-  const idOf = new Map<Group, string>();
   const allStops: Stop[] = stopGroups
     .sort((a, b) => Number(onRoute.has(b)) - Number(onRoute.has(a)) || byText(a.en, b.en) || byText(a.keys[0], b.keys[0]))
     .map((g) => {
@@ -234,7 +233,6 @@ export function buildNetwork(
       const id = claim(takenStops, slug(en));
       for (const k of ks) stopIdByKey.set(k, id);
       groupOf.set(id, g);
-      idOf.set(g, id);
       const tag = (t: string) => m.elements.find((e) => e.tags[t])?.tags[t];
       const [kn, hi] = [tag('name:kn'), tag('name:hi')];
       // OSM spellings first, so "Someshwara" wins over the source's "SOMESHWARA".
@@ -264,7 +262,7 @@ export function buildNetwork(
 
   const draftOf = new Map<Route, Draft>();
   let routes = chains.map(({ d, stops }) => {
-    const stopIds = stops.map((g) => idOf.get(g)!);
+    const stopIds = stops.map((g) => stopIdByKey.get(g.keys[0])!);
     const route: Route = {
       id: '',
       number: d.number,

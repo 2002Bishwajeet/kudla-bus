@@ -1,6 +1,6 @@
 import type { VNode } from 'preact';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { NetworkData } from '../src/data';
+import { indexNetwork } from '../src/data';
 import { setLang } from '../src/i18n/t';
 import { plan, type TripOption } from '../src/routing/plan';
 import { rides } from '../src/trip';
@@ -92,11 +92,7 @@ describe('timing', () => {
 });
 
 describe('RidePlates', () => {
-  const data: NetworkData = {
-    network: toyNetwork,
-    stopById: new Map(toyNetwork.stops.map((s) => [s.id, s])),
-    routeById: new Map(toyNetwork.routes.map((r) => [r.id, r])),
-  };
+  const data = indexNetwork(toyNetwork);
   const [trip] = plan(toyNetwork, { stopId: 'a' }, { stopId: 'f' });
   type Node = VNode<Record<string, unknown>>;
   const parts = (linked?: boolean) =>
@@ -122,7 +118,7 @@ describe('RidePlates', () => {
 
 describe('stopLabel', () => {
   it('names a stop, or falls back to its id', () => {
-    const data = { network: toyNetwork, stopById: new Map(toyNetwork.stops.map((s) => [s.id, s])), routeById: new Map() } as NetworkData;
+    const data = indexNetwork(toyNetwork);
     expect(stopLabel(data, 'a')).toBe('Stop A');
     expect(stopLabel(data, 'gone')).toBe('gone');
   });

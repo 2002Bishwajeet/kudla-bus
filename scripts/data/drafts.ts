@@ -44,8 +44,9 @@ export const last = <T>(a: T[]) => a[a.length - 1];
 const ends = (d: Draft) => `${d.names[0]} → ${last(d.names)}`;
 
 type Same<T> = (a: T, b: T) => boolean;
+const equal = <T>(a: T, b: T) => a === b;
 
-export const sameEnds = <T>(a: T[], b: T[], same: Same<T>) =>
+export const sameEnds = <T>(a: T[], b: T[], same: Same<T> = equal) =>
   (same(a[0], b[0]) && same(last(a), last(b))) || (same(a[0], last(b)) && same(last(a), b[0]));
 
 function longestCommonRun<T>(a: T[], b: T[], same: Same<T>): number {
@@ -59,14 +60,11 @@ function longestCommonRun<T>(a: T[], b: T[], same: Same<T>): number {
 }
 
 /** The share of `a`'s stops that `b` visits in the same order, either way round. */
-export const shareInOrder = <T>(a: T[], b: T[], same: Same<T>) =>
+export const shareInOrder = <T>(a: T[], b: T[], same: Same<T> = equal) =>
   Math.max(longestCommonRun(a, b, same), longestCommonRun(a, [...b].reverse(), same)) / a.length;
 
 /** Stop id sequences of one route, whatever its number: the same ends and SAME_ROUTE_SHARE of `a` in order. */
-export const sameRoute = (a: string[], b: string[]) => {
-  const eq = (x: string, y: string) => x === y;
-  return sameEnds(a, b, eq) && shareInOrder(a, b, eq) >= SAME_ROUTE_SHARE;
-};
+export const sameRoute = (a: string[], b: string[]) => sameEnds(a, b) && shareInOrder(a, b) >= SAME_ROUTE_SHARE;
 
 /**
  * Merge rule 3: names "roughly match" when the shorter is a run of words in the longer ("Mukka" in "NITK Mukka",

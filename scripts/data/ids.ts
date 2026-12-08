@@ -10,7 +10,7 @@ export interface IdChange {
   from: string;
   to: string;
 }
-export type Moved = Network['moved'];
+type Moved = Network['moved'];
 type Ids = Record<SearchKind, Set<string>>;
 
 /** A stop or place that lost its id became the nearest one within this distance that shares one of its names. */
@@ -59,8 +59,7 @@ export function routeSuccessors(before: Route[], after: Route[], stopNow: (id: s
     .filter((old) => !ids.has(old.id))
     .flatMap((old) => {
       const stops = old.stopIds.map(stopNow);
-      const to =
-        after.find((r) => r.number === old.number && sameEnds(stops, r.stopIds, (a, b) => a === b)) ?? after.find((r) => sameRoute(stops, r.stopIds));
+      const to = after.find((r) => r.number === old.number && sameEnds(stops, r.stopIds)) ?? after.find((r) => sameRoute(stops, r.stopIds));
       return to ? [{ kind: 'route' as const, from: old.id, to: to.id }] : [];
     });
 }

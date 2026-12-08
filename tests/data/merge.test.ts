@@ -71,7 +71,8 @@ const manual: ManualData = {
   idHistory: [],
 };
 
-const { network, report } = buildNetwork(raw, manual);
+const built = buildNetwork(raw, manual);
+const { network, report } = built;
 const route = (id: string) => network.routes.find((r) => r.id === id);
 
 describe('buildNetwork', () => {
@@ -245,7 +246,7 @@ describe('buildNetwork', () => {
   });
 
   test('is deterministic', () => {
-    expect(JSON.stringify(buildNetwork(raw, manual))).toBe(JSON.stringify({ network, report }));
+    expect(JSON.stringify(buildNetwork(raw, manual))).toBe(JSON.stringify(built));
   });
 });
 
