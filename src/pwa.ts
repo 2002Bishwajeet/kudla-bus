@@ -1,28 +1,93 @@
-// Service worker and home-screen rules (docs/SPEC.md → Offline caching). A new version waits in the
-// background; the page reloads only when the user taps "Reload", and never while a trip is active.
+// Service worker and home-screen rules (docs/SPEC.md → Offline caching).
 import { registerSW } from 'virtual:pwa-register'
 import { read, write } from './storage'
 import { loadTrip } from './trip'
 
 const IOS_BANNER_KEY = 'mb:v1:iosBanner'
+const FRESH_MS = 3000
+const CHECK_EVERY_MS = 30 * 60 * 1000
+const TEXT_FIELDS = 'input:not([type=radio]):not([type=checkbox]), textarea'
 
 export const tripActive = (): boolean => loadTrip() !== undefined
 
+export interface Moment {
+  trip: boolean
+  hidden: boolean
+  /** Opened or brought to the foreground under 3 s ago, with no input since. */
+  fresh: boolean
+  /** A text field has focus or holds text. */
+  typing: boolean
+}
+
+/** Whether a new version may reload the page now. */
+export const safeToReload = ({ trip, hidden, fresh, typing }: Moment): boolean =>
+  !trip && (hidden || (fresh && !typing))
+
 let update: (() => Promise<void>) | undefined
+let registration: ServiceWorkerRegistration | undefined
 // Set once the new version controls the page (this tab's tap, or another tab's): only a reload is left.
 let activated = false
 let updateWaiting = false
+let applying = false
+let freshUntil = 0
+let checkedAt = -Infinity
 
-/** Registers the service worker; onUpdate runs when a new version is waiting. */
+const typing = (): boolean =>
+  Array.from(document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(TEXT_FIELDS)).some(
+    (f) => f.value !== '' || f === document.activeElement,
+  )
+
+const currentMoment = (): Moment => ({
+  trip: tripActive(),
+  hidden: document.visibilityState === 'hidden',
+  fresh: Date.now() < freshUntil,
+  typing: typing(),
+})
+
+function applyWhenSafe(): void {
+  if ((updateWaiting || activated) && safeToReload(currentMoment())) applyUpdate()
+}
+
+function checkForUpdate(): void {
+  if (!registration || Date.now() - checkedAt < CHECK_EVERY_MS) return
+  checkedAt = Date.now()
+  registration.update().catch(() => {})
+}
+
+const opened = (): void => {
+  freshUntil = Date.now() + FRESH_MS
+}
+
+const touch = (): void => {
+  freshUntil = 0
+}
+
+/** Registers the service worker; onUpdate runs when a new version is waiting during a trip. */
 export function startPwa(onUpdate: () => void): void {
+  opened()
+  addEventListener('pointerdown', touch, true)
+  addEventListener('keydown', touch, true)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      opened()
+      checkForUpdate()
+    }
+    applyWhenSafe()
+  })
   update = registerSW({
+    onRegisteredSW(_, r) {
+      registration = r
+      checkForUpdate()
+    },
     onNeedRefresh() {
       updateWaiting = true
-      onUpdate()
+      if (tripActive()) onUpdate()
+      else applyWhenSafe()
     },
     onNeedReload() {
       activated = true
-      if (!tripActive()) location.reload()
+      if (applying && !tripActive()) location.reload()
+      else applyWhenSafe()
     },
   })
 }
@@ -31,7 +96,10 @@ export function startPwa(onUpdate: () => void): void {
 export function applyUpdate(): void {
   if (tripActive()) return
   if (activated || !updateWaiting) location.reload()
-  else void update?.()
+  else {
+    applying = true
+    void update?.()
+  }
 }
 
 /** iPhone, iPod or iPad; iPadOS reports a Mac, so a Mac with a touch screen counts too. */
