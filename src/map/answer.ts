@@ -1,14 +1,24 @@
 import type { NetworkData } from '../data';
 import type { TripOption } from '../routing/plan';
-import { rides } from '../trip';
+import { rides, type ActiveTrip } from '../trip';
 import type { Route, Stop } from '../types';
 
 export interface MapAnswer {
   lines: Stop[][];
   stops: Stop[];
+  /** Every stop on the lines, drawn small and unnamed. */
+  along?: Stop[];
+}
+
+export interface TripFocus {
+  next?: Stop;
+  /** Kept in view with my location while the map follows me; without it the map centres on me. */
+  target?: Stop;
+  walkTo?: Stop;
 }
 
 const stopsOf = (data: NetworkData, ids: string[]): Stop[] => ids.flatMap((id) => data.stopById.get(id) || []);
+const unique = (ids: string[]) => ids.filter((id, i) => ids.indexOf(id) === i);
 
 export const stopAnswer = (stop: Stop): MapAnswer => ({ lines: [], stops: [stop] });
 
@@ -19,9 +29,19 @@ export function routeAnswer(data: NetworkData, route: Route): MapAnswer {
 
 export function tripAnswer(data: NetworkData, option: TripOption): MapAnswer {
   const all = rides(option);
-  const named = all.flatMap((r) => [r.boardStopId, r.alightStopId]);
   return {
     lines: all.map((r) => stopsOf(data, r.stopIds)),
-    stops: stopsOf(data, named.filter((id, i) => named.indexOf(id) === i)),
+    stops: stopsOf(data, unique(all.flatMap((r) => [r.boardStopId, r.alightStopId]))),
+    along: stopsOf(data, unique(all.flatMap((r) => r.stopIds))),
   };
+}
+
+export function tripFocus(data: NetworkData, { option, leg, phase, passed }: ActiveTrip): TripFocus {
+  const ride = rides(option)[leg];
+  const next = data.stopById.get(ride.stopIds[passed + 1]);
+  if (phase === 'toBoard') {
+    const board = data.stopById.get(ride.boardStopId);
+    return { next, target: board, walkTo: board };
+  }
+  return phase === 'nearGetOff' ? { next, target: data.stopById.get(ride.alightStopId) } : { next };
 }

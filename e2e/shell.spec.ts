@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { STATE_BANK_BUS_STAND, en, KAIKAMBA, planUrl, prefix, read, STATE_BANK } from './helpers';
+import { STATE_BANK_BUS_STAND, en, KAIKAMBA, planUrl, prefix, read, STATE_BANK, stillMap } from './helpers';
 
 const kn = read<Record<string, string>>('src/i18n/kn.json');
 const hi = read<Record<string, string>>('src/i18n/hi.json');
@@ -204,6 +204,7 @@ test.describe('evidence screenshots', () => {
       await expect(page).toHaveURL(/#\/trip$/);
       const end = main.getByRole('button', { name: en['trip.end'] });
       await expect(end).toBeVisible();
+      await stillMap(main);
       await themed('trip');
       await end.click();
       await expect(page).toHaveURL(/#\/plan\?/);

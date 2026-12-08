@@ -152,6 +152,20 @@ describe('offline map', () => {
   })
 })
 
+describe('whether the map can draw (#78)', () => {
+  it('can online, and offline only once the map is downloaded', async () => {
+    const { downloadOfflineMap, mapReachable, removeOfflineMap } = await load()
+    vi.stubGlobal('navigator', { onLine: true })
+    expect(mapReachable()).toBe(true)
+    vi.stubGlobal('navigator', { onLine: false })
+    expect(mapReachable()).toBe(false)
+    await downloadOfflineMap()
+    expect(mapReachable()).toBe(true)
+    await removeOfflineMap()
+    expect(mapReachable()).toBe(false)
+  })
+})
+
 describe('the saved date', () => {
   const ready = async () => {
     LIST.forEach((f) => cache.store.set(key(f), new ArrayBuffer(f.bytes)))

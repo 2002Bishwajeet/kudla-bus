@@ -1,11 +1,14 @@
 import { h, type ComponentChildren, type VNode } from 'preact';
 import { beforeAll, describe, expect, it } from 'vitest';
+import type { NetworkData } from '../src/data';
 import { setLang } from '../src/i18n/t';
 import { ShowMap } from '../src/map/ShowMap';
 import { plan, type TripOption } from '../src/routing/plan';
+import { rides } from '../src/trip';
 import type { Departures } from '../src/types';
 import { RideStop } from '../src/ui/RideStrip';
-import { aboutMinutes, steps, timing, WalkCard } from '../src/ui/TripCard';
+import { RoutePlate } from '../src/ui/RoutePlate';
+import { aboutMinutes, RidePlates, steps, stopLabel, timing, WalkCard } from '../src/ui/TripCard';
 import { route, stop, toyNetwork } from './fixtures/toy-network';
 
 beforeAll(() => setLang('en'));
@@ -136,5 +139,41 @@ describe('WalkCard', () => {
   it('maps only the destination when the walk starts at my location', () => {
     const map = nodes(WalkCard({ metres: 280, to })).find(is(ShowMap))!;
     expect(map.props.answer).toEqual({ lines: [], stops: [to] });
+  });
+});
+
+describe('RidePlates', () => {
+  const data: NetworkData = {
+    network: toyNetwork,
+    stopById: new Map(toyNetwork.stops.map((s) => [s.id, s])),
+    routeById: new Map(toyNetwork.routes.map((r) => [r.id, r])),
+  };
+  const [trip] = plan(toyNetwork, { stopId: 'a' }, { stopId: 'f' });
+  const parts = (linked?: boolean) =>
+    ((RidePlates({ data, rides: rides(trip), linked }) as Node).props.children as Node[]).map((f) => f.props.children as [Node | false, Node]);
+
+  it('shows every bus in order, with "then" between them', () => {
+    const [[none, first], [then, second]] = parts();
+    expect(none).toBe(false);
+    expect(then && then.props.children).toBe('then');
+    expect([first, second].map((p) => [p.type, p.props.number, p.props.size])).toEqual([
+      [RoutePlate, '1', 'large'],
+      [RoutePlate, '2', 'large'],
+    ]);
+  });
+
+  it('links each plate to its route only when asked', () => {
+    expect(parts(true).map(([, a]) => [a.type, a.props.href])).toEqual([
+      ['a', '#/route/r1'],
+      ['a', '#/route/r2'],
+    ]);
+  });
+});
+
+describe('stopLabel', () => {
+  it('names a stop, or falls back to its id', () => {
+    const data = { network: toyNetwork, stopById: new Map(toyNetwork.stops.map((s) => [s.id, s])), routeById: new Map() } as NetworkData;
+    expect(stopLabel(data, 'a')).toBe('Stop A');
+    expect(stopLabel(data, 'gone')).toBe('gone');
   });
 });
