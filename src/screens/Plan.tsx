@@ -6,10 +6,10 @@ import { href, parseRoute, useRoute, type Ref } from '../router';
 import { planTrip } from '../routing/client';
 import type { Endpoint, TripOption } from '../routing/plan';
 import { pinned, recents } from '../storage';
-import { startTrip } from '../trip';
+import { rides, startTrip } from '../trip';
 import { PushPin, SwapVert } from '../ui/icons';
 import { Loading } from '../ui/Loading';
-import { TripCard } from '../ui/TripCard';
+import { TripCard, WalkCard } from '../ui/TripCard';
 import { labelOf, SearchView } from './SearchView';
 
 interface Ends {
@@ -116,6 +116,7 @@ function PlanScreen({ data }: { data: NetworkData }) {
 
   const current = result && result.refs === refs ? result : undefined;
   const options = current?.options;
+  const firstBus = options?.find((o) => rides(o).length);
   const noFix = t(loc.status === 'off' ? 'state.locationOff' : 'locating');
   let body;
   if (!chosen) body = emptyState(t('plan.pickTo'), t('nearby.search'), () => setSearching('to'));
@@ -131,17 +132,21 @@ function PlanScreen({ data }: { data: NetworkData }) {
         </h2>
         <p class="plan-note">{t('plan.estimates')}</p>
         <ol class="trip-cards">
-          {options.map((o, i) => (
+          {options.map((o) => (
             <li key={o.legs.flatMap((l) => (l.kind === 'ride' ? [l.routeId] : [])).join('>')}>
-              <TripCard option={o} data={data} toName={toName}>
-                <button
-                  class={i ? 'btn-secondary trip-start' : 'btn trip-start'}
-                  type="button"
-                  onClick={() => startTrip(o).then(() => (location.hash = href({ name: 'trip', params: {} })))}
-                >
-                  {t('trip.start')}
-                </button>
-              </TripCard>
+              {rides(o).length ? (
+                <TripCard option={o} data={data} toName={toName}>
+                  <button
+                    class={o === firstBus ? 'btn trip-start' : 'btn-secondary trip-start'}
+                    type="button"
+                    onClick={() => startTrip(o).then(() => (location.hash = href({ name: 'trip', params: {} })))}
+                  >
+                    {t('trip.start')}
+                  </button>
+                </TripCard>
+              ) : (
+                <WalkCard metres={o.walkMetres} />
+              )}
             </li>
           ))}
         </ol>

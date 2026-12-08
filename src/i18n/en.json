@@ -93,6 +93,7 @@
   "plan.changes.1": "1 change",
   "plan.changes.2": "2 changes",
   "plan.walking": "{distance} walking",
+  "plan.walk": "Walk",
   "plan.then": "then",
   "plan.walkTo": "Walk to {stop}",
   "plan.board": "Board at {stop}",
