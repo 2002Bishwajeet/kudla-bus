@@ -7,6 +7,7 @@ import { href } from '../router';
 import { pinned, recents } from '../storage';
 import { IosBanner } from '../ui/Banner';
 import { DirectionsWalk, History, MyLocation, PushPin, Search } from '../ui/icons';
+import { MapsLink } from '../ui/MapsLink';
 import { RoutePlate } from '../ui/RoutePlate';
 import { TopArea, type TopBar } from '../ui/TopArea';
 import { labelOf, SearchView, stopName, targetOf } from './SearchView';
@@ -123,6 +124,7 @@ export function Nearby({ data, top }: { data: NetworkData; top: TopBar }) {
                     {more > 0 && <li class="plate-more">{t('nearby.moreRoutes', { n: more })}</li>}
                   </ul>
                 )}
+                <MapsLink mode="place" stop={stop} name={name} />
               </li>
             );
           })}

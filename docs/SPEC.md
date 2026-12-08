@@ -192,19 +192,20 @@ Routing runs entirely in the browser, in a Web Worker so the UI never freezes. W
 
 **Steps**
 
-1. **Candidate stops.** Origin: stops within 800 m of the GPS fix (widen to 1.5 km if none). Destination: stops within 800 m of the chosen place, or the stop itself. Distance = haversine × 1.3 as a walking estimate.
-2. **Direct trips.** For each route that visits an origin stop and later a destination stop (or earlier, when the route is two-way), record board stop, alight stop, stops ridden.
+1. **Candidate stops.** Origin: stops within 800 m of the GPS fix (widen to 1.5 km if none). Destination: stops within 800 m of the chosen place. When an end is a stop: the stop itself and the stops within 300 m of it, with the walk counted (owner decision 2026-12-08). Distance = haversine × 1.3 as a walking estimate.
+2. **Direct trips.** For each route that visits an origin stop and later a destination stop (or earlier, when the route is two-way), record board stop, alight stop, stops ridden. Drop any ride whose ridden distance (haversine between consecutive stops) is more than 2.5 × the straight line from board to alight stop: a loop or a wrong-way ride (owner decision 2026-12-08). This applies to every ride in steps 2–4.
 3. **One change.** Index stopId → routeIds. For route A from the origin and route B to the destination, any shared stop is a transfer point. Also allow a walk of up to 300 m between two different stops as a transfer.
 4. **Two changes.** Only if steps 2 and 3 found nothing, search one more level. Cap total candidates at 500.
 5. **Score each trip** in rough minutes, lower is better:
     - walking: metres ÷ 75
-    - riding: stops ridden × 2.5
+    - riding: stops ridden × 2.5, or the ridden distance at 18 km/h if that is longer (owner decision 2026-12-08)
     - waiting: half the headway of each bus taken (headwayMin / 2, or 20 when irregular or unknown)
     - each change of bus: + 10
 
-6. **Return the top 3**, with no two using the same sequence of route numbers. Show the score only as words ("about 35 min") with a note that it is an estimate.
+6. **Return the top 3**, with no two using the same sequence of route numbers, ranked by score plus 5 per change: a trip with a change only goes above one without when it saves more than 5 min (owner decision 2026-12-08). Show the score only as words ("about 35 min") with a note that it is an estimate.
+7. **Walking** (owner decision 2026-12-08). When the direct walk from start to destination is 2 km or less, it is an option too: one walk leg, scored metres ÷ 75, always among the 3 shown. Drop every bus trip that does not score better than walking, or that walks as far. A walk of 10 min or less goes first unless a bus ranks more than 5 min better. Its card says "Walk" with the minutes and distance: no plate, no fare, no "Start trip".
 
-Stop counts are a stand-in for ride time because there are no timetables. When routes get traced shapes later, switch riding cost to shape length ÷ 15 km/h.
+Stop counts and straight lines between stops are a stand-in for ride time because there are no timetables. When routes get traced shapes later, switch the ridden distance to shape length ÷ 15 km/h.
 
 ## Stack, offline caching and repo layout
 
