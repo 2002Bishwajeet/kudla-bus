@@ -38,6 +38,27 @@ export async function pickStop(page: Page, key: 'plan.from' | 'plan.to', id: str
   await chooseStop(page, id);
 }
 
+/** Geolocation that always fails with `code` (1 denied, 2 unavailable); `geoErrors` counts the failures. */
+export async function failGeolocation(page: Page, code: 1 | 2) {
+  await page.addInitScript((code) => {
+    const errors = { n: 0 };
+    Object.assign(window, { geoErrors: errors });
+    const fail = (_ok: unknown, err?: (e: { code: number; message: string }) => void) => {
+      setTimeout(() => {
+        err?.({ code, message: code === 1 ? 'User denied Geolocation' : 'Position unavailable' });
+        errors.n++;
+      });
+      return 1;
+    };
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: { watchPosition: fail, getCurrentPosition: fail, clearWatch() {} },
+    });
+  }, code);
+}
+
+export const geoErrors = (page: Page) => page.evaluate(() => (window as unknown as { geoErrors: { n: number } }).geoErrors.n);
+
 export const settle = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 100))));
 
 export const serviceWorkerReady = (page: Page) => page.evaluate(() => navigator.serviceWorker.ready.then(() => true));

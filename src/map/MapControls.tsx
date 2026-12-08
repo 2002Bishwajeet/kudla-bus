@@ -34,8 +34,11 @@ export function MapControls({ view, loc, follow: followFromStart }: MapControlsP
   const [follow, setFollow] = useState(followFromStart);
   const [asked, setAsked] = useState(false);
   const [beam, setBeam] = useState(false);
-  const compass = useCompass(beam);
-  const heading = beam ? (compass ?? me?.heading) : undefined;
+  const fresh = loc.status === 'fresh';
+  const direction = follow && fresh && !!me && hasCompass;
+  const beamOn = beam && fresh;
+  const compass = useCompass(beamOn);
+  const heading = beamOn ? (compass ?? me?.heading) : undefined;
   const zoomIn = useRef(followFromStart);
 
   useEffect(() => view.onPan(() => setFollow(false)), []);
@@ -48,7 +51,6 @@ export function MapControls({ view, loc, follow: followFromStart }: MapControlsP
     zoomIn.current = false;
   }, [me]);
 
-  const direction = follow && !!me && hasCompass;
   const showDirection = () => {
     const motion = DeviceOrientationEvent as MotionPermission;
     Promise.resolve(motion.requestPermission ? motion.requestPermission() : 'granted').then(
@@ -68,7 +70,7 @@ export function MapControls({ view, loc, follow: followFromStart }: MapControlsP
   };
 
   const hint =
-    asked && loc.status === 'unavailable'
+    loc.status === 'unavailable' && (asked || me)
       ? t('here.off')
       : approximate(me)
         ? t('map.approximate')

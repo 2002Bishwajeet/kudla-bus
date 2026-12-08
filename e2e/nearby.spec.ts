@@ -1,5 +1,19 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { STATE_BANK_BUS_STAND, en, BENGALURU, cards, KAIKAMBA, net, planUrl, prefix, read, STATE_BANK } from './helpers';
+import {
+  STATE_BANK_BUS_STAND,
+  en,
+  BENGALURU,
+  cards,
+  failGeolocation,
+  geoErrors,
+  KAIKAMBA,
+  net,
+  planUrl,
+  prefix,
+  read,
+  searchDialog,
+  STATE_BANK,
+} from './helpers';
 
 const kn = read<Record<string, string>>('src/i18n/kn.json');
 
@@ -88,7 +102,7 @@ test.describe('near the service bus stand', () => {
     await page.goto('./');
     const open = page.getByRole('button', { name: en['search.hint'] });
     await open.click();
-    const dialog = page.getByRole('dialog', { name: en['search.hint'] });
+    const dialog = searchDialog(page);
     await expect(dialog.getByRole('searchbox', { name: en['search.hint'] })).toBeFocused();
     for (const behind of ['.rail', '.nav-bar', '.nearby-fab']) {
       await expect(page.locator(behind)).toHaveJSProperty('inert', true);
@@ -106,7 +120,7 @@ test.describe('near the service bus stand', () => {
     await page.goto('./');
     await expect(stopCards(page)).toHaveCount(3);
     await page.getByRole('button', { name: en['search.hint'] }).click();
-    const dialog = page.getByRole('dialog', { name: en['search.hint'] });
+    const dialog = searchDialog(page);
     await dialog.getByRole('searchbox', { name: en['search.hint'] }).fill('k');
     const rows = dialog.getByRole('region', { name: en['search.stops'] }).getByRole('button');
     await expect(rows.first()).toContainText(/\d\s?k?m\b/);
@@ -188,24 +202,9 @@ test.describe('a pinned stop in Kannada', () => {
 test.describe('location allowed but no fix', () => {
   test.use({ permissions: ['geolocation'] });
   test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => {
-      const errors = { n: 0 };
-      Object.assign(window, { geoErrors: errors });
-      const unavailable = (_ok: unknown, err?: (e: { code: number; message: string }) => void) => {
-        setTimeout(() => {
-          err?.({ code: 2, message: 'Position unavailable' });
-          errors.n++;
-        });
-        return 1;
-      };
-      Object.defineProperty(navigator, 'geolocation', {
-        configurable: true,
-        value: { watchPosition: unavailable, getCurrentPosition: unavailable, clearWatch() {} },
-      });
-      localStorage.setItem('mb:v1:locationOk', 'true');
-    });
+    await failGeolocation(page, 2);
+    await page.addInitScript(() => localStorage.setItem('mb:v1:locationOk', 'true'));
   });
-  const geoErrors = (page: Page) => page.evaluate(() => (window as unknown as { geoErrors: { n: number } }).geoErrors.n);
 
   test('Nearby never says location is off', async ({ page }) => {
     await page.goto('./');
@@ -245,33 +244,46 @@ test.describe('location allowed but no fix', () => {
     await expect(page.getByText(en['here.off'])).toBeVisible();
   });
 
-  test('the map says it could not get a fix when asked to centre', async ({ page, browserName }) => {
-    test.skip(browserName !== 'chromium', 'The WebGL2 map is checked in Chromium');
-    await page.goto(`./#/route/${net.routes[0].id}`);
-    await page.getByRole('main').getByRole('button', { name: en['map.show'] }).click();
-    const sheet = page.getByRole('dialog');
-    await expect(sheet.locator('canvas')).toBeVisible();
-    await expect(sheet.getByRole('status')).toHaveCount(0, { timeout: 20_000 });
+  test.describe('on the map', () => {
+    test.skip(({ browserName }) => browserName !== 'chromium', 'The WebGL2 map is checked in Chromium');
 
-    await sheet.getByRole('button', { name: en['map.centre'] }).click();
-    await expect(sheet.getByRole('status')).toHaveText(en['here.off']);
-    await expect(sheet.getByRole('region', { name: en['location.offTitle'] })).toHaveCount(0);
+    async function openMap(page: Page) {
+      await page.goto(`./#/route/${net.routes[0].id}`);
+      await page.getByRole('main').getByRole('button', { name: en['map.show'] }).click();
+      const sheet = page.getByRole('dialog');
+      await expect(sheet.locator('canvas')).toBeVisible();
+      return sheet;
+    }
+
+    test('says it could not get a fix when asked to centre', async ({ page }) => {
+      const sheet = await openMap(page);
+      await expect(sheet.getByRole('status')).toHaveCount(0, { timeout: 20_000 });
+
+      await sheet.getByRole('button', { name: en['map.centre'] }).click();
+      await expect(sheet.getByRole('status')).toHaveText(en['here.off']);
+      await expect(sheet.getByRole('region', { name: en['location.offTitle'] })).toHaveCount(0);
+    });
+
+    test('with an old stored fix, every tap asks again instead of offering direction', async ({ page }) => {
+      await page.addInitScript((f) => {
+        localStorage.setItem('mb:v1:lastfix', JSON.stringify({ lat: f.latitude, lon: f.longitude, t: 0 }));
+      }, STATE_BANK_BUS_STAND);
+      const sheet = await openMap(page);
+      await expect(sheet.getByRole('status')).toHaveText(en['here.off'], { timeout: 20_000 });
+
+      for (let tap = 0; tap < 2; tap++) {
+        const errors = await geoErrors(page);
+        await sheet.getByRole('button', { name: en['map.centre'] }).click();
+        await expect.poll(() => geoErrors(page)).toBeGreaterThan(errors);
+        await expect(sheet.getByRole('status')).toHaveText(en['here.off']);
+      }
+      await expect(sheet.getByRole('button', { name: en['map.showDirection'] })).toHaveCount(0);
+    });
   });
 });
 
 test.describe('location denied', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => {
-      const deny = (_ok: unknown, err?: (e: { code: number; message: string }) => void) => {
-        setTimeout(() => err?.({ code: 1, message: 'User denied Geolocation' }));
-        return 1;
-      };
-      Object.defineProperty(navigator, 'geolocation', {
-        configurable: true,
-        value: { watchPosition: deny, getCurrentPosition: deny, clearWatch() {} },
-      });
-    });
-  });
+  test.beforeEach(({ page }) => failGeolocation(page, 1));
 
   test('shows how to turn it on, Try again and a search action', async ({ page }, testInfo) => {
     await page.goto('./');

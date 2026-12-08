@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { en, fill, net, plate, read, stopName } from './helpers';
+import { en, failGeolocation, fill, net, plate, read, stopName } from './helpers';
 
 const kn = read<Record<string, string>>('src/i18n/kn.json');
 
@@ -204,18 +204,7 @@ test.describe('stops without a known location', () => {
   });
 
   test.describe('with location denied', () => {
-    test.beforeEach(async ({ page }) => {
-      await page.addInitScript(() => {
-        const deny = (_ok: unknown, err?: (e: { code: number; message: string }) => void) => {
-          setTimeout(() => err?.({ code: 1, message: 'User denied Geolocation' }));
-          return 1;
-        };
-        Object.defineProperty(navigator, 'geolocation', {
-          configurable: true,
-          value: { watchPosition: deny, getCurrentPosition: deny, clearWatch() {} },
-        });
-      });
-    });
+    test.beforeEach(({ page }) => failGeolocation(page, 1));
 
     test('shows how to turn location on next to Try again', async ({ page }, testInfo) => {
       await page.goto(`./#/route/${gapRoute.id}`);
@@ -230,18 +219,7 @@ test.describe('stops without a known location', () => {
 
   test.describe('with location allowed but no fix', () => {
     test.use({ permissions: ['geolocation'] });
-    test.beforeEach(async ({ page }) => {
-      await page.addInitScript(() => {
-        const unavailable = (_ok: unknown, err?: (e: { code: number; message: string }) => void) => {
-          setTimeout(() => err?.({ code: 2, message: 'Position unavailable' }));
-          return 1;
-        };
-        Object.defineProperty(navigator, 'geolocation', {
-          configurable: true,
-          value: { watchPosition: unavailable, getCurrentPosition: unavailable, clearWatch() {} },
-        });
-      });
-    });
+    test.beforeEach(({ page }) => failGeolocation(page, 2));
 
     test('says it could not get a fix and offers Try again, without the turn-on steps', async ({ page }) => {
       await page.goto(`./#/route/${gapRoute.id}`);
