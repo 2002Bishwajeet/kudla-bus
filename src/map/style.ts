@@ -66,7 +66,6 @@ export const meData = (me?: Fix, heading?: number, walkTo?: LatLon) => ({
     : [],
 });
 
-/** A circle layer draws every vertex of a polygon, so the areas carry `approx` too and the pin filter skips them. */
 const stopFeatures = (stops: Stop[]) => [
   ...stops.filter((s) => s.approx).map((s) => circle(s, AREA_METRES, { id: s.id, approx: true })),
   ...stops.map((s) => point(s, { id: s.id, name: s.name.en, ...(s.approx && { approx: true }) })),
