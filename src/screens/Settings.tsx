@@ -3,7 +3,7 @@ import type { NetworkState } from '../data';
 import { t, type Lang } from '../i18n/t';
 import { downloadOfflineMap, offlineMapStatus, removeOfflineMap, type OfflineMap } from '../map/offline';
 import { mapSupported } from '../map/support';
-import { pinned, read, recents, write } from '../storage';
+import { pinned, read, recents, write, type Pinned } from '../storage';
 import { Close, History, PushPin } from '../ui/icons';
 import { showSnackbar } from '../ui/Snackbar';
 import { OperatorFilter, useBusFilter } from '../ui/OperatorFilter';
@@ -89,10 +89,17 @@ function OfflineMapSection({ lang }: { lang: Lang }) {
   );
 }
 
-export function Settings({ lang, onLang, net }: { lang: Lang; onLang: (l: Lang) => void; net: NetworkState }) {
+interface SettingsProps {
+  lang: Lang;
+  onLang: (l: Lang) => void;
+  net: NetworkState;
+  pins: Pinned[];
+  onPins: (pins: Pinned[]) => void;
+}
+
+export function Settings({ lang, onLang, net, pins, onPins }: SettingsProps) {
   const [theme, setTheme] = useState(readTheme);
   const [filter, setFilter] = useBusFilter();
-  const [pins, setPins] = useState(pinned.get);
   const [canMap] = useState(mapSupported);
 
   const pickTheme = (v: Theme) => {
@@ -156,7 +163,7 @@ export function Settings({ lang, onLang, net }: { lang: Lang; onLang: (l: Lang) 
                   aria-label={t('settings.unpin', { name: p.name })}
                   onClick={() => {
                     pinned.remove(p.name);
-                    setPins(pinned.get());
+                    onPins(pinned.get());
                   }}
                 >
                   <Close />

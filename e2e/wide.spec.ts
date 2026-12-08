@@ -28,11 +28,33 @@ const plateLink = (scope: Locator, number: string) =>
   scope.getByRole('link').filter({ has: scope.page().getByRole('img', { name: plate(number), exact: true }) });
 const stopCardLink = (scope: Locator) =>
   scope.getByRole('link').filter({ has: scope.page().getByRole('heading', { level: 2 }) }).first();
+const searchDialog = (page: Page) => page.getByRole('dialog', { name: en['search.hint'] });
+const planEnd = (page: Page, key: 'plan.from' | 'plan.to') =>
+  page.getByRole('button', { name: new RegExp(`^${en[key]}`) });
+const tripCard = (scope: Locator, number: string) =>
+  scope.getByRole('article').filter({ has: scope.page().getByRole('img', { name: plate(number), exact: true }) }).first();
+// Preact runs effects after the next frame; wait for them before checking where focus went.
+const settle = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 100))));
 
 async function expectNoSideScroll(page: Page, where = '') {
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), where)
     .toBeLessThanOrEqual(0);
+}
+
+async function expectNavKeepsFocus(page: Page, browserName: string) {
+  test.skip(browserName !== 'chromium', 'Focus is checked once, in Chromium');
+  await page.goto('./');
+  for (const [key, hash] of [
+    ['nav.plan', /#\/plan$/],
+    ['nav.nearby', /#\/nearby$/],
+  ] as const) {
+    const tab = nav(page).getByRole('link', { name: en[key] });
+    await tab.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(hash);
+    await expect(tab, `${en[key]} keeps focus after switching tabs`).toBeFocused();
+  }
 }
 
 async function expectRailListDetail(page: Page) {
@@ -130,13 +152,37 @@ for (const viewport of [
       await expect(heading).toBeFocused();
       const buses = detailPane(page).getByRole('list', { name: fill('nearby.routesAt', { name }) });
       await expect(buses.getByRole('link').first()).toHaveAttribute('href', /^#\/route\/.+$/);
-      await expect(detailPane(page).getByRole('link', { name: en['nearby.planFrom'] })).toHaveAttribute(
-        'href',
-        /^#\/plan\?from=stop:.+$/,
-      );
+      await expect(detailPane(page).getByRole('button', { name: en['nearby.planFrom'] })).toBeVisible();
 
       await page.keyboard.press('Escape');
       await expect(card).toBeFocused();
+    });
+
+    test('Plan from here asks where to, then plans from that stop', async ({ page }) => {
+      await page.goto('./');
+      const card = stopCardLink(listPane(page));
+      const stop = new URLSearchParams((await card.getAttribute('href'))!.split('?')[1]).get('stop')!;
+      await card.click();
+      const planFrom = detailPane(page).getByRole('button', { name: en['nearby.planFrom'] });
+
+      await planFrom.click();
+      const input = searchDialog(page).getByRole('searchbox', { name: en['search.hint'] });
+      await expect(input).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(searchDialog(page)).toHaveCount(0);
+      await expect(planFrom).toBeFocused();
+
+      await planFrom.click();
+      await input.fill(stopName(KAIKAMBA));
+      await searchDialog(page)
+        .getByRole('region', { name: en['search.stops'] })
+        .getByRole('button')
+        .filter({ hasText: stopName(KAIKAMBA) })
+        .first()
+        .click();
+      await expect(page).toHaveURL(new RegExp(`#/plan\\?to=stop:${KAIKAMBA}&from=stop:${stop}$`));
+      await expect(planEnd(page, 'plan.from')).toContainText(stopName(stop));
+      await expect(planEnd(page, 'plan.to')).toContainText(stopName(KAIKAMBA));
     });
 
     test('choosing a trip shows its ride strip and Start trip in the detail pane', async ({ page }) => {
@@ -159,6 +205,47 @@ for (const viewport of [
 
       await page.keyboard.press('Escape');
       await expect(pick).toBeFocused();
+    });
+
+    test('the From and To search draws over the chosen trip', async ({ page }) => {
+      await page.goto(PLAN);
+      await listPane(page).getByRole('article').first().getByRole('link', { name: prefix('aboutMin') }).click();
+      await expect(detailPane(page).getByRole('button', { name: en['trip.start'] })).toBeVisible();
+
+      await planEnd(page, 'plan.from').click();
+      await expect(searchDialog(page)).toBeVisible();
+      const onTop = await searchDialog(page).evaluate((d) => {
+        const r = d.getBoundingClientRect();
+        return [0.25, 0.5, 0.75].flatMap((x) =>
+          [0.05, 0.5].map((y) => d.contains(document.elementFromPoint(r.left + r.width * x, r.top + r.height * y))),
+        );
+      });
+      expect(onTop, 'nothing paints over the search').toEqual(Array(6).fill(true));
+    });
+
+    test('a filter change or a deep-linked trip leaves focus where it was', async ({ page }) => {
+      await page.goto(PLAN);
+      await tripCard(listPane(page), '37A').getByRole('link', { name: prefix('aboutMin') }).click();
+      const start = detailPane(page).getByRole('button', { name: en['trip.start'] });
+      await expect(detailPane(page).getByRole('heading', { level: 3 })).toBeFocused();
+
+      const operator = listPane(page).getByRole('radio', { name: en[`operator.${route.operator}`] });
+      await operator.focus();
+      await page.keyboard.press('Space');
+      await expect(operator).toBeChecked();
+      await expect(listPane(page).getByRole('article').first()).toBeVisible();
+      await expect(start).toBeVisible();
+      await settle(page);
+      await expect(operator).toBeFocused();
+
+      await page.reload();
+      await expect(start).toBeVisible();
+      await settle(page);
+      await expect(detailPane(page).getByRole('heading', { level: 3 })).not.toBeFocused();
+    });
+
+    test('the nav keeps focus when it switches tabs', async ({ page, browserName }) => {
+      await expectNavKeepsFocus(page, browserName);
     });
 
     test('keyboard order runs rail, list, detail', async ({ page, browserName }) => {
@@ -222,6 +309,38 @@ test.describe('phone 390 px', () => {
     await expect(page.getByRole('button', { name: en['action.back'] })).toBeVisible();
     await expect(listPane(page)).toHaveCount(0);
     await expectNoSideScroll(page);
+
+    const navFollowsMain = await page.evaluate(
+      () =>
+        (document.querySelector('main')!.compareDocumentPosition(document.querySelector('nav')!) &
+          Node.DOCUMENT_POSITION_FOLLOWING) >
+        0,
+    );
+    expect(navFollowsMain, 'the bottom nav bar comes after the content in reading order').toBe(true);
+  });
+
+  test('the nav keeps focus when it switches tabs', async ({ page, browserName }) => {
+    await expectNavKeepsFocus(page, browserName);
+  });
+
+  test('search on Nearby measures from the live fix with storage blocked', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', {
+        get() {
+          throw new DOMException('The operation is insecure.', 'SecurityError');
+        },
+      });
+    });
+    await page.goto('./');
+    await expect(page.getByRole('main').getByRole('list', { name: prefix('nearby.routesAt') })).toHaveCount(3);
+    await page.getByRole('button', { name: en['search.hint'] }).click();
+    await searchDialog(page).getByRole('searchbox', { name: en['search.hint'] }).fill(stopName(KAIKAMBA));
+    const result = searchDialog(page)
+      .getByRole('region', { name: en['search.stops'] })
+      .getByRole('button')
+      .filter({ hasText: stopName(KAIKAMBA) })
+      .first();
+    await expect(result).toContainText(/\d\s?k?m\b/);
   });
 });
 

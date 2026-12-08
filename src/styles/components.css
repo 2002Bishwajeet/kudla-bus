@@ -707,8 +707,6 @@ label.list-item:active::before {
 .nav-bar {
   position: sticky;
   bottom: 0;
-  z-index: 1;
-  order: 1;
   display: flex;
   padding: 0 max(0px, calc(50% - 360px)) env(safe-area-inset-bottom, 0px);
   border-top: 1px solid var(--border);

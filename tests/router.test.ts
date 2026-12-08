@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { backTarget, href, nextDepth, parseRoute } from '../src/router'
+import { targetOf } from '../src/screens/SearchView'
 
 describe('parseRoute', () => {
   it('defaults to nearby', () => {
@@ -80,6 +81,18 @@ describe('href', () => {
     expect(href({ name: 'plan', params: { to: { kind: 'stop', id: 'urwa' }, trip: '13>45f' } })).toBe(
       '#/plan?to=stop:urwa&trip=13%3E45f',
     )
+  })
+})
+
+describe('targetOf', () => {
+  it('plans to a stop or place pick, from my location or from the given start', () => {
+    const from = { kind: 'stop', id: 'state-bank' } as const
+    expect(targetOf('stop', 'urwa')).toBe('#/plan?to=stop:urwa')
+    expect(targetOf('place', '3', from)).toBe('#/plan?to=place:3&from=stop:state-bank')
+  })
+
+  it('opens a route pick whatever the start', () => {
+    expect(targetOf('route', '37a', { kind: 'stop', id: 'state-bank' })).toBe('#/route/37a')
   })
 })
 

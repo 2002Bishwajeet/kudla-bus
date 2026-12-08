@@ -5,7 +5,7 @@ import { useLocation } from '../location';
 import { href, parseRoute, useRoute, type Ref } from '../router';
 import { planTrip } from '../routing/client';
 import type { Endpoint, TripOption } from '../routing/plan';
-import { pinned, recents } from '../storage';
+import { pinned, recents, type Pinned } from '../storage';
 import { rides, startTrip } from '../trip';
 import { PushPin, SwapVert } from '../ui/icons';
 import { Loading } from '../ui/Loading';
@@ -30,17 +30,22 @@ function persistStorageOnce() {
   navigator.storage?.persist?.().catch(() => {});
 }
 
-export function Plan({ wide }: { wide: boolean }) {
-  const net = useNetwork();
-  return net.status === 'ready' ? <PlanScreen data={net.data} wide={wide} /> : null;
+interface PlanProps {
+  wide: boolean;
+  pins: Pinned[];
+  onPins: (pins: Pinned[]) => void;
 }
 
-function PlanScreen({ data, wide }: { data: NetworkData; wide: boolean }) {
+export function Plan(props: PlanProps) {
+  const net = useNetwork();
+  return net.status === 'ready' ? <PlanScreen data={net.data} {...props} /> : null;
+}
+
+function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkData }) {
   const lang = getLang();
   const route = useRoute();
   const loc = useLocation();
   const [searching, setSearching] = useState<keyof Ends>();
-  const [pins, setPins] = useState(pinned.get);
   const [pinsFullAt, setPinsFullAt] = useState('');
   const [result, setResult] = useState<{ refs: string; options?: TripOption[] }>();
   const [attempt, setAttempt] = useState(0);
@@ -89,7 +94,7 @@ function PlanScreen({ data, wide }: { data: NetworkData; wide: boolean }) {
     const at = r.kind === 'stop' ? data.stopById.get(r.id)! : data.network.places[+r.id];
     if (pin) pinned.remove(pin.name);
     else if (!pinned.add({ name: toName, kind: r.kind, id: r.id, lat: at.lat, lon: at.lon })) setPinsFullAt(refKey(r));
-    setPins(pinned.get());
+    onPins(pinned.get());
   };
 
   const closeSearch = () => {
@@ -217,24 +222,29 @@ function PlanScreen({ data, wide }: { data: NetworkData; wide: boolean }) {
         {options?.length ? t('plan.count', { n: options.length }) : ''}
       </p>
       {body}
-      {searching && <SearchView data={data} near={fix} onClose={closeSearch} />}
     </div>
   );
-  if (!wide) return page;
-
   const picked = options?.find((o) => rides(o).length && tripKey(o) === params.trip);
+
   return (
-    <TwoPane
-      list={page}
-      detail={
-        picked && (
-          <TripCard option={picked} data={data} toName={toName}>
-            {start(picked, true)}
-          </TripCard>
-        )
-      }
-      selected={picked && params.trip}
-      empty={t('pane.trip')}
-    />
+    <>
+      {wide ? (
+        <TwoPane
+          list={page}
+          detail={
+            picked && (
+              <TripCard option={picked} data={data} toName={toName}>
+                {start(picked, true)}
+              </TripCard>
+            )
+          }
+          selected={params.trip}
+          empty={t('pane.trip')}
+        />
+      ) : (
+        page
+      )}
+      {searching && <SearchView data={data} near={fix} onClose={closeSearch} />}
+    </>
   );
 }

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
 import { distance } from '../format';
 import { getLang, t, type Lang } from '../i18n/t';
-import { href } from '../router';
+import { href, type Ref } from '../router';
 import { walkMetres, type LatLon } from '../routing/geo';
 import { search, type SearchKind } from '../routing/search';
 import { recents } from '../storage';
@@ -23,8 +23,8 @@ export function labelOf(data: NetworkData, kind: SearchKind, id: string, lang: L
   return data.routeById.get(id)?.number;
 }
 
-export const targetOf = (kind: SearchKind, id: string): string =>
-  kind === 'route' ? href({ name: 'route', params: { id } }) : href({ name: 'plan', params: { to: { kind, id } } });
+export const targetOf = (kind: SearchKind, id: string, from?: Ref): string =>
+  kind === 'route' ? href({ name: 'route', params: { id } }) : href({ name: 'plan', params: { to: { kind, id }, from } });
 
 function coordsOf(data: NetworkData, kind: SearchKind, id: string): LatLon | undefined {
   return kind === 'stop' ? data.stopById.get(id) : kind === 'place' ? data.network.places[+id] : undefined;
@@ -42,7 +42,14 @@ const GROUPS: [SearchKind, string][] = [
 ];
 const ICONS = { stop: DirectionsBus, place: NearMe, route: RouteIcon };
 
-export function SearchView({ data, near, onClose }: { data: NetworkData; near?: LatLon; onClose: () => void }) {
+interface SearchViewProps {
+  data: NetworkData;
+  near?: LatLon;
+  from?: Ref;
+  onClose: () => void;
+}
+
+export function SearchView({ data, near, from, onClose }: SearchViewProps) {
   const lang = getLang();
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
@@ -86,7 +93,7 @@ export function SearchView({ data, near, onClose }: { data: NetworkData; near?: 
   };
   const pick = ({ kind, id }: Item) => {
     recents.add({ kind, id, label: labelOf(data, kind, id, lang) || id });
-    location.replace(targetOf(kind, id));
+    location.replace(targetOf(kind, id, from));
   };
 
   const supporting = ({ kind, id }: Item): string | undefined => {

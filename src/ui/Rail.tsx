@@ -10,25 +10,26 @@ const TABS = [
 ];
 const SETTINGS = { name: 'settings', label: 'nav.settings', Icon: Settings };
 
-export interface RailProps extends TopBar {
-  tab: string;
-  wide: boolean;
+export function NavBar({ tab, wide }: { tab: string; wide: boolean }) {
+  return (
+    <nav class="nav-bar">
+      {(wide ? [...TABS, SETTINGS] : TABS).map(({ name, label, Icon }) => (
+        <a class="nav-item" key={name} href={`#/${name}`} aria-current={tab === name ? 'page' : undefined}>
+          <span class="nav-indicator">
+            <Icon />
+          </span>
+          {t(label)}
+        </a>
+      ))}
+    </nav>
+  );
 }
 
-export function Rail({ tab, wide, children, ...top }: RailProps & { children?: ComponentChildren }) {
+export function Rail({ nav, children, ...top }: TopBar & { nav?: ComponentChildren; children?: ComponentChildren }) {
   return (
     <div class="rail">
       <TopArea {...top}>{children}</TopArea>
-      <nav class="nav-bar">
-        {(wide ? [...TABS, SETTINGS] : TABS).map(({ name, label, Icon }) => (
-          <a class="nav-item" key={name} href={`#/${name}`} aria-current={tab === name ? 'page' : undefined}>
-            <span class="nav-indicator">
-              <Icon />
-            </span>
-            {t(label)}
-          </a>
-        ))}
-      </nav>
+      {nav}
     </div>
   );
 }

@@ -1,5 +1,5 @@
-import type { VNode } from 'preact';
-import { useMemo, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
 import { distance, minutes, walkMinutes } from '../format';
 import { getLang, t } from '../i18n/t';
@@ -7,42 +7,36 @@ import { nearby, routesAt, useLocation } from '../location';
 import { stopAnswer } from '../map/answer';
 import { ShowMap } from '../map/ShowMap';
 import { href } from '../router';
-import { busFilter, pinned, recents } from '../storage';
-import { IosBanner } from '../ui/Banner';
-import { DirectionsWalk, History, MyLocation, PushPin } from '../ui/icons';
+import type { LatLon } from '../routing/geo';
+import { busFilter, pinned, type Pinned } from '../storage';
+import { DirectionsWalk, MyLocation, PushPin } from '../ui/icons';
 import { MapsLink } from '../ui/MapsLink';
 import { useBusFilter } from '../ui/OperatorFilter';
 import { RoutePlate } from '../ui/RoutePlate';
 import { showSnackbar } from '../ui/Snackbar';
-import { Rail, type RailProps } from '../ui/Rail';
 import { TwoPane } from '../ui/TwoPane';
-import { labelOf, stopName, targetOf } from './SearchView';
+import { SearchView, stopName, targetOf } from './SearchView';
 import { StopDetail } from './StopDetail';
 
 const ROUTE_PLATES = 8;
 
 interface NearbyProps {
   data: NetworkData;
-  rail: RailProps;
-  search: VNode;
-  onSearch: () => void;
+  wide: boolean;
   selected?: string;
+  pins: Pinned[];
+  onPins: (pins: Pinned[]) => void;
+  onSearch: () => void;
+  searchOverlay: (near?: LatLon) => ComponentChildren;
 }
 
-export function Nearby({ data, rail, search, onSearch, selected }: NearbyProps) {
+export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOverlay }: NearbyProps) {
   const lang = getLang();
   const loc = useLocation();
-  const [pins, setPins] = useState(pinned.get);
   const [filter, setFilter] = useBusFilter();
+  const [planningFrom, setPlanningFrom] = useState(false);
+  const planFrom = useRef<HTMLButtonElement>(null);
   const near = useMemo(() => loc.fix && nearby(data.network, loc.fix), [data, loc.fix]);
-
-  const shortcuts = [
-    ...pins.map((p) => ({ ...p, label: p.name, pin: true })),
-    ...recents
-      .get()
-      .filter((r) => !pins.some((p) => p.kind === r.kind && p.id === r.id))
-      .map((r) => ({ ...r, label: labelOf(data, r.kind, r.id, lang) || r.label, pin: false })),
-  ];
 
   const togglePin = (id: string) => {
     const stop = data.stopById.get(id)!;
@@ -51,7 +45,7 @@ export function Nearby({ data, rail, search, onSearch, selected }: NearbyProps) 
     else if (!pinned.add({ name: stopName(stop, lang), kind: 'stop', id, lat: stop.lat, lon: stop.lon })) {
       showSnackbar({ message: 'nearby.pinsFull' });
     }
-    setPins(pinned.get());
+    onPins(pinned.get());
   };
 
   const empty = (line: string, action = t('nearby.search'), onAction = onSearch) => (
@@ -100,7 +94,7 @@ export function Nearby({ data, rail, search, onSearch, selected }: NearbyProps) 
                 <div class="stop-card-head">
                   <a
                     class="stop-card-link card-link"
-                    href={rail.wide ? href({ name: 'nearby', params: { stop: stop.id } }) : targetOf('stop', stop.id)}
+                    href={wide ? href({ name: 'nearby', params: { stop: stop.id } }) : targetOf('stop', stop.id)}
                     aria-current={stop.id === selected ? 'true' : undefined}
                   >
                     <h2 class="card-title">{name}</h2>
@@ -144,7 +138,6 @@ export function Nearby({ data, rail, search, onSearch, selected }: NearbyProps) 
 
   const list = (
     <>
-      <IosBanner />
       <div class="page nearby">{body}</div>
       <button class="fab nearby-fab" type="button" aria-label={t('nearby.locate')} onClick={loc.refresh}>
         <MyLocation />
@@ -152,43 +145,35 @@ export function Nearby({ data, rail, search, onSearch, selected }: NearbyProps) 
     </>
   );
   const picked = selected ? data.stopById.get(selected) : undefined;
+  const closePlanFrom = () => {
+    setPlanningFrom(false);
+    planFrom.current?.focus();
+  };
 
   return (
     <>
-      <Rail {...rail}>
-        {search}
-        {shortcuts.length > 0 && (
-          <ul class="chip-row" aria-label={t('nearby.shortcuts')}>
-            {shortcuts.map((s) => (
-              <li key={s.kind + s.id}>
-                {s.kind === 'route' ? (
-                  <a class="plate-link" href={targetOf(s.kind, s.id)}>
-                    <RoutePlate number={s.label} />
-                  </a>
-                ) : (
-                  <a class="chip" href={targetOf(s.kind, s.id)}>
-                    {s.pin ? <PushPin /> : <History />}
-                    {s.label}
-                  </a>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Rail>
-
-      <main class="shell-main">
-        {rail.wide ? (
-          <TwoPane
-            list={list}
-            detail={picked && <StopDetail stop={picked} routes={routesNear(picked.id)} data={data} />}
-            selected={selected}
-            empty={t('pane.stop')}
-          />
-        ) : (
-          list
-        )}
-      </main>
+      {wide ? (
+        <TwoPane
+          list={list}
+          detail={
+            picked && (
+              <StopDetail stop={picked} routes={routesNear(picked.id)} data={data}>
+                <button class="btn" type="button" ref={planFrom} onClick={() => setPlanningFrom(true)}>
+                  {t('nearby.planFrom')}
+                </button>
+              </StopDetail>
+            )
+          }
+          selected={selected}
+          empty={t('pane.stop')}
+        />
+      ) : (
+        list
+      )}
+      {searchOverlay(loc.fix)}
+      {planningFrom && picked && (
+        <SearchView data={data} near={loc.fix} from={{ kind: 'stop', id: picked.id }} onClose={closePlanFrom} />
+      )}
     </>
   );
 }
