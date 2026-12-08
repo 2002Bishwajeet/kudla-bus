@@ -60,7 +60,7 @@ describe('search', () => {
     expect(search(index, ' ., ')).toEqual([]);
   });
 
-  test('tolerates spelling variants by trigrams alone', () => {
+  test('tolerates spelling variants', () => {
     expect(normalise('kankanadi')).not.toBe(normalise('Kankanady'));
     expect(ids('kankanadi')[0]).toBe('kankanady');
 
@@ -145,6 +145,61 @@ describe('1,000 entries', () => {
     const gz = gzipSync(json).length;
     console.log(`search index for 1,000 entries: ${json.length} B JSON, ${gz} B gzipped`);
     expect(JSON.parse(json)).toEqual(bigIndex);
+  });
+});
+
+describe('local spellings around the service bus stand', () => {
+  const local: (SearchEntry & { at: { lat: number; lon: number } })[] = [
+    { kind: 'stop', id: 'state-bank', names: ['State Bank', 'Private Bus Stand'], at: { lat: 12.86317, lon: 74.83735 } },
+    { kind: 'stop', id: 'ks-rao-road', names: ['K.S. Rao Road'], at: { lat: 12.8665, lon: 74.8395 } },
+    { kind: 'stop', id: 'kandathpalli', names: ['Kandathpalli'], at: { lat: 12.87042, lon: 74.83191 } },
+    { kind: 'stop', id: 'kudroli', names: ['Kudroli', 'ಕುದ್ರೋಳಿ'], at: { lat: 12.87655, lon: 74.83024 } },
+    { kind: 'stop', id: 'kana', names: ['Kana', 'Kaana'], at: { lat: 12.9806, lon: 74.81721 } },
+    { kind: 'stop', id: 'manjanady', names: ['Manjanady', 'ಮಂಜನಾಡಿ', 'Manjanadi'], at: { lat: 12.78644, lon: 74.90648 } },
+    { kind: 'stop', id: 'kankanady', names: ['Kankanady', 'Kankanady Market'], at: { lat: 12.86465, lon: 74.86 } },
+    { kind: 'stop', id: 'bendoor', names: ['Bendoor'], at: { lat: 12.8745, lon: 74.8515 } },
+    { kind: 'stop', id: 'hampankatta', names: ['Hampankatta'], at: { lat: 12.8693, lon: 74.8433 } },
+    { kind: 'place', id: 'kankanady', names: ['Kankanady', 'ಕಂಕನಾಡಿ'], at: { lat: 12.86465, lon: 74.86 } },
+    { kind: 'place', id: 'kana', names: ['Kana'], at: { lat: 12.98065, lon: 74.81696 } },
+    { kind: 'place', id: 'hotel-kanchan', names: ['Hotel Kanchan'], at: { lat: 12.8641, lon: 74.8382 } },
+  ];
+  const localIndex = buildSearchIndex(local);
+  const near = { lat: 12.86317, lon: 74.83735 };
+  const at = (kind: SearchKind, id: string) => local.find((e) => e.kind === kind && e.id === id)?.at;
+  const found = (q: string) => search(localIndex, q, { near, coords: at }).map((r) => `${r.kind}:${r.id}`);
+
+  test.each(['kankanadi', 'Kankanadi', 'kankanady', 'kankanaadi', 'kannkanady'])('"%s" lists Kankanady, stop and place, and nothing else', (q) => {
+    expect(found(q)).toEqual(['stop:kankanady', 'place:kankanady']);
+  });
+
+  test('"kank" lists Kankanady first and only what visibly matches', () => {
+    expect(found('kank')).toEqual(['stop:kankanady', 'place:kankanady']);
+  });
+
+  test.each([
+    ['bendur', 'stop:bendoor'],
+    ['hampankata', 'stop:hampankatta'],
+    ['kaana', 'stop:kana'],
+    ['manjanadi', 'stop:manjanady'],
+  ])('"%s" finds its spelling variant %s first', (q, first) => {
+    expect(found(q)[0]).toBe(first);
+  });
+
+  test('exact beats prefix beats spelling variant, and only then distance', () => {
+    const idx = buildSearchIndex([
+      { kind: 'stop', id: 'variant-near', names: ['Kanady'] },
+      { kind: 'stop', id: 'prefix-far', names: ['Kanadi Road'] },
+      { kind: 'stop', id: 'exact-far', names: ['Kanadi'] },
+    ]);
+    const spot = { 'variant-near': near, 'prefix-far': { lat: 12.95, lon: 74.9 }, 'exact-far': { lat: 12.96, lon: 74.9 } };
+    const res = search(idx, 'kanadi', { near, coords: (_k, id) => spot[id as keyof typeof spot] }).map((r) => r.id);
+    expect(res).toEqual(['exact-far', 'prefix-far', 'variant-near']);
+  });
+
+  test('a typo still finds the stop, but a few shared letters do not', () => {
+    expect(found('kankandy')[0]).toBe('stop:kankanady');
+    expect(found('bank')).toEqual(['stop:state-bank']);
+    expect(found('kanc')).toEqual(['place:hotel-kanchan']);
   });
 });
 
