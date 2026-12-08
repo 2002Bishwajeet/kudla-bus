@@ -171,7 +171,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
       );
     const walk = walkEnds(data, { ...ends, to: dest! });
     return (
-      <WalkCard metres={o.walkMetres} from={walk.from} to={walk.to} select={select}>
+      <WalkCard metres={o.walkMetres} from={walk.from} to={walk.to} select={select} inPane={wide && !select}>
         <a class={action(primary)} href={mapsLink(walk.to, 'directions', walk.from)!} target="_blank" rel="noopener">
           {t('plan.walkDirections')}
         </a>

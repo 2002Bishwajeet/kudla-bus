@@ -39,7 +39,7 @@ import { TripSummary } from './TripSummary';
 const PLAN = { name: 'plan', params: {} } as const;
 const TRIP = { name: 'trip', params: {} } as const;
 
-export function Trip({ data }: { data: NetworkData }) {
+export function Trip({ data, wide }: { data: NetworkData; wide: boolean }) {
   const [trip, setTrip] = useState(() => loadTrip(data));
   if (!trip)
     return (
@@ -63,7 +63,7 @@ export function Trip({ data }: { data: NetworkData }) {
       },
     });
   };
-  return <OnTrip trip={trip} data={data} onUpdate={update} onEnd={end} />;
+  return <OnTrip trip={trip} data={data} wide={wide} onUpdate={update} onEnd={end} />;
 }
 
 /** Keeps the screen on while mounted; the browser drops the lock when the page is hidden, so take it again. */
@@ -93,11 +93,12 @@ function useWakeLock() {
 interface OnTripProps {
   trip: ActiveTrip;
   data: NetworkData;
+  wide: boolean;
   onUpdate: (trip: ActiveTrip) => void;
   onEnd: () => void;
 }
 
-function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
+function OnTrip({ trip, data, wide, onUpdate, onEnd }: OnTripProps) {
   const lang = getLang();
   const loc = useLocation();
   const [mapFirst, setMapFirst] = useState(() => mapSupported() && mapReachable());
@@ -156,9 +157,26 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
   const keepOpen = <p class="plan-note">{t('trip.keepOpen')}</p>;
   const progress = <TripStops trip={trip} data={data} />;
 
-  if (mapFirst)
+  if (mapFirst) {
+    const sheet = (
+      <StandardSheet
+        labelledBy="trip-exit"
+        open={wide}
+        peek={
+          <>
+            {alert}
+            <div>{summary}</div>
+            {prompt || (boarding && keepOpen)}
+          </>
+        }
+      >
+        {!prompt && !boarding && keepOpen}
+        <section aria-label={t('trip.progress')}>{progress}</section>
+      </StandardSheet>
+    );
     return (
       <div class="trip-view">
+        {wide && sheet}
         <div class="sheet-behind">
           <MapStage
             answer={tripAnswer(data, trip.option)}
@@ -170,21 +188,10 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
             onStopTap={setTapped}
           />
         </div>
-        <StandardSheet
-          labelledBy="trip-exit"
-          peek={
-            <>
-              {alert}
-              <div>{summary}</div>
-              {prompt || (boarding && keepOpen)}
-            </>
-          }
-        >
-          {!prompt && !boarding && keepOpen}
-          <section aria-label={t('trip.progress')}>{progress}</section>
-        </StandardSheet>
+        {!wide && sheet}
       </div>
     );
+  }
 
   return (
     <div class="page">
@@ -192,18 +199,20 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
         {alert}
         <section class="card" aria-labelledby="trip-exit">
           {summary}
-          <ShowMap
-            answer={tripAnswer(data, trip.option)}
-            title={
-              <>
-                {all.map((r, l) => (
-                  <RoutePlate key={`${l}-${r.routeId}`} number={routeNumber(data, r)} />
-                ))}
-                → {exit}
-              </>
-            }
-            follow
-          />
+          {(!wide || !mapSupported()) && (
+            <ShowMap
+              answer={tripAnswer(data, trip.option)}
+              title={
+                <>
+                  {all.map((r, l) => (
+                    <RoutePlate key={`${l}-${r.routeId}`} number={routeNumber(data, r)} />
+                  ))}
+                  → {exit}
+                </>
+              }
+              follow
+            />
+          )}
         </section>
       </div>
       {prompt || keepOpen}

@@ -18,6 +18,17 @@ export const STATE_BANK = 'state-bank';
 export const KAIKAMBA = 'katipalla-kaikamba';
 export const planUrl = (from: string, to: string) => `./#/plan?to=stop:${to}&from=stop:${from}`;
 
+export const DESKTOP = { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 };
+
+export function noWebGL(page: Page) {
+  return page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: Parameters<typeof getContext>) {
+      return String(args[0]).startsWith('webgl') ? null : getContext.apply(this, args);
+    } as typeof getContext;
+  });
+}
+
 export const cards = (page: Page) => page.getByRole('main').getByRole('article');
 export const searchDialog = (page: Page) => page.getByRole('dialog', { name: en['search.hint'] });
 export const planEnd = (page: Page, key: 'plan.from' | 'plan.to') =>

@@ -27,7 +27,7 @@ const ON_BOARD_MIN_ZOOM = 13;
 const stopsOf = (data: NetworkData, ids: string[]): Stop[] => ids.flatMap((id) => data.stopById.get(id) || []);
 const unique = (ids: string[]) => ids.filter((id, i) => ids.indexOf(id) === i);
 
-export const stopAnswer = (stop: Stop): MapAnswer => ({ lines: [], stops: [stop] });
+export const stopAnswer = (...stops: Stop[]): MapAnswer => ({ lines: [], stops });
 
 export function routeAnswer(data: NetworkData, route: Route): MapAnswer {
   const line = stopsOf(data, route.stopIds);

@@ -135,7 +135,7 @@ export function App() {
     ) : route.name === 'plan' ? (
       <Plan wide={wide} pins={pins} onPins={setPins} />
     ) : route.name === 'trip' ? (
-      <Trip data={net.data} />
+      <Trip data={net.data} wide={wide} />
     ) : null;
 
   return (

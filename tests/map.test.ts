@@ -102,6 +102,10 @@ describe('map answers', () => {
     expect(stopAnswer(stop('a'))).toEqual({ lines: [], stops: [stop('a')] });
   });
 
+  test('the stops near me are dots and no line (#139)', () => {
+    expect(stopAnswer(stop('a'), stop('b'))).toEqual({ lines: [], stops: [stop('a'), stop('b')] });
+  });
+
   test('a route is its line through every stop, in order', () => {
     const answer = routeAnswer(data, data.routeById.get('r1')!);
     expect(answer.lines.map(ids)).toEqual([['a', 'b', 'c', 'd']]);

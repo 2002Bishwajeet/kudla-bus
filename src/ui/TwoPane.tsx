@@ -1,4 +1,4 @@
-import type { ComponentChildren } from 'preact';
+import { createContext, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 
 export function useWide(): boolean {
@@ -11,6 +11,8 @@ export function useWide(): boolean {
   }, []);
   return wide;
 }
+
+export const InDetailPane = createContext(false);
 
 interface TwoPaneProps {
   list: ComponentChildren;
@@ -43,7 +45,7 @@ export function TwoPane({ list, detail, selected, empty }: TwoPaneProps) {
         {list}
       </div>
       <div class="pane pane-detail" ref={detailPane} onKeyDown={onKeyDown}>
-        {detail || <p class="pane-empty">{empty}</p>}
+        <InDetailPane.Provider value>{detail || <p class="pane-empty">{empty}</p>}</InDetailPane.Provider>
       </div>
     </div>
   );
