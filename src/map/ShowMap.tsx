@@ -1,4 +1,4 @@
-import type { ComponentChildren } from 'preact';
+import { render, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { getLang, t } from '../i18n/t';
 import { useLocation } from '../location';
@@ -36,7 +36,7 @@ function MapStage({ answer }: { answer: MapAnswer }) {
     };
   }, []);
 
-  useEffect(() => view.current?.locate(me), [me?.lat, me?.lon]);
+  useEffect(() => view.current?.locate(me), [me?.lat, me?.lon, status]);
 
   return (
     <>
@@ -50,29 +50,42 @@ function MapStage({ answer }: { answer: MapAnswer }) {
   );
 }
 
-export function ShowMap({ answer, title }: { answer: MapAnswer; title: ComponentChildren }) {
-  const [state, setState] = useState<'closed' | 'open' | 'unsupported'>('closed');
+/**
+ * The sheet gets its own root under <body>: moving or removing the list item that opened it would
+ * otherwise drop the modal <dialog> out of the top layer or close it mid-use.
+ */
+function openMap(answer: MapAnswer, title: ComponentChildren) {
   const lang = getLang();
-  const show = () => setState((supported ??= mapSupported()) ? 'open' : 'unsupported');
+  const host = document.body.appendChild(document.createElement('div'));
+  const close = () => {
+    render(null, host);
+    host.remove();
+  };
+  render(
+    <BottomSheet title={title} behind={<MapStage answer={answer} />} onClose={close}>
+      <ol class="sheet-stops">
+        {answer.stops.map((s, i) => (
+          <li key={`${i}-${s.id}`}>{stopName(s, lang)}</li>
+        ))}
+      </ol>
+    </BottomSheet>,
+    host,
+  );
+}
+
+export function ShowMap({ answer, title }: { answer: MapAnswer; title: ComponentChildren }) {
+  const [unsupported, setUnsupported] = useState(false);
+  const show = () => ((supported ??= mapSupported()) ? openMap(answer, title) : setUnsupported(true));
 
   return (
     <>
       <button class="btn-text map-toggle" type="button" aria-haspopup="dialog" onClick={show}>
         {t('map.show')}
       </button>
-      {state === 'unsupported' && (
+      {unsupported && (
         <p class="map-note" role="status">
           {t('map.noWebgl')}
         </p>
-      )}
-      {state === 'open' && (
-        <BottomSheet title={title} behind={<MapStage answer={answer} />} onClose={() => setState('closed')}>
-          <ol class="sheet-stops">
-            {answer.stops.map((s, i) => (
-              <li key={`${i}-${s.id}`}>{stopName(s, lang)}</li>
-            ))}
-          </ol>
-        </BottomSheet>
       )}
     </>
   );
