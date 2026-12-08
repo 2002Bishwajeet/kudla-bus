@@ -9,6 +9,9 @@ describe('format', () => {
   })
   it('formats a unit with fixed digits', () => {
     expect(unit(12.345, 'megabyte', 'en', 1)).toBe('12.3 MB')
+    expect(unit(52, 'megabyte', 'en', 1)).toBe('52.0 MB')
+    expect(unit(52, 'megabyte', 'en', 1, 0)).toBe('52 MB')
+    expect(unit(12.345, 'megabyte', 'en', 1, 0)).toBe('12.3 MB')
     expect(unit(5, 'minute', 'en')).toBe('5 min')
   })
   it('formats a long date', () => {

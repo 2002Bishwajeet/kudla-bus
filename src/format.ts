@@ -3,13 +3,13 @@ import type { Lang } from './i18n/t'
 export const number = (n: number, lang: Lang, options?: Intl.NumberFormatOptions): string =>
   new Intl.NumberFormat(lang, options).format(n)
 
-export const unit = (n: number, u: string, lang: Lang, digits = 0): string =>
+export const unit = (n: number, u: string, lang: Lang, digits = 0, minDigits = digits): string =>
   number(n, lang, {
     style: 'unit',
     unit: u,
     unitDisplay: 'short',
     maximumFractionDigits: digits,
-    minimumFractionDigits: digits,
+    minimumFractionDigits: minDigits,
   })
 
 /** "December 8, 2026" in the reader's language; `timeZone` defaults to the device's. */

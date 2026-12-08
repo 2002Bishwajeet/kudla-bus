@@ -41,7 +41,7 @@ function dataVersion(version: string | undefined, lang: Lang): string {
 }
 
 function offlineMapNote(status: OfflineMap, lang: Lang): string {
-  const size = (bytes: number) => unit(bytes / 1e6, 'megabyte', lang, 1);
+  const size = (bytes: number) => unit(bytes / 1e6, 'megabyte', lang, 1, 0);
   if (status.state === 'none') return t('offlineMap.none', { size: size(status.bytes) });
   if (status.state === 'ready') {
     if (status.date === undefined) return t('offlineMap.readyUndated', { size: size(status.bytes) });
