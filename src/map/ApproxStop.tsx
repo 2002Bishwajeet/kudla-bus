@@ -5,7 +5,7 @@ import { stopName } from '../names';
 import { HereButton, HereReport } from '../screens/HereReport';
 import type { Stop } from '../types';
 import { Close } from '../ui/icons';
-import { FindInMaps } from '../ui/MapsLink';
+import { MapsLink } from '../ui/MapsLink';
 import { useOnline } from '../ui/Report';
 
 interface ApproxStopProps {
@@ -41,9 +41,12 @@ export function ApproxStop({ stop, onClose }: ApproxStopProps) {
         </button>
       </div>
       <p class="card-meta">{t('route.approx')}</p>
+      <p class="card-meta" id="approx-stop-privacy">
+        {t('here.privacy')}
+      </p>
       <div class="approx-stop-actions">
-        <FindInMaps stop={stop} name={name} />
-        <HereButton open={here} onToggle={setHere} />
+        <MapsLink mode="place" stop={stop} name={name} />
+        <HereButton open={here} onToggle={setHere} aria-describedby="approx-stop-privacy" />
       </div>
       {here && net.status === 'ready' && <HereReport stop={stop.name.en} version={net.data.network.version} online={online} />}
     </section>

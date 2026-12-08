@@ -6,25 +6,23 @@ import { NearMe } from './icons';
 interface MapsLinkProps {
   stop?: Stop;
   name: string;
+  mode: MapsMode;
 }
 
-const LABEL = { directions: 'maps.directions', place: 'maps.open' } as const;
+const label = (stop: Stop | undefined, mode: MapsMode) =>
+  t(mode === 'directions' ? 'maps.directions' : stop?.approx ? 'maps.find' : 'maps.open');
 
-function anchor(stop: Stop | undefined, mode: MapsMode, label: string, name: string, cls: string, icon?: boolean) {
+function anchor({ stop, name, mode }: MapsLinkProps, cls: string, icon?: boolean) {
   const url = mapsLink(stop, mode);
   if (!url) return null;
+  const text = label(stop, mode);
   return (
-    <a class={cls} href={url} target="_blank" rel="noopener" aria-label={`${label}: ${name}`}>
-      {icon ? <NearMe /> : label}
+    <a class={cls} href={url} target="_blank" rel="noopener" aria-label={`${text}: ${name}`}>
+      {icon ? <NearMe /> : text}
     </a>
   );
 }
 
-export const MapsLink = ({ stop, name, mode }: MapsLinkProps & { mode: MapsMode }) =>
-  anchor(stop, mode, t(LABEL[mode]), name, 'btn-text');
+export const MapsLink = (props: MapsLinkProps) => anchor(props, 'btn-text');
 
-const placeLabel = (stop?: Stop) => t(stop?.approx ? 'maps.find' : LABEL.place);
-
-export const MapsIconLink = ({ stop, name }: MapsLinkProps) => anchor(stop, 'place', placeLabel(stop), name, 'icon-btn', true);
-
-export const FindInMaps = ({ stop, name }: MapsLinkProps) => anchor(stop, 'place', placeLabel(stop), name, 'btn-text');
+export const MapsIconLink = ({ stop, name }: Omit<MapsLinkProps, 'mode'>) => anchor({ stop, name, mode: 'place' }, 'icon-btn', true);
