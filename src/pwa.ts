@@ -29,8 +29,7 @@ let registration: ServiceWorkerRegistration | undefined
 let activated = false
 let updateWaiting = false
 let applying = false
-let openedAt = 0
-let touched = false
+let freshUntil = 0
 let checkedAt = -Infinity
 
 const typing = (): boolean =>
@@ -41,7 +40,7 @@ const typing = (): boolean =>
 const currentMoment = (): Moment => ({
   trip: tripActive(),
   hidden: document.visibilityState === 'hidden',
-  fresh: !touched && Date.now() - openedAt < FRESH_MS,
+  fresh: Date.now() < freshUntil,
   typing: typing(),
 })
 
@@ -55,13 +54,12 @@ function checkForUpdate(): void {
   registration.update().catch(() => {})
 }
 
-function opened(): void {
-  openedAt = Date.now()
-  touched = false
+const opened = (): void => {
+  freshUntil = Date.now() + FRESH_MS
 }
 
 const touch = (): void => {
-  touched = true
+  freshUntil = 0
 }
 
 /** Registers the service worker; onUpdate runs when a new version is waiting during a trip. */
