@@ -43,6 +43,7 @@
   "settings.dataLicence": "Data licence: ODbL and CC BY-SA",
   "attr.osm": "© OpenStreetMap contributors",
   "attr.routes": "Route data: MangaluruBus (mangaluru-bus.in), Wikipedia contributors (CC BY-SA 4.0), Mangalore-Bus-Routes (MIT)",
+  "attr.ksrtcTimings": "Timings: KSRTC (ksrtc.karnataka.gov.in), used with permission",
   "attr.mbusSite": "MangaluruBus website",
   "attr.map": "Map: Protomaps",
   "attr.icons": "Icons: Material Symbols by Google (Apache 2.0)",

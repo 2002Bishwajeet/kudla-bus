@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { NetworkState } from '../data';
+import type { Network } from '../types';
 import { longDate, number, unit } from '../format';
 import { t, type Lang } from '../i18n/t';
 import { downloadOfflineMap, removeOfflineMap, watchOfflineMap, type OfflineMap } from '../map/offline';
@@ -14,6 +15,7 @@ type Theme = 'system' | 'light' | 'dark';
 const THEME_KEY = 'mb:v1:theme';
 const REPO = 'https://github.com/2002Bishwajeet/kudla-bus/blob/main/';
 const MBUS = 'https://mangaluru-bus.in/';
+const KSRTC = 'https://ksrtc.karnataka.gov.in/';
 
 // Endonyms: each language is always shown in its own script.
 const LANGS: [Lang, string][] = [
@@ -51,12 +53,13 @@ function offlineMapNote(status: OfflineMap, lang: Lang): string {
   return t('offlineMap.downloading', { percent });
 }
 
-export function Credits() {
+export function Credits({ sources }: { sources: Network['sources'] }) {
   return (
     <section>
       <h2 class="list-header">{t('settings.attribution')}</h2>
       <p class="list-note">{t('attr.osm')}</p>
       <p class="list-note">{t('attr.routes')}</p>
+      {sources.some((s) => s.url.startsWith(KSRTC)) && <p class="list-note">{t('attr.ksrtcTimings')}</p>}
       <p class="list-note">{t('attr.map')}</p>
       <p class="list-note">{t('attr.icons')}</p>
       <div class="list">
@@ -212,7 +215,7 @@ export function Settings({ lang, onLang, net, pins, onPins }: SettingsProps) {
         <p class="list-note">{dataVersion(net.status === 'ready' ? net.data.network.version : undefined, lang)}</p>
       </section>
 
-      <Credits />
+      <Credits sources={net.status === 'ready' ? net.data.network.sources : []} />
     </div>
   );
 }
