@@ -136,7 +136,6 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
       }
       return [n];
     });
-  // Merge rule 5: KSRTC from ksrtc.json, after the published sources.
   const drafts: Draft[] = [
     ...sources.drafts,
     ...manual.ksrtc.map(
@@ -295,8 +294,6 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     placeTags.push(e.tags);
   }
 
-  // Search entries: place ids are their index in `places`; a route also answers to Wikipedia's new number for it
-  // unless that number is another route's (#83).
   const numbers = new Set(routes.map((r) => r.number));
   const entries: SearchEntry[] = [
     ...stops.map((s): SearchEntry => ({ kind: 'stop', id: s.id, names: [s.name.en, s.name.kn ?? '', s.name.hi ?? '', ...s.aliases] })),

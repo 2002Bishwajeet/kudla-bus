@@ -1,5 +1,3 @@
-// Snapshot MangaluruBus (https://mangaluru-bus.in), the main route source, used with its maintainer's permission (#83).
-// Run: npm run data:fetch:mbus. Writes data/raw/mangalurubus/network.json and its manifest entry; builds read only those.
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';

@@ -1,6 +1,3 @@
-// Routes from the published sources, before stop matching (docs/SPEC.md → Data pipeline → Merge rules 2–4).
-// MangaluruBus is the primary source (#83): its numbers and stop orders win, and the buses carry the old numbers, so
-// Wikipedia's renumbering is dropped. Wikipedia and the CSV only add the routes MangaluruBus lacks.
 import type { Operator, Route } from '../../src/types';
 import { PATHS, type MbusSnapshot } from '../fetch-mangalurubus';
 import { jaroWinkler } from './jaro-winkler';
@@ -107,8 +104,6 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
   };
   const sameNumber = (w: WikiRoute) => csv.filter((c) => c.busNumber === w.oldNumber);
 
-  // Merge rules 2–4: a Wikipedia route takes the first CSV sequence that confirms, else it is built from
-  // start → via → end, under its old number where it has one; CSV routes whose number is no Wikipedia old number follow.
   const joined = new Map<WikiRoute, CsvRoute>();
   const secondary: Draft[] = [];
   for (const w of wiki) {
@@ -129,7 +124,6 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
   }
   const usedCsv = new Set(joined.values());
   const oldNumbers = new Set(wiki.map((w) => w.oldNumber));
-  // Pairs that share a number but not their endpoints, unless both sides found a confirmed partner elsewhere.
   const unconfirmed = wiki.flatMap((w) =>
     sameNumber(w)
       .filter((c) => !orient(c, w) && (!joined.has(w) || !usedCsv.has(c)))
@@ -143,8 +137,6 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
   for (const c of csvOnly)
     secondary.push({ label: `${c.busNumber} (CSV row ${c.id})`, number: c.busNumber, numberConfidence: 'old', operator: 'private', names: c.stops, headwayText: UNKNOWN_HEADWAY, oneWay: false, searchNumbers: [] });
 
-  // #83: a secondary route that is a MangaluruBus route merges into it, lending Wikipedia's frequency and new number
-  // when both sides use the same number; one whose number is a different MangaluruBus route is left out.
   const keys = (d: Draft) => d.names.map(key);
   const primaryKeys = primary.map(keys);
   const comparison: Comparison = { mbusOnly: [], kept: [], differ: [], taken: [] };

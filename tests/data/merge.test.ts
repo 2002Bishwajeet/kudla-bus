@@ -20,7 +20,6 @@ const mbusRoute = (name: string, placeIds: string[], extra: Partial<MbusRoute> =
   ...extra,
 });
 
-// MangaluruBus wins over the Wikipedia table and the CSV in tests/fixtures/data/ (#83).
 const mbus: MbusSnapshot = {
   places: [
     { id: 'p-bank', name: 'State Bank', slug: 'state-bank' },
@@ -86,7 +85,6 @@ describe('buildNetwork', () => {
   });
 
   test('merges a Wikipedia route into the MangaluruBus route with its old number and the same ends, keeping its frequency', () => {
-    // Wikipedia 37A (old 45C) is MangaluruBus 45C: it lends "Irregular" and never appears as 37A.
     expect(route('45c')!.headwayText).toBe('Irregular');
     expect(network.routes.some((r) => r.number === '37A')).toBe(false);
     expect(route('45c')!.oldNumber).toBeUndefined();
