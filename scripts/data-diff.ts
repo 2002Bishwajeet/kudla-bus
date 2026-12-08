@@ -14,7 +14,7 @@ export interface Diff {
   stopsMoved: { id: string; name: string; meters: number }[];
 }
 
-export const MOVED_METERS = 50;
+const MOVED_METERS = 50;
 /** GitHub rejects PR bodies over 65536 characters. */
 export const MAX_BODY = 60000;
 const MAX_ITEMS = 50;
