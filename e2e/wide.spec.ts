@@ -1,21 +1,22 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import type { Network } from '../src/types';
+import {
+  STATE_BANK_BUS_STAND,
+  chooseStop,
+  en,
+  fill,
+  KAIKAMBA,
+  net,
+  planEnd,
+  planUrl,
+  plate,
+  prefix,
+  searchDialog,
+  settle,
+  STATE_BANK,
+  stopName,
+} from './helpers';
 
-const read = <T>(path: string): T => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8'));
-const en = read<Record<string, string>>('src/i18n/en.json');
-const net = read<Network>('public/data/network.json');
-const fill = (key: string, vars: Record<string, string | number>) =>
-  en[key].replace(/\{(\w+)\}/g, (_, k) => String(vars[k]));
-const prefix = (key: string) => new RegExp('^' + en[key].split('{')[0]);
-const plate = (number: string) => fill('route.plate', { number });
-const stopName = (id: string) => net.stops.find((s) => s.id === id)!.name.en;
-
-const BUS_STAND = { latitude: 12.86317, longitude: 74.83735 };
-const STATE_BANK = 'state-bank';
-const KAIKAMBA = 'katipalla-kaikamba';
-const PLAN = `./#/plan?to=stop:${KAIKAMBA}&from=stop:${STATE_BANK}`;
+const PLAN = planUrl(STATE_BANK, KAIKAMBA);
 const route = net.routes.find((r) => r.number === '45C')!;
 const ROUTE = `./#/route/${route.id}`;
 const DESKTOP = { isMobile: false, hasTouch: false, deviceScaleFactor: 1 };
@@ -28,13 +29,8 @@ const plateLink = (scope: Locator, number: string) =>
   scope.getByRole('link').filter({ has: scope.page().getByRole('img', { name: plate(number), exact: true }) });
 const stopCardLink = (scope: Locator) =>
   scope.getByRole('link').filter({ has: scope.page().getByRole('heading', { level: 2 }) }).first();
-const searchDialog = (page: Page) => page.getByRole('dialog', { name: en['search.hint'] });
-const planEnd = (page: Page, key: 'plan.from' | 'plan.to') =>
-  page.getByRole('button', { name: new RegExp(`^${en[key]}`) });
 const tripCard = (scope: Locator, number: string) =>
   scope.getByRole('article').filter({ has: scope.page().getByRole('img', { name: plate(number), exact: true }) }).first();
-// Preact runs effects after the next frame; wait for them before checking where focus went.
-const settle = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 100))));
 
 async function expectNoSideScroll(page: Page, where = '') {
   await expect
@@ -68,7 +64,7 @@ async function expectRailListDetail(page: Page) {
   expect(l!.width).toBeLessThanOrEqual(464);
 }
 
-test.use({ geolocation: BUS_STAND, permissions: ['geolocation'] });
+test.use({ geolocation: STATE_BANK_BUS_STAND, permissions: ['geolocation'] });
 
 for (const viewport of [
   { width: 1440, height: 900 },
@@ -214,13 +210,7 @@ for (const viewport of [
       await expect(planFrom).toBeFocused();
 
       await planFrom.click();
-      await input.fill(stopName(KAIKAMBA));
-      await searchDialog(page)
-        .getByRole('region', { name: en['search.stops'] })
-        .getByRole('button')
-        .filter({ hasText: stopName(KAIKAMBA) })
-        .first()
-        .click();
+      await chooseStop(page, KAIKAMBA);
       await expect(page).toHaveURL(new RegExp(`#/plan\\?to=stop:${KAIKAMBA}&from=stop:${stop}$`));
       await expect(planEnd(page, 'plan.from')).toContainText(stopName(stop));
       await expect(planEnd(page, 'plan.to')).toContainText(stopName(KAIKAMBA));

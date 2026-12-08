@@ -1,14 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-
-const en: Record<string, string> = JSON.parse(readFileSync(join(process.cwd(), 'src/i18n/en.json'), 'utf8'));
-const prefix = (key: string) => new RegExp('^' + en[key].split('{')[0]);
-
-// The service bus stand at State Bank, Hampankatta.
-const BUS_STAND = { latitude: 12.86317, longitude: 74.83735 };
-// Bengaluru: far from every Mangalore stop.
-const FAR_AWAY = { latitude: 12.9716, longitude: 77.5946 };
+import { STATE_BANK_BUS_STAND, en, BENGALURU, prefix } from './helpers';
 
 /** Evidence screenshots, once per run (Pixel 5). */
 async function shot(page: Page, testInfo: TestInfo, name: string) {
@@ -19,7 +10,7 @@ async function shot(page: Page, testInfo: TestInfo, name: string) {
 const stopCards = (page: Page) => page.getByRole('main').getByRole('list', { name: prefix('nearby.routesAt') });
 
 test.describe('near the service bus stand', () => {
-  test.use({ geolocation: BUS_STAND, permissions: ['geolocation'] });
+  test.use({ geolocation: STATE_BANK_BUS_STAND, permissions: ['geolocation'] });
 
   test('shows the 3 nearest stops with route chips', async ({ page }, testInfo) => {
     for (const colorScheme of ['light', 'dark'] as const) {
@@ -173,7 +164,7 @@ test.describe('location denied', () => {
 });
 
 test.describe('location allowed after a denial', () => {
-  test.use({ geolocation: BUS_STAND });
+  test.use({ geolocation: STATE_BANK_BUS_STAND });
 
   test('the card turns into nearby stops without a reload', async ({ page, context, browserName }) => {
     test.skip(browserName === 'webkit', 'Playwright WebKit fires no PermissionStatus change event');
@@ -190,7 +181,7 @@ test.describe('location allowed after a denial', () => {
 });
 
 test.describe('far from every stop', () => {
-  test.use({ geolocation: FAR_AWAY, permissions: ['geolocation'] });
+  test.use({ geolocation: BENGALURU, permissions: ['geolocation'] });
 
   test('names the nearest stop and its distance', async ({ page }) => {
     await page.goto('./');

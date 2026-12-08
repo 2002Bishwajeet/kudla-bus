@@ -1,14 +1,7 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-
-const srcDir = new URL('../src', import.meta.url).pathname;
-
-function files(dir: string, ext = /\.(css|tsx)$/): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory() ? files(join(dir, e.name), ext) : ext.test(e.name) ? [join(dir, e.name)] : [],
-  );
-}
+import { files, srcDir } from './helpers/files';
 
 const THIRTEEN_PX_OK = new Set(['.brand-plate']);
 
@@ -19,7 +12,7 @@ function selectorAt(css: string, at: number): string {
 
 function violations(text: string): string[] {
   const out: string[] = [];
-  for (const [, v] of text.matchAll(/box-shadow\s*:\s*([^;}\n]*)/gi)) {
+  for (const [, v] of text.matchAll(/box-?shadow\s*:\s*['"]?([^;}\n,'"]*)/gi)) {
     if (v.trim() !== 'none') out.push(`box-shadow: ${v.trim()}`);
   }
   if (/-gradient\(/i.test(text)) out.push('gradient');
@@ -32,14 +25,14 @@ function violations(text: string): string[] {
     const px = unit === 'px' ? Number(n) : Number(n) * 16;
     if (px < 14 && !(px === 13 && THIRTEEN_PX_OK.has(selectorAt(uncommented, m.index)))) out.push(`font-size ${n}${unit}`);
   }
-  for (const [, n] of text.matchAll(/fontSize\s*:\s*['"]?([\d.]+)/g)) {
-    if (Number(n) < 14) out.push(`fontSize ${n}`);
+  for (const [, n, unit = ''] of text.matchAll(/fontSize\s*:\s*['"]?([\d.]+)(px)?(?![\w.%])/g)) {
+    if (Number(n) < 14) out.push(`fontSize ${n}${unit}`);
   }
   return out;
 }
 
 describe('theme rules in src', () => {
-  for (const file of files(srcDir)) {
+  for (const file of files(srcDir, /\.(css|tsx)$/)) {
     test(file.slice(srcDir.length + 1), () => {
       expect(violations(readFileSync(file, 'utf8'))).toEqual([]);
     });
@@ -63,13 +56,18 @@ describe('theme rules in src', () => {
     expect(violations('<i style="font-size: 12px">{x}</i>')).toHaveLength(1);
     expect(violations('.brand-plate{x}<i style="font-size: 13px">{x}</i>')).toHaveLength(1);
     expect(violations('<i style={{ fontSize: 12 }} />')).toHaveLength(1);
+    expect(violations("<i style={{ fontSize: '12px' }} />")).toHaveLength(1);
+    expect(violations("<i style={{ fontSize: '1rem' }} />")).toEqual([]);
+    expect(violations("<i style={{ fontSize: '0.75rem' }} />")).toEqual([]);
+    expect(violations("<i style={{ boxShadow: '0 1px 2px #000' }} />")).toHaveLength(1);
+    expect(violations("<i style={{ boxShadow: 'none' }} />")).toEqual([]);
     expect(violations('fill={`url(#${id})`}')).toEqual([]);
     expect(violations(':root{--label-small: 500 11px/16px x}')).toHaveLength(1);
     expect(violations(':root{--body-medium: 400 14px/20px x; --gap: 12px}')).toEqual([]);
   });
 
   test('only sticky and fixed layers set z-index, so list content never paints over the bars', () => {
-    for (const file of files(srcDir).filter((f) => f.endsWith('.css'))) {
+    for (const file of files(srcDir, /\.css$/)) {
       for (const [, selector, body] of readFileSync(file, 'utf8').matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
         if (/z-index/.test(body)) expect(body, selector.trim()).toMatch(/position:\s*(sticky|fixed)/);
       }
