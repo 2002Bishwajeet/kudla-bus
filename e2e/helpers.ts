@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import type { Network } from '../src/types';
 
 export const read = <T>(path: string): T => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8'));
@@ -67,4 +67,21 @@ export async function controlledByServiceWorker(page: Page) {
   await serviceWorkerReady(page);
   await page.reload();
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+}
+
+/** Waits for the map in `scope` to load and its canvas to stop changing: tiles drawn, camera at rest. */
+export async function stillMap(scope: Locator) {
+  await expect(scope.getByText(en['state.loading'])).toHaveCount(0, { timeout: 20_000 });
+  let last: Buffer = Buffer.alloc(0);
+  await expect
+    .poll(
+      async () => {
+        const next = await scope.locator('canvas').screenshot();
+        const same = next.equals(last);
+        last = next;
+        return same;
+      },
+      { timeout: 20_000 },
+    )
+    .toBe(true);
 }
