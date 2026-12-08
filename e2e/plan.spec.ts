@@ -11,7 +11,6 @@ const fill = (key: string, vars: Record<string, string | number>) =>
   en[key].replace(/\{(\w+)\}/g, (_, k) => String(vars[k]));
 const stopName = (id: string) => net.stops.find((s) => s.id === id)!.name.en;
 
-// The service bus stand at State Bank, Hampankatta.
 const BUS_STAND = { latitude: 12.86317, longitude: 74.83735 };
 const STATE_BANK = 'state-bank';
 const KAIKAMBA = 'katipalla-kaikamba';
@@ -19,7 +18,6 @@ const KAIKAMBA = 'katipalla-kaikamba';
 const planUrl = (from: string, to: string) => `./#/plan?to=stop:${to}&from=stop:${from}`;
 const cards = (page: Page) => page.getByRole('main').getByRole('article');
 
-/** The first pair of stops, in data order, whose trip options pass `wanted`. */
 function findPair(wanted: (options: TripOption[]) => boolean) {
   for (const a of net.stops)
     for (const b of net.stops) {
@@ -30,7 +28,6 @@ function findPair(wanted: (options: TripOption[]) => boolean) {
   return undefined;
 }
 
-/** Evidence screenshots, once per run (Pixel 5). */
 async function shot(page: Page, testInfo: TestInfo, name: string) {
   if (testInfo.project.name !== 'android-chromium') return;
   await page.screenshot({ path: testInfo.outputPath(`${name}.png`), fullPage: true });

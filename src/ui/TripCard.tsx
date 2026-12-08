@@ -11,7 +11,6 @@ import type { Route } from '../types';
 
 type Ride = Extract<Leg, { kind: 'ride' }>;
 
-/** One row of the ride strip. A walk without a stopId ends at the destination. */
 export type Step =
   | { kind: 'walk'; stopId?: string; metres: number }
   | { kind: 'board'; stopId: string; routeId: string }

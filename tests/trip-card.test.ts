@@ -54,7 +54,6 @@ describe('aboutMinutes', () => {
 });
 
 describe('timing', () => {
-  // 10:30 on Monday 2026-12-07 in Mangalore.
   const now = new Date('2026-12-07T10:30+05:30');
   const dep = (fromStopId: string, checked = '2026-11-01'): Departures => ({
     fromStopId,
