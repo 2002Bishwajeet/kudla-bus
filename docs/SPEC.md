@@ -1,0 +1,318 @@
+# Kudla Bus — product spec
+
+Source of truth for what the app does. Mirrored from the owner's handoff doc (2026-12-08). The spec calls the app "Mangalore Bus"; the product name is **Kudla Bus** and the repo is `kudla-bus`. Change this file only through a PR the owner approves.
+
+## Goal and scope
+
+Build a tiny, offline-first PWA that answers one question for anyone in Mangalore: **"Which bus do I take from here to there, and where do I catch it?"** No install, no account, no server. Open the link once on any phone, and it keeps working in airplane mode.
+
+Why it should exist: Google Maps has no bus data for Mangalore, Chalo is not available there, and the open route data that does exist has no stop coordinates. Locals manage on word of mouth; visitors cannot.
+
+**The app does exactly four things:**
+
+1. **Nearby:** from the phone's GPS, the 3 closest stops, walking distance, and the bus numbers that stop there.
+2. **Plan:** pick a destination (stop or landmark) and get up to 3 trip options: which stop to walk to, which bus number, where to get off, any change of bus.
+3. **Live search:** search-as-you-type across stops, landmarks and route numbers, from the first letter, tolerant of spelling variants ("Kankanady" finds "Kankanadi"), fully offline.
+4. **Recents:** the last 10 destinations and routes, plus pinned places ("Stay", "Work"), kept only on the phone.
+5. **Routes:** browse every route by number, with its stop list, operator (private or KSRTC), rough frequency, departure times where known, and fare.
+6. **Fares:** the fare range and the student concession for each trip option and route.
+7. **Get-off alert:** during a trip, the phone vibrates and shows a notification one stop before you need to get off.
+8. **Report:** a "this is wrong" button that opens a prefilled GitHub issue or email when online.
+
+**Non-goals (do not build):** live bus positions or live arrival predictions, server-sent push notifications, ticketing, accounts, analytics, turn-by-turn walking directions, a backend of any kind. No real-time feed of Mangalore city buses is public, so the app shows scheduled departure times where a timetable exists and frequency ("about every 10 min") everywhere else, never a predicted arrival.
+
+## Hard constraints
+
+These are pass/fail. If a feature breaks one, cut the feature.
+
+| Constraint | Target | How to check |
+|---|---|---|
+| App shell (HTML + CSS + JS, gzipped) | ≤ 60 KB | vite build report; CI fails above budget |
+| Route + stop data (gzipped) | ≤ 100 KB | size of network.json.gz |
+| Map module (MapLibre + pmtiles), gzipped | loaded lazily, never in the shell | network tab on first paint |
+| Offline map file | ≤ 10 MB | size of mangalore.pmtiles |
+| First usable screen on a slow 3G, low-end Android | ≤ 3 s | Lighthouse mobile, Moto G Power profile |
+| Works without the map | yes | block WebGL or the map file; Nearby, Plan, Routes still work as lists |
+| Offline after first visit | 100% of features | airplane mode, reload, use every screen |
+| Browsers | Android Chrome 80+, iOS Safari 15+, Samsung Internet, Firefox Android | build target es2019, no top-level await |
+| Languages | English, ಕನ್ನಡ (Kannada), हिन्दी (Hindi) | switch in settings, default from navigator.language |
+
+**Lightweight rules**
+
+- Preact, no UI component library, no CSS framework, no icon font. About 10 inline SVG icons from Material Symbols.
+- System font stack only. Kannada and Devanagari render with the phone's own fonts; do not ship web fonts.
+- The map is an enhancement: a "Show map" toggle loads it. Every answer must be readable as a list first, because old phones without WebGL are common.
+
+**Localisation rules**
+
+- UI strings live in src/i18n/{en,kn,hi}.json, flat keys, no runtime i18n library (a 20-line t() helper is enough).
+- Stop and route names: use OSM name:kn / name:hi when the matched OSM stop has them, else show the English name. Never machine-translate stop names, because a wrong name sends people to the wrong place.
+- Numbers and distances are formatted with Intl.NumberFormat for the chosen locale. Distances in metres under 1 km, else km with one decimal.
+- Have a Kannada speaker review kn.json before sharing the link widely; mark it "needs review" in the README until then.
+
+## Screens and design (Material You / Material 3)
+
+The app follows Material 3, implemented by hand with CSS custom properties. Do not pull in @material/web or MUI: they would blow the 60 KB budget.
+
+**Theme**
+
+- **Character: Material 3 structure, Mangalore materials.** The seed colour is Mangalore tile terracotta #B4532A (the red clay roof tiles the city is known for). Laterite stone and coastal teal come in as the M3 tertiary colour, so the generated palette feels like red roofs, laterite walls and the Arabian Sea.
+- Generate the M3 colour scheme at build time with @material/material-color-utilities (devDependency only) from that seed, overriding the tertiary source with teal #00696D. Emit light and dark token sets into src/styles/tokens.css as --md-sys-color-* variables; switch with prefers-color-scheme.
+- One motif only: a thin repeating SVG of the overlapping arcs of a Mangalore tile roof, as the bottom edge of the top app bar and as the empty-state illustration. Inline SVG, under 1 KB, drawn in --md-sys-color-primary at low opacity. No photos, no textures, no gradients: they cost bytes and hurt readability.
+- Use tonal surfaces for depth (surface, surface-container-low, surface-container, surface-container-high), not shadows.
+- Shape: 8 px small, 12 px medium (cards), 16 px large (sheets), 28 px extra-large (search bar), full for chips and FAB.
+- Type: M3 type scale on the system stack. Headline small 24/32, title medium 16/24 weight 500, body large 16/24, label large 14/20 weight 500. Never below 14 px.
+- Touch targets at least 48 × 48 px. Contrast at least 4.5:1 (the generated M3 pairs already meet this; keep text on its on-* pair). Check the terracotta primary in dark mode specifically.
+- Motion: only standard M3 easing on sheet open/close, 200 ms; honour prefers-reduced-motion.
+
+**Layout:** one column, max width 600 px, centred on tablets and desktops. A bottom **navigation bar** with three destinations: Nearby, Plan, Routes. Settings sits behind an icon in the top app bar.
+
+| Screen | M3 components | What it shows |
+|---|---|---|
+| Nearby (home) | Top app bar with search bar, "Locate me" FAB, cards | Search bar on top (tap opens live search). Under it, pinned places and recents as chips, then the 3 nearest stops as cards: stop name, distance, walking minutes, route-number chips. If location is denied, the search bar does the job. |
+| Live search | Full-screen M3 search view | Results update on every keystroke, grouped: Recent, Stops, Places, Routes. Matches in all three languages and known spelling variants. Tapping a stop or place goes to Plan with it as "To"; tapping a route opens it. |
+| Plan | Search bar, cards | "From" defaults to my location; "To" uses live search. Up to 3 trip cards: walk to stop → bus number chip → get off at stop → (change bus) → walk. Each card shows transfers, total walking, next departures or frequency, fare and student fare. A "Start trip" button turns on the get-off alert. |
+| Trip in progress | Card pinned at top, progress list | Stops passed, next stop, "Get off at X" in large type. Keeps the screen on (Wake Lock). Vibrates and notifies one stop before. "End trip" button. |
+| Routes | Search bar, list | All routes, searchable by number or place. Each row: number, from → to, operator badge (Private / KSRTC). |
+| Route detail | Top app bar with back, list | Ordered stop list, frequency, departure times if known, fare, operator, old number if renumbered, "Report a problem" text button. |
+| Map (optional) | Bottom sheet over full-screen map | Opened from any card. Shows my location, the stops in the answer and the route line. Lazy-loaded. |
+| Settings | List with radio buttons | Language, theme (system/light/dark), pinned places, "Clear recents", data version and date, offline map status, attribution and licences. |
+
+**Empty and error states** (each must exist, as one line of text plus one action):
+
+- Location off or denied: "Turn on location, or search for a stop."
+- No stop within 1.5 km: "No bus stop nearby. Nearest is X, 2.3 km away."
+- No route found: "No bus connects these within 2 changes. Try a nearby landmark."
+- Offline before first full cache: "Open once with internet to save the app for offline use."
+
+## Data pipeline
+
+Data quality is the whole product. A Node script (scripts/build-data.ts, run with tsx) merges the sources below into one public/data/network.json. It runs locally and in a monthly GitHub Action; the app never fetches anything else at runtime.
+
+**Sources**
+
+| Source | Gives | Use as | Licence |
+|---|---|---|---|
+| [Wikipedia: Mangaluru City Bus routes](https://en.wikipedia.org/wiki/Mangalore_City_Bus_routes) | Current route number, start, end, old number, frequency, via points | Source of truth for numbers and frequency | CC BY-SA 4.0: attribute, share data alike |
+| [mrkushalsm/Mangalore-Bus-Routes](https://github.com/mrkushalsm/Mangalore-Bus-Routes) public/data/bus-data.csv | 179 routes: id,busNumber,description,stops (stops ;-separated, no coordinates) | Ordered stop sequences | MIT |
+| OpenStreetMap via Overpass API | highway=bus_stop, public_transport=platform, amenity=bus_station, plus place=* and named landmarks in the bbox | Stop coordinates, name:kn/name:hi, landmark search | ODbL: attribute, share data alike |
+| KSRTC Mangaluru timetable | Scheduled departures from the KSRTC (Bejai) stand, including short suburban runs such as Mudipu via Thokkottu | Departure times for KSRTC routes | Find an official KSRTC source first; [kempubus.in](https://kempubus.in/bus-stand-timetable/mangaluru/) lists 542 departures but is unofficial with unclear reuse terms, so cross-check only unless permission is given |
+| data/manual/timings.json (hand-collected) | Private-bus departure times from the timing boards and time-keepers at the service bus stand and other terminals | Departure times for private routes | ODbL (same as output) |
+| data/manual/fares.json (hand-maintained) | Fare rules per operator: minimum fare, stage fares where collected, student concession | Fare display | ODbL (same as output) |
+| data/manual/*.json (others, in repo) | Aliases, coordinate overrides, KSRTC city routes, corrections | Wins over every other source | ODbL (same as output) |
+
+[mangaloretaxi.com city routes](https://mangaloretaxi.com/travel-plus/buses/mangalore-city-bus-routes/) is for manual cross-checks only; do not scrape it.
+
+**Merge rules, in order**
+
+1. Snapshot raw inputs into data/raw/ (Wikipedia page HTML, the CSV, Overpass JSON) with the fetch date. Builds read only from data/raw/, so they are reproducible.
+2. Parse the Wikipedia table into routes. Its numbers are current; the CSV's numbers look like the pre-renumbering set (its "1A State Bank – Tannirbhavi" matches a 2013 list).
+3. Join CSV stop sequences onto Wikipedia routes by csv.busNumber == wiki.oldNumber, then confirm the endpoints roughly match (fuzzy name match on first and last stop). Unconfirmed joins go to the report, not the output.
+4. CSV routes with no Wikipedia match: keep them with numberConfidence: "old" and show "number may have changed" in the UI.
+5. Add KSRTC city routes from data/manual/ksrtc.json (empty at first; filled by hand from news and from what you see on the street).
+6. Apply data/manual/corrections.json last.
+7. Assume every route also runs in reverse unless oneWay: true is set manually.
+8. Since April 2023 all city buses start from the service bus stand, not the State Bank city stand. Map the stop name "State Bank" to the service bus stand's coordinates.
+
+**Stop matching (name → coordinates)**
+
+1. Normalise names: lowercase, strip punctuation and the words "bus stop", "stand", "circle", "junction"; apply data/manual/aliases.json (for example urva stores → urwa store, thannirbavi → tannirbhavi, kankanady → kankanadi).
+2. Exact match against normalised OSM stop names, then fuzzy (Jaro-Winkler ≥ 0.92), then OSM landmark and place names.
+3. Same name, several OSM nodes (both sides of a road): keep the centroid if they are within 150 m, else flag.
+4. data/manual/stops.json overrides everything: { "name": "Urwa Store", "lat": …, "lon": … }.
+5. The build writes data/report.md: unmatched stop names (with how many routes use each), ambiguous matches, unconfirmed route joins. Fix the top of that list by hand first; it is ordered by impact.
+
+Overpass bbox, to verify on a map before the first run: south 12.78, west 74.78, north 13.10, east 75.00 (Ullal to Mulki, coast to Bajpe and Vamanjoor).
+
+**Output schema** (network.json, also precached gzipped):
+
+```ts
+type Network = {
+  version: string;          // e.g. "2026-12-08"
+  sources: { name: string; url: string; licence: string; fetched: string }[];
+  stops: {
+    id: string;             // stable slug, e.g. "urwa-store"
+    name: { en: string; kn?: string; hi?: string };
+    lat: number; lon: number;
+    aliases: string[];
+  }[];
+  routes: {
+    id: string;
+    number: string;         // current number, e.g. "37A"
+    oldNumber?: string;
+    numberConfidence: "current" | "old";
+    operator: "private" | "ksrtc";
+    from: string; to: string;   // stop ids
+    stopIds: string[];          // ordered
+    headwayMin?: number;        // 10, 30, 60, 120; absent when "irregular"
+    headwayText: string;        // as published: "Every 30 mins", "Irregular"
+    departures?: {              // only where a timetable exists
+      fromStopId: string;
+      times: string[];          // "06:40", local time, sorted
+      days: "daily" | "weekdays" | "sundays";
+      source: string; checked: string;  // where it came from, date verified
+    }[];
+    oneWay: boolean;
+    shape?: string;             // encoded polyline, optional, hand-traced later
+  }[];
+  fares: {
+    operator: "private" | "ksrtc";
+    minimumInr: number;
+    stages?: { upToStops: number; inr: number }[];  // only if collected
+    studentDiscountPct?: number;  // e.g. 60
+    studentNote: string;          // e.g. "with student card"
+    source: string; checked: string;
+  }[];
+  places: { name: string; lat: number; lon: number; nearStopIds: string[] }[];
+  searchIndex: unknown;       // prebuilt at build time, see Live search
+};
+```
+
+**Monthly refresh:** a GitHub Action on the 1st of each month re-fetches data/raw/, rebuilds, and opens a pull request with the diff and the new report.md. It never deploys by itself, because a changed route list needs a human look. Merging the PR deploys.
+
+**Timings**
+
+- Timetables do exist, but in different places. KSRTC publishes scheduled departures; an unofficial mirror shows 542 a day from the Mangaluru stand, starting with a Mudipu bus via Thokkottu at 05:00. Private buses run on permitted timings kept by time-keepers and timing boards at the terminals, not published online.
+- So: import KSRTC departures from an official source (or kempubus only with permission), and collect private timings by hand. Photograph the timing boards at the service bus stand, Kankanadi and Surathkal, and enter them into data/manual/timings.json with the date checked.
+- In the UI: show "Next: 10:40, 10:55" when departures exist, otherwise the frequency. Mark any timing older than 6 months as "may have changed".
+
+**Fares**
+
+Fares go into data/manual/fares.json, entered by hand and dated, because none is published as a table. Starting facts, to verify with a conductor:
+
+- Private buses (DKBOA): fares rose on 13 June 2026 by ₹1 for tickets of ₹12–20 and ₹2 above ₹20, so the minimum is about ₹13. Students keep a 60% concession with the student card. [Daijiworld, Jun 2026](https://daijiworld.com/news/newsDisplay?newsID=1317007)
+- KSRTC in Mangaluru: the minimum fare rose from ₹10 to ₹15 in November 2026. [Daijiworld, Nov 2026](https://daijiworld.com/news/newsDisplay?newsID=1336431)
+- Until stage fares are collected, show "from ₹X" per operator and the student line; never show an exact trip fare that was not collected. Once a conductor's stage table is entered, compute the trip fare from stops ridden.
+
+## Routing
+
+Routing runs entirely in the browser, in a Web Worker so the UI never freezes. With about 180 routes and a few hundred stops, a simple transfer search answers in well under 50 ms; do not port RAPTOR or OpenTripPlanner.
+
+**Steps**
+
+1. **Candidate stops.** Origin: stops within 800 m of the GPS fix (widen to 1.5 km if none). Destination: stops within 800 m of the chosen place, or the stop itself. Distance = haversine × 1.3 as a walking estimate.
+2. **Direct trips.** For each route that visits an origin stop and later a destination stop (or earlier, when the route is two-way), record board stop, alight stop, stops ridden.
+3. **One change.** Index stopId → routeIds. For route A from the origin and route B to the destination, any shared stop is a transfer point. Also allow a walk of up to 300 m between two different stops as a transfer.
+4. **Two changes.** Only if steps 2 and 3 found nothing, search one more level. Cap total candidates at 500.
+5. **Score each trip** in rough minutes, lower is better:
+    - walking: metres ÷ 75
+    - riding: stops ridden × 2.5
+    - waiting: half the headway of each bus taken (headwayMin / 2, or 20 when irregular or unknown)
+    - each change of bus: + 10
+
+6. **Return the top 3**, with no two using the same sequence of route numbers. Show the score only as words ("about 35 min") with a note that it is an estimate.
+
+Stop counts are a stand-in for ride time because there are no timetables. When routes get traced shapes later, switch riding cost to shape length ÷ 15 km/h.
+
+## Stack, offline caching and repo layout
+
+**Stack (decided, do not swap):** Vite + Preact + TypeScript, plain CSS with M3 tokens, vite-plugin-pwa (Workbox), MapLibre GL JS + pmtiles (lazy chunk), deployed as static files to GitHub Pages. No other runtime dependencies without a size check.
+
+**Offline caching**
+
+- Precache (on first visit): app shell, network.json, i18n files, icons, manifest. This is everything needed for Nearby, Plan and Routes.
+- Map assets (map chunk, mangalore.pmtiles, style JSON, glyphs, sprites) download in the background right after the first visit when on Wi-Fi or when the user taps "Download offline map" in Settings. Show progress and size.
+- **PMTiles gotcha:** MapLibre reads .pmtiles with HTTP Range requests. Cache the full file once and serve ranges from it with Workbox's RangeRequestsPlugin (workbox-range-requests). Test this in airplane mode; it is the most likely thing to break.
+- Make the map file with the pmtiles CLI: pmtiles extract https://build.protomaps.com/<YYYYMMDD>.pmtiles public/map/mangalore.pmtiles --bbox=74.78,12.78,75.00,13.10 --maxzoom=15, using a current build date from maps.protomaps.com/builds. Lower maxzoom to 14 if the file exceeds 10 MB.
+- Self-host the Protomaps style, sprites and only the Latin glyph ranges from protomaps/basemaps-assets. Map labels stay English; the app's lists carry the localised names.
+- New data or app version: the service worker updates in the background and shows a snackbar "Updated, tap to reload". Never reload on its own while someone is mid-trip.
+- iOS Safari may clear a site's storage after about a week without a visit unless the app is on the home screen. Show a one-time M3 banner on iOS: "Add to Home Screen to keep it offline."
+- Call navigator.storage.persist() after the first successful plan.
+
+**Location:** navigator.geolocation.watchPosition with enableHighAccuracy: true only while Nearby or Plan is visible; stop watching otherwise to save battery. GPS works without mobile data; the first fix may take 10 to 30 s, so show "Finding you…" with the last known position if there is one.
+
+**Live search:** build the index at build time into network.json (normalised names in all three languages, aliases, route numbers, plus character trigrams for typo tolerance). At runtime: prefix match first, then trigram overlap, ranked by exact > prefix > fuzzy, then by distance from the user when location is known. Debounce 80 ms, show results from the first character, cap at 20. Hand-roll it (about 100 lines); no search library.
+
+**Recents and pinned places:** localStorage key mb:v1:recents (last 10 destinations and routes, newest first, de-duplicated) and mb:v1:pinned (up to 5 named places). Wrap every read and write in try/catch; the app must work if storage is blocked. Nothing leaves the phone.
+
+**Get-off alert (no server, no push):** server-sent Web Push is out of scope: there is no live event to push, it would need a backend, and iOS allows it only for home-screen apps. Instead, while a trip is active and the app is open: keep the screen on with the Wake Lock API, watch position, and when the user is within 300 m of the stop before their alighting stop, vibrate and call registration.showNotification() from the service worker. Ask for notification permission only when the user taps "Start trip". Say plainly in the UI that the alert needs the app open and the screen on, because browsers pause location in the background.
+
+**Repo layout**
+
+```
+mangalore-bus/
+  data/
+    raw/                # dated snapshots, committed
+    manual/             # aliases.json, stops.json, ksrtc.json, corrections.json
+    report.md           # generated: unmatched stops, weak joins
+  scripts/
+    build-data.ts       # raw + manual → public/data/network.json
+    fetch-raw.ts        # Wikipedia, CSV, Overpass → data/raw/
+    gen-tokens.ts       # seed colour → src/styles/tokens.css
+  public/
+    data/network.json
+    map/                # mangalore.pmtiles, style.json, glyphs/, sprites/
+    icons/              # PWA icons, maskable
+  src/
+    app.tsx  router.ts  # 3 tabs + route detail + settings
+    screens/            # Nearby, Plan, Routes, RouteDetail, Settings
+    map/                # lazy MapView
+    routing/            # worker.ts, search.ts, score.ts
+    i18n/               # en.json kn.json hi.json t.ts
+    styles/             # tokens.css base.css components.css
+  .github/workflows/    # deploy.yml, monthly-data.yml
+  LICENSE (MIT, code)   DATA_LICENSE.md (ODbL + CC BY-SA notes)
+```
+
+Attribution shown in Settings and on the map: "© OpenStreetMap contributors", "Route data: Wikipedia contributors (CC BY-SA 4.0), Mangalore-Bus-Routes (MIT)", "Map: Protomaps".
+
+## Build order
+
+Ship something usable after step 4; the rest improves it.
+
+1. **Data first.** fetch-raw.ts + build-data.ts + report.md. Stop here and show the report: how many stops matched, which did not.
+2. **Hand-fix the top 30 unmatched stops** in data/manual/stops.json (pick coordinates on openstreetmap.org). Rebuild.
+3. **Routing worker** with unit tests on fixture data (a 5-route toy network) and on the real network.json.
+4. **Shell + Nearby + Plan + Routes as lists**, M3 tokens, i18n, PWA precache. Deploy. This is the MVP.
+5. **Lazy map** with PMTiles, range-request caching and the "Download offline map" flow.
+6. **Polish:** iOS home-screen banner, update snackbar, empty states, Kannada and Hindi review, monthly data Action.
+
+## Testing
+
+Testing has four layers, all run in CI on every pull request; a red layer blocks the merge.
+
+| Layer | Tool | What it proves |
+|---|---|---|
+| Data validation | Vitest + a schema check in build-data.ts | Every route has ≥ 2 stops; every stop id resolves; coordinates fall inside the bbox; no two consecutive stops more than 5 km apart (catches wrong matches); every timing and fare has a source and a checked date; report.md has no unmatched stop used by more than 3 routes. |
+| Unit | Vitest | Routing on a 5-route fixture network (direct, one change, two changes, walk transfer, no result); scoring order; search ranking and typo tolerance; t() falls back to English for a missing key; fare display rules. |
+| End to end | Playwright, Chromium (Pixel 5) and WebKit (iPhone 13) | Fake GPS with context.setGeolocation, go offline with context.setOffline(true) after the first load, then run every golden trip through the real UI: Nearby shows the right stops, live search finds the destination, Plan shows the expected bus, the trip screen fires the get-off alert when the fake position moves near the stop. Also: recents survive a reload, language switch changes every string, app works with storage blocked. |
+| Performance | Lighthouse CI + size-limit | The budgets in Hard constraints, on a throttled mobile profile. |
+
+**Golden trips (****tests/golden-trips.json****):** the core of the testing. Each entry is a real journey, verified on the street, with origin coordinates, destination and the expected answer:
+
+```json
+{ "name": "State Bank to Katipalla", "from": [12.8679, 74.8389], "to": "katipalla-kaikamba",
+  "expect": { "firstRoute": "37A", "changes": 0 }, "verified": "2026-12-10", "by": "field" }
+```
+
+Start with 10 trips covering the routes you actually use. The coordinates above are a placeholder near the service bus stand; replace them with the ones from your phone. Every bug report from the field becomes a new golden trip before it is fixed.
+
+**Field test protocol:** for each real ride, open the app before leaving, note what it said (stop, bus, get-off point, fare), then what actually happened. Any mismatch becomes a GitHub issue with the label data or app, and a golden trip.
+
+## Acceptance checks
+
+- All four test layers green in CI.
+- Lighthouse mobile: PWA installable, Performance ≥ 90, Accessibility ≥ 95.
+- Shell ≤ 60 KB gz and data ≤ 100 KB gz, enforced in CI.
+- Visit once online, switch to airplane mode, close the tab, reopen: Nearby, live search, Plan, Routes and recents all work.
+- Same in airplane mode after "Download offline map": the map renders and pans with no network errors in the console.
+- With WebGL disabled, every screen still answers as a list and the map toggle explains why it is off.
+- Live search returns results from the first letter, finds "Kankanady" when typed "kankanadi", and answers within 50 ms on a low-end phone.
+- Plan from State Bank to Katipalla Kaikamba returns a direct 37A (Wikipedia lists it as State Bank → Katipalla Kaikamba, every 10 min).
+- Plan between two stops on different routes returns a one-change trip naming the change stop.
+- Trip cards show departure times where known, frequency otherwise, and "from ₹X" with the student line.
+- Get-off alert fires one stop early in the Playwright test and on a real ride.
+- Every route in network.json has all its stops matched to coordinates, or appears in report.md.
+- Switching to ಕನ್ನಡ and हिन्दी changes every UI string; no English keys leak.
+- Dark mode follows the system; the terracotta primary passes 4.5:1 contrast in both themes.
+- Works on a real low-end Android (2 GB RAM) and an iPhone on iOS 15 or later.
+- **Field test:** 10 golden trips verified on real buses in Mangalore, all passing.
+
+## Sources
+
+- [Mangaluru City Bus routes, Wikipedia](https://en.wikipedia.org/wiki/Mangalore_City_Bus_routes)
+- [mrkushalsm/Mangalore-Bus-Routes on GitHub](https://github.com/mrkushalsm/Mangalore-Bus-Routes) and its [route CSV](https://raw.githubusercontent.com/mrkushalsm/Mangalore-Bus-Routes/master/public/data/bus-data.csv)
+- [City buses move to the service bus stand, Udayavani, Apr 2023](https://www.udayavani.com/?p=1452518)
+- [PMTiles for MapLibre GL, Protomaps docs](https://docs.protomaps.com/pmtiles/maplibre)
+- [Basemap downloads and maxzoom, Protomaps docs](https://docs.protomaps.com/basemaps/downloads)
+

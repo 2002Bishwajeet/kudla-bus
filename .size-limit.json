@@ -1,0 +1,4 @@
+[
+  { "name": "App shell (HTML + CSS + JS, gzipped)", "path": ["dist/index.html", "dist/assets/index-*.js", "dist/assets/index-*.css"], "limit": "60 KB", "gzip": true },
+  { "name": "Route + stop data (gzipped)", "path": "dist/data/network.json", "limit": "100 KB", "gzip": true }
+]

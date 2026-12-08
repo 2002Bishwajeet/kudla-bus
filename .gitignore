@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dev-dist/
+test-results/
+playwright-report/
+.claude/worktrees/
+.claude/settings.local.json
+.claude/scratchpad/
+*.log
+.DS_Store

@@ -1,0 +1,95 @@
+# AGENTS.md — Kudla Bus
+
+Kudla Bus is an offline-first PWA that tells people in Mangalore which bus to take and where to catch it. The full product spec, budgets and non-goals are in `docs/SPEC.md`; read the sections your task touches (`grep -n '^#' docs/SPEC.md`).
+
+## Stack (decided — do not swap)
+
+Vite + Preact + TypeScript, plain CSS with Material 3 tokens, `vite-plugin-pwa` (Workbox), MapLibre GL JS + pmtiles as a lazy chunk, static deploy to GitHub Pages. Build target `es2019`, no top-level await. Dev-only: `@material/material-color-utilities` (token generation), `tsx` (scripts), Vitest, Playwright, size-limit.
+
+Pages serves the app under `/kudla-bus/` (`BASE` env overrides it; `/` once the custom domain is live). Always build URLs from `import.meta.env.BASE_URL`.
+
+## Layout
+
+```
+data/raw/            dated source snapshots (Wikipedia HTML, CSV, Overpass JSON); builds read only these
+data/manual/         hand-maintained: aliases, stops, ksrtc, corrections, timings, fares (wins over every source)
+data/report.md       generated: unmatched stops by impact, ambiguous matches, unconfirmed joins
+scripts/             fetch-raw.ts, build-data.ts, gen-tokens.ts (run with tsx)
+scripts/harness/     select.mjs, serial.sh — the agent harness
+public/data/         network.json (generated, committed)
+src/app.tsx          shell + router: Nearby, Plan, Routes tabs; RouteDetail; Settings
+src/screens/         one file per screen
+src/routing/         worker.ts (Web Worker), plan.ts, search.ts, score.ts — pure functions, unit-tested
+src/i18n/            en.json kn.json hi.json (flat keys) + t.ts (~20 lines)
+src/styles/          tokens.css (generated), base.css, components.css
+src/map/             lazy MapView (never imported from the shell)
+tests/               Vitest: unit + data validation; fixtures/ holds the 5-route toy network
+tests/golden-trips.json  real journeys verified on the street
+e2e/                 Playwright specs (CI only)
+```
+
+## Conventions
+
+- Pure logic (routing, search, scoring, fares, formatting, storage) lives in plain `.ts` modules with no Preact imports, so it is testable in Node.
+- Screens compose; logic goes in modules or small hooks. Keep components few and flat.
+- `localStorage` keys are `mb:v1:*`; every read/write goes through one try/catch helper (storage may be blocked).
+- Strings: `t('key')` from `src/i18n/t.ts`; missing key falls back to English. Numbers and distances via `Intl.NumberFormat` for the chosen locale.
+- Stop/route display names come from `network.json` (`name.kn`/`name.hi` only when OSM had them); never translate them.
+- Icons: about 10 inline SVGs from Material Symbols, in one module.
+- Commit messages: conventional commits (`feat:`, `fix:`, `refactor:`, `test:`, `chore:`), referencing the issue (`#12`). No attribution lines.
+
+## Design (UI work)
+
+Material 3 by hand with CSS custom properties; seed `#B4532A` (Mangalore tile terracotta), tertiary teal `#00696D`. One motif: the tile-roof arc SVG. Tonal surfaces, no shadows, no gradients, no photos. Shapes 8/12/16/28/full; type never below 14 px; touch targets ≥ 48 px; contrast ≥ 4.5:1 in both themes. Details: `docs/SPEC.md` → "Screens and design".
+
+Skills to load for UI issues (installed in `~/.claude/skills/`; skip any that is missing):
+
+| Work | Skills |
+|---|---|
+| Any screen, component or styling | `m3-expressive`, `design-taste-frontend`, `frontend-design` |
+| Phone layout, touch, PWA, safe areas | `mobile-native` |
+| Motion, sheets, transitions | `emil-design-eng` |
+| Accessibility pass | `accessibility`, `web-design-guidelines` |
+| Playwright specs | `playwright-best-practices` |
+
+The spec wins over a skill when they disagree (for example: no web fonts, no shadows, 200 ms standard easing only).
+
+## Testing
+
+| Layer | Command | Where |
+|---|---|---|
+| Data validation + unit | `npm test` (Vitest) | `tests/` |
+| Typecheck + build | `npm run build` | — |
+| Size budgets | `npm run size` (after build) | `.size-limit.json` |
+| End to end | `npm run e2e` — **CI only for agents** | `e2e/`, Pixel 5 Chromium + iPhone 13 WebKit |
+
+E2E specs that the issue wants as evidence save screenshots with `page.screenshot({ path: test.info().outputPath('<what>.png') })`; CI uploads them as the `e2e-evidence` artifact.
+
+## Agent harness
+
+Work is tracked as GitHub issues in `2002Bishwajeet/kudla-bus`. `/implement <issue#…>` runs the `implement-epic` workflow (`.claude/workflows/implement-epic.js`):
+
+1. **Implement** — one git worktree per issue; model and effort follow the issue's `Size`/`Model`/`Effort` metadata (S → Sonnet medium, M → Opus high, L → Opus xhigh).
+2. **Simplify** — a fresh agent cuts over-engineering from the branch diff (skipped for small, simple S diffs).
+3. **Review** — a fresh agent looks for correctness bugs and spec violations in the diff; high-effort for L issues.
+4. **Verify** — runs the issue's Verification commands (scoped), checks acceptance boxes; one fix round on failure.
+5. **Publish** — push, open the PR (label `agent-harness`), or record a STOP on the issue.
+
+The orchestrating session watches CI, reviews screenshots, merges, and sends fix agents. Heavy commands run through `scripts/harness/serial.sh` (one at a time on the machine).
+
+### Issue format (required for `agent-ready`)
+
+```
+## Goal            one paragraph
+## Scope           files/dirs the change may touch
+## Spec            the docs/SPEC.md sections to follow
+## Acceptance criteria   - [ ] boxes
+## Verification    backticked commands, in order
+## STOP conditions when to stop and report instead of improvising
+## Metadata
+Size: S | M | L
+Depends on: none | #1, #2
+Area: data | routing | ui | pwa | ci
+Model: opus | sonnet        (optional)
+Effort: low | medium | high | xhigh   (optional)
+```

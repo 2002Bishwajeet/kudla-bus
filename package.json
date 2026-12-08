@@ -1,0 +1,37 @@
+{
+  "name": "kudla-bus",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Offline-first bus finder for Mangalore (Kudla). No install, no account, no server.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "size": "size-limit",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@material/material-color-utilities": "^0.4.0",
+    "@playwright/test": "^1.65.2",
+    "@preact/preset-vite": "^2.10.6",
+    "@size-limit/file": "^14.3.0",
+    "@types/node": "^26.6.11",
+    "size-limit": "^14.3.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-window": "^7.4.1"
+  }
+}

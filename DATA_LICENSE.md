@@ -1,0 +1,17 @@
+# Data licences
+
+The **code** in this repository is MIT licensed (see `LICENSE`). The **bus network data** is not: it is built from sources with share-alike terms, so it carries theirs.
+
+| File | Licence | Why |
+|---|---|---|
+| `public/data/network.json`, `data/manual/*.json`, `data/report.md` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | Built from OpenStreetMap stop coordinates (ODbL). |
+| Route numbers, frequencies, via points in that output | also [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Taken from Wikipedia, *Mangaluru City Bus routes*. |
+| `data/raw/` snapshots | each source's own licence | Kept unmodified for reproducible builds. |
+
+## Attribution (shown in the app's Settings and on the map)
+
+- © OpenStreetMap contributors — https://www.openstreetmap.org/copyright
+- Route data: Wikipedia contributors (CC BY-SA 4.0), [Mangalore-Bus-Routes](https://github.com/mrkushalsm/Mangalore-Bus-Routes) (MIT)
+- Map: [Protomaps](https://protomaps.com) © OpenStreetMap
+
+If you reuse `network.json`, keep these notices and share your changes to the data under the same terms.
