@@ -42,7 +42,7 @@ export function App() {
   useEffect(
     () =>
       startPwa(() =>
-        showSnackbar({ message: t('pwa.updated'), actionLabel: t('action.reload'), onAction: applyUpdate, sticky: true }),
+        showSnackbar({ message: 'pwa.updated', actionLabel: 'action.reload', onAction: applyUpdate, sticky: true }),
       ),
     [],
   );

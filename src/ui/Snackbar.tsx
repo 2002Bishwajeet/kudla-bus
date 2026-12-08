@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'preact/hooks';
+import { t } from '../i18n/t';
 import { tripActive } from '../pwa';
 
 type Item = { id: number; message: string; actionLabel: string; onAction: () => void; sticky: boolean };
+
+/** Message and action are translation keys, resolved when rendered so a language switch applies. */
 
 const DISMISS_MS = 8000;
 let queue: Item[] = [];
@@ -13,12 +16,18 @@ function setQueue(next: Item[]) {
   listeners.forEach((l) => l());
 }
 
+/** Timed items first; sticky ones only outside a trip. */
+export const pickItem = (items: Item[], trip: boolean): Item | undefined =>
+  items.find((i) => !i.sticky) ?? (trip ? undefined : items[0]);
+
 /** Queues a snackbar. Sticky ones wait for the user, show after timed ones, and stay hidden mid-trip. */
 export function showSnackbar(item: Omit<Item, 'id' | 'sticky'> & { sticky?: boolean }): void {
   setQueue([...queue, { sticky: false, ...item, id: nextId++ }]);
 }
 
-const dismiss = (id: number) => setQueue(queue.filter((i) => i.id !== id));
+export const dismiss = (id: number) => setQueue(queue.filter((i) => i.id !== id));
+
+export const queued = (): Item[] => queue;
 
 /** The app's single snackbar and live region; mounted once in the shell. */
 export function SnackbarHost() {
@@ -26,10 +35,14 @@ export function SnackbarHost() {
   useEffect(() => {
     const l = () => rerender((n) => n + 1);
     listeners.add(l);
-    return () => void listeners.delete(l);
+    addEventListener('storage', l);
+    return () => {
+      listeners.delete(l);
+      removeEventListener('storage', l);
+    };
   }, []);
 
-  const item = queue.find((i) => !i.sticky) ?? (tripActive() ? undefined : queue[0]);
+  const item = pickItem(queue, tripActive());
   const id = item && !item.sticky ? item.id : undefined;
   useEffect(() => {
     if (id === undefined) return;
@@ -41,7 +54,7 @@ export function SnackbarHost() {
     <div role="status">
       {item && (
         <div class="snackbar">
-          <span>{item.message}</span>
+          <span>{t(item.message)}</span>
           <button
             class="btn-text"
             type="button"
@@ -50,7 +63,7 @@ export function SnackbarHost() {
               item.onAction();
             }}
           >
-            {item.actionLabel}
+            {t(item.actionLabel)}
           </button>
         </div>
       )}

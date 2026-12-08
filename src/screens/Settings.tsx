@@ -51,8 +51,8 @@ export function Settings({ lang, onLang, net }: { lang: Lang; onLang: (l: Lang) 
     const cleared = recents.get();
     recents.clear();
     showSnackbar({
-      message: t('settings.recentsCleared'),
-      actionLabel: t('action.undo'),
+      message: 'settings.recentsCleared',
+      actionLabel: 'action.undo',
       onAction: () => [...cleared].reverse().forEach(recents.add),
     });
   };
