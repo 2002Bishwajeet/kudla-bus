@@ -136,7 +136,7 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
                     ))}
                     {routes.length > ROUTE_PLATES && (
                       <li>
-                        <a class="btn-text plate-more" href={stopHref}>
+                        <a class="btn-text all-routes" href={stopHref}>
                           {t('nearby.allRoutes', { n: number(routes.length, lang) })}
                         </a>
                       </li>

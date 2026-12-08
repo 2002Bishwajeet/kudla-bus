@@ -1083,6 +1083,12 @@ button.search-bar:focus-visible {
   left: -4px;
 }
 .plate-more {
+  padding: 0 4px;
+  color: var(--on-surface-variant);
+  font: var(--body-medium);
+  font-variant-numeric: tabular-nums;
+}
+.all-routes {
   margin: -8px 0;
   font-variant-numeric: tabular-nums;
 }

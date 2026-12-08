@@ -29,7 +29,6 @@ export const stopDistance = (stop: Pick<Stop, 'approx'>, m: number, lang: Lang):
 
 export const walkMinutes = (m: number): number => Math.ceil(m / 75)
 
-/** Close enough that a distance and walk time would only read as "0 m · 0 min walk". */
 export const atStop = (m: number): boolean => m < 30
 
 export const minutes = (min: number, lang: Lang): string => unit(Math.round(min), 'minute', lang)
