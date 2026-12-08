@@ -1,0 +1,7 @@
+id,busNumber,description,stops
+1,1,State Bank to Kunjathbail,State Bank;Car Street;Mannagudda;Ladyhill;Kunjathbail
+36,7,Urwa Store to State Bank,Urwa Store;Ladyhill;State Bank
+100,19,State Bank to Pachanady,State Bank;Bondel;Pachanady
+118,31 B,State Bank to Dambel,State Bank; Car Street ;;Dambel
+
+145,45C,State Bank to Kaikamba,State Bank;Surathkal;Katipalla;Kaikamba

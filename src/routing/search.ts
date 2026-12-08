@@ -55,7 +55,6 @@ function trigrams(term: string): Set<string> {
 
 interface Term {
   text: string;
-  words: string[];
   entry: number;
   grams: number;
 }
@@ -78,7 +77,7 @@ function prepare(index: SearchIndex): Prepared {
         if (list) list.push(p.terms.length);
         else p.byGram.set(g, [p.terms.length]);
       }
-      p.terms.push({ text, words: text.split(' '), entry, grams: grams.size });
+      p.terms.push({ text, entry, grams: grams.size });
     }
   }
   cache.set(index, p);
@@ -107,7 +106,7 @@ export function search(index: SearchIndex, text: string, opts: SearchOptions = {
 
   terms.forEach((t) => {
     if (t.text === q) offer(t.entry, EXACT, t.text.length);
-    else if (t.text.startsWith(q) || t.words.some((w) => w.startsWith(q))) offer(t.entry, PREFIX, t.text.length);
+    else if (t.text.startsWith(q) || t.text.includes(` ${q}`)) offer(t.entry, PREFIX, t.text.length);
   });
 
   const qGrams = trigrams(q);
