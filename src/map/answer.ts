@@ -3,7 +3,6 @@ import type { TripOption } from '../routing/plan';
 import { rides } from '../trip';
 import type { Route, Stop } from '../types';
 
-/** One answer on the map: its bus lines (stops in riding order) and the stops it names. */
 export interface MapAnswer {
   lines: Stop[][];
   stops: Stop[];

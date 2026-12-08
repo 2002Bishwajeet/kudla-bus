@@ -21,7 +21,6 @@ async function openRouteMap(page: Page) {
   await showMap(page).click();
   await expect(sheet(page)).toBeVisible();
   await expect(sheet(page).locator('canvas')).toBeVisible();
-  // "Loading…" stays until MapLibre has drawn its first complete frame.
   await expect(sheet(page).getByRole('status')).toHaveCount(0, { timeout: 20_000 });
 }
 
