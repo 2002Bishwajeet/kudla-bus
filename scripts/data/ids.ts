@@ -2,7 +2,8 @@ import { haversine, type LatLon } from '../../src/routing/geo';
 import { normalise } from '../../src/routing/normalise';
 import type { SearchKind } from '../../src/routing/search';
 import type { Route } from '../../src/types';
-import { sameEnds, sameRoute, shareInOrder } from './drafts';
+import { sameRoute, shareInOrder } from './drafts';
+import { sameEnds } from './route-draft';
 
 export interface IdChange {
   kind: SearchKind;

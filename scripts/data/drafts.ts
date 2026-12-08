@@ -1,33 +1,12 @@
-import type { Operator, Route } from '../../src/types';
 import { PATHS, type MbusSnapshot } from '../fetch-mangalurubus';
-import { assignFrequencies } from './frequencies';
+import { assignFrequencies, type UnusedFrequency } from './frequencies';
 import { jaroWinkler } from './jaro-winkler';
 import { FUZZY_MIN } from './match';
 import { cleanNumber, type CsvRoute, type WikiRoute } from './parse';
+import { best, ends, equal, last, sameEnds, UNKNOWN_HEADWAY, type Draft, type Fit, type Same } from './route-draft';
 
-/** headwayText for routes whose source publishes no frequency (the CSV, KSRTC entries without one). */
-export const UNKNOWN_HEADWAY = 'Unknown';
 /** A route with this share of its stops in another's order is that route: a Wikipedia or CSV route merges into MangaluruBus's (#83), and a monthly refresh reports a renumbering. */
 export const SAME_ROUTE_SHARE = 0.7;
-
-export interface Draft {
-  label: string;
-  number: string;
-  numberConfidence: Route['numberConfidence'];
-  operator: Operator;
-  names: string[];
-  headwayText: string;
-  headwayMin?: number;
-  oneWay: boolean;
-  /** Wikipedia's new numbers for it: searchable where no route carries them as its number. */
-  searchNumbers: string[];
-  /** The Wikipedia rows its frequency came from. */
-  frequencyFrom?: string;
-  /** Its frequency is from a shorter trip of the same bus: a row with its old number and both ends on it (#141). */
-  shorterTrip?: boolean;
-  /** The frequency Wikipedia's old number alone gave it, where that differs (the rule before #141). */
-  byNumber?: Pick<Draft, 'headwayText' | 'headwayMin' | 'frequencyFrom'>;
-}
 
 export interface Comparison {
   /** MangaluruBus routes no Wikipedia or CSV route matched. */
@@ -45,21 +24,8 @@ export interface Sources {
   counts: Record<string, number>;
   unconfirmed: { wiki: string; csv: string }[];
   comparison: Comparison;
-  /** Wikipedia rows whose frequency no route took, and why. */
-  unusedFrequencies: { row: string; frequency: string; why: string }[];
+  unusedFrequencies: UnusedFrequency[];
 }
-
-export const last = <T>(a: T[]) => a[a.length - 1];
-export type Fit = { d: Draft; p: Draft; fit: number[] };
-const byFit = (a: Fit, b: Fit) => b.fit[0] - a.fit[0] || b.fit[1] - a.fit[1] || b.fit[2] - a.fit[2];
-export const best = (fits: Fit[]) => fits.sort(byFit).filter((f, _, [top]) => byFit(f, top) === 0);
-export const ends = (d: Draft) => `${d.names[0]} → ${last(d.names)}`;
-
-export type Same<T> = (a: T, b: T) => boolean;
-const equal = <T>(a: T, b: T) => a === b;
-
-export const sameEnds = <T>(a: T[], b: T[], same: Same<T> = equal) =>
-  (same(a[0], b[0]) && same(last(a), last(b))) || (same(a[0], last(b)) && same(last(a), b[0]));
 
 function longestCommonRun<T>(a: T[], b: T[], same: Same<T>): number {
   let prev: number[] = new Array(b.length + 1).fill(0);

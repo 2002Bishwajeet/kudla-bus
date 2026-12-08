@@ -1,4 +1,11 @@
-import { best, ends, last, sameEnds, UNKNOWN_HEADWAY, type Draft, type Fit, type Same, type Sources } from './drafts';
+import { best, ends, last, sameEnds, UNKNOWN_HEADWAY, type Draft, type Fit, type Same } from './route-draft';
+
+/** A Wikipedia row whose frequency no route took, and why. */
+export interface UnusedFrequency {
+  row: string;
+  frequency: string;
+  why: string;
+}
 
 export interface Pairing {
   primary: Draft[];
@@ -19,7 +26,7 @@ const route = (p: Draft) => `${p.number} (${ends(p)})`;
 const labels = (xs: Draft[]) => xs.map((x) => x.label).join(', ');
 
 /** Gives each MangaluruBus route the frequency of the Wikipedia rows that are it (#141); returns the rows no route took, and why. */
-export function assignFrequencies({ primary, primaryKeys, secondary, hasOldNumber, kept, fits, byNumber, takenBy, key, sameKey }: Pairing): Sources['unusedFrequencies'] {
+export function assignFrequencies({ primary, primaryKeys, secondary, hasOldNumber, kept, fits, byNumber, takenBy, key, sameKey }: Pairing): UnusedFrequency[] {
   const timed = secondary.filter((d) => d.headwayText !== UNKNOWN_HEADWAY);
   const onRoute = (name: string, i: number) => primaryKeys[i].some((x) => sameKey(key(name), x));
   const ownRows = new Map<Draft, Draft[]>();
