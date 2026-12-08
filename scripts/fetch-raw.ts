@@ -179,23 +179,46 @@ type ManifestEntry = {
   revid?: number;
 };
 
-async function save(name: string, content: string): Promise<string> {
-  await writeFile(path.join(RAW_DIR, name), content);
-  return sha256(content);
+/** One fetched, validated source, held in memory until every source has succeeded. */
+export type Snapshot = { file: string; content: string; entry: ManifestEntry };
+
+/** SPEC "Sources": OSM stops are highway=bus_stop plus public_transport=platform (bus platforms, not rail ones). */
+export function isBusStop(tags: Record<string, string>): boolean {
+  if (tags.highway === 'bus_stop') return true;
+  return tags.public_transport === 'platform' && (tags.bus === 'yes' || !tags.railway);
 }
 
-async function fetchWikipedia(fetched: string): Promise<ManifestEntry> {
+export const MIN_BUS_STOPS = 50;
+
+/** Validate an Overpass reply and build the snapshot payload. Throws on runtime errors and thin results. */
+export function parseOverpassResponse(json: {
+  osm3s?: { timestamp_osm_base?: string };
+  remark?: string;
+  elements?: RawElement[];
+}): { elements: SlimElement[]; busStops: number; payload: { osm_base?: string; bbox: Bbox; elements: SlimElement[] } } {
+  // A timeout or out-of-memory comes back as HTTP 200 with a `remark` and a truncated element list.
+  if (json.remark) throw new Error(`Overpass reported a runtime error: ${json.remark}`);
+  const elements = slimOverpassElements(json.elements ?? []);
+  const busStops = elements.filter((e) => isBusStop(e.tags)).length;
+  if (busStops < MIN_BUS_STOPS) throw new Error(`Overpass returned only ${busStops} bus stops in the bbox (expected > 100); not saving`);
+  return { elements, busStops, payload: { osm_base: json.osm3s?.timestamp_osm_base, bbox: BBOX, elements } };
+}
+
+async function fetchWikipedia(fetched: string): Promise<Snapshot> {
   const res = await fetchWithRetry(WIKIPEDIA_API_URL);
   const json = (await res.json()) as { error?: { info?: string }; parse?: { title: string; revid: number; text: string } };
   if (!json.parse) throw new Error(`Wikipedia page "${WIKIPEDIA_PAGE}" not found: ${json.error?.info ?? 'no parse result'}`);
   const html = json.parse.text;
   if (!/<table[\s>]/i.test(html)) throw new Error(`Wikipedia page "${json.parse.title}" has no <table> (route table missing)`);
-  const hash = await save(FILES.wikipedia, html);
   console.log(`wikipedia: ${json.parse.title} rev ${json.parse.revid}, ${html.length} chars`);
-  return { name: 'Wikipedia: Mangaluru City Bus routes', url: WIKIPEDIA_PAGE_URL, licence: LICENCES.wikipedia, fetched, sha256: hash, revid: json.parse.revid };
+  return {
+    file: FILES.wikipedia,
+    content: html,
+    entry: { name: 'Wikipedia: Mangaluru City Bus routes', url: WIKIPEDIA_PAGE_URL, licence: LICENCES.wikipedia, fetched, sha256: sha256(html), revid: json.parse.revid },
+  };
 }
 
-async function fetchCsv(fetched: string): Promise<ManifestEntry> {
+async function fetchCsv(fetched: string): Promise<Snapshot> {
   for (const url of CSV_URLS) {
     let res: Response;
     try {
@@ -206,39 +229,45 @@ async function fetchCsv(fetched: string): Promise<ManifestEntry> {
     }
     const csv = await res.text();
     const rows = csv.split(/\r?\n/).filter((l) => l.trim()).length - 1;
-    const hash = await save(FILES.csv, csv);
     console.log(`csv: ${rows} rows from ${url}`);
-    return { name: 'mrkushalsm/Mangalore-Bus-Routes bus-data.csv', url, licence: LICENCES.csv, fetched, sha256: hash };
+    return {
+      file: FILES.csv,
+      content: csv,
+      entry: { name: 'mrkushalsm/Mangalore-Bus-Routes bus-data.csv', url, licence: LICENCES.csv, fetched, sha256: sha256(csv) },
+    };
   }
   throw new Error(`CSV not found at any of: ${CSV_URLS.join(', ')}`);
 }
 
-async function fetchOverpass(fetched: string): Promise<ManifestEntry> {
+async function fetchOverpass(fetched: string): Promise<Snapshot> {
   const res = await fetchWithRetry(OVERPASS_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: `data=${encodeURIComponent(buildOverpassQuery())}`,
   });
-  const json = (await res.json()) as { osm3s?: { timestamp_osm_base?: string }; elements?: RawElement[] };
-  const elements = slimOverpassElements(json.elements ?? []);
-  const busStops = elements.filter((e) => e.tags.highway === 'bus_stop').length;
-  if (busStops < 50) throw new Error(`Overpass returned only ${busStops} bus stops in the bbox (expected > 100); not saving`);
-  const hash = await save(FILES.overpass, serializeOverpass({ osm_base: json.osm3s?.timestamp_osm_base, bbox: BBOX, elements }));
+  const { elements, busStops, payload } = parseOverpassResponse((await res.json()) as Parameters<typeof parseOverpassResponse>[0]);
+  const content = serializeOverpass(payload);
   console.log(`overpass: ${elements.length} elements, ${busStops} bus stops`);
-  return { name: 'OpenStreetMap via Overpass API', url: OVERPASS_URL, licence: LICENCES.overpass, fetched, sha256: hash };
+  return {
+    file: FILES.overpass,
+    content,
+    entry: { name: 'OpenStreetMap via Overpass API', url: OVERPASS_URL, licence: LICENCES.overpass, fetched, sha256: sha256(content) },
+  };
 }
 
-async function main(): Promise<void> {
-  await mkdir(RAW_DIR, { recursive: true });
+/** Fetch and validate all three sources first; only then write the snapshots and the manifest together. */
+export async function run(dir: string = RAW_DIR): Promise<void> {
   const fetched = utcDate();
   // One request at a time, in order.
-  const sources = [await fetchWikipedia(fetched), await fetchCsv(fetched), await fetchOverpass(fetched)];
-  await save(FILES.manifest, JSON.stringify({ sources }, null, 2) + '\n');
-  console.log(`wrote ${sources.length} snapshots and ${FILES.manifest} to ${RAW_DIR}`);
+  const snapshots = [await fetchWikipedia(fetched), await fetchCsv(fetched), await fetchOverpass(fetched)];
+  await mkdir(dir, { recursive: true });
+  for (const s of snapshots) await writeFile(path.join(dir, s.file), s.content);
+  await writeFile(path.join(dir, FILES.manifest), JSON.stringify({ sources: snapshots.map((s) => s.entry) }, null, 2) + '\n');
+  console.log(`wrote ${snapshots.length} snapshots and ${FILES.manifest} to ${dir}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch((e) => {
+  run().catch((e) => {
     console.error(e instanceof Error ? e.message : e);
     process.exit(1);
   });

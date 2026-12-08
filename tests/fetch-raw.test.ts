@@ -1,4 +1,7 @@
-import { describe, expect, test, vi } from 'vitest';
+import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import {
   BBOX,
   FILES,
@@ -7,6 +10,9 @@ import {
   USER_AGENT,
   buildOverpassQuery,
   fetchWithRetry,
+  isBusStop,
+  parseOverpassResponse,
+  run,
   serializeOverpass,
   slimOverpassElements,
   utcDate,
@@ -185,4 +191,61 @@ test('file names and date helper', () => {
   expect(FILES.overpass).toBe('overpass.json');
   expect(FILES.manifest).toBe('manifest.json');
   expect(utcDate(new Date('2026-12-08T23:59:59Z'))).toBe('2026-12-08');
+});
+
+describe('isBusStop', () => {
+  test('counts highway=bus_stop and bus platforms, not rail platforms', () => {
+    expect(isBusStop({ highway: 'bus_stop' })).toBe(true);
+    expect(isBusStop({ public_transport: 'platform' })).toBe(true);
+    expect(isBusStop({ public_transport: 'platform', bus: 'yes', railway: 'platform' })).toBe(true);
+    expect(isBusStop({ public_transport: 'platform', railway: 'platform' })).toBe(false);
+    expect(isBusStop({ public_transport: 'station' })).toBe(false);
+    expect(isBusStop({ amenity: 'hospital' })).toBe(false);
+  });
+});
+
+describe('parseOverpassResponse', () => {
+  const stops = (n: number, tags: Record<string, string>) =>
+    Array.from({ length: n }, (_, i) => ({ type: 'node', id: i + 1, lat: 12.9, lon: 74.8, tags }));
+
+  test('counts bus_stop plus bus platforms toward the minimum', () => {
+    const r = parseOverpassResponse({ elements: [...stops(30, { highway: 'bus_stop' }), ...stops(30, { public_transport: 'platform' }).map((e) => ({ ...e, id: e.id + 100 }))] });
+    expect(r.busStops).toBe(60);
+  });
+
+  test('throws when too few bus stops', () => {
+    expect(() => parseOverpassResponse({ elements: stops(49, { highway: 'bus_stop' }) })).toThrow(/only 49 bus stops/);
+  });
+
+  test('throws on a runtime-error remark even with enough stops', () => {
+    expect(() =>
+      parseOverpassResponse({ remark: 'runtime error: Query timed out in "query" at line 3', elements: stops(80, { highway: 'bus_stop' }) }),
+    ).toThrow(/timed out/);
+  });
+});
+
+describe('run', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  test('writes nothing when a later source fails', async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'fetch-raw-'));
+    const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
+    const stubs = vi.fn(async (url: string) => {
+      if (url.includes('wikipedia')) return json({ parse: { title: 'T', revid: 1, text: '<table></table>' } });
+      if (url.includes('githubusercontent')) return new Response('a,b\n1,2\n');
+      return json({ remark: 'runtime error: Query timed out', elements: stops80() });
+    });
+    function stops80() {
+      return Array.from({ length: 80 }, (_, i) => ({ type: 'node', id: i + 1, lat: 12.9, lon: 74.8, tags: { highway: 'bus_stop' } }));
+    }
+    vi.stubGlobal('fetch', stubs);
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      await expect(run(dir)).rejects.toThrow(/runtime error/);
+      expect(await readdir(dir)).toEqual([]);
+    } finally {
+      log.mockRestore();
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
 });
