@@ -87,9 +87,8 @@ test.describe('Nearby', () => {
       await expect(page.getByRole('region', { name: dict['location.nearbyTitle'] })).toBeVisible();
       await evidenceBoth(page, testInfo, `nearby-ask-${lang}-320`);
 
-      await context.grantPermissions(['geolocation']);
       await context.setGeolocation(STATE_BANK_BUS_STAND);
-      await page.getByRole('button', { name: dict['location.use'] }).click();
+      await context.grantPermissions(['geolocation']);
       await expect(main(page).getByRole('list', { name: new RegExp('^' + dict['nearby.routesAt'].replace('{name}', '.+') + '$') })).toHaveCount(3);
       await evidenceBoth(page, testInfo, `nearby-${lang}-320`);
     });

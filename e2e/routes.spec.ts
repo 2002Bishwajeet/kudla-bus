@@ -272,8 +272,8 @@ test.describe('stops without a known location', () => {
     test('route detail lists unlocated stops in place, and I am here drafts a stop-location issue only on a tap', async ({ page }, testInfo) => {
       await page.goto(`./#/route/${gapRoute.id}`);
       const expected = [...gapsAfter(-1), ...gapRoute.stopIds.flatMap((id, i) => [stopName(id), ...gapsAfter(i)])];
-      const names = await stopList(page).locator('.list-item-text').allInnerTexts();
-      expect(names.map((n) => n.split('\n')[0])).toEqual(expected);
+      const names = async () => (await stopList(page).locator('.list-item-text').allInnerTexts()).map((n) => n.split('\n')[0]);
+      await expect.poll(names).toEqual(expected);
       await expect(gapRow(page)).toContainText(en['route.unlocated']);
       await expect(gapRow(page).getByRole('link')).toHaveCount(0);
       await expect(main(page)).not.toContainText(en['here.privacy']);
