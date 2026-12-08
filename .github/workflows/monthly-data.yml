@@ -1,0 +1,79 @@
+name: Monthly data refresh
+on:
+  schedule:
+    - cron: '0 3 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: monthly-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # A PR opened with the default GITHUB_TOKEN does not trigger the pull_request CI workflow.
+      # Set the DATA_PR_TOKEN secret (PAT or GitHub App token) so typecheck, e2e and size run on the PR.
+      GH_TOKEN: ${{ secrets.DATA_PR_TOKEN || github.token }}
+      CI_WILL_RUN: ${{ secrets.DATA_PR_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.DATA_PR_TOKEN || github.token }}
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - name: Save the current network and report
+        run: |
+          mkdir -p "$RUNNER_TEMP/before"
+          cp public/data/network.json "$RUNNER_TEMP/before/network.json"
+          cp data/report.md "$RUNNER_TEMP/before/report.md"
+
+      - run: npm ci
+      - run: npm run data:fetch
+      - run: npm run data:build
+      - run: npm test
+      - name: Check for changes
+        id: changes
+        run: |
+          if [ -z "$(git status --porcelain -- data/raw ':!data/raw/manifest.json')" ]; then
+            echo "Source data unchanged; nothing to do."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open the pull request
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          branch="data/refresh-$(date -u +%Y-%m)"
+          npx tsx scripts/data-diff.ts \
+            "$RUNNER_TEMP/before/network.json" public/data/network.json \
+            "$RUNNER_TEMP/before/report.md" data/report.md > "$RUNNER_TEMP/body.md"
+          if [ "$CI_WILL_RUN" != "true" ]; then
+            printf '%s\n' '> CI has not run on this PR: it was opened with the default GITHUB_TOKEN. Run the CI workflow on this branch (typecheck, e2e golden trips, size budget) before merging.' '' | cat - "$RUNNER_TEMP/body.md" > "$RUNNER_TEMP/body-final.md"
+            mv "$RUNNER_TEMP/body-final.md" "$RUNNER_TEMP/body.md"
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add data public/data
+          git commit -m "chore(data): monthly refresh $(date -u +%Y-%m)"
+          git push --force origin "$branch"
+
+          gh label create data --description "Data pipeline" --force
+          gh label create hold --description "Do not merge until a human has looked" --force
+
+          title="Monthly data refresh $(date -u +%Y-%m)"
+          if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+            gh pr edit "$branch" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --head "$branch" --base "${{ github.event.repository.default_branch }}" \
+              --title "$title" --body-file "$RUNNER_TEMP/body.md" \
+              --label data --label hold
+          fi
