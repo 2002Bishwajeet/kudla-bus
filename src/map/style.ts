@@ -13,10 +13,17 @@ interface Ink {
   surface: string;
 }
 
+/** The extract ends west of the coast, so what lies beyond its tiles is drawn as sea, not as a grey strip. */
+function seaBeyondTiles(layers: Layer[]): Layer[] {
+  const sea = layers.find((l) => l.id === 'water')?.paint?.['fill-color' as never];
+  return layers.map((l) => (l.type === 'background' && sea ? { ...l, paint: { ...l.paint, 'background-color': sea } } : l));
+}
+
 export function resolveStyle(style: Style, dir: string): Style {
   const { url } = style.sources.protomaps as { url: string };
   return {
     ...style,
+    layers: seaBeyondTiles(style.layers),
     glyphs: dir + style.glyphs,
     sprite: dir + (style.sprite as string),
     sources: { protomaps: { type: 'vector', url: url.replace('pmtiles://', `pmtiles://${dir}`) } },
