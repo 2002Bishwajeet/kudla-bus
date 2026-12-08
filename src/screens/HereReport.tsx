@@ -2,6 +2,7 @@ import { getLang, t } from '../i18n/t';
 import { useLocation } from '../location';
 import { isRough, stopLocationHref, stopLocationMailto } from '../report';
 import type { Route } from '../types';
+import { LocationHelp } from '../ui/LocationPrompt';
 
 interface HereReportProps {
   stop: string;
@@ -17,9 +18,12 @@ export function HereReport({ stop, route, version, online }: HereReportProps) {
       <div class="here">
         <p role="status">{t(status === 'off' ? 'here.off' : 'here.locating')}</p>
         {status === 'off' && (
-          <button class="btn-text" type="button" onClick={request}>
-            {t('action.retry')}
-          </button>
+          <>
+            <LocationHelp />
+            <button class="btn-text" type="button" onClick={request}>
+              {t('action.retry')}
+            </button>
+          </>
         )}
       </div>
     );

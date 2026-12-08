@@ -86,7 +86,7 @@ export function RouteStops({ route, data, name, online }: RouteStopsProps) {
                 )}
                 {stop && <MapsIconLink stop={stop} name={label} />}
               </span>
-              {open && <HereReport stop={label} route={route} version={data.network.version} online={online} />}
+              {open && <HereReport stop={stop ? stop.name.en : label} route={route} version={data.network.version} online={online} />}
             </li>
           );
         })}

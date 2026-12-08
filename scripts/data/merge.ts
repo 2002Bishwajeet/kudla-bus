@@ -257,7 +257,8 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     for (const n of names) {
       const id = stopIdByKey.get(key(n));
       if (id) {
-        if (id === stopIds[at + 1]) at++;
+        const j = stopIds.indexOf(id, at + 1);
+        if (j >= 0) at = j;
         continue;
       }
       const name = commonest([key(n)])[0];
@@ -267,16 +268,8 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     }
     return runs;
   };
-  const reanchor = (r: Route, stopIds: string[]) => {
-    const runs = (r.missing ?? []).flatMap(({ after, names }) => {
-      const at = after < 0 ? -1 : stopIds.indexOf(r.stopIds[after]);
-      return after >= 0 && at < 0 ? [] : [{ after: at, names }];
-    });
-    if (runs.length) r.missing = runs;
-    else delete r.missing;
-  };
   const takenRoutes = new Set<string>();
-  const routeKeys = new Map<Route, string[]>();
+  const routeNames = new Map<Route, string[]>();
   let routes: Route[] = [];
   for (const d of unique) {
     const matchedIds = dedupe(d.names.map((n) => stopIdByKey.get(key(n))).filter((id): id is string => !!id));
@@ -294,7 +287,6 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     }
     const missing = Array.from(new Set(d.names.filter((n) => !stopIdByKey.has(key(n)))));
     if (missing.length) partial.push({ route: d.label, missing });
-    const gaps = unlocatedRuns(d.names, stopIds);
     const route: Route = {
       id: claim(takenRoutes, slug(d.number)),
       number: d.number,
@@ -304,13 +296,12 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
       from: stopIds[0],
       to: last(stopIds),
       stopIds,
-      ...(gaps.length ? { missing: gaps } : {}),
       ...(d.headwayMin ? { headwayMin: d.headwayMin } : {}),
       headwayText: d.headwayText,
       oneWay: d.oneWay,
     };
     routes.push(route);
-    routeKeys.set(route, Array.from(new Set(d.names.map(key))));
+    routeNames.set(route, d.names);
   }
 
   for (const { routeId, ...dep } of manual.timings) {
@@ -323,10 +314,11 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     const r = routes.find((x) => x.id === c.routeId);
     if (!r) throw new Error(`corrections.json: no route "${c.routeId}"`);
     if (c.drop) routes = routes.filter((x) => x !== r);
-    else {
-      if (c.set?.stopIds) reanchor(r, c.set.stopIds);
-      Object.assign(r, c.set, { from: (c.set?.stopIds ?? r.stopIds)[0], to: last(c.set?.stopIds ?? r.stopIds) });
-    }
+    else Object.assign(r, c.set, { from: (c.set?.stopIds ?? r.stopIds)[0], to: last(c.set?.stopIds ?? r.stopIds) });
+  }
+  for (const r of routes) {
+    const gaps = unlocatedRuns(routeNames.get(r)!, r.stopIds);
+    if (gaps.length) r.missing = gaps;
   }
 
   const used = new Set(routes.flatMap((r) => r.stopIds));
@@ -393,7 +385,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     unmatchedKeys.filter((k) => !unlocated.has(k)).map((k) => ({ ...named(k), spellings: commonest([k]), ambiguous: matches.get(k)!.kind === 'ambiguous' })),
   );
   const csvUnused = csv.filter((c) => oldNumbers.has(c.busNumber) && !usedCsv.has(c));
-  const locatedRefs = routes.flatMap((r) => routeKeys.get(r)!.map((k) => stopIdByKey.get(k) ?? '').filter((id) => r.stopIds.includes(id)));
+  const locatedRefs = routes.flatMap((r) => Array.from(new Set(routeNames.get(r)!.map(key))).map((k) => stopIdByKey.get(k) ?? '').filter((id) => r.stopIds.includes(id)));
   const routesAt = (id: string) => routes.filter((r) => r.stopIds.includes(id)).length;
   const origin = (id: string) => {
     const { m } = groupOf.get(id)!;

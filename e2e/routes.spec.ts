@@ -5,6 +5,7 @@ import type { Network } from '../src/types';
 
 const read = <T>(path: string): T => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8'));
 const en = read<Record<string, string>>('src/i18n/en.json');
+const kn = read<Record<string, string>>('src/i18n/kn.json');
 const net = read<Network>('public/data/network.json');
 const fill = (key: string, vars: Record<string, string | number>) =>
   en[key].replace(/\{(\w+)\}/g, (_, k) => String(vars[k]));
@@ -198,6 +199,42 @@ test.describe('stops without a known location', () => {
         await page.emulateMedia({ colorScheme });
         await page.screenshot({ path: testInfo.outputPath(`route-gaps-${colorScheme}.png`), fullPage: true });
       }
+    });
+
+    test('reports an approximate stop under its English name when the app is in Kannada', async ({ page }) => {
+      const stop = net.stops.find((s) => s.approx && s.name.kn)!;
+      const onRoute = net.routes.find((r) => r.stopIds.includes(stop.id))!;
+      await page.addInitScript(() => localStorage.setItem('mb:v1:lang', 'kn'));
+      await page.goto(`./#/route/${onRoute.id}`);
+      await main(page).getByRole('button', { name: `${kn['here.button']}: ${stop.name.kn}`, exact: true }).first().click();
+      const url = new URL((await main(page).getByRole('link', { name: kn['here.send'] }).getAttribute('href'))!);
+      expect(url.searchParams.get('title')).toBe(`Stop location: ${stop.name.en}`);
+      expect(url.searchParams.get('stop')).toBe(stop.name.en);
+    });
+  });
+
+  test.describe('with location denied', () => {
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript(() => {
+        const deny = (_ok: unknown, err?: (e: { code: number; message: string }) => void) => {
+          setTimeout(() => err?.({ code: 1, message: 'User denied Geolocation' }));
+          return 1;
+        };
+        Object.defineProperty(navigator, 'geolocation', {
+          configurable: true,
+          value: { watchPosition: deny, getCurrentPosition: deny, clearWatch() {} },
+        });
+      });
+    });
+
+    test('shows how to turn location on next to Try again', async ({ page }, testInfo) => {
+      await page.goto(`./#/route/${gapRoute.id}`);
+      await imHere(page).click();
+      await expect(gapRow(page).getByRole('status')).toHaveText(en['here.off']);
+      await gapRow(page).getByText(en['location.howOn']).click();
+      const steps = testInfo.project.name === 'android-chromium' ? 'location.help.androidBrowser' : 'location.help.iphoneBrowser';
+      await expect(gapRow(page).getByText(en[steps])).toBeVisible();
+      await expect(gapRow(page).getByRole('button', { name: en['action.retry'] })).toBeVisible();
     });
   });
 
