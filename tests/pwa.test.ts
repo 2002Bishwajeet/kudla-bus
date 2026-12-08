@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import type { RegisterSWOptions } from 'vite-plugin-pwa/types'
+import type { ActiveTrip } from '../src/trip'
 
 const sw = vi.hoisted(() => ({ options: {} as RegisterSWOptions, update: vi.fn(async () => {}) }))
 vi.mock('virtual:pwa-register', () => ({
@@ -52,8 +53,9 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 const load = () => import('../src/pwa')
-const startTrip = () => store.set('mb:v1:trip', JSON.stringify({ id: 'x' }))
-const endTrip = () => store.delete('mb:v1:trip')
+const trip: ActiveTrip = { option: { legs: [], changes: 0, walkMetres: 0, scoreMin: 0 }, leg: 0, phase: 'toBoard', boarded: -1, passed: -1 }
+const startTrip = async () => (await import('../src/trip')).saveTrip(trip)
+const endTrip = async () => (await import('../src/trip')).endTrip()
 const fire = (type: string) => listeners.get(type)!()
 const show = (state: DocumentVisibilityState) => {
   page.visibilityState = state
@@ -156,7 +158,7 @@ describe('updates', () => {
   it('shows the snackbar during a trip and applies once the trip ends and the page is hidden', async () => {
     const { startPwa } = await load()
     const onUpdate = vi.fn()
-    startTrip()
+    await startTrip()
     startPwa(onUpdate)
     sw.options.onNeedRefresh!()
     expect(onUpdate).toHaveBeenCalledOnce()
@@ -164,7 +166,7 @@ describe('updates', () => {
     expect(sw.update).not.toHaveBeenCalled()
 
     show('visible')
-    endTrip()
+    await endTrip()
     show('hidden')
     expect(sw.update).toHaveBeenCalledOnce()
   })
@@ -179,8 +181,8 @@ describe('updates', () => {
 
   it('never reloads while a trip is active, even on tap', async () => {
     const { startPwa, applyUpdate, tripActive } = await load()
-    startTrip()
     startPwa(() => {})
+    await startTrip()
     expect(tripActive()).toBe(true)
     sw.options.onNeedRefresh!()
 
@@ -192,7 +194,7 @@ describe('updates', () => {
     expect(reload).not.toHaveBeenCalled()
 
     // After the trip, the tap reloads straight away (the new version already controls the page).
-    endTrip()
+    await endTrip()
     applyUpdate()
     expect(reload).toHaveBeenCalledOnce()
     expect(sw.update).not.toHaveBeenCalled()
@@ -213,6 +215,27 @@ describe('updates', () => {
     show('hidden')
     show('visible')
     expect(registration.update).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('an active trip', () => {
+  it('counts when only this page holds it, with storage blocked', async () => {
+    const blocked = () => {
+      throw new Error('blocked')
+    }
+    vi.stubGlobal('localStorage', { getItem: blocked, setItem: blocked })
+    const { startPwa, tripActive } = await load()
+    startPwa(() => {})
+    expect(tripActive()).toBe(false)
+    await startTrip()
+    expect(tripActive()).toBe(true)
+    sw.options.onNeedReload!()
+    expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('counts a trip saved by an earlier page', async () => {
+    store.set('mb:v1:trip', JSON.stringify(trip))
+    expect((await load()).tripActive()).toBe(true)
   })
 })
 

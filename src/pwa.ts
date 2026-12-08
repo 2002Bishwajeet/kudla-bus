@@ -1,14 +1,14 @@
 // Service worker and home-screen rules (docs/SPEC.md → Offline caching).
 import { registerSW } from 'virtual:pwa-register'
 import { read, write } from './storage'
+import { loadTrip } from './trip'
 
-const TRIP_KEY = 'mb:v1:trip'
 const IOS_BANNER_KEY = 'mb:v1:iosBanner'
 const FRESH_MS = 3000
 const CHECK_EVERY_MS = 30 * 60 * 1000
 const TEXT_FIELDS = 'input:not([type=radio]):not([type=checkbox]), textarea'
 
-export const tripActive = (): boolean => read<unknown>(TRIP_KEY, null) !== null
+export const tripActive = (): boolean => loadTrip() !== undefined
 
 export interface Moment {
   trip: boolean

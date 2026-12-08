@@ -137,6 +137,7 @@
   "offlineMap.none": "ಡೌನ್‌ಲೋಡ್ ಆಗಿಲ್ಲ · {size}",
   "offlineMap.downloading": "ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ… {percent}",
   "offlineMap.ready": "ಆಫ್‌ಲೈನ್‌ಗೆ ಸಿದ್ಧ · {size} · {date} ರಂದು ಉಳಿಸಲಾಗಿದೆ",
+  "offlineMap.readyUndated": "ಆಫ್‌ಲೈನ್‌ಗೆ ಸಿದ್ಧ · {size}",
   "offlineMap.download": "ಆಫ್‌ಲೈನ್ ನಕ್ಷೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
   "offlineMap.remove": "ಆಫ್‌ಲೈನ್ ನಕ್ಷೆ ತೆಗೆದುಹಾಕಿ",
   "offlineMap.failed": "ನಕ್ಷೆ ಡೌನ್‌ಲೋಡ್ ಆಗಲಿಲ್ಲ. Wi-Fi ನಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
