@@ -115,5 +115,10 @@
   "trip.passed": "ದಾಟಿದೆ",
   "getOffSoon": "ಮುಂದಿನ ನಿಲ್ದಾಣದಲ್ಲಿ ಇಳಿಯಿರಿ",
   "maps.directions": "Directions",
-  "maps.open": "Open in Maps"
+  "maps.open": "Open in Maps",
+  "action.close": "ಮುಚ್ಚಿ",
+  "map.show": "ನಕ್ಷೆ ತೋರಿಸಿ",
+  "map.noWebgl": "ನಕ್ಷೆಗೆ WebGL ಬೇಕು; ಮೇಲಿನ ಪಟ್ಟಿಯಲ್ಲಿ ಎಲ್ಲವೂ ಇದೆ.",
+  "map.failed": "ನಕ್ಷೆ ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಪಟ್ಟಿಯಲ್ಲಿ ಎಲ್ಲವೂ ಇದೆ.",
+  "sheet.handle": "ವಿವರಗಳನ್ನು ತೋರಿಸಿ"
 }
