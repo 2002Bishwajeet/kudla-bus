@@ -18,6 +18,18 @@
    "url": "https://overpass-api.de/api/interpreter",
    "licence": "ODbL 1.0",
    "fetched": "2026-12-08"
+  },
+  {
+   "name": "News Karnataka: KSRTC launches city bus services from Mangaluru Junction station (13 Jun 2026)",
+   "url": "https://newskarnataka.com/mangaluru/ksrtc-launches-city-bus-services-from-mangaluru-junction-station/13062026/",
+   "licence": "© Spearhead Media; route facts cited, article text kept for checking",
+   "fetched": "2026-12-08"
+  },
+  {
+   "name": "News Karnataka: KSRTC launches new Mangaluru–Polali bus service (4 Oct 2025)",
+   "url": "https://newskarnataka.com/karnataka/mangaluru/ksrtc-launches-new-mangaluru-polali-bus-service/04102025/",
+   "licence": "© Spearhead Media; route facts cited, article text kept for checking",
+   "fetched": "2026-12-08"
   }
  ],
  "stops": [
@@ -125,6 +137,28 @@
    "lat": 12.866,
    "lon": 74.8335,
    "aliases": []
+  },
+  {
+   "id": "badakabailu",
+   "name": {
+    "en": "Badakabailu",
+    "kn": "ಬಡಕಬೈಲು"
+   },
+   "lat": 12.92922,
+   "lon": 74.97066,
+   "aliases": []
+  },
+  {
+   "id": "badriyanagara",
+   "name": {
+    "en": "Badriyanagara",
+    "kn": "ಬದ್ರಿಯಾನಗರ"
+   },
+   "lat": 12.90674,
+   "lon": 74.95111,
+   "aliases": [
+    "Badriya Nagara"
+   ]
   },
   {
    "id": "baikampady",
@@ -612,7 +646,8 @@
    "lat": 12.86465,
    "lon": 74.86,
    "aliases": [
-    "Kankanadi"
+    "Kankanadi",
+    "Kankanady Market"
    ]
   },
   {
@@ -679,6 +714,16 @@
    ]
   },
   {
+   "id": "kinya",
+   "name": {
+    "en": "Kinya",
+    "kn": "ಕಿನ್ಯ"
+   },
+   "lat": 12.78034,
+   "lon": 74.89091,
+   "aliases": []
+  },
+  {
    "id": "kodikal",
    "name": {
     "en": "Kodikal",
@@ -723,6 +768,15 @@
    "aliases": [
     "Neermarga Konimar"
    ]
+  },
+  {
+   "id": "kotekar",
+   "name": {
+    "en": "Kotekar"
+   },
+   "lat": 12.78583,
+   "lon": 74.8623,
+   "aliases": []
   },
   {
    "id": "kottara",
@@ -884,6 +938,18 @@
    "lon": 74.85533,
    "aliases": [
     "Mallikatta"
+   ]
+  },
+  {
+   "id": "mallur",
+   "name": {
+    "en": "Mallur",
+    "kn": "ಮಲ್ಲೂರು"
+   },
+   "lat": 12.90659,
+   "lon": 74.96155,
+   "aliases": [
+    "Malluru"
    ]
   },
   {
@@ -1352,6 +1418,18 @@
    "aliases": []
   },
   {
+   "id": "talapady",
+   "name": {
+    "en": "Talapady",
+    "kn": "ತಲಪಾಡಿ"
+   },
+   "lat": 12.77008,
+   "lon": 74.86765,
+   "aliases": [
+    "Talapadi"
+   ]
+  },
+  {
    "id": "tannirbhavi-beach",
    "name": {
     "en": "Tannirbhavi Beach"
@@ -1359,6 +1437,18 @@
    "lat": 12.90475,
    "lon": 74.80967,
    "aliases": []
+  },
+  {
+   "id": "tarigudde",
+   "name": {
+    "en": "Tarigudde",
+    "kn": "ತಾರಿಗುಡ್ಡೆ"
+   },
+   "lat": 12.90567,
+   "lon": 74.91263,
+   "aliases": [
+    "Tharigudde"
+   ]
   },
   {
    "id": "thokkottu",
@@ -3697,13 +3787,18 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "pumpwell",
+   "to": "talapady",
    "stopIds": [
     "state-bank",
     "balmatta",
     "jyothi",
     "kankanady",
-    "pumpwell"
+    "pumpwell",
+    "moger",
+    "thokkottu",
+    "kotekar",
+    "beeri",
+    "talapady"
    ],
    "headwayMin": 10,
    "headwayText": "Every 10 mins",
@@ -3752,13 +3847,19 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "pumpwell",
+   "to": "kinya",
    "stopIds": [
     "state-bank",
     "balmatta",
     "jyothi",
     "kankanady",
-    "pumpwell"
+    "pumpwell",
+    "moger",
+    "thokkottu",
+    "kotekar",
+    "beeri",
+    "talapady",
+    "kinya"
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
@@ -5607,6 +5708,119 @@
    ],
    "headwayText": "Unknown",
    "oneWay": false
+  },
+  {
+   "id": "bokkapatna",
+   "number": "Bokkapatna",
+   "numberConfidence": "current",
+   "operator": "ksrtc",
+   "from": "mangalore-jn",
+   "to": "bokkapatna",
+   "stopIds": [
+    "mangalore-jn",
+    "kankanady",
+    "jyothi",
+    "pvs",
+    "lalbagh",
+    "sulthan-bathery",
+    "boloor",
+    "bokkapatna"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "state-bank",
+   "number": "State Bank",
+   "numberConfidence": "current",
+   "operator": "ksrtc",
+   "from": "mangalore-jn",
+   "to": "state-bank",
+   "stopIds": [
+    "mangalore-jn",
+    "padil",
+    "maroli",
+    "nanthoor",
+    "kadri",
+    "jyothi",
+    "state-bank"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "kodikal",
+   "number": "Kodikal",
+   "numberConfidence": "current",
+   "operator": "ksrtc",
+   "from": "mangalore-jn",
+   "to": "kodikal",
+   "stopIds": [
+    "mangalore-jn",
+    "padil",
+    "maroli",
+    "kankanady",
+    "mallikatte",
+    "kpt",
+    "lalbagh",
+    "urwa-store",
+    "kottara",
+    "kodikal"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false
+  },
+  {
+   "id": "polali",
+   "number": "Polali",
+   "numberConfidence": "current",
+   "operator": "ksrtc",
+   "from": "ksrtc-bus-stand",
+   "to": "polali",
+   "stopIds": [
+    "ksrtc-bus-stand",
+    "pvs",
+    "bunts-hostel",
+    "nanthoor",
+    "bikkarnakatta",
+    "kudupu",
+    "vamanjoor",
+    "tarigudde",
+    "badriyanagara",
+    "mallur",
+    "badakabailu",
+    "polali"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false,
+   "departures": [
+    {
+     "fromStopId": "ksrtc-bus-stand",
+     "times": [
+      "06:00",
+      "08:45",
+      "11:40",
+      "15:30",
+      "18:30"
+     ],
+     "days": "daily",
+     "source": "KSRTC departures from the Bejai terminal, News Karnataka, 4 Oct 2025: https://newskarnataka.com/karnataka/mangaluru/ksrtc-launches-new-mangaluru-polali-bus-service/04102025/",
+     "checked": "2025-10-04"
+    },
+    {
+     "fromStopId": "polali",
+     "times": [
+      "06:55",
+      "10:10",
+      "13:50",
+      "16:35",
+      "20:00"
+     ],
+     "days": "daily",
+     "source": "KSRTC departures from Polali, News Karnataka, 4 Oct 2025: https://newskarnataka.com/karnataka/mangaluru/ksrtc-launches-new-mangaluru-polali-bus-service/04102025/",
+     "checked": "2025-10-04"
+    }
+   ]
   }
  ],
  "fares": [
@@ -7631,6 +7845,14 @@
    ]
   },
   {
+   "name": "Juma Masjid",
+   "lat": 12.77135,
+   "lon": 74.86755,
+   "nearStopIds": [
+    "talapady"
+   ]
+  },
+  {
    "name": "Jumma Masjid",
    "lat": 12.94321,
    "lon": 74.93205,
@@ -7955,6 +8177,14 @@
    ]
   },
   {
+   "name": "Kerekodi",
+   "lat": 12.91026,
+   "lon": 74.91376,
+   "nearStopIds": [
+    "tarigudde"
+   ]
+  },
+  {
    "name": "Kod'dabbu Temple",
    "lat": 12.99684,
    "lon": 74.81633,
@@ -8211,6 +8441,14 @@
    "lon": 74.85052,
    "nearStopIds": [
     "kavoor"
+   ]
+  },
+  {
+   "name": "Madeena Jumma Masjid Kalai",
+   "lat": 12.91105,
+   "lon": 74.96723,
+   "nearStopIds": [
+    "mallur"
    ]
   },
   {
@@ -10106,6 +10344,14 @@
    ]
   },
   {
+   "name": "Swami Kripa Veeranjaneya Vyayama Shale Talapady",
+   "lat": 12.76525,
+   "lon": 74.87103,
+   "nearStopIds": [
+    "talapady"
+   ]
+  },
+  {
    "name": "Sy. Aloysius High School",
    "lat": 12.87439,
    "lon": 74.84514,
@@ -10297,6 +10543,14 @@
     "esi",
     "pumpwell",
     "valencia"
+   ]
+  },
+  {
+   "name": "Uchila",
+   "lat": 12.77828,
+   "lon": 74.86525,
+   "nearStopIds": [
+    "beeri"
    ]
   },
   {
@@ -10765,7 +11019,7 @@
   }
  ],
  "searchIndex": {
-  "k": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+  "k": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
   "ids": [
    "addoor",
    "adyapadi",
@@ -10777,6 +11031,8 @@
    "assaigoli",
    "attavar",
    "azizzudin-road",
+   "badakabailu",
+   "badriyanagara",
    "baikampady",
    "baikampady-industrial-estate",
    "bajal",
@@ -10831,10 +11087,12 @@
    "kavoor",
    "kenjar-airport",
    "kenjaru",
+   "kinya",
    "kodikal",
    "konaje",
    "konchadi",
    "konimar",
+   "kotekar",
    "kottara",
    "kottara-chowki",
    "krishnapura",
@@ -10850,6 +11108,7 @@
    "mrpl",
    "madoor",
    "mallikatte",
+   "mallur",
    "mangala-jyothi",
    "mangaladevi",
    "mangalore-jn",
@@ -10894,7 +11153,9 @@
    "state-bank",
    "sulthan-bathery",
    "surathkal",
+   "talapady",
    "tannirbhavi-beach",
+   "tarigudde",
    "thokkottu",
    "ullal",
    "urwa",
@@ -11381,6 +11642,11 @@
    "474",
    "475",
    "476",
+   "477",
+   "478",
+   "479",
+   "480",
+   "481",
    "1",
    "1a",
    "1b",
@@ -11592,7 +11858,11 @@
    "60b",
    "62a",
    "65e",
-   "65g"
+   "65g",
+   "bokkapatna",
+   "state-bank",
+   "kodikal",
+   "polali"
   ],
   "t": [
    "addoor|ಅಡ್ಡೂರು|adduru",
@@ -11605,6 +11875,8 @@
    "assaigoli|ಆಸೈಗೋಳಿ|asaigoli",
    "attavar|ಅತ್ತವರ",
    "azizzudin road",
+   "badakabailu|ಬಡಕಬೈಲು",
+   "badriyanagara|ಬದ್ರಿಯಾನಗರ|badriya nagara",
    "baikampady|ಬೈಕಂಪಾಡಿ",
    "baikampady industrial estate",
    "bajal|ಬಜಾಲು",
@@ -11652,17 +11924,19 @@
    "kadri temple",
    "kalavar",
    "kandathpalli",
-   "kankanady|kankanadi",
+   "kankanady|kankanadi|kankanady market",
    "kapikad",
    "katipalla",
    "katipalla kaikamba|kaikamba",
    "kavoor|ಕಾವೂರು",
    "kenjar airport|ಮಂಗಳೂರು ಅಂತಾರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣ|mangalore international airport",
    "kenjaru|ಕೇಂಜರ|kenjar",
+   "kinya|ಕಿನ್ಯ",
    "kodikal|ಕೋಡಿಕಲ್|kodical",
    "konaje|ಕೋಣಾಜೆ",
    "konchadi|ಕೊಂಚಾಡಿ|konchady",
    "konimar|ಕೋಣಿಮಾರ್|neermarga konimar",
+   "kotekar",
    "kottara|kottara cross",
    "kottara chowki",
    "krishnapura|ಕೃಷ್ಣಾಪುರ|krishnapur",
@@ -11678,6 +11952,7 @@
    "mrpl",
    "madoor|ಮಾಡೂರು|maddur|maduru",
    "mallikatte|ಮಲ್ಲಿಕಟ್ಟೆ|mallikatta",
+   "mallur|ಮಲ್ಲೂರು|malluru",
    "mangala jyothi",
    "mangaladevi|mangaldevi|mangaldevi temple",
    "mangalore jn|ಮಂಗಳೂರು ಜಂಕ್ಷನ್|मंगलुरु जंक्शन|mangalore|mangaluru",
@@ -11722,7 +11997,9 @@
    "state bank",
    "sulthan bathery|ಸುಲ್ತನ್ ಬತ್ತೆರಿ|sulthan battery",
    "surathkal|ಸುರತ್ಕಲ್",
+   "talapady|ತಲಪಾಡಿ|talapadi",
    "tannirbhavi beach",
+   "tarigudde|ತಾರಿಗುಡ್ಡೆ|tharigudde",
    "thokkottu|ತೊಕ್ಕೊಟ್ಟು|thokottu",
    "ullal|ಉಳ್ಳಾಲ",
    "urwa|ಉರ್ವ|urva",
@@ -11919,6 +12196,7 @@
    "jamma masjid|ಜಮ ಮಸೀದಿ",
    "jayashreegate",
    "jeppu park|ಜೆಪ್ಪು ಉದ್ಯಾನವನ",
+   "juma masjid|ಜಮ್ಮ ಮಸ್ಜಿದ್",
    "jumma masjid|ಜಮ್ಮ ಮಸೀದಿ",
    "junior college campus ground",
    "jyothi talkies",
@@ -11950,6 +12228,7 @@
    "kavoor lake park",
    "kavoor mahalingeshwara temple|ಕಾವೂರು ಮಹಾಲಿಂಗೇಶ್ವರ ದೇವಸ್ಥಾನ",
    "kendriya vidyalaya no 2 mangalore college",
+   "kerekodi|ಕೆರೆಕೋಡಿ",
    "kod dabbu temple",
    "kodakal|ಕೋಡ್ಕಾಲ್",
    "kodikal government school|ಕೊಡಿಕಲ್ ಸರ್ಕಾರಿ ಶಾಲೆ",
@@ -11974,6 +12253,7 @@
    "mio hospital",
    "mj masjid",
    "maadadadigudde temple",
+   "madeena jumma masjid kalai",
    "mahalingeshwara high school|ಮಹಾಲಿಂಗೇಶ್ವರ ಪ್ರೌಡಶಾಲೆ",
    "mahatma gandhi statue|ಮಹಾತ್ಮ ಗಾಂಧಿ ಪ್ರತಿಮ",
    "mahesh pre university college|ಮಹೇಶ ಪದವಿ ಪೂರ್ವ ಕಾಲೇಜು",
@@ -12151,6 +12431,7 @@
    "surathkal old market",
    "surathkal police station|ಆರಕ್ಷಕ ಠಾಣೆ ಸುರತ್ಕಲ್",
    "swami koragajja sannidhi",
+   "swami kripa veeranjaneya vyayama shale talapady",
    "sy aloysius high school",
    "tagore park|ಟಾಗೋರ್ ಉದ್ಯಾನವನ",
    "taj mahal|ತಾಜ್ ಮಹಲ್",
@@ -12167,6 +12448,7 @@
    "thwaiba masjid|ತ್ವೈಬ ಮಸ್ಜಿದ್",
    "town hall|ನಗರಸಭ",
    "traders hotel",
+   "uchila|ಉಚಿಲ",
    "ullal|ಉಳ್ಳಾಲ|उल्लाल",
    "umamaheshwari temple|ಉಮಾ ಮಹೇಶ್ವರಿ ದೇವಸ್ಥಾನ",
    "unity hospital",
@@ -12420,7 +12702,11 @@
    "60b",
    "62a",
    "65e",
-   "65g"
+   "65g",
+   "bokkapatna",
+   "state bank",
+   "kodikal",
+   "polali"
   ]
  }
 }

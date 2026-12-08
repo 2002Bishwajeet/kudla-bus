@@ -1,12 +1,22 @@
 {
-  "osm_base": "2026-12-08T08:14:55Z",
+  "osm_base": "2026-12-08T11:14:59Z",
   "bbox": {
-    "south": 12.78,
+    "south": 12.7,
     "west": 74.78,
-    "north": 13.1,
-    "east": 75
+    "north": 13.15,
+    "east": 75.1
   },
   "elements": [
+    {
+      "type": "node",
+      "id": 245609186,
+      "lat": 12.7059853,
+      "lon": 74.9027285,
+      "tags": {
+        "name": "Hosangadi Junction",
+        "junction": "yes"
+      }
+    },
     {
       "type": "node",
       "id": 245609576,
@@ -261,6 +271,147 @@
     },
     {
       "type": "node",
+      "id": 587609873,
+      "lat": 12.75849,
+      "lon": 74.949649,
+      "tags": {
+        "name": "Darmanagara",
+        "name:kn": "ಧರ್ಮನಗರ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 587609938,
+      "lat": 12.7193588,
+      "lon": 74.8861095,
+      "tags": {
+        "name": "Manjeshwar",
+        "name:en": "Manjeshwar",
+        "name:kn": "ಮಂಜೇಶ್ವರ",
+        "place": "town"
+      }
+    },
+    {
+      "type": "node",
+      "id": 587633197,
+      "lat": 12.7700811,
+      "lon": 74.8676529,
+      "tags": {
+        "name": "Talapadi",
+        "name:kn": "ತಲಪಾಡಿ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 587633207,
+      "lat": 12.750565,
+      "lon": 74.8795203,
+      "tags": {
+        "name": "Thuminadu",
+        "name:kn": "ತೂಮಿನಾಡು",
+        "place": "neighbourhood"
+      }
+    },
+    {
+      "type": "node",
+      "id": 587633208,
+      "lat": 12.735438,
+      "lon": 74.879623,
+      "tags": {
+        "name": "Udyawara",
+        "name:kn": "ಉದ್ಯಾವರ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 588372511,
+      "lat": 12.7482882,
+      "lon": 74.9381586,
+      "tags": {
+        "name": "Bakery Junction",
+        "junction": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 588379693,
+      "lat": 12.7675891,
+      "lon": 74.9055833,
+      "tags": {
+        "name": "Kedumbady",
+        "alt_name": "Kethumpady",
+        "junction": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 589912955,
+      "lat": 12.7372015,
+      "lon": 74.930311,
+      "tags": {
+        "name": "Morathana Junction",
+        "junction": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 635090493,
+      "lat": 12.7546853,
+      "lon": 74.9529316,
+      "tags": {
+        "name": "Dharma Nagar Junction",
+        "junction": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 635095208,
+      "lat": 12.7795136,
+      "lon": 74.9414107,
+      "tags": {
+        "name": "Moorugoli",
+        "junction": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 635784423,
+      "lat": 12.7001535,
+      "lon": 74.9463964,
+      "tags": {
+        "name": "Chigurupade Junction",
+        "junction": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 670960045,
+      "lat": 12.8781673,
+      "lon": 75.0340919,
+      "tags": {
+        "name": "Bantawal",
+        "name:kn": "ಬಂಟ್ವಾಳ",
+        "name:hi": "बंटवाल",
+        "public_transport": "station",
+        "railway": "station"
+      }
+    },
+    {
+      "type": "node",
+      "id": 670971502,
+      "lat": 12.8953789,
+      "lon": 75.0408618,
+      "tags": {
+        "name": "Bantwal",
+        "name:kn": "ಬಂಟ್ವಾಳ",
+        "place": "town"
+      }
+    },
+    {
+      "type": "node",
       "id": 773013472,
       "lat": 12.9734577,
       "lon": 74.8734006,
@@ -284,6 +435,28 @@
     },
     {
       "type": "node",
+      "id": 919990375,
+      "lat": 12.7858158,
+      "lon": 75.0975562,
+      "tags": {
+        "name": "Mangalapadavu",
+        "name:kn": "ಮಂಗಳಪದವು",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 920007574,
+      "lat": 12.8446896,
+      "lon": 75.0715995,
+      "tags": {
+        "name": "Kalladka",
+        "name:kn": "ಕಲ್ಲಡ್ಕ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
       "id": 921505729,
       "lat": 12.8850245,
       "lon": 74.8669178,
@@ -291,6 +464,93 @@
         "name": "Bikarnakatte",
         "name:kn": "ಬಿಕರ್ನಕಟ್ಟೆ",
         "place": "neighbourhood"
+      }
+    },
+    {
+      "type": "node",
+      "id": 922121551,
+      "lat": 12.8726788,
+      "lon": 75.0461226,
+      "tags": {
+        "name": "Panemangaluru",
+        "name:kn": "ಪಾಣೆಮಂಗಳೂರು",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 922424377,
+      "lat": 12.7651639,
+      "lon": 75.09584,
+      "tags": {
+        "name": "Vittal Jaycees English Medium School",
+        "amenity": "school"
+      }
+    },
+    {
+      "type": "node",
+      "id": 922426889,
+      "lat": 12.763476,
+      "lon": 75.0978784,
+      "tags": {
+        "name": "Government Hospital",
+        "name:kn": "ಸರ್ಕಾರಿ ಆಸ್ಪತ್ರೆ",
+        "amenity": "hospital"
+      }
+    },
+    {
+      "type": "node",
+      "id": 923867029,
+      "lat": 12.7620941,
+      "lon": 75.0972718,
+      "tags": {
+        "name": "Church",
+        "name:kn": "ಚರ್ಚ್",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 955458549,
+      "lat": 12.7743907,
+      "lon": 75.0670738,
+      "tags": {
+        "name": "Kodangai",
+        "name:kn": "ಕೊಡಂಗಾಯಿ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 963287952,
+      "lat": 12.8184158,
+      "lon": 75.0821281,
+      "tags": {
+        "name": "Virakamba",
+        "name:kn": "ವೀರಕಂಬ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 980167739,
+      "lat": 12.8093381,
+      "lon": 75.0296263,
+      "tags": {
+        "name": "Manchi",
+        "name:kn": "ಮಂಚಿ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 980169386,
+      "lat": 12.7901254,
+      "lon": 75.0215945,
+      "tags": {
+        "name": "Salethur",
+        "name:kn": "ಸಾಲೆತ್ತೂರು",
+        "place": "village"
       }
     },
     {
@@ -973,6 +1233,71 @@
     },
     {
       "type": "node",
+      "id": 1813670417,
+      "lat": 12.8960962,
+      "lon": 75.0413874,
+      "tags": {
+        "name": "Kashi Mutt",
+        "name:kn": "ಕಾಶಿ ಮಠ",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1813670543,
+      "lat": 12.895173,
+      "lon": 75.0363344,
+      "tags": {
+        "name": "SVS Primary School",
+        "amenity": "school"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1813678362,
+      "lat": 12.8824348,
+      "lon": 75.0306448,
+      "tags": {
+        "name": "B C Road Bus Station",
+        "highway": "bus_stop",
+        "public_transport": "platform",
+        "bus": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1813679371,
+      "lat": 12.8764888,
+      "lon": 75.0334588,
+      "tags": {
+        "name": "Kaikunje",
+        "name:kn": "ಕೈಕುಂಜೆ",
+        "place": "suburb"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1813679373,
+      "lat": 12.8811121,
+      "lon": 75.0299258,
+      "tags": {
+        "name": "Rakteshwari Temple",
+        "name:kn": "ರಕ್ತೇಶ್ವರಿ ದೇವಸ್ಥಾನ",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1813679375,
+      "lat": 12.8828771,
+      "lon": 75.0308896,
+      "tags": {
+        "name": "Multiplex",
+        "amenity": "cinema"
+      }
+    },
+    {
+      "type": "node",
       "id": 1813683713,
       "lat": 12.8696015,
       "lon": 74.9875769,
@@ -1062,6 +1387,38 @@
     },
     {
       "type": "node",
+      "id": 1813850651,
+      "lat": 12.9949538,
+      "lon": 75.0541172,
+      "tags": {
+        "name": "Siddakatte",
+        "name:kn": "ಸಿದ್ದಕಟ್ಟೆ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1813850652,
+      "lat": 12.9215187,
+      "lon": 75.0351271,
+      "tags": {
+        "name": "Loretto",
+        "name:kn": "ಲೊರೆಟ್ಟೋ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1813850654,
+      "lat": 12.9219266,
+      "lon": 75.0364307,
+      "tags": {
+        "name": "Loretto Church",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
       "id": 1813916679,
       "lat": 12.8210708,
       "lon": 74.8407448,
@@ -1084,12 +1441,45 @@
     },
     {
       "type": "node",
+      "id": 1930275474,
+      "lat": 13.100783,
+      "lon": 74.9974782,
+      "tags": {
+        "name": "Bannadka",
+        "name:kn": "ಬನ್ನಡ್ಕ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1930275508,
+      "lat": 13.1281264,
+      "lon": 74.9961914,
+      "tags": {
+        "name": "Belvai",
+        "name:kn": "ಬೆಳವಾಯಿ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
       "id": 1930275513,
       "lat": 13.0833117,
       "lon": 74.9960022,
       "tags": {
         "name": "Alangar",
         "name:kn": "ಅಲಂಗಾರ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1930275514,
+      "lat": 13.1182985,
+      "lon": 74.994977,
+      "tags": {
+        "name": "Kesaragadde",
+        "name:kn": "ಕೆಸರಗದ್ದೆ",
         "place": "village"
       }
     },
@@ -1124,6 +1514,17 @@
       "tags": {
         "name": "Besant Primary School",
         "amenity": "school"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1984402372,
+      "lat": 12.8659143,
+      "lon": 75.0388457,
+      "tags": {
+        "name": "Nandavara",
+        "name:kn": "ನಂದಾವರ",
+        "place": "village"
       }
     },
     {
@@ -1258,6 +1659,17 @@
     },
     {
       "type": "node",
+      "id": 2273379619,
+      "lat": 12.8623466,
+      "lon": 75.0513185,
+      "tags": {
+        "name": "Melkar",
+        "name:kn": "ಮೇಲ್ಕಾರ್",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
       "id": 2273387403,
       "lat": 12.9227451,
       "lon": 74.8696106,
@@ -1324,12 +1736,34 @@
     },
     {
       "type": "node",
+      "id": 2277974371,
+      "lat": 12.7786039,
+      "lon": 74.8754632,
+      "tags": {
+        "name": "Ajjanadka",
+        "name:kn": "ಅಜ್ಜನಡ್ಕ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
       "id": 2277974387,
       "lat": 12.789707,
       "lon": 74.8889475,
       "tags": {
         "name": "Naduvalli",
         "name:kn": "ನಡುವಲ್ಲಿ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2277974394,
+      "lat": 12.7742323,
+      "lon": 74.8748559,
+      "tags": {
+        "name": "Pilikuru",
+        "name:kn": "ಪಿಲಿಕೂರು",
         "place": "village"
       }
     },
@@ -1631,6 +2065,28 @@
     },
     {
       "type": "node",
+      "id": 2290298346,
+      "lat": 12.9071736,
+      "lon": 75.0272062,
+      "tags": {
+        "name": "Kinnibettu",
+        "name:kn": "ಕಿನ್ನಿಬೆಟ್ಟು",
+        "place": "hamlet"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2290322453,
+      "lat": 12.9015481,
+      "lon": 75.0074158,
+      "tags": {
+        "name": "Boremaru",
+        "name:kn": "ಬೋರೆಮಾರು",
+        "place": "locality"
+      }
+    },
+    {
+      "type": "node",
       "id": 2298379927,
       "lat": 13.0018603,
       "lon": 74.8559493,
@@ -1718,6 +2174,82 @@
     },
     {
       "type": "node",
+      "id": 2300527149,
+      "lat": 13.1311875,
+      "lon": 74.9855728,
+      "tags": {
+        "name": "Kariyannangadi",
+        "name:kn": "ಕರಿಯಣ್ಣಂಗಡಿ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2300527160,
+      "lat": 13.1345675,
+      "lon": 74.9724831,
+      "tags": {
+        "name": "Kanthavara",
+        "name:kn": "ಕಾಂತವಾರ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2300527369,
+      "lat": 13.134552,
+      "lon": 74.9705239,
+      "tags": {
+        "name": "Kantheshwara Temple Arch",
+        "tourism": "attraction"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2300530054,
+      "lat": 13.1307905,
+      "lon": 74.9864847,
+      "tags": {
+        "name": "Kariyannangadi Primary School",
+        "name:kn": "ಕರಿಯಣ್ಣಂಗಡಿ ಪ್ರಾಥಮಿಕ ಶಾಲೆ",
+        "amenity": "school"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2300742932,
+      "lat": 13.1288424,
+      "lon": 75.0415548,
+      "tags": {
+        "name": "Kallaputthige",
+        "name:kn": "ಕಲ್ಲಪುತ್ತಿಗೆ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2300756139,
+      "lat": 13.1244483,
+      "lon": 75.0879849,
+      "tags": {
+        "name": "Kadiyal",
+        "name:kn": "ಕಡಿಯಲ್",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2300758734,
+      "lat": 13.087202,
+      "lon": 75.082518,
+      "tags": {
+        "name": "Shirthady",
+        "name:kn": "ಶಿರ್ತಾಡಿ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
       "id": 2301040421,
       "lat": 12.9744024,
       "lon": 74.9893225,
@@ -1729,12 +2261,33 @@
     },
     {
       "type": "node",
+      "id": 2302363237,
+      "lat": 13.115707,
+      "lon": 74.9044519,
+      "tags": {
+        "name": "Sacheripete",
+        "name:kn": "ಸಚೇರಿಪೇಟೆ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
       "id": 2302363296,
       "lat": 13.0934463,
       "lon": 74.7990156,
       "tags": {
         "name": "Shri Venkataramana Temple",
         "name:kn": "ಶ್ರೀ ವೆಂಕಟರಮನ ದೇವಸ್ಥಾನ",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2302500223,
+      "lat": 13.1339818,
+      "lon": 74.9063619,
+      "tags": {
+        "name": "Sri Rudra Somatheshwara Temple",
         "amenity": "place_of_worship"
       }
     },
@@ -1811,6 +2364,17 @@
       "tags": {
         "name": "Nadar",
         "name:kn": "ನಾಡರ್",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2309757095,
+      "lat": 12.746264,
+      "lon": 75.0770437,
+      "tags": {
+        "name": "Byrikatte",
+        "name:kn": "ಬೈರಿಕಟ್ಟೆ",
         "place": "village"
       }
     },
@@ -1904,6 +2468,28 @@
     },
     {
       "type": "node",
+      "id": 2451260176,
+      "lat": 13.1376503,
+      "lon": 75.0336419,
+      "tags": {
+        "name": "Iruvatturu",
+        "name:kn": "ಇರುವತ್ತೂರು",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2454213671,
+      "lat": 13.129289,
+      "lon": 74.8115614,
+      "tags": {
+        "name": "Palimaru",
+        "name:kn": "ಪಲಿಮಾರು",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
       "id": 2454213678,
       "lat": 13.0986268,
       "lon": 74.8586042,
@@ -1911,6 +2497,53 @@
         "name": "Kukkatte",
         "name:kn": "ಕುಕ್ಕಟ್ಟೆ",
         "place": "hamlet"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2454213689,
+      "lat": 13.1063956,
+      "lon": 74.8430905,
+      "tags": {
+        "name": "Balkunje",
+        "name:kn": "ಬಳ್ಕುಂಜೆ",
+        "place": "hamlet"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2454213768,
+      "lat": 13.114841,
+      "lon": 74.8801713,
+      "tags": {
+        "name": "Jargekatte",
+        "name:kn": "ಜಾರ್ಗೆಕಟ್ಟೆ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2454213793,
+      "lat": 13.139805,
+      "lon": 74.7924432,
+      "tags": {
+        "name": "Nandikur",
+        "name:kn": "ನಂದಿಕೂರು",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2454214993,
+      "lat": 13.1326378,
+      "lon": 74.8060452,
+      "tags": {
+        "name": "Nandikoor",
+        "name:kn": "ನಂದಿಕೂರು",
+        "alt_name": "Nandikur",
+        "public_transport": "station",
+        "train": "yes",
+        "railway": "station"
       }
     },
     {
@@ -1953,6 +2586,38 @@
       "tags": {
         "name": "Shree Sathyadharma Devi Temple",
         "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2487714445,
+      "lat": 12.882498,
+      "lon": 75.0317995,
+      "tags": {
+        "name": "M/S Somayaji Hospital",
+        "amenity": "hospital"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2487714543,
+      "lat": 12.8824091,
+      "lon": 75.031545,
+      "tags": {
+        "name": "Rajesh Lodge",
+        "tourism": "hotel"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2590001667,
+      "lat": 12.8821681,
+      "lon": 75.0306736,
+      "tags": {
+        "name": "Bantwal Cross Road",
+        "name:kn": "ಬಂಟವಾಳ ಕ್ರಾಸ್ ರಸ್ತೆ",
+        "alt_name": "B C Road",
+        "highway": "bus_stop"
       }
     },
     {
@@ -3472,6 +4137,17 @@
     },
     {
       "type": "node",
+      "id": 3878122795,
+      "lat": 13.1049418,
+      "lon": 74.8131315,
+      "tags": {
+        "name": "Atiikaribettu",
+        "name:kn": "ಅತಿಕಾರಿಬೆಟ್ಟು",
+        "place": "hamlet"
+      }
+    },
+    {
+      "type": "node",
       "id": 3878122797,
       "lat": 13.0754025,
       "lon": 74.8018955,
@@ -3547,6 +4223,29 @@
     },
     {
       "type": "node",
+      "id": 4068157555,
+      "lat": 12.8782071,
+      "lon": 75.0573638,
+      "tags": {
+        "name": "Narikombu",
+        "name:kn": "ನರಿಕೊಂಬು",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4068157556,
+      "lat": 12.8718918,
+      "lon": 75.0821988,
+      "tags": {
+        "name": "Shambhuru",
+        "name:kn": "ಶಂಭೂರು",
+        "alt_name": "Shamboor",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
       "id": 4069651915,
       "lat": 12.8177111,
       "lon": 74.9104476,
@@ -3580,12 +4279,57 @@
     },
     {
       "type": "node",
+      "id": 4069938224,
+      "lat": 12.8813076,
+      "lon": 75.0312928,
+      "tags": {
+        "name": "Bantwal Cross Road",
+        "name:kn": "ಬಂಟ್ವಾಳ ಕ್ರಾಸ್",
+        "alt_name": "B C Road",
+        "place": "town"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4070558641,
+      "lat": 12.9040186,
+      "lon": 75.030886,
+      "tags": {
+        "name": "Amtadi",
+        "name:kn": "ಅಮ್ಟಾಡಿ",
+        "place": "hamlet"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4070558642,
+      "lat": 12.9520485,
+      "lon": 75.0155512,
+      "tags": {
+        "name": "Arala",
+        "name:kn": "ಅರಳ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
       "id": 4070558645,
       "lat": 13.0496366,
       "lon": 74.872331,
       "tags": {
         "name": "Kondemoola",
         "name:kn": "ಕೊಂಡೆಮೂಲ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4070558647,
+      "lat": 12.9685276,
+      "lon": 75.0386579,
+      "tags": {
+        "name": "Rayi",
+        "name:kn": "ರಾಯಿ",
         "place": "village"
       }
     },
@@ -3609,6 +4353,17 @@
         "name": "Kubevoor",
         "name:kn": "ಕುಬೆವೂರು",
         "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4143908201,
+      "lat": 13.1321846,
+      "lon": 74.8020346,
+      "tags": {
+        "name": "Nandikur Durga Parameshwari Temple",
+        "name:kn": "ನಂದಿಕೂರು ದುರ್ಗಾ ಪರಮೇಶ್ವರಿ ದೇವಸ್ತಾನ",
+        "amenity": "place_of_worship"
       }
     },
     {
@@ -3646,6 +4401,17 @@
     },
     {
       "type": "node",
+      "id": 4188853021,
+      "lat": 12.7249174,
+      "lon": 74.8873713,
+      "tags": {
+        "name": "Manjeshwar",
+        "name:hi": "मंजेश्वरम",
+        "railway": "station"
+      }
+    },
+    {
+      "type": "node",
       "id": 4315717282,
       "lat": 12.8879911,
       "lon": 74.8163808,
@@ -3653,6 +4419,27 @@
         "name": "Tanniru Bavi",
         "name:kn": "ತಣ್ಣೀರುಬಾವಿ",
         "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4320029320,
+      "lat": 12.7482365,
+      "lon": 74.8808124,
+      "tags": {
+        "name": "Girinivas",
+        "tourism": "guest_house"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4321143490,
+      "lat": 12.7492762,
+      "lon": 74.8806233,
+      "tags": {
+        "name": "Arch of Kanwathirtha",
+        "name:kn": "ಕಣ್ವತೀರ್ಥದ ಕಮಾನು",
+        "historic": "castle"
       }
     },
     {
@@ -3986,6 +4773,17 @@
     },
     {
       "type": "node",
+      "id": 4762690165,
+      "lat": 13.1247263,
+      "lon": 74.8704478,
+      "tags": {
+        "name": "Mundkuru",
+        "name:kn": "ಮುಂಡ್ಕುರು",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
       "id": 4771612222,
       "lat": 12.9237809,
       "lon": 74.8303786,
@@ -4292,6 +5090,17 @@
     },
     {
       "type": "node",
+      "id": 6203794565,
+      "lat": 12.9032725,
+      "lon": 75.002203,
+      "tags": {
+        "name": "Pacchinadka",
+        "name:kn": "ಪಚ್ಚಿನಡ್ಕ",
+        "place": "hamlet"
+      }
+    },
+    {
+      "type": "node",
       "id": 6280836807,
       "lat": 12.8867357,
       "lon": 74.8224093,
@@ -4334,6 +5143,39 @@
     },
     {
       "type": "node",
+      "id": 6369725442,
+      "lat": 13.1366359,
+      "lon": 74.7868538,
+      "tags": {
+        "name": "Kanchinadka",
+        "name:kn": "ಕಂಚಿನಡ್ಕ",
+        "place": "suburb"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6370738551,
+      "lat": 13.1349433,
+      "lon": 74.9204707,
+      "tags": {
+        "name": "Muthugudde",
+        "name:kn": "ಮುತುಗುಡ್ಡೆ",
+        "place": "hamlet"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6370738552,
+      "lat": 13.1247196,
+      "lon": 74.9234453,
+      "tags": {
+        "name": "Bommalagudde",
+        "name:kn": "ಬೊಮ್ಮಲಗುಡ್ಡೆ",
+        "place": "hamlet"
+      }
+    },
+    {
+      "type": "node",
       "id": 6370739874,
       "lat": 12.9560271,
       "lon": 74.959352,
@@ -4363,6 +5205,28 @@
         "name": "Krishnapura",
         "name:kn": "ಕೃಷ್ಣಾಪುರ",
         "place": "suburb"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6370740116,
+      "lat": 13.1087171,
+      "lon": 74.9188399,
+      "tags": {
+        "name": "Kadandale",
+        "name:kn": "ಕಡಂದಲೆ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6370740117,
+      "lat": 13.100253,
+      "lon": 74.926672,
+      "tags": {
+        "name": "Pupadikallu",
+        "name:kn": "ಪೂಪಡಿಕಲ್ಲು",
+        "place": "hamlet"
       }
     },
     {
@@ -4455,6 +5319,18 @@
     },
     {
       "type": "node",
+      "id": 6372792530,
+      "lat": 12.7760088,
+      "lon": 74.9235344,
+      "tags": {
+        "name": "Thoudugoli",
+        "name:kn": "ತೌಡುಗೋಳಿ",
+        "alt_name": "Taudugoli",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
       "id": 6376396400,
       "lat": 12.9067445,
       "lon": 74.9511123,
@@ -4543,12 +5419,89 @@
     },
     {
       "type": "node",
+      "id": 6381579699,
+      "lat": 12.7392702,
+      "lon": 75.0987196,
+      "tags": {
+        "name": "Kanatadka",
+        "name:kn": "ಕಾನತಡ್ಕ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6387893694,
+      "lat": 12.7442932,
+      "lon": 75.0491953,
+      "tags": {
+        "name": "Kanyana",
+        "name:kn": "ಕನ್ಯಾನ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6387893695,
+      "lat": 12.7101347,
+      "lon": 75.0654173,
+      "tags": {
+        "name": "Peruvai",
+        "name:kn": "ಪೆರುವಾಯಿ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6387932776,
+      "lat": 12.7454757,
+      "lon": 74.9922144,
+      "tags": {
+        "name": "Sendragaya",
+        "name:kn": "ಸೇಂದ್ರಗಯ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6387932777,
+      "lat": 12.7525865,
+      "lon": 74.9937859,
+      "tags": {
+        "name": "Anekallu",
+        "name:kn": "ಆನೆಕಲ್ಲು",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6387932778,
+      "lat": 12.7484162,
+      "lon": 75.0138116,
+      "tags": {
+        "name": "Vijayadka",
+        "name:kn": "ವಿಜಯಡ್ಕ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
       "id": 6391743378,
       "lat": 12.7803409,
       "lon": 74.8909128,
       "tags": {
         "name": "Kinya",
         "name:kn": "ಕಿನ್ಯ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6391743379,
+      "lat": 12.7719285,
+      "lon": 74.8863852,
+      "tags": {
+        "name": "Panjala",
+        "name:kn": "ಪಂಜಲ",
         "place": "village"
       }
     },
@@ -4627,6 +5580,50 @@
     },
     {
       "type": "node",
+      "id": 6399042391,
+      "lat": 12.7316727,
+      "lon": 75.0225127,
+      "tags": {
+        "name": "Mitthanadka",
+        "name:kn": "ಮಿತ್ತನಡ್ಕ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6399042394,
+      "lat": 12.7387993,
+      "lon": 75.0293469,
+      "tags": {
+        "name": "Odiyuru",
+        "name:kn": "ಒಡಿಯೂರು",
+        "place": "hamlet"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6399281359,
+      "lat": 12.8174924,
+      "lon": 75.0288534,
+      "tags": {
+        "name": "Manchikatte",
+        "name:kn": "ಮಂಚಿಕಟ್ಟೆ",
+        "place": "hamlet"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6399281360,
+      "lat": 12.8241927,
+      "lon": 75.0184437,
+      "tags": {
+        "name": "Kukkaje",
+        "name:kn": "ಕುಕ್ಕಾಜೆ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
       "id": 6399281361,
       "lat": 12.8152223,
       "lon": 74.996109,
@@ -4638,12 +5635,111 @@
     },
     {
       "type": "node",
+      "id": 6400273879,
+      "lat": 12.778196,
+      "lon": 75.0970566,
+      "tags": {
+        "name": "Okketthuru",
+        "name:kn": "ಒಕ್ಕೆತ್ತೂರು",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6400273880,
+      "lat": 12.7725877,
+      "lon": 75.0790965,
+      "tags": {
+        "name": "Kadambu",
+        "name:kn": "ಕಡಂಬು",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6400273881,
+      "lat": 12.7702439,
+      "lon": 75.0294542,
+      "tags": {
+        "name": "Kulalu",
+        "name:kn": "ಕುಳಾಲು",
+        "place": "hamlet"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6400811180,
+      "lat": 12.8144339,
+      "lon": 75.0559057,
+      "tags": {
+        "name": "Bolanturu",
+        "name:kn": "ಬೋಳಂತೂರು",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6400811183,
+      "lat": 12.7154095,
+      "lon": 75.0778091,
+      "tags": {
+        "name": "Mucchira Padavu",
+        "name:kn": "ಮುಚ್ಚಿರಪದವು",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6401470955,
+      "lat": 12.8520339,
+      "lon": 75.0114083,
+      "tags": {
+        "name": "Sajipamuda",
+        "name:kn": "ಸಜೀಪಮೂಡ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6401473755,
+      "lat": 12.8451982,
+      "lon": 75.0314122,
+      "tags": {
+        "name": "Bolle",
+        "name:kn": "ಬೊಳ್ಳೆ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6401473756,
+      "lat": 12.8672842,
+      "lon": 75.013833,
+      "tags": {
+        "name": "Haladi",
+        "name:kn": "ಹಳದಿ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
       "id": 6401473757,
       "lat": 12.8557786,
       "lon": 74.9945426,
       "tags": {
         "name": "Sajipanadu",
         "name:kn": "ಸಜಿಪನಾಡು",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6470600649,
+      "lat": 12.9230476,
+      "lon": 75.0997495,
+      "tags": {
+        "name": "Vogga",
+        "name:kn": "ವೊಗ್ಗ",
         "place": "village"
       }
     },
@@ -4665,6 +5761,40 @@
       "tags": {
         "name": "Pallipadi",
         "name:kn": "ಪಲ್ಲಿಪಾಡಿ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6478910431,
+      "lat": 12.9958288,
+      "lon": 75.0734424,
+      "tags": {
+        "name": "Naddyodi",
+        "name:kn": "ನಡ್ಯೋಡಿ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6478911193,
+      "lat": 12.9619345,
+      "lon": 75.0962412,
+      "tags": {
+        "name": "Vamanapadavu",
+        "name:kn": "ವಾಮದಪದವು",
+        "highway": "secondary",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6478911194,
+      "lat": 12.9749617,
+      "lon": 75.0728202,
+      "tags": {
+        "name": "Kukkipadi",
+        "name:kn": "ಕುಕ್ಕಿಪಾಡಿ",
         "place": "village"
       }
     },
@@ -4703,12 +5833,67 @@
     },
     {
       "type": "node",
+      "id": 6481407437,
+      "lat": 12.895978,
+      "lon": 75.0780532,
+      "tags": {
+        "name": "Maindala",
+        "name:kn": "ಮೈಂದಾಲ",
+        "place": "hamlet"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6481407438,
+      "lat": 12.8876688,
+      "lon": 75.0942135,
+      "tags": {
+        "name": "Sultan Katte",
+        "name:kn": "ಸುಲ್ತಾನ್‌ಕಟ್ಟೆ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6481407542,
+      "lat": 12.8586655,
+      "lon": 75.0706959,
+      "tags": {
+        "name": "Bondala",
+        "name:kn": "ಬೊಂಡಾಲ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
       "id": 6482098620,
       "lat": 12.9292172,
       "lon": 74.9706602,
       "tags": {
         "name": "Badakabailu",
         "name:kn": "ಬಡಕಬೈಲು",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6482606117,
+      "lat": 12.8999364,
+      "lon": 75.07797,
+      "tags": {
+        "name": "Navuru",
+        "name:kn": "ನಾವೂರು",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6548343612,
+      "lat": 12.9020385,
+      "lon": 75.0520384,
+      "tags": {
+        "name": "Jakribettu",
+        "name:kn": "ಜಕ್ರಿಬೆಟ್ಟು",
         "place": "village"
       }
     },
@@ -4906,6 +6091,16 @@
     },
     {
       "type": "node",
+      "id": 6948574726,
+      "lat": 12.8447745,
+      "lon": 75.0709292,
+      "tags": {
+        "name": "Pushparaj Hospital",
+        "amenity": "hospital"
+      }
+    },
+    {
+      "type": "node",
       "id": 6950343663,
       "lat": 12.8717224,
       "lon": 74.8484812,
@@ -4936,11 +6131,86 @@
     },
     {
       "type": "node",
+      "id": 7202724046,
+      "lat": 12.8937532,
+      "lon": 75.0414049,
+      "tags": {
+        "name": "Bantwal Taluka Hospital",
+        "name:kn": "ಬಂಟ್ವಾಳ ತಾಲೂಕು ಆಸ್ಪತ್ರೆ",
+        "amenity": "hospital"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7202935830,
+      "lat": 13.0857658,
+      "lon": 75.0825032,
+      "tags": {
+        "name": "Shirthady Government Hospital",
+        "name:kn": "ಶಿರ್ತಾಡಿ ಸರ್ಕಾರಿ ಆಸ್ಪತ್ರೆ",
+        "amenity": "hospital"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7202935907,
+      "lat": 13.119658,
+      "lon": 74.996209,
+      "tags": {
+        "name": "Government Hospital, Belavai",
+        "name:kn": "ಸರ್ಕಾರಿ ಆಸ್ಪತ್ರೆ",
+        "amenity": "hospital"
+      }
+    },
+    {
+      "type": "node",
       "id": 7213485807,
       "lat": 12.8796917,
       "lon": 74.8471767,
       "tags": {
         "name": "MIO Hospital",
+        "amenity": "hospital"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7213565706,
+      "lat": 12.8940214,
+      "lon": 75.0415582,
+      "tags": {
+        "name": "Taluk General Hospital",
+        "name:kn": "ತಾಲೂಕು ಸಾರ್ವಜನಿಕ ಆಸ್ಪತ್ರೆ",
+        "amenity": "hospital"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7470853277,
+      "lat": 12.7127981,
+      "lon": 74.9529637,
+      "tags": {
+        "name": "Primary Health Centre, Meenja",
+        "name:kn": "ಪ್ರಾ. ಆ. ಕೇ.",
+        "amenity": "hospital"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7471790594,
+      "lat": 12.7599293,
+      "lon": 74.9310362,
+      "tags": {
+        "name": "Family Health Centre, Vorkady",
+        "amenity": "hospital"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7562741530,
+      "lat": 12.7414351,
+      "lon": 75.0822282,
+      "tags": {
+        "name": "Jeddu Ayurveda Speciality Hospital",
         "amenity": "hospital"
       }
     },
@@ -4972,6 +6242,47 @@
       "tags": {
         "name": "Shri Krishna Giri Mandira",
         "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7711421328,
+      "lat": 12.7612452,
+      "lon": 74.9249768,
+      "tags": {
+        "name": "Vorkady",
+        "name:kn": "ವೊರ್ಕಾಡಿ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7719654131,
+      "lat": 12.721843,
+      "lon": 74.885414,
+      "tags": {
+        "name": "Banari Hospital",
+        "amenity": "hospital"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7719654132,
+      "lat": 12.7172567,
+      "lon": 74.8867233,
+      "tags": {
+        "name": "Ganapathi Hospital",
+        "amenity": "hospital"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7719654136,
+      "lat": 12.7227456,
+      "lon": 74.8874625,
+      "tags": {
+        "name": "Srimad Anantheshwara Hospital",
+        "amenity": "hospital"
       }
     },
     {
@@ -5049,6 +6360,70 @@
         "name": "Thwaiba Masjid",
         "name:kn": "ತ್ವೈಬ ಮಸ್ಜಿದ್",
         "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7845891718,
+      "lat": 12.7460284,
+      "lon": 74.8863552,
+      "tags": {
+        "name": "Kunjathur",
+        "name:kn": "ಕುಂಜತ್ತೂರು",
+        "alt_name": "Thuriya Kuncha",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7845891760,
+      "lat": 12.7509188,
+      "lon": 74.8736786,
+      "tags": {
+        "name": "Kanwatheertha",
+        "place": "locality"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7845892060,
+      "lat": 12.7782844,
+      "lon": 74.865246,
+      "tags": {
+        "name": "Uchila",
+        "name:kn": "ಉಚಿಲ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7845892128,
+      "lat": 12.7135314,
+      "lon": 74.8871469,
+      "tags": {
+        "name": "Hosabettu",
+        "place": "locality"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7845892149,
+      "lat": 12.7096039,
+      "lon": 74.9001552,
+      "tags": {
+        "name": "Bangramanjeshwar",
+        "name:kn": "ಬಂಗ್ರಮಂಜೇಶ್ವರ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7845892154,
+      "lat": 12.7053419,
+      "lon": 74.9044609,
+      "tags": {
+        "name": "Hosangadi",
+        "place": "locality"
       }
     },
     {
@@ -5140,6 +6515,17 @@
     },
     {
       "type": "node",
+      "id": 8188036026,
+      "lat": 12.8908752,
+      "lon": 75.0835468,
+      "tags": {
+        "name": "Government Hospital",
+        "name:kn": "ಸರ್ಕಾರಿ ಆಸ್ಪತ್ರೆ",
+        "amenity": "hospital"
+      }
+    },
+    {
+      "type": "node",
       "id": 8188036044,
       "lat": 12.8834713,
       "lon": 74.8701528,
@@ -5162,12 +6548,32 @@
     },
     {
       "type": "node",
+      "id": 8188036099,
+      "lat": 12.8635753,
+      "lon": 75.0517889,
+      "tags": {
+        "name": "R R Maternity & General Hospital",
+        "amenity": "hospital"
+      }
+    },
+    {
+      "type": "node",
       "id": 8188036160,
       "lat": 12.8051096,
       "lon": 74.9633264,
       "tags": {
         "name": "Primary Health Centre",
         "name:kn": "ಪ್ರಾಥಮಿಕ ಆರೋಗ್ಯ ಕೇಂದ್ರ",
+        "amenity": "hospital"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8188038418,
+      "lat": 13.1287044,
+      "lon": 75.0774111,
+      "tags": {
+        "name": "Krishna Cancer And Neurology Hospital",
         "amenity": "hospital"
       }
     },
@@ -5221,6 +6627,38 @@
         "name": "Primary Health Centre",
         "name:kn": "ಪ್ರಾಥಮಿಕ ಆರೋಗ್ಯ ಕೇಂದ್ರ ಗಂಜಿಮಠ",
         "amenity": "hospital"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8188038873,
+      "lat": 12.9645651,
+      "lon": 75.0978624,
+      "tags": {
+        "name": "Government Hospital",
+        "name:kn": "ಸರ್ಕಾರಿ ಆಸ್ಪತ್ರೆ",
+        "amenity": "hospital"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8196773964,
+      "lat": 12.8807641,
+      "lon": 75.0309456,
+      "tags": {
+        "name": "Alva’s Homoeopathic Medical College",
+        "amenity": "college"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8196773980,
+      "lat": 12.8778999,
+      "lon": 75.036739,
+      "tags": {
+        "name": "Government Pre University College",
+        "name:kn": "ಸರ್ಕಾರಿ ಪದವಿ ಪೂರ್ವ ಕಾಲೇಜು",
+        "amenity": "college"
       }
     },
     {
@@ -5308,6 +6746,17 @@
     },
     {
       "type": "node",
+      "id": 8196804154,
+      "lat": 12.8060146,
+      "lon": 75.0530872,
+      "tags": {
+        "name": "Government PU College Narsha",
+        "name:kn": "ಸರ್ಕಾರಿ ಪದವಿ ಪೂರ್ವ ಕಾಲೇಜು",
+        "amenity": "college"
+      }
+    },
+    {
+      "type": "node",
       "id": 8196804155,
       "lat": 12.805907,
       "lon": 74.9533938,
@@ -5335,6 +6784,16 @@
       "tags": {
         "name": "Vijaya College",
         "name:kn": "ವಿಜಯ ಕಾಲೇಜು",
+        "amenity": "college"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8196808417,
+      "lat": 13.0640032,
+      "lon": 75.0153515,
+      "tags": {
+        "name": "Sri Mahaveera College",
         "amenity": "college"
       }
     },
@@ -5382,6 +6841,17 @@
     },
     {
       "type": "node",
+      "id": 8196809868,
+      "lat": 12.9082756,
+      "lon": 75.0497006,
+      "tags": {
+        "name": "Government Polytechnic",
+        "name:kn": "ಸರ್ಕಾರಿ ಪಾಲಿಟೆಕ್ನಕ್",
+        "amenity": "college"
+      }
+    },
+    {
+      "type": "node",
       "id": 8196809933,
       "lat": 12.8982949,
       "lon": 74.8300246,
@@ -5408,6 +6878,17 @@
       "lon": 74.8301327,
       "tags": {
         "name": "Scs College of Nursing Sciences",
+        "amenity": "college"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8196809948,
+      "lat": 12.8936309,
+      "lon": 75.026421,
+      "tags": {
+        "name": "Government First Grade College",
+        "name:kn": "ಸರಕಾರಿ ಪ್ರಥಮ ದರ್ಜೆ ಕಾಲೇಜು",
         "amenity": "college"
       }
     },
@@ -5450,6 +6931,16 @@
       "tags": {
         "name": "Hotel Shridhama",
         "name:kn": "ಹೋಟೆಲ್ ಶ್ರೀಧಾಮ",
+        "tourism": "hotel"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8196824823,
+      "lat": 12.8851888,
+      "lon": 75.0189852,
+      "tags": {
+        "name": "Hotel Ruchi Modankap",
         "tourism": "hotel"
       }
     },
@@ -5537,6 +7028,17 @@
     },
     {
       "type": "node",
+      "id": 8196826648,
+      "lat": 12.9925233,
+      "lon": 75.0490166,
+      "tags": {
+        "name": "Hotel Swagat",
+        "name:kn": "ಸ್ವಗತ",
+        "tourism": "hotel"
+      }
+    },
+    {
+      "type": "node",
       "id": 8196831219,
       "lat": 12.9897138,
       "lon": 74.7972004,
@@ -5574,6 +7076,16 @@
       "lon": 74.9430704,
       "tags": {
         "name": "Masjid Ayesha Gurukambla",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8196831312,
+      "lat": 12.9524532,
+      "lon": 75.022163,
+      "tags": {
+        "name": "Muhiyudeen Jumma Masjid Arala",
         "amenity": "place_of_worship"
       }
     },
@@ -5726,11 +7238,105 @@
     },
     {
       "type": "node",
+      "id": 8196836342,
+      "lat": 13.1301319,
+      "lon": 74.9845245,
+      "tags": {
+        "name": "Noorani Masjid",
+        "name:kn": "ನೂರಾನಿ ಮಸೀದಿ",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8196836364,
+      "lat": 13.1162535,
+      "lon": 74.9011749,
+      "tags": {
+        "name": "Jumma Masjid",
+        "name:kn": "ಜಮ್ಮ ಮಸೀದಿ",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8196836386,
+      "lat": 13.0976807,
+      "lon": 75.0069592,
+      "tags": {
+        "name": "Jamiya Masjid",
+        "name:kn": "ಜಮ ಮಸೀದಿ",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8196836415,
+      "lat": 13.0826,
+      "lon": 75.0306736,
+      "tags": {
+        "name": "Mahammadiya Masjid Mariyadi",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8196836432,
+      "lat": 13.0757765,
+      "lon": 75.0181256,
+      "tags": {
+        "name": "Badriya Jumma Masjid (sunni)",
+        "name:kn": "ಬದ್ರಿಯ ಜುಮಾ ಮಸ್ಜಿದ್",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8196836436,
+      "lat": 13.0751975,
+      "lon": 75.0085826,
+      "tags": {
+        "name": "Khilla Sunni Jamia Masjid Kotebagilu",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8196836445,
+      "lat": 13.073426,
+      "lon": 75.008572,
+      "tags": {
+        "name": "Chamansha Darga",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
       "id": 8196836449,
       "lat": 13.0719959,
       "lon": 74.8033232,
       "tags": {
         "name": "Salafi Masjid Kolnad",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8196836466,
+      "lat": 13.0635986,
+      "lon": 75.0058648,
+      "tags": {
+        "name": "Masjid Ayesha Salafi",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8196836487,
+      "lat": 13.0463983,
+      "lon": 75.0779174,
+      "tags": {
+        "name": "MJM Jama Masjid",
         "amenity": "place_of_worship"
       }
     },
@@ -5788,12 +7394,44 @@
     },
     {
       "type": "node",
+      "id": 8356544381,
+      "lat": 12.8949474,
+      "lon": 75.0414623,
+      "tags": {
+        "name": "Mahalingeshwara Temple",
+        "name:kn": "ಮಹಾಲಿಂಗೇಶ್ವರ ದೇವಸ್ಥಾನ",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8356544383,
+      "lat": 12.8519934,
+      "lon": 75.0558652,
+      "tags": {
+        "name": "Sri Sadashiva Temple",
+        "name:kn": "ಶ್ರೀ ಸದಾಶಿವ ದೇವಸ್ಥಾನ",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
       "id": 8400091339,
       "lat": 13.001461,
       "lon": 74.8346178,
       "tags": {
         "name": "Ganeshpura Temple",
         "name:kn": "ಗಣೇಶಪುರ ದೇವಸ್ಥಾನ",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8501023522,
+      "lat": 12.7534264,
+      "lon": 75.0231456,
+      "tags": {
+        "name": "Thwaha Masjid Kabbinamoole",
         "amenity": "place_of_worship"
       }
     },
@@ -5841,6 +7479,39 @@
         "highway": "bus_stop",
         "public_transport": "platform",
         "bus": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9659067550,
+      "lat": 12.7509267,
+      "lon": 74.9642494,
+      "tags": {
+        "name": "Kodlamogaru",
+        "name:kn": "ಕೊಡ್ಲಮೊಗರು",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9659067551,
+      "lat": 12.7511906,
+      "lon": 74.9517105,
+      "tags": {
+        "name": "Majarpalla",
+        "name:kn": "ಮಜರ್ಪಲ್ಲ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9659067552,
+      "lat": 12.7371841,
+      "lon": 74.9303512,
+      "tags": {
+        "name": "Morathana",
+        "name:kn": "ಮೊರತ್ತಾನ",
+        "place": "village"
       }
     },
     {
@@ -5989,6 +7660,16 @@
     },
     {
       "type": "node",
+      "id": 10978273580,
+      "lat": 12.7517528,
+      "lon": 74.951735,
+      "tags": {
+        "name": "Fish Market",
+        "amenity": "marketplace"
+      }
+    },
+    {
+      "type": "node",
       "id": 11277128520,
       "lat": 12.9258083,
       "lon": 74.9175055,
@@ -6005,6 +7686,30 @@
       "tags": {
         "name": "Aerebail Daivasthana",
         "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 11560473527,
+      "lat": 12.7675459,
+      "lon": 74.9056662,
+      "tags": {
+        "name": "Kedumbady",
+        "alt_name": "Kethumpady",
+        "highway": "bus_stop",
+        "public_transport": "platform",
+        "bus": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 11560473528,
+      "lat": 12.7676313,
+      "lon": 74.9056063,
+      "tags": {
+        "name": "Kedumbady",
+        "alt_name": "Kethumpady",
+        "place": "village"
       }
     },
     {
@@ -6055,6 +7760,28 @@
     },
     {
       "type": "node",
+      "id": 11669780946,
+      "lat": 12.7777417,
+      "lon": 74.9921731,
+      "tags": {
+        "name": "Bakrabail",
+        "name:kn": "ಬಾಕ್ರಬೈಲ್",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 11669780947,
+      "lat": 12.7808464,
+      "lon": 75.0011349,
+      "tags": {
+        "name": "Thalakki",
+        "name:kn": "ತಲಕ್ಕಿ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
       "id": 11703424830,
       "lat": 12.9102126,
       "lon": 74.8363056,
@@ -6066,6 +7793,18 @@
     },
     {
       "type": "node",
+      "id": 11865573677,
+      "lat": 12.7505518,
+      "lon": 74.9643047,
+      "tags": {
+        "name": "daigoli bus stop",
+        "highway": "bus_stop",
+        "public_transport": "platform",
+        "bus": "yes"
+      }
+    },
+    {
+      "type": "node",
       "id": 11899048683,
       "lat": 12.8686557,
       "lon": 74.8705937,
@@ -6073,6 +7812,71 @@
         "name": "Nethravati Nagara",
         "name:kn": "ನೇತ್ರಾವತಿ ನಗರ",
         "place": "neighbourhood"
+      }
+    },
+    {
+      "type": "node",
+      "id": 11960863396,
+      "lat": 12.8727843,
+      "lon": 75.0473972,
+      "tags": {
+        "name": "Sri Satyadevata Kallurti Temple",
+        "name:kn": "ಶ್ರೀ ಸತ್ಯದೇವತಾ ಕಲ್ಲುರ್ಟಿ ಗುಡಿ",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 11985225449,
+      "lat": 12.8835053,
+      "lon": 75.0240211,
+      "tags": {
+        "name": "Rani Abbakka Tulu Adhyayana Kendra",
+        "name:kn": "ರಾಣಿ ಅಬ್ಬಕ್ಕ ತುಳು ಅಧ್ಯಯನ ಕೇಂದ್ರ",
+        "tourism": "museum"
+      }
+    },
+    {
+      "type": "node",
+      "id": 11985254644,
+      "lat": 12.8808652,
+      "lon": 75.022352,
+      "tags": {
+        "name": "Polali Rajarajeshwari Temple Arch Kaikamba",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 11985324679,
+      "lat": 12.8756641,
+      "lon": 75.0039016,
+      "tags": {
+        "name": "Brahmarakotlu",
+        "name:kn": "ಬ್ರಹ್ಮರಕೊಟ್ಲು",
+        "place": "hamlet"
+      }
+    },
+    {
+      "type": "node",
+      "id": 11985726268,
+      "lat": 12.8707412,
+      "lon": 75.0409476,
+      "tags": {
+        "name": "Sri Veera Maruthi Temple",
+        "name:kn": "ಶ್ರೀ ವೀರ ಮಾರುತಿ ದೇವಸ್ಥಾನ",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
+      "id": 12059370078,
+      "lat": 12.8454403,
+      "lon": 75.0956896,
+      "tags": {
+        "name": "Dasakodi",
+        "name:kn": "ದಾಸಕೋಡಿ",
+        "place": "hamlet"
       }
     },
     {
@@ -6094,6 +7898,30 @@
       "tags": {
         "name": "NMPT Guest House",
         "tourism": "guest_house"
+      }
+    },
+    {
+      "type": "node",
+      "id": 12506854927,
+      "lat": 12.7269482,
+      "lon": 75.0005903,
+      "tags": {
+        "name": "Golikatte",
+        "highway": "bus_stop",
+        "public_transport": "platform",
+        "bus": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 12506854944,
+      "lat": 12.7222257,
+      "lon": 75.0006539,
+      "tags": {
+        "name": "Sirantadka",
+        "highway": "bus_stop",
+        "public_transport": "platform",
+        "bus": "yes"
       }
     },
     {
@@ -6238,6 +8066,16 @@
     },
     {
       "type": "node",
+      "id": 12650564371,
+      "lat": 12.8852957,
+      "lon": 75.0212062,
+      "tags": {
+        "name": "Shri vanadurga tatha jalantargata naga sanidyatemple",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "node",
       "id": 12993121052,
       "lat": 12.8797976,
       "lon": 74.9258447,
@@ -6354,6 +8192,69 @@
     },
     {
       "type": "node",
+      "id": 13094160762,
+      "lat": 12.8936001,
+      "lon": 75.0962004,
+      "tags": {
+        "name": "Alvas College of Allied Health Sciences",
+        "amenity": "college"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13109907035,
+      "lat": 12.7739082,
+      "lon": 74.9696743,
+      "tags": {
+        "name": "Sulyame",
+        "alt_name": "Sulliame;Sullyame",
+        "place": "quarter"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13109907036,
+      "lat": 12.757961,
+      "lon": 74.9637409,
+      "tags": {
+        "name": "Adukalghatta;Adekalakatte",
+        "place": "quarter"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13109907074,
+      "lat": 12.7657782,
+      "lon": 74.9511689,
+      "tags": {
+        "name": "Agra",
+        "place": "quarter"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13109907081,
+      "lat": 12.7769827,
+      "lon": 74.9611055,
+      "tags": {
+        "name": "Pathur",
+        "name:kn": "ಪಾತ್ತೂರ್",
+        "place": "neighbourhood"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13149218807,
+      "lat": 12.779394,
+      "lon": 74.9391335,
+      "tags": {
+        "name": "Murugoli",
+        "name:kn": "ಮೂರುಗೋಳಿ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
       "id": 13344384597,
       "lat": 12.8675764,
       "lon": 74.8403287,
@@ -6415,6 +8316,150 @@
     },
     {
       "type": "node",
+      "id": 13691863729,
+      "lat": 12.7769451,
+      "lon": 74.9959624,
+      "tags": {
+        "highway": "bus_stop",
+        "public_transport": "platform",
+        "bus": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13691863730,
+      "lat": 12.7769252,
+      "lon": 74.9958475,
+      "tags": {
+        "highway": "bus_stop",
+        "public_transport": "platform",
+        "bus": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13691863760,
+      "lat": 12.7775343,
+      "lon": 74.9963638,
+      "tags": {
+        "name": "Pedemale",
+        "place": "neighbourhood"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13694202407,
+      "lat": 12.7001312,
+      "lon": 74.9464006,
+      "tags": {
+        "name": "Chigurupade",
+        "name:kn": "ಚಿಗುರುಪಾದೆ",
+        "alt_name": "Chigrupadhe",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13694224553,
+      "lat": 12.7138184,
+      "lon": 74.9529721,
+      "tags": {
+        "name": "Miyapadavu",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13694224554,
+      "lat": 12.7224636,
+      "lon": 74.962588,
+      "tags": {
+        "name": "Munnippady",
+        "place": "quarter"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13694262238,
+      "lat": 12.7324972,
+      "lon": 74.968631,
+      "tags": {
+        "name": "Borkala",
+        "place": "quarter"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13695844199,
+      "lat": 12.7039638,
+      "lon": 74.9719636,
+      "tags": {
+        "name": "Kolachappu",
+        "place": "neighbourhood"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13695844200,
+      "lat": 12.7144987,
+      "lon": 74.9829284,
+      "tags": {
+        "name": "Kommangala",
+        "place": "neighbourhood"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13695848533,
+      "lat": 12.7288501,
+      "lon": 74.9911901,
+      "tags": {
+        "name": "Kurudappadavu",
+        "place": "hamlet"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13700499495,
+      "lat": 12.7201496,
+      "lon": 74.906829,
+      "tags": {
+        "name": "Arimala",
+        "place": "quarter"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13700522535,
+      "lat": 12.7345362,
+      "lon": 74.9078258,
+      "tags": {
+        "name": "Machampady",
+        "place": "quarter"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13700552779,
+      "lat": 12.7242969,
+      "lon": 74.923578,
+      "tags": {
+        "name": "Kadambar",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13701281213,
+      "lat": 12.7294734,
+      "lon": 74.9370933,
+      "tags": {
+        "name": "Battipadav",
+        "place": "quarter"
+      }
+    },
+    {
+      "type": "node",
       "id": 13794204541,
       "lat": 12.8712986,
       "lon": 74.8982447,
@@ -6422,6 +8467,16 @@
         "name": "Kodakal",
         "name:kn": "ಕೋಡ್ಕಾಲ್",
         "place": "municipal_corporation_ward"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13805677997,
+      "lat": 12.7414033,
+      "lon": 74.8752798,
+      "tags": {
+        "name": "Kanwatheertha Mutt",
+        "amenity": "place_of_worship"
       }
     },
     {
@@ -6492,6 +8547,156 @@
     },
     {
       "type": "node",
+      "id": 13805747311,
+      "lat": 12.8123289,
+      "lon": 75.0093245,
+      "tags": {
+        "name": "Monthimar",
+        "name:kn": "ಮೊಂತಿಮಾರ್",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13805747312,
+      "lat": 12.8159969,
+      "lon": 75.0451239,
+      "tags": {
+        "name": "Suribail",
+        "name:kn": "ಸುರಿಬೈಲ್",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13805747313,
+      "lat": 12.8070872,
+      "lon": 75.0516101,
+      "tags": {
+        "name": "Narsha",
+        "name:kn": "ನಾರ್ಶ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13805747314,
+      "lat": 12.7985781,
+      "lon": 75.0449177,
+      "tags": {
+        "name": "Serkala",
+        "name:kn": "ಸೆರ್ಕಳ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13805747315,
+      "lat": 12.7754736,
+      "lon": 75.0490804,
+      "tags": {
+        "name": "Kudthamugeru",
+        "name:kn": "ಕುಡ್ತಮುಗೇರು",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13805747316,
+      "lat": 12.7913705,
+      "lon": 75.0309016,
+      "tags": {
+        "name": "Kolnadu",
+        "name:kn": "ಕೊಲ್ನಾಡು",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13805747317,
+      "lat": 12.7451048,
+      "lon": 74.9025397,
+      "tags": {
+        "name": "Gerukatte",
+        "name:kn": "ಗೆರುಕಟ್ಟೆ",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13805747342,
+      "lat": 12.7091193,
+      "lon": 74.9433391,
+      "tags": {
+        "name": "Moodambail",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13805747343,
+      "lat": 12.7089422,
+      "lon": 74.9991827,
+      "tags": {
+        "name": "Chippar",
+        "name:kn": "ಚಿಪ್ಪರ್",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13805747344,
+      "lat": 12.7041516,
+      "lon": 75.0106703,
+      "tags": {
+        "name": "Bayarpadavu",
+        "place": "neighbourhood"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13805747345,
+      "lat": 12.7122391,
+      "lon": 75.0205279,
+      "tags": {
+        "name": "Bayar",
+        "name:kn": "ಬಾಯಾರ್",
+        "place": "village"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13805747346,
+      "lat": 12.7170038,
+      "lon": 75.0193906,
+      "tags": {
+        "name": "Ponnangala",
+        "place": "neighbourhood"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13805747347,
+      "lat": 12.7098523,
+      "lon": 75.0525509,
+      "tags": {
+        "name": "Beripadavu",
+        "name:kn": "ಬೆರಿಪದವು",
+        "place": "neighbourhood"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13805747348,
+      "lat": 12.7130816,
+      "lon": 75.0353454,
+      "tags": {
+        "name": "Perodi",
+        "place": "neighbourhood"
+      }
+    },
+    {
+      "type": "node",
       "id": 13805747358,
       "lat": 12.9082864,
       "lon": 74.8423615,
@@ -6510,6 +8715,27 @@
         "name": "Bendoor",
         "name:kn": "ಬೆಂದೂರ್",
         "place": "suburb"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13819276729,
+      "lat": 12.761807,
+      "lon": 75.0993118,
+      "tags": {
+        "highway": "bus_stop",
+        "public_transport": "platform",
+        "bus": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13891777880,
+      "lat": 13.1476821,
+      "lon": 74.7874248,
+      "tags": {
+        "name": "Kalai Thota House",
+        "leisure": "park"
       }
     },
     {
@@ -6548,6 +8774,16 @@
     },
     {
       "type": "node",
+      "id": 14008234283,
+      "lat": 13.0613037,
+      "lon": 75.0453461,
+      "tags": {
+        "name": "Namma Clinic(Public Clinic)",
+        "amenity": "hospital"
+      }
+    },
+    {
+      "type": "node",
       "id": 14008361620,
       "lat": 12.9116834,
       "lon": 74.8975747,
@@ -6568,6 +8804,16 @@
         "highway": "bus_stop",
         "public_transport": "platform",
         "bus": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 14008375794,
+      "lat": 13.0630468,
+      "lon": 75.0423648,
+      "tags": {
+        "name": "Our Lady of Prepetual Succour",
+        "amenity": "place_of_worship"
       }
     },
     {
@@ -6966,12 +9212,153 @@
     },
     {
       "type": "way",
+      "id": 73454756,
+      "lat": 12.7180215,
+      "lon": 74.8899273,
+      "tags": {
+        "name": "SAT High School Manjeshwar",
+        "amenity": "school"
+      }
+    },
+    {
+      "type": "way",
+      "id": 73455035,
+      "lat": 12.711034,
+      "lon": 74.90997,
+      "tags": {
+        "name": "Udaya HSS Manjeshwaram",
+        "amenity": "school"
+      }
+    },
+    {
+      "type": "way",
+      "id": 73455070,
+      "lat": 12.7081912,
+      "lon": 74.8977886,
+      "tags": {
+        "name": "Govt. Higher Secondary School, Bangra Manjeshwar",
+        "amenity": "school"
+      }
+    },
+    {
+      "type": "way",
+      "id": 73455083,
+      "lat": 12.7513401,
+      "lon": 74.8839315,
+      "tags": {
+        "name": "Government Vocational Higher Secondary School Kunjathur",
+        "amenity": "school"
+      }
+    },
+    {
+      "type": "way",
+      "id": 73456678,
+      "lat": 12.7433095,
+      "lon": 74.907534,
+      "tags": {
+        "name": "Vidyodaya ALP School Pavoor",
+        "amenity": "school"
+      }
+    },
+    {
+      "type": "way",
+      "id": 73458258,
+      "lat": 12.7290579,
+      "lon": 74.9916496,
+      "tags": {
+        "name": "AUP school Kurudapadavu",
+        "amenity": "school"
+      }
+    },
+    {
+      "type": "way",
+      "id": 73460056,
+      "lat": 12.747654,
+      "lon": 74.9382267,
+      "tags": {
+        "name": "St. Mary's English Medium School Vorkady",
+        "amenity": "school"
+      }
+    },
+    {
+      "type": "way",
       "id": 73460073,
       "lat": 12.792864,
       "lon": 74.945482,
       "tags": {
         "name": "Primary School Kairangala",
         "name:kn": "ಕೈರಂಗಲ ಪ್ರಾಥಮಿಕ ಶಾಲೆ",
+        "amenity": "school"
+      }
+    },
+    {
+      "type": "way",
+      "id": 73460098,
+      "lat": 12.759022,
+      "lon": 74.872568,
+      "tags": {
+        "name": "Maria Ashram School Thalappady",
+        "name:kn": "ಮರಿಯಾ ಆಶ್ರಮ ಶಾಲೆ ತಲಪ್ಪಾಡಿ",
+        "amenity": "school"
+      }
+    },
+    {
+      "type": "way",
+      "id": 73460109,
+      "lat": 12.706759,
+      "lon": 74.906594,
+      "tags": {
+        "name": "Peace Public School -Hosangadi",
+        "amenity": "school"
+      }
+    },
+    {
+      "type": "way",
+      "id": 73460114,
+      "lat": 12.7276399,
+      "lon": 74.991176,
+      "tags": {
+        "name": "K.V.S.M.High School Kurudapadav",
+        "amenity": "school"
+      }
+    },
+    {
+      "type": "way",
+      "id": 73460156,
+      "lat": 12.711514,
+      "lon": 74.9011967,
+      "tags": {
+        "name": "Shree Bhagavathi English Medium School Kanila",
+        "amenity": "school"
+      }
+    },
+    {
+      "type": "way",
+      "id": 73460195,
+      "lat": 12.7176205,
+      "lon": 74.9334035,
+      "tags": {
+        "name": "Talakala School",
+        "amenity": "school"
+      }
+    },
+    {
+      "type": "way",
+      "id": 73460229,
+      "lat": 12.7045554,
+      "lon": 75.0140076,
+      "tags": {
+        "name": "Prashanthi Vidya Kendra",
+        "amenity": "school"
+      }
+    },
+    {
+      "type": "way",
+      "id": 73460251,
+      "lat": 12.7171924,
+      "lon": 74.8865564,
+      "tags": {
+        "name": "Infant Jesus English Medium School, Manjeshwar",
         "amenity": "school"
       }
     },
@@ -7142,6 +9529,16 @@
       "tags": {
         "public_transport": "platform",
         "railway": "platform"
+      }
+    },
+    {
+      "type": "way",
+      "id": 137493912,
+      "lat": 12.7358229,
+      "lon": 74.9551759,
+      "tags": {
+        "name": "Shankar Narayana A.l.p. School Koliyour",
+        "amenity": "school"
       }
     },
     {
@@ -7512,6 +9909,28 @@
     },
     {
       "type": "way",
+      "id": 170209977,
+      "lat": 12.8949105,
+      "lon": 75.0414839,
+      "tags": {
+        "name": "Mahalingeshwara Temple",
+        "name:kn": "ಮಹಾಲಿಂಗೇಶ್ವರ ದೇವಸ್ಥಾನ",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 170209980,
+      "lat": 12.8958499,
+      "lon": 75.0424589,
+      "tags": {
+        "name": "Tirumala Venkata Ramana Temple",
+        "name:kn": "ತಿರುಮಲ ವೆಂಕಟರಮಣ ದೇವಸ್ಥಾನ",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
       "id": 170211469,
       "lat": 12.8667617,
       "lon": 74.9257104,
@@ -7567,6 +9986,38 @@
     },
     {
       "type": "way",
+      "id": 182659827,
+      "lat": 12.9112817,
+      "lon": 75.0415673,
+      "tags": {
+        "name": "Sri Venkataramana Swami College",
+        "name:kn": "ಶ್ರೀ ವೆಂಕಟರಮಣ ಸ್ವಾಮಿ ಕಾಲೇಜು",
+        "alt_name": "SVS College",
+        "amenity": "college"
+      }
+    },
+    {
+      "type": "way",
+      "id": 182659830,
+      "lat": 12.9098897,
+      "lon": 75.0422643,
+      "tags": {
+        "name": "SVS English School",
+        "amenity": "school"
+      }
+    },
+    {
+      "type": "way",
+      "id": 182659836,
+      "lat": 12.9082487,
+      "lon": 75.0421812,
+      "tags": {
+        "name": "SVS Pre-University College",
+        "amenity": "college"
+      }
+    },
+    {
+      "type": "way",
       "id": 182667352,
       "lat": 13.0743222,
       "lon": 74.9998305,
@@ -7574,6 +10025,17 @@
         "name": "Jain Primary School",
         "name:kn": "ಜೈನ ಪ್ರಾಥಮಿಕ ಶಾಲೆ",
         "amenity": "school"
+      }
+    },
+    {
+      "type": "way",
+      "id": 182668570,
+      "lat": 13.0735471,
+      "lon": 75.0018156,
+      "tags": {
+        "name": "Shri Dhaval College",
+        "name:kn": "ಶ್ರೀ ಧವಲ್ ಕಾಲೇಜು",
+        "amenity": "college"
       }
     },
     {
@@ -7607,6 +10069,17 @@
         "name": "Town Hall",
         "name:kn": "ನಗರಸಭ",
         "amenity": "townhall"
+      }
+    },
+    {
+      "type": "way",
+      "id": 187802001,
+      "lat": 12.8704289,
+      "lon": 75.036715,
+      "tags": {
+        "name": "Vinayaka Shankara Narayana Durgamba Temple",
+        "name:kn": "ವಿನಾಯಕ ಶಂಕರ ನಾರಾಯಣ ದುರ್ಗಾಂಬಾ",
+        "amenity": "place_of_worship"
       }
     },
     {
@@ -7842,6 +10315,18 @@
       "tags": {
         "name": "Lady Goshan Hospital Mangalore",
         "amenity": "hospital"
+      }
+    },
+    {
+      "type": "way",
+      "id": 220993618,
+      "lat": 13.1372345,
+      "lon": 74.9700378,
+      "tags": {
+        "name": "Sri Kantheshwara Temple",
+        "name:kn": "ಕಾಂತೇಶ್ವರ ದೇವಾಲಯ",
+        "amenity": "place_of_worship",
+        "tourism": "attraction"
       }
     },
     {
@@ -8131,6 +10616,27 @@
         "name": "Surathkal Government Hospital",
         "name:kn": "ಸುರತ್ಕಲ್ ಸರ್ಕಾರಿ ಆಸ್ಪತ್ರೆ",
         "amenity": "hospital"
+      }
+    },
+    {
+      "type": "way",
+      "id": 241081485,
+      "lat": 12.8790077,
+      "lon": 75.0349839,
+      "tags": {
+        "name": "Rotary Club Park",
+        "leisure": "park"
+      }
+    },
+    {
+      "type": "way",
+      "id": 241456455,
+      "lat": 13.0275297,
+      "lon": 75.0090638,
+      "tags": {
+        "name": "Holy Cross Church, Hosabettu",
+        "name:kn": "ಹೋಲಿ ಕ್ರಾಸ್ ಚರ್ಚ್ ಹೊಸಬೆಟ್ಟು",
+        "amenity": "place_of_worship"
       }
     },
     {
@@ -9012,6 +11518,16 @@
     },
     {
       "type": "way",
+      "id": 418471567,
+      "lat": 12.7139114,
+      "lon": 74.8927524,
+      "tags": {
+        "name": "Srimad Anantheshwar Temple",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
       "id": 445651186,
       "lat": 13.0366112,
       "lon": 74.7948046,
@@ -9175,6 +11691,26 @@
       "id": 474192030,
       "lat": 13.0987457,
       "lon": 75.0001094,
+      "tags": {
+        "name": "Dr Soans / diSoans Farm",
+        "tourism": "attraction"
+      }
+    },
+    {
+      "type": "way",
+      "id": 474192031,
+      "lat": 13.0991284,
+      "lon": 75.0002354,
+      "tags": {
+        "name": "Dr Soans / diSoans Farm",
+        "tourism": "attraction"
+      }
+    },
+    {
+      "type": "way",
+      "id": 474192032,
+      "lat": 13.0993296,
+      "lon": 75.0003273,
       "tags": {
         "name": "Dr Soans / diSoans Farm",
         "tourism": "attraction"
@@ -9384,6 +11920,17 @@
     },
     {
       "type": "way",
+      "id": 620574212,
+      "lat": 12.7430362,
+      "lon": 74.8705307,
+      "tags": {
+        "name": "Kanwathirtha beach",
+        "name:kn": "ಕಣ್ವತೀರ್ಥ ತೀರ",
+        "tourism": "attraction"
+      }
+    },
+    {
+      "type": "way",
       "id": 625211548,
       "lat": 13.0851538,
       "lon": 74.8075549,
@@ -9472,6 +12019,36 @@
       "tags": {
         "name": "Muller park",
         "leisure": "park"
+      }
+    },
+    {
+      "type": "way",
+      "id": 785960870,
+      "lat": 12.750454,
+      "lon": 75.013263,
+      "tags": {
+        "name": "St. Lawrence Church, Vijayadka",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 785960874,
+      "lat": 12.7503083,
+      "lon": 75.0136101,
+      "tags": {
+        "name": "St. Lawrence School",
+        "amenity": "school"
+      }
+    },
+    {
+      "type": "way",
+      "id": 822517983,
+      "lat": 12.7140589,
+      "lon": 74.9536337,
+      "tags": {
+        "name": "S.V.V High School Miyapadavu",
+        "amenity": "school"
       }
     },
     {
@@ -9596,12 +12173,173 @@
     },
     {
       "type": "way",
+      "id": 833742441,
+      "lat": 12.7036437,
+      "lon": 74.9049254,
+      "tags": {
+        "name": "Government Lower Primary School, Vamanjoor",
+        "amenity": "school"
+      }
+    },
+    {
+      "type": "way",
+      "id": 840844261,
+      "lat": 12.751679,
+      "lon": 74.8824578,
+      "tags": {
+        "name": "Kukkaja Jumma Masjid",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 840844262,
+      "lat": 12.7504903,
+      "lon": 74.8812636,
+      "tags": {
+        "name": "Thuminad Shri Mahakali Temple",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 840844263,
+      "lat": 12.7487658,
+      "lon": 74.8820626,
+      "tags": {
+        "name": "Masjidunnoor",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 840844274,
+      "lat": 12.7574487,
+      "lon": 74.8749955,
+      "tags": {
+        "name": "Shri Ram Bajan Mandir",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 840844286,
+      "lat": 12.7623005,
+      "lon": 74.8721744,
+      "tags": {
+        "name": "Bilal Sunni Muslims Juma Masjid",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 840844295,
+      "lat": 12.7652533,
+      "lon": 74.8710284,
+      "tags": {
+        "name": "Swami Kripa Veeranjaneya Vyayama Shale Talapady",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 840844303,
+      "lat": 12.7713518,
+      "lon": 74.8675505,
+      "tags": {
+        "name": "Juma Masjid",
+        "name:kn": "ಜಮ್ಮ ಮಸ್ಜಿದ್",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 840844304,
+      "lat": 12.7735557,
+      "lon": 74.8751765,
+      "tags": {
+        "name": "Falah Masjid",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
       "id": 840844312,
       "lat": 12.7953729,
       "lon": 74.8480207,
       "tags": {
         "name": "Someshwara Temple",
         "name:kn": "ಸೋಮೇಶ್ವರ ದೇವಸ್ಥಾನ",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 840844313,
+      "lat": 12.7413936,
+      "lon": 74.8753105,
+      "tags": {
+        "name": "Kanwa Thirtha",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 840844314,
+      "lat": 12.7249372,
+      "lon": 74.8855898,
+      "tags": {
+        "name": "Manjeshwar Fish Market",
+        "amenity": "marketplace"
+      }
+    },
+    {
+      "type": "way",
+      "id": 840844317,
+      "lat": 12.7237962,
+      "lon": 74.8870419,
+      "tags": {
+        "name": "Sree Kalpavaraksha Mahamayee Gudi, Manjeshwar",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 840844320,
+      "lat": 12.7177147,
+      "lon": 74.8861139,
+      "tags": {
+        "name": "Our Lady of Mercy Church",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 840844321,
+      "lat": 12.7183713,
+      "lon": 74.8845209,
+      "tags": {
+        "name": "Sri Shanishchra Mandira Manjeshwar",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 840844322,
+      "lat": 12.7204135,
+      "lon": 74.8831443,
+      "tags": {
+        "name": "Keertheshwar Temple",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 840844328,
+      "lat": 12.7054037,
+      "lon": 74.9017236,
+      "tags": {
+        "name": "Ayyappa Mandira Hosangadi",
         "amenity": "place_of_worship"
       }
     },
@@ -9998,6 +12736,18 @@
     },
     {
       "type": "way",
+      "id": 902920478,
+      "lat": 12.8818237,
+      "lon": 75.0275958,
+      "tags": {
+        "name": "KSRTC Bus Terminal",
+        "public_transport": "station",
+        "amenity": "bus_station",
+        "bus": "yes"
+      }
+    },
+    {
+      "type": "way",
       "id": 904485847,
       "lat": 13.0006104,
       "lon": 74.8333692,
@@ -10166,6 +12916,16 @@
     },
     {
       "type": "way",
+      "id": 1066027725,
+      "lat": 12.7151854,
+      "lon": 74.8911301,
+      "tags": {
+        "name": "Police Station, Manjeshwar",
+        "amenity": "police"
+      }
+    },
+    {
+      "type": "way",
       "id": 1107314680,
       "lat": 12.8574111,
       "lon": 74.8753673,
@@ -10301,6 +13061,26 @@
     },
     {
       "type": "way",
+      "id": 1217100417,
+      "lat": 12.7392632,
+      "lon": 74.8828836,
+      "tags": {
+        "name": "Shri Arasu Manjishnar",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1217100441,
+      "lat": 12.7393576,
+      "lon": 74.8809201,
+      "tags": {
+        "name": "Shri Arasu Manjishnar",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
       "id": 1218978276,
       "lat": 12.8677173,
       "lon": 74.9086013,
@@ -10374,11 +13154,42 @@
     },
     {
       "type": "way",
+      "id": 1243787818,
+      "lat": 12.7629467,
+      "lon": 74.9314599,
+      "tags": {
+        "name": "Vorkady Subrahmanya Temple",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
       "id": 1266488257,
       "lat": 12.9075487,
       "lon": 74.8631699,
       "tags": {
         "name": "Maryhill Convent",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1302317394,
+      "lat": 12.8745033,
+      "lon": 75.0570759,
+      "tags": {
+        "name": "Shree Lakshmi Narasimha Devasthana",
+        "name:kn": "ಶ್ರೀ ಲಕ್ಷ್ಮೀ ನರಸಿಂಹ ದೇವಸ್ಥಾನ",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1302319797,
+      "lat": 12.8772734,
+      "lon": 75.0435508,
+      "tags": {
+        "name": "Holedande Shri Bhayankeshwara Temple",
         "amenity": "place_of_worship"
       }
     },
@@ -10419,6 +13230,16 @@
       "lon": 74.9392416,
       "tags": {
         "name": "Vaikundam",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1351801513,
+      "lat": 12.7224101,
+      "lon": 75.0005171,
+      "tags": {
+        "name": "Rifayiya Juma Masjid",
         "amenity": "place_of_worship"
       }
     },
@@ -10526,6 +13347,17 @@
     },
     {
       "type": "way",
+      "id": 1410709574,
+      "lat": 12.7659222,
+      "lon": 75.0999912,
+      "tags": {
+        "name": "Shri AyyappaSwamy Temple",
+        "name:kn": "ಶ್ರೀ ಅಯ್ಯಪ್ಪಸ್ವಾಮಿ ದೇವಸ್ಥಾನ",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
       "id": 1418669374,
       "lat": 12.8607579,
       "lon": 74.8432356,
@@ -10533,6 +13365,16 @@
         "public_transport": "platform",
         "train": "yes",
         "railway": "platform"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1426154347,
+      "lat": 12.7767727,
+      "lon": 74.9609622,
+      "tags": {
+        "name": "Government LP School Pathur",
+        "amenity": "school"
       }
     },
     {
@@ -10717,6 +13559,17 @@
     },
     {
       "type": "way",
+      "id": 1492714056,
+      "lat": 13.1326884,
+      "lon": 74.8059609,
+      "tags": {
+        "public_transport": "platform",
+        "train": "yes",
+        "railway": "platform"
+      }
+    },
+    {
+      "type": "way",
       "id": 1492723605,
       "lat": 13.0731525,
       "lon": 74.8062379,
@@ -10830,12 +13683,68 @@
     },
     {
       "type": "way",
+      "id": 1494671645,
+      "lat": 12.714361,
+      "lon": 74.9842671,
+      "tags": {
+        "name": "Holy Family Church Kommangala",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1495374545,
+      "lat": 12.7641713,
+      "lon": 75.004394,
+      "tags": {
+        "name": "Malaru Temple",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1495383483,
+      "lat": 12.7244042,
+      "lon": 74.9230883,
+      "tags": {
+        "name": "Kadambar Juma Masjid",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
       "id": 1503255467,
       "lat": 13.0724538,
       "lon": 74.9962642,
       "tags": {
         "name": "Rani Abbaka triangle mini park",
         "leisure": "park"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1533003483,
+      "lat": 12.8788618,
+      "lon": 75.0336475,
+      "tags": {
+        "name": "Bantawal",
+        "name:kn": "ಬಂಟ್ವಾಳ",
+        "name:hi": "बंटवाल",
+        "public_transport": "platform",
+        "train": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1533003502,
+      "lat": 12.8789006,
+      "lon": 75.0338314,
+      "tags": {
+        "name": "Bantawal",
+        "name:kn": "ಬಂಟ್ವಾಳ",
+        "name:hi": "बंटवाल",
+        "public_transport": "platform",
+        "train": "yes"
       }
     },
     {
@@ -10859,6 +13768,18 @@
       "tags": {
         "name": "Saint Joseph Worker Church",
         "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1533776600,
+      "lat": 12.7249638,
+      "lon": 74.8878392,
+      "tags": {
+        "name": "Manjeshwar",
+        "name:hi": "मंजेश्वरम",
+        "public_transport": "platform",
+        "train": "yes"
       }
     },
     {
@@ -10889,11 +13810,33 @@
     },
     {
       "type": "way",
+      "id": 1533776737,
+      "lat": 12.7247826,
+      "lon": 74.8877348,
+      "tags": {
+        "name": "Manjeshwar",
+        "name:hi": "मंजेश्वरम",
+        "public_transport": "platform",
+        "train": "yes"
+      }
+    },
+    {
+      "type": "way",
       "id": 1537941341,
       "lat": 12.9110834,
       "lon": 74.8991345,
       "tags": {
         "name": "Saint Pio Chapel",
+        "amenity": "place_of_worship"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1537954463,
+      "lat": 13.0636169,
+      "lon": 75.0425285,
+      "tags": {
+        "name": "Daily:6.45 a.m, Saturday:4.15 p.m. - Novena and Mass, Sunday:7.45 a.m. and 10.30 a.m. - Mass",
         "amenity": "place_of_worship"
       }
     },
@@ -11051,6 +13994,16 @@
         "alt_name": "NITK",
         "old_name": "Karnataka Regional Engineering College (KREC)",
         "amenity": "college"
+      }
+    },
+    {
+      "type": "relation",
+      "id": 19545912,
+      "lat": 12.7734796,
+      "lon": 74.9701028,
+      "tags": {
+        "name": "Sulyame Mahavishnu Temple",
+        "amenity": "place_of_worship"
       }
     },
     {
