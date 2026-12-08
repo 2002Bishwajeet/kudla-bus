@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
 import { distance, minutes, walkMinutes } from '../format';
 import { getLang, t } from '../i18n/t';
@@ -12,6 +12,7 @@ import { DirectionsWalk, History, MyLocation, PushPin, Search } from '../ui/icon
 import { MapsLink } from '../ui/MapsLink';
 import { useBusFilter } from '../ui/OperatorFilter';
 import { RoutePlate } from '../ui/RoutePlate';
+import { showSnackbar } from '../ui/Snackbar';
 import { TopArea, type TopBar } from '../ui/TopArea';
 import { labelOf, SearchView, stopName, targetOf } from './SearchView';
 
@@ -22,16 +23,9 @@ export function Nearby({ data, top }: { data: NetworkData; top: TopBar }) {
   const loc = useLocation();
   const [searching, setSearching] = useState(false);
   const [pins, setPins] = useState(pinned.get);
-  const [note, setNote] = useState('');
   const [filter, setFilter] = useBusFilter();
   const searchBar = useRef<HTMLButtonElement>(null);
   const near = useMemo(() => loc.fix && nearby(data.network, loc.fix), [data, loc.fix]);
-
-  useEffect(() => {
-    if (!note) return;
-    const id = setTimeout(() => setNote(''), 4000);
-    return () => clearTimeout(id);
-  }, [note]);
 
   const openSearch = () => setSearching(true);
   const closeSearch = () => {
@@ -52,7 +46,7 @@ export function Nearby({ data, top }: { data: NetworkData; top: TopBar }) {
     const pin = pins.find((p) => p.kind === 'stop' && p.id === id);
     if (pin) pinned.remove(pin.name);
     else if (!pinned.add({ name: stopName(stop, lang), kind: 'stop', id, lat: stop.lat, lon: stop.lon })) {
-      setNote(t('nearby.pinsFull'));
+      showSnackbar({ message: 'nearby.pinsFull' });
     }
     setPins(pinned.get());
   };
@@ -71,7 +65,7 @@ export function Nearby({ data, top }: { data: NetworkData; top: TopBar }) {
   if (loc.status === 'off') body = empty(t('state.locationOff'));
   else if (!near)
     body = (
-      <p class="nearby-status" role="status">
+      <p class="nearby-status" aria-live="polite">
         {t('locating')}
       </p>
     );
@@ -86,7 +80,7 @@ export function Nearby({ data, top }: { data: NetworkData; top: TopBar }) {
     body = (
       <>
         {loc.status === 'locating' && (
-          <p class="nearby-status" role="status">
+          <p class="nearby-status" aria-live="polite">
             {t('locating')}
           </p>
         )}
@@ -173,14 +167,9 @@ export function Nearby({ data, top }: { data: NetworkData; top: TopBar }) {
         <IosBanner />
         <div class="page nearby">{body}</div>
 
-        <button class={note ? 'fab nearby-fab lifted' : 'fab nearby-fab'} type="button" aria-label={t('nearby.locate')} onClick={loc.refresh}>
+        <button class="fab nearby-fab" type="button" aria-label={t('nearby.locate')} onClick={loc.refresh}>
           <MyLocation />
         </button>
-        {note && (
-          <div class="snackbar" role="status">
-            <span>{note}</span>
-          </div>
-        )}
         {searching && <SearchView data={data} near={loc.fix} onClose={closeSearch} />}
       </main>
     </>

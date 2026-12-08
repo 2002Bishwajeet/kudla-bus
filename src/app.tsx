@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useNetwork } from './data';
 import { getLang, setLang, t, type Lang } from './i18n/t';
+import { applyUpdate, startPwa } from './pwa';
+import { syncThemeColor } from './themeColor';
 import { back, useRoute, type AppRoute } from './router';
 import { Nearby } from './screens/Nearby';
 import { Plan } from './screens/Plan';
@@ -13,7 +15,7 @@ import { BRAND, BrandMark } from './ui/BrandMark';
 import { ArrowBack, DirectionsBus, NearMe, Route, Settings as SettingsIcon } from './ui/icons';
 import { Loading } from './ui/Loading';
 import { RoutePlate } from './ui/RoutePlate';
-import { UpdateSnackbar } from './ui/Snackbar';
+import { SnackbarHost, showSnackbar } from './ui/Snackbar';
 import { TopArea, type TopBar } from './ui/TopArea';
 
 const TABS = [
@@ -38,6 +40,14 @@ export function App() {
     document.documentElement.lang = lang;
   }, [lang]);
   useEffect(() => scrollTo(0, 0), [route]);
+  useEffect(syncThemeColor, []);
+  useEffect(
+    () =>
+      startPwa(() =>
+        showSnackbar({ message: 'pwa.updated', actionLabel: 'action.reload', onAction: applyUpdate, sticky: true }),
+      ),
+    [],
+  );
 
   const changeLang = (l: Lang) => {
     setLang(l);
@@ -117,7 +127,7 @@ export function App() {
           </a>
         ))}
       </nav>
-      <UpdateSnackbar />
+      <SnackbarHost />
     </>
   );
 }

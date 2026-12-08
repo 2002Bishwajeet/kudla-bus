@@ -110,12 +110,27 @@ test('theme choice sets data-theme and persists', async ({ page }) => {
   await expect(html).not.toHaveAttribute('data-theme', /./);
 });
 
+test('theme-color follows the theme chosen in Settings', async ({ page }) => {
+  const bar = page.locator('meta[name="theme-color"]');
+  const surface = () =>
+    page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--surface').trim());
+  await page.goto('./#/settings');
+
+  for (const [theme, key] of [['dark', 'settings.themeDark'], ['light', 'settings.themeLight']] as const) {
+    await page.getByRole('radio', { name: en[key] }).check();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    const color = await surface();
+    await expect(bar).toHaveAttribute('content', color);
+  }
+});
+
 test('clear recents confirms with an undo snackbar', async ({ page }) => {
   await page.goto('./#/settings');
   await page.evaluate(() =>
     localStorage.setItem('mb:v1:recents', JSON.stringify([{ kind: 'route', id: '37A', label: '37A' }])),
   );
   await page.getByRole('button', { name: en['settings.clearRecents'] }).click();
+  await expect(page.getByRole('status')).toHaveCount(1);
   await expect(page.getByRole('status')).toContainText(en['settings.recentsCleared']);
   expect(await page.evaluate(() => localStorage.getItem('mb:v1:recents'))).toBe('[]');
 
