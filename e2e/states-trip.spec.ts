@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { coords, directRide, en, evidenceBoth, noWebGL, saved, shootPhases, startTrip, STATE_BANK, stop } from './helpers';
+import { coords, en, evidenceBoth, noWebGL, ridePhases, saved, shootPhases, startTrip, STATE_BANK } from './helpers';
 
 test.use({ permissions: ['geolocation', 'notifications'], geolocation: coords(STATE_BANK) });
 
@@ -12,22 +12,16 @@ test('the home-screen banner on a screen other than Nearby', async ({ page }, te
 });
 
 async function phases(page: Page, context: BrowserContext, testInfo: Parameters<typeof evidenceBoth>[1], name: string) {
-  const { ids, quiet } = directRide();
-  const exit = stop(ids[ids.length - 1]);
+  const { walking, phases } = ridePhases();
 
-  await context.setGeolocation({ latitude: exit.lat + 0.05, longitude: exit.lon });
+  await context.setGeolocation({ latitude: walking.lat, longitude: walking.lon });
   await page.addInitScript(() => localStorage.setItem('mb:v1:iosBanner', 'true'));
   await startTrip(page);
-  await expect.poll(async () => (await saved(page)).phase).toBe('toBoard');
-  await evidenceBoth(page, testInfo, `${name}-to-board`);
-
-  await context.setGeolocation(coords(quiet[quiet.length - 1].id));
-  await expect.poll(async () => (await saved(page)).phase).toBe('onBoard');
-  await evidenceBoth(page, testInfo, `${name}-on-board`);
-
-  await context.setGeolocation(coords(ids[ids.length - 2]));
-  await expect.poll(async () => (await saved(page)).phase).toBe('nearGetOff');
-  await evidenceBoth(page, testInfo, `${name}-near-get-off`);
+  for (const [phaseName, at, phase] of phases) {
+    await context.setGeolocation({ latitude: at.lat, longitude: at.lon });
+    await expect.poll(async () => (await saved(page)).phase).toBe(phase);
+    await evidenceBoth(page, testInfo, `${name}-${phaseName}`);
+  }
 }
 
 test('the list layout through boarding, riding and the get-off alert', async ({ page, context }, testInfo) => {
