@@ -1,8 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { haversine } from '../src/routing/geo';
 import { plan } from '../src/routing/plan';
 import { advance, ALERT_METRES, rides, type ActiveTrip } from '../src/trip';
-import { cards, en, fill, KAIKAMBA, net, planUrl, serviceWorkerReady, settle, STATE_BANK } from './helpers';
+import { cards, en, fill, KAIKAMBA, net, planUrl, serviceWorkerReady, settle, STATE_BANK, stillMap } from './helpers';
 
 const stop = (id: string) => net.stops.find((s) => s.id === id)!;
 const coords = (id: string) => ({ latitude: stop(id).lat, longitude: stop(id).lon });
@@ -32,6 +32,19 @@ async function showStops(page: Page) {
   await expect(stopList(page)).toBeVisible();
 }
 
+/** Screenshots the map-first trip in light and dark, each once the map is redrawn in that scheme and at rest. */
+async function shootSchemes(page: Page, testInfo: TestInfo, name: string) {
+  await stillMap(main(page));
+  for (const colorScheme of ['light', 'dark'] as const) {
+    const drawn = await main(page).locator('canvas').elementHandle();
+    const dark = await page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches);
+    await page.emulateMedia({ colorScheme });
+    if (dark !== (colorScheme === 'dark')) await expect.poll(() => drawn!.evaluate((c) => c.isConnected)).toBe(false);
+    await stillMap(main(page));
+    await page.screenshot({ path: testInfo.outputPath(`${name}-${colorScheme}.png`), fullPage: true });
+  }
+}
+
 const MAP_FILES = /\/assets\/(map|maplibre-gl-worker)-|\/map\/style-/;
 
 test.use({ permissions: ['geolocation', 'notifications'], geolocation: coords(STATE_BANK) });
@@ -51,10 +64,7 @@ test('a trip started far from the route waits for boarding: nothing passed, no a
   await expect(page.getByRole('alert')).toHaveCount(0);
   expect(await saved(page)).toMatchObject({ phase: 'toBoard', passed: -1 });
 
-  for (const colorScheme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme });
-    await page.screenshot({ path: testInfo.outputPath(`trip-far-${colorScheme}.png`), fullPage: true });
-  }
+  await shootSchemes(page, testInfo, 'trip-far');
 
   await context.setGeolocation({ ...coords(ride.boardStopId), accuracy: 600 });
   await expect(page.getByText(en.locating)).toBeVisible();
@@ -134,10 +144,7 @@ test('the get-off alert fires one stop before the exit, and only once', async ({
     ['notify', en.getOffSoon, 'get-off'],
   ]);
 
-  for (const colorScheme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme });
-    await page.screenshot({ path: testInfo.outputPath(`trip-${colorScheme}.png`), fullPage: true });
-  }
+  await shootSchemes(page, testInfo, 'trip');
 
   await context.setGeolocation(coords(KAIKAMBA));
   await expect(page.getByRole('alert')).toHaveCount(0);
@@ -161,22 +168,6 @@ test.describe('map first (#78)', () => {
   const exitSheet = (page: Page) => page.getByRole('region', { name: fill('plan.getOff', { stop: stop(KAIKAMBA).name.en }) });
   const canvas = (page: Page) => main(page).locator('canvas');
   const control = (page: Page, key: string) => main(page).getByRole('button', { name: en[key], exact: true });
-
-  async function stillMap(page: Page) {
-    await expect(main(page).getByText(en['state.loading'])).toHaveCount(0, { timeout: 20_000 });
-    let last: Buffer = Buffer.alloc(0);
-    await expect
-      .poll(
-        async () => {
-          const next = await canvas(page).screenshot();
-          const same = next.equals(last);
-          last = next;
-          return same;
-        },
-        { timeout: 20_000 },
-      )
-      .toBe(true);
-  }
 
   test('the trip opens on the map with the sheet over it; pulling the sheet up shows the stops', async ({ page }) => {
     const [option] = plan(net, { stopId: STATE_BANK }, { stopId: KAIKAMBA });
@@ -254,7 +245,7 @@ test.describe('map first (#78)', () => {
       for (const [name, at, phase] of phases) {
         await context.setGeolocation({ latitude: at.lat, longitude: at.lon });
         await expect.poll(async () => (await saved(page)).phase).toBe(phase);
-        await stillMap(page);
+        await stillMap(main(page));
         await page.screenshot({ path: testInfo.outputPath(`trip-map-${name}-${colorScheme}.png`), fullPage: true });
       }
       await showStops(page);

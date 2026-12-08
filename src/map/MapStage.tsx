@@ -4,6 +4,7 @@ import { liveFix, type LocationState } from '../location';
 import type { MapAnswer, TripFocus } from './answer';
 import type { MapView } from './index';
 import { loadMap } from './load';
+import { onThemeChange, theme } from './theme';
 
 type MapModule = typeof import('./index');
 
@@ -16,7 +17,18 @@ interface MapStageProps {
   onStale: () => void;
 }
 
-export function MapStage({ answer, loc, follow, focus, onStale }: MapStageProps) {
+function useTheme(): string {
+  const [current, setCurrent] = useState(theme);
+  useEffect(() => onThemeChange(() => setCurrent(theme())), []);
+  return current;
+}
+
+/** Draws the map afresh when the theme changes, so the basemap and its ink match it. */
+export function MapStage(props: MapStageProps) {
+  return <Stage key={useTheme()} {...props} />;
+}
+
+function Stage({ answer, loc, follow, focus, onStale }: MapStageProps) {
   const el = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<{ view: MapView; Controls: MapModule['MapControls'] }>();
   const [failed, setFailed] = useState(false);
