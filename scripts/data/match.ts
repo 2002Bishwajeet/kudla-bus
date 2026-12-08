@@ -55,7 +55,6 @@ export interface Matcher {
 export function createMatcher(elements: SlimElement[], aliases: Aliases, manual: ManualStop[]): Matcher {
   const key = makeKey(aliases);
   const manualByKey = new Map(manual.map((m) => [key(m.name), m]));
-  /** Bus stops proper: bus stations, and fetch-raw's bus stops (bus platforms, never railway ones). */
   const isBusStop = busStopFilter(elements);
   const isStop = (el: SlimElement) => el.tags.amenity === 'bus_station' || isBusStop(el);
   const pool = (test: (el: SlimElement) => boolean): Candidate[] =>

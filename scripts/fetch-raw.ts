@@ -186,16 +186,9 @@ type ManifestEntry = {
 /** One fetched, validated source, held in memory until every source has succeeded. */
 export type Snapshot = { file: string; content: string; entry: ManifestEntry };
 
-/** A platform with any of these set (and not "no") serves trains, trams or ferries. */
 export const NON_BUS_MODE_TAGS = ['train', 'tram', 'ferry', 'railway'] as const;
-/** An untagged platform this close to a railway=station is taken for a railway platform. */
 export const RAILWAY_STATION_RADIUS_M = 100;
 
-/**
- * SPEC "Sources": OSM stops are highway=bus_stop plus bus platforms. A public_transport=platform is a bus stop only
- * with bus=yes, or with none of train/tram/ferry/railway set and no railway=station within 100 m: rail platforms
- * here are often tagged only train=yes, or nothing at all.
- */
 export function isBusStop(el: Pick<SlimElement, 'lat' | 'lon' | 'tags'>, railwayStations: LatLon[]): boolean {
   const t = el.tags;
   if (t.highway === 'bus_stop') return true;
@@ -207,7 +200,6 @@ export function isBusStop(el: Pick<SlimElement, 'lat' | 'lon' | 'tags'>, railway
   return !railwayStations.some((s) => haversine(at, s) <= RAILWAY_STATION_RADIUS_M);
 }
 
-/** isBusStop against the railway stations among `elements`. */
 export function busStopFilter(elements: SlimElement[]): (el: SlimElement) => boolean {
   const stations = elements.filter((e): e is SlimElement & LatLon => e.tags.railway === 'station' && e.lat !== undefined && e.lon !== undefined);
   return (el) => isBusStop(el, stations);

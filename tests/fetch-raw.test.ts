@@ -196,7 +196,6 @@ test('file names and date helper', () => {
 
 describe('isBusStop', () => {
   const at = (tags: Record<string, string>, lat = 12.9, lon = 74.85) => ({ type: 'node', id: 1, lat, lon, tags });
-  // Railway stations from data/raw/overpass.json.
   const surathkalStation = { lat: 12.9902433, lon: 74.8053518 };
   const mulkiStation = { lat: 13.068958, lon: 74.8052727 };
   const ullalStation = { lat: 12.7923655, lon: 74.8548862 };
@@ -220,14 +219,12 @@ describe('isBusStop', () => {
   });
 
   test('an untagged platform within 100 m of a railway=station is a railway platform', () => {
-    // ~55 m north of Ullal station, then ~220 m north.
     expect(isBusStop(at({ public_transport: 'platform' }, 12.7928655, 74.8548862), stations)).toBe(false);
     expect(isBusStop(at({ public_transport: 'platform' }, 12.7943655, 74.8548862), stations)).toBe(true);
     expect(isBusStop(at({ public_transport: 'platform', bus: 'yes' }, 12.7928655, 74.8548862), stations)).toBe(true);
     expect(isBusStop(at({ highway: 'bus_stop' }, 12.7928655, 74.8548862), stations)).toBe(true);
   });
 
-  // PR #17 review: railway platform ways at Surathkal, Mulki and Ullal, with their tags and centres from the snapshot.
   const reviewWays = [
     { type: 'way', id: 1468433934, lat: 12.9918397, lon: 74.8051943, tags: { name: 'Surathkal', public_transport: 'platform', train: 'yes' } },
     { type: 'way', id: 1533003548, lat: 13.0678583, lon: 74.8049276, tags: { name: 'Mulki', public_transport: 'platform', train: 'yes' } },

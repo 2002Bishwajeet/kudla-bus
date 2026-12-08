@@ -82,7 +82,6 @@ describe('network.json', () => {
   test('no railway platform is used as a bus stop', () => {
     const { elements } = JSON.parse(read('data/raw/overpass.json')) as { elements: SlimElement[] };
     const stations = elements.filter((e) => e.tags.railway === 'station' && e.lat !== undefined) as (SlimElement & LatLon)[];
-    // Rail, tram and ferry platforms: tagged as such, or untagged next to a railway station (issue #25).
     const railPlatforms = elements.filter(
       (e) =>
         e.tags.public_transport === 'platform' &&
@@ -92,7 +91,6 @@ describe('network.json', () => {
           stations.some((s) => haversine(s, e as LatLon) <= 100)),
     );
     const railIds = new Set(railPlatforms.map((e) => `${e.type}/${e.id}`));
-    // The four platform ways from the PR #17 review (Surathkal, Mulki, Ullal ×2).
     for (const id of ['way/1468433934', 'way/1533003548', 'way/1533776607', 'way/1533776616']) expect(railIds.has(id), id).toBe(true);
 
     const manual = (m: string) => JSON.parse(read(`data/manual/${m}.json`));
