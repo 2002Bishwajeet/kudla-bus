@@ -1,7 +1,4 @@
 name: Monthly data refresh
-
-# Re-fetches data/raw/, rebuilds network.json and report.md, and opens a PR for a human to review.
-# A human reviews and merges the PR (docs/SPEC.md → Data pipeline → Monthly refresh).
 on:
   schedule:
     - cron: '0 3 1 * *'
@@ -25,8 +22,6 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
-
-      # Keep the published files so the PR body can compare against them.
       - name: Save the current network and report
         run: |
           mkdir -p "$RUNNER_TEMP/before"
@@ -37,8 +32,6 @@ jobs:
       - run: npm run data:fetch
       - run: npm run data:build
       - run: npm test
-
-      # manifest.json holds the fetch date, so it differs every month; only changed source data counts.
       - name: Check for changes
         id: changes
         run: |

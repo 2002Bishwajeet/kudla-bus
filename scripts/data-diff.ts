@@ -1,7 +1,6 @@
-// Summarise a monthly data refresh for the PR body (docs/SPEC.md → Data pipeline → Monthly refresh).
-// Usage: tsx scripts/data-diff.ts <old network.json> <new network.json> <old report.md> <new report.md>  (markdown on stdout)
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { haversine } from '../src/routing/geo';
 import type { Network, Route, Stop } from '../src/types';
 
 export type NetworkLike = Pick<Network, 'stops' | 'routes'>;
@@ -20,12 +19,6 @@ export const MOVED_METERS = 50;
 export const MAX_BODY = 60000;
 const MAX_ITEMS = 50;
 
-function meters(a: Stop, b: Stop): number {
-  const rad = Math.PI / 180;
-  const h = Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lon - a.lon) * rad) / 2) ** 2;
-  return 2 * 6371008.8 * Math.asin(Math.sqrt(h));
-}
-
 const byId = <T extends { id: string }>(xs: T[]) => new Map(xs.map((x) => [x.id, x]));
 
 export function diffNetworks(before: NetworkLike, after: NetworkLike): Diff {
@@ -34,8 +27,6 @@ export function diffNetworks(before: NetworkLike, after: NetworkLike): Diff {
   let routesAdded = after.routes.filter((r) => !oldRoutes.has(r.id));
   let routesRemoved = before.routes.filter((r) => !newRoutes.has(r.id));
 
-  // Route ids come from the number, so a renumbering shows up as one removed and one added route.
-  // Pair them when the new route remembers the old number, or the old route had the new number.
   const routesRenumbered: Diff['routesRenumbered'] = [];
   for (const old of [...routesRemoved]) {
     const to = routesAdded.find((n) => n.oldNumber === old.number || n.number === old.oldNumber || (!!old.oldNumber && n.oldNumber === old.oldNumber));
@@ -51,7 +42,7 @@ export function diffNetworks(before: NetworkLike, after: NetworkLike): Diff {
   for (const s of after.stops) {
     const old = oldStops.get(s.id);
     if (!old) continue;
-    const m = meters(old, s);
+    const m = haversine(old, s);
     if (m > MOVED_METERS) stopsMoved.push({ id: s.id, name: s.name.en, meters: Math.round(m) });
   }
   return {
@@ -64,7 +55,6 @@ export function diffNetworks(before: NetworkLike, after: NetworkLike): Diff {
   };
 }
 
-/** The "Counts" table of report.md as label to number. The "(36%)" in a label is dropped so it can match across runs. */
 export function countsOf(report: string): Map<string, number> {
   const out = new Map<string, number>();
   const start = report.search(/^## Counts\s*$/m);
