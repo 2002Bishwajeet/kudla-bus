@@ -102,6 +102,17 @@ describe('watchLocation', () => {
     expect(onFix).toHaveBeenCalledWith({ lat: 12.9, lon: 74.8, t: 5, accuracy: 25 });
   });
 
+  it('reports the heading when the browser gives one, and none while standing still', () => {
+    const onFix = vi.fn();
+    watchLocation(onFix, vi.fn());
+    const send = geo.watchPosition.mock.calls[0][0];
+    send({ coords: { latitude: 12.9, longitude: 74.8, accuracy: 10, heading: 90 }, timestamp: 5 });
+    expect(onFix).toHaveBeenLastCalledWith({ lat: 12.9, lon: 74.8, t: 5, accuracy: 10, heading: 90 });
+    send({ coords: { latitude: 12.9, longitude: 74.8, accuracy: 10, heading: NaN }, timestamp: 6 });
+    send({ coords: { latitude: 12.9, longitude: 74.8, accuracy: 10, heading: null }, timestamp: 7 });
+    expect(onFix.mock.calls.slice(1).map(([f]) => f.heading)).toEqual([undefined, undefined]);
+  });
+
   it('stops watching while the page is hidden and resumes when visible', () => {
     watchLocation(vi.fn(), vi.fn());
     const id = geo.watchPosition.mock.results[0].value;
