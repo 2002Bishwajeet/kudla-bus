@@ -210,6 +210,23 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
   const dropped: Report['dropped'] = [];
   const partial: Report['partial'] = [];
   const dedupe = (ids: string[]) => ids.filter((id, i) => id !== ids[i - 1]);
+  const unlocatedRuns = (names: string[], stopIds: string[]) => {
+    const runs: NonNullable<Route['missing']> = [];
+    let at = -1;
+    for (const n of names) {
+      const id = stopIdByKey.get(key(n));
+      if (id) {
+        const j = stopIds.indexOf(id, at + 1);
+        if (j >= 0) at = j;
+        continue;
+      }
+      const name = commonest([key(n)])[0];
+      const run = last(runs);
+      if (run?.after !== at) runs.push({ after: at, names: [name] });
+      else if (!run.names.includes(name)) run.names.push(name);
+    }
+    return runs;
+  };
   const takenRoutes = new Set<string>();
   const draftOf = new Map<Route, Draft>();
   let routes: Route[] = [];
@@ -256,6 +273,10 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     if (!r) throw new Error(`corrections.json: no route "${c.routeId}"`);
     if (c.drop) routes = routes.filter((x) => x !== r);
     else Object.assign(r, c.set, { from: (c.set?.stopIds ?? r.stopIds)[0], to: last(c.set?.stopIds ?? r.stopIds) });
+  }
+  for (const r of routes) {
+    const gaps = unlocatedRuns(draftOf.get(r)!.names, r.stopIds);
+    if (gaps.length) r.missing = gaps;
   }
 
   const used = new Set(routes.flatMap((r) => r.stopIds));

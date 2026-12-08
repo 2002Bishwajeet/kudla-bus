@@ -87,7 +87,7 @@
   "plan.pickTo": "Pick a stop or place to see which bus to take.",
   "plan.changeTo": "Change destination",
   "plan.options": "Ways to get there",
-  "plan.estimates": "Times are estimates from stop counts.",
+  "plan.estimates": "Times are estimates.",
   "plan.count": "Trip options: {n}",
   "plan.changes.0": "Direct",
   "plan.changes.1": "1 change",
@@ -156,5 +156,15 @@
   "location.help.androidApp": "Long-press the app icon, then App info → Permissions → Location → Allow.",
   "location.help.iphoneBrowser": "Tap “aA” in the address bar, then Website Settings → Location → Allow. If it is still blocked: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App.",
   "location.help.iphoneApp": "Settings → Privacy & Security → Location Services → Safari Websites → While Using the App.",
-  "location.help.desktop": "Click the icon left of the address, then Location → Allow."
+  "location.help.desktop": "Click the icon left of the address, then Location → Allow.",
+  "route.unlocated": "Location unknown",
+  "route.approx": "Approximate location",
+  "here.button": "I'm here",
+  "here.privacy": "“I'm here” reads your location only when you tap it, and nothing is sent until you submit the report yourself.",
+  "here.locating": "Finding your location…",
+  "here.off": "Could not get your location.",
+  "here.found": "Location found, accurate to {m} m.",
+  "here.rough": "Only accurate to {m} m. Step into the open and try again, or send it anyway.",
+  "here.send": "Send on GitHub",
+  "here.sendAnyway": "Send anyway"
 }

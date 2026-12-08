@@ -175,7 +175,7 @@ ${failed.map((c) => `$ ${c.command} (exit ${c.exitCode})\n${c.tail}`).join('\n\n
 Reviewer findings:
 ${findings.map((f) => `- [${f.severity}] ${f.file}${f.line ? `:${f.line}` : ''} — ${f.problem} → ${f.fix}`).join('\n') || '(none)'}
 
-Fix each within the issue's Scope; if you judge a reviewer finding wrong, leave the code and say why in your summary. Add a test for each real bug. Re-run only the affected commands. ${SCOPE} ${HEAVY} Commit (\`fix: address review on #${issue.number}\`). ${NO_ATTRIBUTION} If fixing needs work outside the Scope or a STOP condition now applies, return status "stopped". Do not push.`
+Fix each one, should-fix findings included, within the issue's Scope. Files a finding names that the change forces (tests, e2e specs, i18n, docs that describe the changed behaviour) count as in Scope. If you judge a finding wrong or not worth the code, leave it and say why in your summary; the next review sees your reason. Add a test for each real bug. Re-run only the affected commands. ${SCOPE} ${HEAVY} Commit (\`fix: address review on #${issue.number}\`). ${NO_ATTRIBUTION} If fixing needs work outside the Scope or a STOP condition now applies, return status "stopped". Do not push.`
 }
 
 function publishPrompt(issue, impl, verdict, review) {
@@ -191,9 +191,10 @@ ${NO_ATTRIBUTION} No PR. Return result "stopped: <condition>".`
   return `Open the PR for issue #${issue.number} of ${REPO}. ${cdInto(impl)}. Do exactly this:
 1. \`gh label create agent-harness --color 5319E7 --description "PR opened by the agent harness" -R ${REPO} 2>/dev/null || true\`
 2. \`git push -u origin ${impl.branch}\` (never push to main).
-3. Write the PR body to a file: first line \`Closes #${issue.number}\`; \`## Summary\` for a reviewer — what changed and why, rewritten from the notes below (nothing about commits, pushing or PRs); a markdown table \`command | exit | result\` for every check; each check's tail in a \`<details><summary>command</summary>\` block with a fenced code block; the e2e list verbatim if present; remaining should-fix review notes as a list if any; owner-only items as unchecked \`- [ ]\` boxes. ${NO_ATTRIBUTION}
+3. Write the PR body to a file: first line \`Closes #${issue.number}\`; \`## Summary\` for a reviewer — what changed and why, rewritten from the notes below (nothing about commits, pushing or PRs); a markdown table \`command | exit | result\` for every check; each check's tail in a \`<details><summary>command</summary>\` block with a fenced code block; the e2e list verbatim if present; remaining should-fix review notes as a list if any, with a link to the follow-up issue from step 5; owner-only items as unchecked \`- [ ]\` boxes. ${NO_ATTRIBUTION}
 4. \`gh pr create -R ${REPO} --base main --head ${impl.branch} --label agent-harness --title ${JSON.stringify(`${issue.title} (#${issue.number})`)} --body-file <file>\`
-Never merge, and do not wait for or poll CI: return the PR URL straight after \`gh pr create\`.
+5. Only if there are should-fix notes below: open one follow-up issue \`gh issue create -R ${REPO} --label agent-ready --title ${JSON.stringify(`Follow-up to #${issue.number}: review notes`)} --body-file <file>\` whose body has \`## Goal\` (fix the notes), \`## Scope\` (the files they name), \`## Details\` (each note), \`## Verification\` (copied from issue #${issue.number}) and \`## Metadata\` (Size: S, Depends on: #${issue.number}, Area: ${issue.area || 'app'}, Model: opus, Effort: high). Then edit the PR body to link it.
+Never merge, and do not wait for or poll CI: return the PR URL straight after step 5.
 
 Implementer notes: ${JSON.stringify(impl.summary)}
 Checks: ${JSON.stringify(verdict?.checks || [])}
@@ -290,12 +291,14 @@ async function runIssue(issue) {
     ])
     if (!verdict) { impl = { ...impl, status: 'stopped', condition: 'verifier died' }; break }
     const blockers = (review?.findings || []).filter((f) => f.severity === 'blocker')
-    if (verdict.verdict === 'pass' && !blockers.length) break
+    const shouldFix = (review?.findings || []).filter((f) => f.severity === 'should-fix')
+    if (verdict.verdict === 'pass' && !blockers.length && !shouldFix.length) break
+    if (round === MAX_FIX_ROUNDS && verdict.verdict === 'pass' && !blockers.length) break
     if (round === MAX_FIX_ROUNDS) {
       impl = { ...impl, status: 'stopped', condition: 'checks still failing', details: [...verdict.problems, ...blockers.map((f) => f.problem)].join('; ') }
       break
     }
-    log(`${tag}: ${verdict.problems.length} verify problems, ${blockers.length} review blockers — fix round ${round + 1}`)
+    log(`${tag}: ${verdict.problems.length} verify problems, ${blockers.length} review blockers, ${shouldFix.length} should-fix — fix round ${round + 1}`)
     const fixed = await agent(fixPrompt(issue, impl, verdict, review), {
       label: `fix ${tag} (round ${round + 1})`, phase: 'Implement', schema: IMPL_SCHEMA, model, effort,
     })

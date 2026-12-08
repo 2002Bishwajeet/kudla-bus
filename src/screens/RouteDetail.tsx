@@ -10,9 +10,9 @@ import { reportMailto, reportIssueHref } from '../report';
 import { href } from '../router';
 import { recents } from '../storage';
 import type { Departures } from '../types';
-import { MapsIconLink } from '../ui/MapsLink';
 import { RoutePlate } from '../ui/RoutePlate';
 import { OperatorBadge } from './Routes';
+import { RouteStops } from './RouteStops';
 import { labelOf } from './SearchView';
 
 function useOnline(): boolean {
@@ -119,23 +119,7 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
         )}
       </dl>
 
-      <h2 class="list-header" id="route-stops">
-        {t('route.stops')}
-      </h2>
-      <ol class="list stops" aria-labelledby="route-stops">
-        {route.stopIds.map((stopId, i) => (
-          <li key={`${i}-${stopId}`}>
-            <a
-              class="list-item"
-              href={href({ name: 'plan', params: { to: { kind: 'stop', id: stopId } } })}
-              aria-label={t('route.planTo', { stop: name(stopId) })}
-            >
-              {name(stopId)}
-            </a>
-            <MapsIconLink stop={data.stopById.get(stopId)} name={name(stopId)} />
-          </li>
-        ))}
-      </ol>
+      <RouteStops key={route.id} route={route} data={data} name={name} online={online} />
 
       <div class="report">
         {online ? (

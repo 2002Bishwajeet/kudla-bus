@@ -127,6 +127,24 @@ describe('buildNetwork', () => {
     expect(bridged.routes.find((r) => r.id === '7')!.stopIds).toEqual(['state-bank', 'town-hall', 'ladyhill', 'urwa-store']);
   });
 
+  test('keeps the unlocated stop names of a route in their place, after the stop before them', () => {
+    expect(route('1')!.missing).toEqual([{ after: 0, names: ['Car Street', 'Mannagudda'] }]);
+    expect(route('45c')!.missing).toBeUndefined();
+    expect(route('kaikamba')!.missing).toBeUndefined();
+    const places = [...mbus.places, { id: 'p-kat', name: 'Katipalla', slug: 'katipalla' }];
+    const routes = [...mbus.routes, mbusRoute('2', ['p-bank', 'p-urwa', 'p-kat', 'p-sur'])];
+    const withGap = buildNetwork({ ...raw, mangalurubus: { places, routes } }, manual).network;
+    expect(withGap.routes.find((r) => r.id === '2')!.missing).toEqual([{ after: 1, names: ['Katipalla'] }]);
+  });
+
+  test('places unlocated names against the corrected stops when a correction extends a route the build cut short', () => {
+    const ksrtc = [...manual.ksrtc, { number: 'K1', stops: ['State Bank', 'Ladyhill', 'Kunjathbail', 'Inoli'], source: 'test' }];
+    const correct = (stopIds: string[]) =>
+      buildNetwork(raw, { ...manual, ksrtc, corrections: [{ routeId: 'k1', set: { stopIds } }] }).network.routes.find((r) => r.id === 'k1')!.missing;
+    expect(correct(['state-bank', 'ladyhill', 'kunjathbail'])).toEqual([{ after: 2, names: ['Inoli'] }]);
+    expect(correct(['state-bank', 'ladyhill', 'urwa-store', 'kunjathbail'])).toEqual([{ after: 3, names: ['Inoli'] }]);
+  });
+
   test('drops a stop more than 5 km from its neighbours and reports it as a likely wrong match', () => {
     expect(report.wrongMatches).toEqual([{ route: '1 (CSV row 1)', stop: 'Kunjathbail', km: 13.3 }]);
     expect(network.stops.map((s) => s.id)).not.toContain('kunjathbail'); // no route uses it any more
