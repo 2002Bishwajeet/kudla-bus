@@ -91,7 +91,7 @@ describe('newerTimings', () => {
     });
   });
 
-  test('compares each hand entry at a route and stop with the timetable and reports every dropped one', () => {
+  test('compares each hand entry at a route and stop with the timetable and reports every dropped one and every overlap', () => {
     const onDays = (days: 'weekdays' | 'sundays', source: string, checked: string): Timed => {
       const t = timed(source, checked, ['09:00']);
       return { ...t, departures: { ...t.departures, days } };
@@ -107,7 +107,10 @@ describe('newerTimings', () => {
     const newSundays = onDays('sundays', 'sunday board', '2025-10-04');
     expect(newerTimings([weekdays, newSundays], [table])).toEqual({
       kept: [newSundays, table],
-      conflicts: [row('weekday board (2025-01-01): 09:00', tableLabel)],
+      conflicts: [
+        row('weekday board (2025-01-01): 09:00', tableLabel),
+        row('none: both kept, so their times show together on the days they share', `sunday board (2025-10-04): 09:00; ${tableLabel}`),
+      ],
     });
     const newWeekdays = onDays('weekdays', 'weekday board', '2025-10-04');
     expect(newerTimings([newWeekdays, newSundays], [table]).conflicts).toEqual([
