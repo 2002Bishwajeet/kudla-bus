@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type BrowserContext, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { haversine } from '../src/routing/geo';
 import { plan } from '../src/routing/plan';
 import { advance, ALERT_METRES, rides, type ActiveTrip } from '../src/trip';
@@ -14,10 +14,24 @@ const toGo = (n: number) => `${n} ${en[n === 1 ? 'trip.stopToGo' : 'trip.stopsTo
 const passedFold = (page: Page) => stopList(page).getByRole('button', { name: new RegExp(fill('trip.stopsPassed', { n: '\\d+' })) });
 const fontPx = (l: Locator) => l.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
 
+const DESKTOP = { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 };
+
+/** On desktop the list holds one link per trip; Start trip is in the detail pane once one is chosen. */
 async function startTrip(page: Page) {
   await page.goto(planUrl(STATE_BANK, KAIKAMBA));
-  await cards(page).first().getByRole('button', { name: en['trip.start'] }).click();
+  await expect(cards(page).first()).toBeVisible();
+  if (await page.locator('.pane-list').count()) await cards(page).first().getByRole('link').first().click();
+  await main(page).getByRole('button', { name: en['trip.start'] }).first().click();
   await expect(page).toHaveURL(/#\/trip$/);
+}
+
+function noWebGL(page: Page) {
+  return page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: Parameters<typeof getContext>) {
+      return String(args[0]).startsWith('webgl') ? null : getContext.apply(this, args);
+    } as typeof getContext;
+  });
 }
 
 /** Stops on the ride where the bus is clear of the get-off alert, each at its own spot. */
@@ -252,53 +266,85 @@ test.describe('map first (#78)', () => {
   test('the camera follows the phases: walk to the stop, ride with the dot, frame the exit', async ({ page, context }, testInfo) => {
     test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken at Pixel 5 only');
     test.slow();
-    const [option] = plan(net, { stopId: STATE_BANK }, { stopId: KAIKAMBA });
-    test.skip(!option || option.changes > 0, 'No direct bus from State Bank to Katipalla Kaikamba');
-    const ids = rides(option)[0].stopIds;
-    const quiet = quietStops(ids);
-    test.skip(!quiet.length, 'Every stop on the ride is within the alert radius');
-
-    const stops = new Map(net.stops.map((s) => [s.id, s]));
-    const begin: ActiveTrip = { option, leg: 0, phase: 'toBoard', boarded: -1, passed: -1 };
-    const board = stop(ids[0]);
-    const walking = [-1, 0, 1]
-      .flatMap((n) => [-1, 0, 1].map((e) => ({ lat: board.lat + n * 0.004, lon: board.lon + e * 0.004 })))
-      .find((p) => advance(begin, p, stops) === begin);
-    test.skip(!walking, 'Every spot a short walk from the boarding stop is on the route');
-
-    const phases = [
-      ['to-board', walking!, 'toBoard'],
-      ['on-board', stop(quiet[quiet.length - 1].id), 'onBoard'],
-      ['near-get-off', stop(ids[ids.length - 2]), 'nearGetOff'],
-    ] as const;
-    for (const colorScheme of ['light', 'dark'] as const) {
-      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-      await context.setGeolocation({ latitude: walking!.lat, longitude: walking!.lon });
-      await startTrip(page);
-      for (const [name, at, phase] of phases) {
-        await context.setGeolocation({ latitude: at.lat, longitude: at.lon });
-        await expect.poll(async () => (await saved(page)).phase).toBe(phase);
-        await stillMap(main(page));
-        await expect(main(page).getByText(en['attr.osm'])).toBeHidden({ timeout: 10_000 });
-        await evidence(page, testInfo, `trip-map-${name}-${colorScheme}`);
-      }
+    await shootPhases(page, context, testInfo, 'trip-map', async (colorScheme) => {
       await showStops(page);
       await expect(stopList(page).locator('[aria-current="step"]')).toBeInViewport();
       await evidence(page, testInfo, `trip-map-stops-${colorScheme}`);
       await passedFold(page).click();
       await expect(passedFold(page)).toHaveAttribute('aria-expanded', 'true');
       await evidence(page, testInfo, `trip-map-passed-${colorScheme}`);
-    }
+    });
+  });
+
+  test.describe('on desktop (#139)', () => {
+    test.use(DESKTOP);
+
+    test('the sheet is a column beside the map, pulled up with its stops and no handle', async ({ page }) => {
+      await startTrip(page);
+      await expect(canvas(page)).toBeVisible();
+      await expect(handle(page)).toHaveCount(0);
+      await expect(stopList(page)).toBeVisible();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      const [sheet, map] = await Promise.all([exitSheet(page).boundingBox(), canvas(page).boundingBox()]);
+      expect(sheet!.x + sheet!.width, 'the sheet ends where the map starts').toBeLessThanOrEqual(map!.x + 1);
+      expect(sheet!.height).toBeCloseTo(900, -1);
+      expect(map!.height).toBeCloseTo(900, -1);
+      const scrolls = await exitSheet(page).evaluate((e) => getComputedStyle(e).overflowY);
+      expect(scrolls).toBe('auto');
+    });
+
+    test('the camera follows the phases beside the sheet', async ({ page, context }, testInfo) => {
+      test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken once, in Chromium');
+      test.slow();
+      await shootPhases(page, context, testInfo, 'desktop-trip-map');
+    });
   });
 });
 
+/** Screenshots the trip map walking to the stop, on board and near the exit, in light and dark. */
+async function shootPhases(
+  page: Page,
+  context: BrowserContext,
+  testInfo: TestInfo,
+  name: string,
+  after?: (colorScheme: 'light' | 'dark') => Promise<void>,
+) {
+  const [option] = plan(net, { stopId: STATE_BANK }, { stopId: KAIKAMBA });
+  test.skip(!option || option.changes > 0, 'No direct bus from State Bank to Katipalla Kaikamba');
+  const ids = rides(option)[0].stopIds;
+  const quiet = quietStops(ids);
+  test.skip(!quiet.length, 'Every stop on the ride is within the alert radius');
+
+  const stops = new Map(net.stops.map((s) => [s.id, s]));
+  const begin: ActiveTrip = { option, leg: 0, phase: 'toBoard', boarded: -1, passed: -1 };
+  const board = stop(ids[0]);
+  const walking = [-1, 0, 1]
+    .flatMap((n) => [-1, 0, 1].map((e) => ({ lat: board.lat + n * 0.004, lon: board.lon + e * 0.004 })))
+    .find((p) => advance(begin, p, stops) === begin);
+  test.skip(!walking, 'Every spot a short walk from the boarding stop is on the route');
+
+  const phases = [
+    ['to-board', walking!, 'toBoard'],
+    ['on-board', stop(quiet[quiet.length - 1].id), 'onBoard'],
+    ['near-get-off', stop(ids[ids.length - 2]), 'nearGetOff'],
+  ] as const;
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await context.setGeolocation({ latitude: walking!.lat, longitude: walking!.lon });
+    await startTrip(page);
+    for (const [phaseName, at, phase] of phases) {
+      await context.setGeolocation({ latitude: at.lat, longitude: at.lon });
+      await expect.poll(async () => (await saved(page)).phase).toBe(phase);
+      await stillMap(main(page));
+      await expect(main(page).getByText(en['attr.osm'])).toBeHidden({ timeout: 10_000 });
+      await evidence(page, testInfo, `${name}-${phaseName}-${colorScheme}`);
+    }
+    await after?.(colorScheme);
+  }
+}
+
 test('without WebGL the trip keeps its list layout and never loads the map (#78)', async ({ page, context }, testInfo) => {
-  await page.addInitScript(() => {
-    const getContext = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: Parameters<typeof getContext>) {
-      return String(args[0]).startsWith('webgl') ? null : getContext.apply(this, args);
-    } as typeof getContext;
-  });
+  await noWebGL(page);
   const mapRequests: string[] = [];
   context.on('request', (r) => {
     if (MAP_FILES.test(r.url())) mapRequests.push(r.url());
@@ -317,4 +363,21 @@ test('without WebGL the trip keeps its list layout and never loads the map (#78)
   }
   await serviceWorkerReady(page);
   expect(mapRequests).toEqual([]);
+});
+
+test.describe('desktop without WebGL (#139)', () => {
+  test.use(DESKTOP);
+
+  test('the trip keeps its list layout, light and dark', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken once, in Chromium');
+    await noWebGL(page);
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await startTrip(page);
+      await expect(stopList(page)).toBeVisible();
+      await expect(handle(page)).toHaveCount(0);
+      await expect(main(page).getByText(en['map.unsupported'])).toBeVisible();
+      await evidence(page, testInfo, `desktop-trip-list-${colorScheme}`);
+    }
+  });
 });

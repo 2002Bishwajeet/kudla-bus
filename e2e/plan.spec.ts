@@ -1,7 +1,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { mapsLink } from '../src/maps-link';
 import { plan, type TripOption } from '../src/routing/plan';
-import { evidence, STATE_BANK_BUS_STAND, cards, en, fill, KAIKAMBA, net, pickStop, planEnd, planUrl, plate, STATE_BANK, stopName } from './helpers';
+import { evidence, STATE_BANK_BUS_STAND, cards, en, fill, KAIKAMBA, net, pickStop, planEnd, planUrl, plate, STATE_BANK, stillMap, stopName } from './helpers';
 
 const NEAR_BUS_STAND = { latitude: 12.8622, longitude: 74.83735 };
 
@@ -137,7 +137,7 @@ test('a destination a short walk away shows a Walk card first, with walking dire
 test.describe('desktop', () => {
   test.use(DESKTOP);
 
-  test('choosing the walk shows walking directions and the map in the detail pane', async ({ page }, testInfo) => {
+  test('choosing the walk shows walking directions and the map in the detail pane, without repeating the walk card (#139)', async ({ page }, testInfo) => {
     const pair = walkPair();
     test.skip(!pair, 'No two stops are within walking distance');
 
@@ -159,8 +159,10 @@ test.describe('desktop', () => {
         'href',
         mapsLink(stopById(pair!.to), 'directions', stopById(pair!.from))!,
       );
-      await expect(detail.getByRole('button', { name: en['map.show'] })).toBeVisible();
+      await expect(detail.getByRole('button', { name: en['map.show'] })).toHaveCount(0);
+      await expect(detail.getByRole('heading', { level: 3 })).toHaveText(fill('plan.walkTo', { stop: stopName(pair!.to) }));
       await expect(detail.getByRole('heading', { level: 3 })).toBeFocused();
+      if (testInfo.project.name === 'android-chromium') await stillMap(detail);
       await shot(page, testInfo, `plan-walk-desktop-${colorScheme}`);
     }
   });

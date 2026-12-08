@@ -6,6 +6,7 @@ import { stopName } from '../names';
 import type { Stop } from '../types';
 import { BottomSheet } from '../ui/BottomSheet';
 import { MapIcon } from '../ui/icons';
+import { InDetailPane } from '../ui/TwoPane';
 import type { MapAnswer } from './answer';
 import { MapStage, type MapStageProps } from './MapStage';
 import { mapSupported } from './support';
@@ -15,6 +16,18 @@ type SheetMapProps = Omit<MapStageProps, 'loc'>;
 function SheetMap(props: SheetMapProps) {
   return <MapStage {...props} loc={useLocation()} />;
 }
+
+function InlineMap({ answer, follow }: { answer: MapAnswer; follow: boolean }) {
+  const [tapped, setTapped] = useState<Stop>();
+  const [stale, setStale] = useState(false);
+  return stale ? null : (
+    <div class="sheet-behind map-inline">
+      <SheetMap answer={answer} follow={follow} onStale={() => setStale(true)} tapped={tapped} onStopTap={setTapped} />
+    </div>
+  );
+}
+
+const answerKey = ({ lines, stops }: MapAnswer) => [...lines.flat(), ...stops].map((s) => s.id).join();
 
 interface MapSheetProps {
   answer: MapAnswer;
@@ -76,9 +89,17 @@ interface ShowMapProps {
 export function ShowMap({ answer, title, follow = false, outlined = false }: ShowMapProps) {
   if (!mapSupported()) return <p class="map-note">{t('map.unsupported')}</p>;
   return (
-    <button class={`${outlined ? 'btn-secondary' : 'btn-text'} map-toggle`} type="button" aria-haspopup="dialog" onClick={() => openMap(answer, title, follow)}>
-      <MapIcon />
-      {t('map.show')}
-    </button>
+    <InDetailPane.Consumer>
+      {(inPane) =>
+        inPane ? (
+          <InlineMap key={answerKey(answer)} answer={answer} follow={follow} />
+        ) : (
+          <button class={`${outlined ? 'btn-secondary' : 'btn-text'} map-toggle`} type="button" aria-haspopup="dialog" onClick={() => openMap(answer, title, follow)}>
+            <MapIcon />
+            {t('map.show')}
+          </button>
+        )
+      }
+    </InDetailPane.Consumer>
   );
 }

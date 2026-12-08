@@ -1368,6 +1368,16 @@ body[data-snackbar] .nearby-fab {
   min-height: 0;
   isolation: isolate;
 }
+.map-inline {
+  flex: 1 1 100%;
+  height: 480px;
+  margin: 12px 0 0;
+  overflow: hidden;
+  border-radius: var(--corner-large);
+}
+.trip-actions .map-inline {
+  margin: 0 12px 8px;
+}
 .sheet-behind .map {
   position: absolute;
   top: 0;
@@ -1647,7 +1657,7 @@ p.map-float {
   .two-pane {
     --margin: 0px;
     display: grid;
-    grid-template-columns: clamp(424px, 40%, 464px) minmax(0, 1fr);
+    grid-template-columns: clamp(320px, 40%, 464px) minmax(0, 1fr);
     align-items: start;
   }
   .pane {
@@ -1666,6 +1676,19 @@ p.map-float {
   .pane-list > .screen-search,
   .pane-detail > .card {
     margin-top: 24px;
+  }
+  .pane-detail > :not(.map-inline) {
+    max-width: 640px;
+  }
+  .pane-detail > .map-inline {
+    position: sticky;
+    top: 24px;
+    height: calc(100vh - 48px);
+    height: calc(100dvh - 48px);
+    margin-top: 24px;
+  }
+  .pane-detail .trip-start {
+    max-width: 360px;
   }
   .pane-empty {
     padding-top: 24px;
@@ -1694,7 +1717,23 @@ p.map-float {
     top: 0;
     bottom: 0;
     left: 264px;
+    display: grid;
+    grid-template-columns: clamp(360px, 35%, 440px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: 'sheet map';
     max-width: none;
+  }
+  .trip-view > .sheet-behind {
+    grid-area: map;
+  }
+  .trip-view > .sheet-standard {
+    grid-area: sheet;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding-top: 24px;
+    border-radius: 0;
+    animation: none;
   }
   .snackbar {
     left: 280px;

@@ -130,11 +130,13 @@ Mobile-first. Wider screens use the room instead of centring a phone column (own
 |---|---|
 | < 600 px | Phone: one column, 16 px margins, bottom nav bar, yellow top field. |
 | 600–1023 px | Tablet: one column up to 720 px, centred; bottom nav bar; the top field spans the width. |
-| ≥ 1024 px | Desktop: a 264 px left rail, then two panes on `surface`. The rail has the yellow field at its top with `BrandMark` and search, and the labelled nav below on `surface-container`. The list pane (424–464 px) holds nearby stops, trip options and routes. The detail pane fills the rest with the route stop list or the trip ride strip. Selecting a list item fills the detail pane and updates the URL. Until then, the detail pane shows a one-line empty state. 24 px gutters, one gap value. |
+| ≥ 1024 px | Desktop: a 264 px left rail, then two panes on `surface`. The rail has the yellow field at its top with `BrandMark` and search, and the labelled nav below on `surface-container`. The list pane (40% of the content, 320–464 px, so the detail pane keeps at least 400 px at 1024) holds nearby stops, trip options and routes. The detail pane fills the rest with the route stop list or the trip ride strip, its content capped at 640 px and its filled button at 360 px. Selecting a list item fills the detail pane and updates the URL. Until then, Nearby's detail pane maps the stops near me, and Plan and Routes show a one-line empty state. 24 px gutters, one gap value. |
 
 Rules:
 
-- The same components at every width, with no desktop-only variants.
+- The same components at every width, with no desktop-only variants; wide screens place them differently.
+- No modal map on desktop: in the detail pane "Show map" is replaced by the map itself (large corners; 480 px high inside a card, the full height beside the list on Nearby). The list's stop cards drop "Show map", and a list trip card names where to board so the options compare at a glance. A walk chosen in the list is not repeated in the pane: the pane leads with "Walk to …".
+- Trip on desktop: the sheet is a left column (`clamp(360px, 35%, 440px)`) beside a full-height map, always pulled up with its own scroll, no handle and no rounded top.
 - Hash routes keep working: a route URL on desktop opens with the list and that detail side by side.
 - Keyboard order is rail → list → detail.
 - Nothing in the phone layout changes.

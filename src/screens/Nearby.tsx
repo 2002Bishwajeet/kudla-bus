@@ -4,6 +4,9 @@ import type { NetworkData } from '../data';
 import { distance } from '../format';
 import { getLang, t } from '../i18n/t';
 import { nearby, routesAt, useLocation } from '../location';
+import { stopAnswer } from '../map/answer';
+import { ShowMap } from '../map/ShowMap';
+import { mapSupported } from '../map/support';
 import { stopName, targetOf } from '../names';
 import { href } from '../router';
 import type { LatLon } from '../routing/geo';
@@ -133,12 +136,15 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
         <TwoPane
           list={list}
           detail={
-            picked && (
+            picked ? (
               <StopDetail stop={picked} routes={routesNear(picked.id)} data={data}>
                 <button class="btn" type="button" ref={planFrom} onClick={() => setPlanningFrom(true)}>
                   {t('nearby.planFrom')}
                 </button>
               </StopDetail>
+            ) : (
+              near?.stops.length &&
+              mapSupported() && <ShowMap answer={stopAnswer(...near.stops.map((s) => s.stop))} title={t('nav.nearby')} />
             )
           }
           selected={selected}

@@ -114,6 +114,16 @@ describe('WalkCard', () => {
     expect(nodes(card).some((n) => n.props.href === '#go')).toBe(true);
   });
 
+  it('in the detail pane, does not repeat the list card: the walk to the stop is its title (#139)', () => {
+    const card = WalkCard({ metres: 280, from, to, inPane: true, children: go });
+    const title = nodes(card).find((n) => n.type === 'h3')!;
+    expect(text(title)).toBe('Walk to Stop B');
+    expect(text(card)).toContain('4 min · 280 m');
+    expect(nodes(card).some(is(RideStop))).toBe(false);
+    expect(nodes(card).find(is(ShowMap))!.props.answer).toEqual({ lines: [], stops: [from, to] });
+    expect(nodes(card).some((n) => n.props.href === '#go')).toBe(true);
+  });
+
   it('maps only the destination when the walk starts at my location', () => {
     const map = nodes(WalkCard({ metres: 280, to })).find(is(ShowMap))!;
     expect(map.props.answer).toEqual({ lines: [], stops: [to] });
@@ -184,6 +194,11 @@ describe('TripCard with two buses', () => {
     const student = nodes(fares).find((n) => n.props.class === 'card-meta')!;
     expect(nodes(student).filter(is(RoutePlate)).map((p) => p.props.number)).toEqual(['1']);
     expect(text(student)).toBe(' Students: 60% off');
+  });
+
+  it('in a list, names where to board so options can be compared (#139)', () => {
+    const select = TripCard({ option: trip, data, fromName: 'Stop A', toName: 'Stop F', select: { href: '#', current: false } });
+    expect(text(select as Node)).toContain('Board at Stop A');
   });
 
   it('says in its meta that the time is an estimate', () => {

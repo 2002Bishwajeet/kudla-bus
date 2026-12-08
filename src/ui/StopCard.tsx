@@ -17,7 +17,7 @@ interface StopCardProps {
   metres: number;
   routes: Route[];
   stopHref: string;
-  /** Wide layouts open the stop beside the list; phones have none, so "All N buses" shows them in place. */
+  /** Wide layouts open the stop and its map beside the list; phones have none, so "All N buses" and the map open in place. */
   wide: boolean;
   selected: boolean;
   pinned: boolean;
@@ -79,7 +79,7 @@ export function StopCard({ stop, metres, routes, stopHref, wide, selected, pinne
         </ul>
       )}
       <MapsLink mode="place" stop={stop} name={name} />
-      <ShowMap answer={stopAnswer(stop)} title={name} />
+      {!wide && <ShowMap answer={stopAnswer(stop)} title={name} />}
     </li>
   );
 }
