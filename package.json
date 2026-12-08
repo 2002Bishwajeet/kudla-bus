@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "size": "size-limit",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "tokens": "tsx scripts/gen-tokens.ts"
   },
   "dependencies": {
     "preact": "^11.3.0"
