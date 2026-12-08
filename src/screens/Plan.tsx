@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useNetwork, type NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
-import { useLocation } from '../location';
+import { liveFix, useLocation } from '../location';
 import { href, parseRoute, useRoute, type Ref } from '../router';
 import { planTrip } from '../routing/client';
 import type { Endpoint, TripOption } from '../routing/plan';
@@ -59,9 +59,10 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
   const dest = ends.to;
   const chosen = !!(ends.from || dest);
   const hereEnd: keyof Ends | undefined = !ends.from ? 'from' : !dest ? 'to' : undefined;
-  const toName = dest ? name(dest)! : hereEnd === 'to' ? t('plan.here') : '';
+  const idle = loc.status === 'idle';
+  const toName = dest ? name(dest)! : hereEnd === 'to' && !idle ? t('plan.here') : '';
 
-  const fix = loc.status === 'off' ? undefined : loc.fix;
+  const fix = liveFix(loc);
   const point = (r: Ref): Endpoint => (r.kind === 'stop' ? { stopId: r.id } : data.network.places[+r.id]);
   const from = ends.from ? point(ends.from) : fix;
   const to = dest ? point(dest) : hereEnd === 'to' ? fix : undefined;
@@ -130,12 +131,15 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
     <button
       class={primary ? 'btn trip-start' : 'btn-secondary trip-start'}
       type="button"
-      onClick={() => startTrip(o).then(() => (location.hash = href({ name: 'trip', params: {} })))}
+      onClick={() => {
+        loc.request();
+        startTrip(o).then(() => (location.hash = href({ name: 'trip', params: {} })));
+      }}
     >
       {t('trip.start')}
     </button>
   );
-  const noFix = t(loc.status === 'off' ? 'state.locationOff' : 'locating');
+  const noFix = t(idle ? 'plan.pickHere' : loc.status === 'off' ? 'state.locationOff' : 'locating');
   let body;
   if (!chosen) body = emptyState(t('plan.pickTo'), t('nearby.search'), () => setSearching('to'));
   else if (!from || !to) body = emptyState(noFix, t('nearby.search'), () => setSearching(hereEnd));
@@ -151,6 +155,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
           {t('plan.options')}
         </h2>
         <p class="plan-note">{t('plan.estimates')}</p>
+        {idle && <p class="plan-note">{t('plan.alertNote')}</p>}
         <ol class="trip-cards">
           {options.map((o) => (
             <li key={tripKey(o)}>
@@ -180,7 +185,9 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
         <div class="plan-end">
           <button class="list-item" type="button" ref={fields.from} onClick={() => setSearching('from')}>
             <span class="card-meta plan-end-label">{t('plan.from')}</span>{' '}
-            <span class="list-item-text plan-end-value">{ends.from ? name(ends.from) : t('plan.here')}</span>
+            <span class={ends.from || !idle ? 'list-item-text plan-end-value' : 'list-item-text plan-end-hint'}>
+              {ends.from ? name(ends.from) : t(idle ? 'plan.whereFrom' : 'plan.here')}
+            </span>
           </button>
         </div>
         <div class="plan-end">
@@ -244,7 +251,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
       ) : (
         page
       )}
-      {searching && <SearchView data={data} near={fix} onClose={closeSearch} />}
+      {searching && <SearchView data={data} near={fix} onHere={loc.request} onClose={closeSearch} />}
     </>
   );
 }

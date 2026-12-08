@@ -71,9 +71,9 @@ The app follows Material 3, implemented by hand with CSS custom properties. Do n
 
 | Screen | M3 components | What it shows |
 |---|---|---|
-| Nearby (home) | Top app bar with search bar, "Locate me" FAB, cards | Search bar on top (tap opens live search). Under it, pinned places and recents as chips, then the 3 nearest stops as cards: stop name, distance, walking minutes, route-number chips. If location is denied, the search bar does the job. |
+| Nearby (home) | Top app bar with search bar, "Locate me" FAB, cards | Search bar on top (tap opens live search). Under it, pinned places and recents as chips, then the 3 nearest stops as cards: stop name, distance, walking minutes, route-number chips. If location is denied, the search bar does the job. Location is asked for only on a tap, never on open (owner decision 2026-12-08): until it is allowed, a card says why ("Find stops near you", used on this phone only) with a "Use my location" button, and the last known stops if any; once allowed, later visits find you without a tap. |
 | Live search | Full-screen M3 search view | Results update on every keystroke, grouped: Recent, Stops, Places, Routes. Matches in all three languages and known spelling variants. Tapping a stop or place goes to Plan with it as "To"; tapping a route opens it. |
-| Plan | Search bar, cards | "From" defaults to my location; "To" uses live search. Up to 3 trip cards: walk to stop → bus number chip → get off at stop → (change bus) → walk. Each card shows transfers, total walking, next departures or frequency, fare and student fare. A "Start trip" button turns on the get-off alert. |
+| Plan | Search bar, cards | "From" defaults to my location once location is allowed; until then it is empty, with "My location" in its picker (owner decision 2026-12-08). "To" uses live search. Up to 3 trip cards: walk to stop → bus number chip → get off at stop → (change bus) → walk. Each card shows transfers, total walking, next departures or frequency, fare and student fare. A "Start trip" button turns on the get-off alert. |
 | Trip in progress | Card pinned at top, progress list | Stops passed, next stop, "Get off at X" in large type. Keeps the screen on (Wake Lock). Vibrates and notifies one stop before. "End trip" button. |
 | Routes | Search bar, list | All routes, searchable by number or place. Each row: number, from → to, operator badge (Private / KSRTC). |
 | Route detail | Top app bar with back, list | Ordered stop list, frequency, departure times if known, fare, operator, old number if renumbered, "Report a problem" text button. |
@@ -82,7 +82,7 @@ The app follows Material 3, implemented by hand with CSS custom properties. Do n
 
 **Empty and error states** (each must exist, as one line of text plus one action):
 
-- Location off or denied: "Turn on location, or search for a stop."
+- Location off or denied: "Location is off. Search for a stop instead, or allow location in your browser settings."
 - No stop within 1.5 km: "No bus stop nearby. Nearest is X, 2.3 km away."
 - No route found: "No bus connects these within 2 changes. Try a nearby landmark."
 - Offline before first full cache: "Open once with internet to save the app for offline use."

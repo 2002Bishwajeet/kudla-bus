@@ -1,5 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { lastFix, nearby, routesAt, saveFix, watchLocation, NEARBY_RADIUS } from '../src/location';
+import {
+  initialLocation,
+  lastFix,
+  liveFix,
+  nearby,
+  routesAt,
+  saveFix,
+  trackLocation,
+  watchLocation,
+  NEARBY_RADIUS,
+  type LocationState,
+} from '../src/location';
 import { toyNetwork } from './fixtures/toy-network';
 
 const at = (id: string) => {
@@ -141,5 +152,143 @@ describe('watchLocation', () => {
     const onError = vi.fn();
     expect(() => watchLocation(vi.fn(), onError)()).not.toThrow();
     expect(onError).toHaveBeenCalledWith(true);
+  });
+});
+
+describe('trackLocation', () => {
+  let geo: { watchPosition: ReturnType<typeof vi.fn>; clearWatch: ReturnType<typeof vi.fn> };
+  let store: Map<string, string>;
+  let perm: (EventTarget & { state: PermissionState }) | undefined;
+  let states: LocationState[];
+
+  const settle = () => new Promise((r) => setTimeout(r));
+  const status = () => states.at(-1)?.status;
+  const stubPermissions = (query: () => Promise<unknown>) => vi.stubGlobal('navigator', { geolocation: geo, permissions: { query } });
+  const permission = (state: PermissionState) => {
+    perm = Object.assign(new EventTarget(), { state });
+    stubPermissions(() => Promise.resolve(perm));
+  };
+  const track = () => trackLocation((s) => states.push(s));
+
+  beforeEach(() => {
+    store = new Map();
+    states = [];
+    perm = undefined;
+    geo = { watchPosition: vi.fn(() => 1), clearWatch: vi.fn() };
+    vi.stubGlobal('document', Object.assign(new EventTarget(), { visibilityState: 'visible' }));
+    vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) });
+    vi.stubGlobal('navigator', { geolocation: geo });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('starts idle, or locating when location was allowed before', () => {
+    expect(initialLocation().status).toBe('idle');
+    store.set('mb:v1:locationOk', 'true');
+    expect(initialLocation().status).toBe('locating');
+  });
+
+  it('watches silently when permission is already granted', async () => {
+    permission('granted');
+    track();
+    await settle();
+    expect(geo.watchPosition).toHaveBeenCalledTimes(1);
+    expect(status()).toBe('locating');
+    geo.watchPosition.mock.calls[0][0]({ coords: { latitude: 12.9, longitude: 74.8 }, timestamp: 5 });
+    expect(states.at(-1)).toMatchObject({ status: 'fresh', fix: { lat: 12.9, lon: 74.8 } });
+    expect(store.get('mb:v1:locationOk')).toBe('true');
+  });
+
+  it('stays idle on prompt until request() is called', async () => {
+    permission('prompt');
+    const session = track();
+    await settle();
+    expect(geo.watchPosition).not.toHaveBeenCalled();
+    expect(status()).toBe('idle');
+    session.request();
+    expect(geo.watchPosition).toHaveBeenCalledTimes(1);
+    expect(status()).toBe('locating');
+  });
+
+  it('is off when denied, without watching', async () => {
+    permission('denied');
+    track();
+    await settle();
+    expect(geo.watchPosition).not.toHaveBeenCalled();
+    expect(status()).toBe('off');
+  });
+
+  it('stays idle without the Permissions API', async () => {
+    track();
+    await settle();
+    expect(geo.watchPosition).not.toHaveBeenCalled();
+    expect(status()).toBe('idle');
+  });
+
+  it('stays idle when the permission query fails', async () => {
+    stubPermissions(() => Promise.reject(new TypeError('geolocation')));
+    track();
+    await settle();
+    expect(geo.watchPosition).not.toHaveBeenCalled();
+    expect(status()).toBe('idle');
+  });
+
+  it('without the Permissions API, watches silently after an earlier grant', async () => {
+    store.set('mb:v1:locationOk', 'true');
+    track();
+    await settle();
+    expect(geo.watchPosition).toHaveBeenCalledTimes(1);
+  });
+
+  it('forgets the grant when location is denied', async () => {
+    store.set('mb:v1:locationOk', 'true');
+    track();
+    await settle();
+    geo.watchPosition.mock.calls[0][1]({ code: 1 });
+    expect(status()).toBe('off');
+    expect(store.get('mb:v1:locationOk')).toBe('false');
+  });
+
+  it('starts watching when permission is granted elsewhere', async () => {
+    permission('prompt');
+    track();
+    await settle();
+    perm!.state = 'granted';
+    perm!.dispatchEvent(new Event('change'));
+    expect(geo.watchPosition).toHaveBeenCalledTimes(1);
+  });
+
+  it('does nothing once stopped before the permission is known', async () => {
+    permission('granted');
+    track().stop();
+    await settle();
+    expect(geo.watchPosition).not.toHaveBeenCalled();
+  });
+
+  it('stops watching on stop()', async () => {
+    permission('granted');
+    const session = track();
+    await settle();
+    session.stop();
+    expect(geo.clearWatch).toHaveBeenCalledWith(1);
+  });
+
+  it('stops listening for a grant on stop()', async () => {
+    permission('prompt');
+    const session = track();
+    await settle();
+    session.stop();
+    perm!.state = 'granted';
+    perm!.dispatchEvent(new Event('change'));
+    expect(geo.watchPosition).not.toHaveBeenCalled();
+  });
+});
+
+describe('liveFix', () => {
+  const fix = { lat: 1, lon: 2, t: 3 };
+  it('uses a fix only once location is allowed', () => {
+    expect(liveFix({ status: 'idle', fix })).toBeUndefined();
+    expect(liveFix({ status: 'off', fix })).toBeUndefined();
+    expect(liveFix({ status: 'locating', fix })).toBe(fix);
+    expect(liveFix({ status: 'fresh', fix })).toBe(fix);
   });
 });

@@ -3,7 +3,7 @@
   "nav.plan": "Plan",
   "nav.routes": "Routes",
   "nav.settings": "Settings",
-  "state.locationOff": "Turn on location, or search for a stop.",
+  "state.locationOff": "Location is off. Search for a stop instead, or allow location in your browser settings.",
   "state.noStopNearby": "No bus stop nearby. Nearest is {name}, {distance} away.",
   "state.noRoute": "No bus connects these within 2 changes. Try a nearby landmark.",
   "state.loading": "Loading…",
@@ -137,5 +137,15 @@
   "nearby.planFrom": "Plan from here",
   "pane.stop": "Pick a stop to see its buses.",
   "pane.trip": "Pick a trip to see where to board and get off.",
-  "pane.route": "Pick a route to see its stops."
+  "pane.route": "Pick a route to see its stops.",
+  "location.use": "Use my location",
+  "location.nearbyTitle": "Find stops near you",
+  "location.nearbyWhy": "Kudla Bus uses your location on this phone only to show the nearest stops. It is never sent anywhere.",
+  "location.tripTitle": "Get an alert before your stop",
+  "location.tripWhy": "Kudla Bus uses your location on this phone only to warn you one stop before yours. It is never sent anywhere.",
+  "location.lastKnown": "Last known location",
+  "location.onPhone": "Used on this phone only, never sent anywhere",
+  "plan.whereFrom": "Where from?",
+  "plan.pickHere": "Pick a stop, or use your location.",
+  "plan.alertNote": "Start trip asks for your location, for the get-off alert."
 }
