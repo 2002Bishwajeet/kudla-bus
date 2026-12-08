@@ -228,12 +228,35 @@ test.describe('with WebGL', () => {
         expect((await prompts(page)).motion).toBe(1);
       });
 
-      test('evidence screenshots: dot, accuracy halo and centre-on-me on the trip map', async ({ page }, testInfo) => {
+      const mapPixels = (page: Page) => sheet(page).locator('canvas').screenshot();
+
+      async function stillMap(page: Page) {
+        let last: Buffer = Buffer.alloc(0);
+        await expect
+          .poll(
+            async () => {
+              const next = await mapPixels(page);
+              const same = next.equals(last);
+              last = next;
+              return same;
+            },
+            { timeout: 20_000 },
+          )
+          .toBe(true);
+        return last;
+      }
+
+      test('evidence screenshots: dot, accuracy halo and centre-on-me on the trip map', async ({ page, context }, testInfo) => {
         test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken at Pixel 5 only');
         test.slow();
         for (const colorScheme of ['light', 'dark'] as const) {
           await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
           await openTripMap(page);
+          const withoutHalo = await stillMap(page);
+          // Chromium hands an emulated fix only to the watches open when it is set. The trip screen's watch
+          // took it, so the map's own watch draws the accuracy halo only from the next fix.
+          await context.setGeolocation({ ...BUS_STAND, accuracy: 40 });
+          await expect.poll(async () => (await mapPixels(page)).equals(withoutHalo), { timeout: 10_000 }).toBe(false);
           await page.screenshot({ path: testInfo.outputPath(`map-trip-follow-${colorScheme}.png`) });
           await page.keyboard.press('Escape');
           await expect(sheet(page)).toHaveCount(0);
