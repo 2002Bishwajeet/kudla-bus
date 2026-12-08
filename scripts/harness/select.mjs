@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 
 const REPO = '2002Bishwajeet/kudla-bus';
 
-/** Body of a `## <title>` section, up to the next `## ` heading or a `---` line. */
+/** Body of a `## <title>` section, up to the next `## ` heading or a `---` line, with list bullets dropped. */
 function section(body, title) {
     const lines = (body ?? '').split(/\r?\n/);
     const start = lines.findIndex((l) => l.trim() === `## ${title}`);
@@ -14,7 +14,7 @@ function section(body, title) {
     const out = [];
     for (const line of lines.slice(start + 1)) {
         if (line.startsWith('## ') || line.trim() === '---') break;
-        out.push(line);
+        out.push(line.replace(/^[-*] /, ''));
     }
     return out;
 }
