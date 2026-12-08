@@ -12,7 +12,6 @@ export function useWide(): boolean {
   return wide;
 }
 
-/** True in the detail pane, which has the room to show a map in place instead of opening it in a sheet. */
 export const InDetailPane = createContext(false);
 
 interface TwoPaneProps {

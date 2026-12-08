@@ -68,7 +68,6 @@ async function expectRailListDetail(page: Page) {
   expect(d!.width, 'the detail pane has room for a route or a trip (#139)').toBeGreaterThanOrEqual(400);
 }
 
-/** Nearby's detail pane maps the stops near me until one is chosen; without WebGL2 it says how to choose one. */
 const nearbyPane = (page: Page) => detailPane(page).locator('canvas').or(detailPane(page).getByText(en['pane.stop']));
 
 test.use({ geolocation: STATE_BANK_BUS_STAND, permissions: ['geolocation'] });

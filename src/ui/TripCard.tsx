@@ -223,7 +223,6 @@ interface WalkCardProps {
   from?: Stop;
   to: Stop;
   select?: Select;
-  /** Beside the list card it was chosen from, so it leads with where to walk instead of repeating that card. */
   inPane?: boolean;
   children?: ComponentChildren;
 }

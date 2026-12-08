@@ -16,7 +16,6 @@ const fontPx = (l: Locator) => l.evaluate((e) => parseFloat(getComputedStyle(e).
 
 const DESKTOP = { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 };
 
-/** On desktop the list holds one link per trip; Start trip is in the detail pane once one is chosen. */
 async function startTrip(page: Page) {
   await page.goto(planUrl(STATE_BANK, KAIKAMBA));
   await expect(cards(page).first()).toBeVisible();
@@ -301,7 +300,6 @@ test.describe('map first (#78)', () => {
   });
 });
 
-/** Screenshots the trip map walking to the stop, on board and near the exit, in light and dark. */
 async function shootPhases(
   page: Page,
   context: BrowserContext,

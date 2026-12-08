@@ -70,7 +70,6 @@ interface StandardSheetProps {
   /** Always shown; `children` join it when the sheet is pulled up. */
   peek: ComponentChildren;
   children: ComponentChildren;
-  /** Always pulled up, with no handle: on wide screens the sheet is a column beside the map. */
   open?: boolean;
 }
 
