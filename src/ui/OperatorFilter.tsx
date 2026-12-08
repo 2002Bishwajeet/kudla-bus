@@ -8,7 +8,6 @@ const OPTIONS: [BusFilter, string][] = [
   ['ksrtc', 'operator.ksrtc'],
 ];
 
-/** The saved bus filter and a setter that saves it, so every screen opens with the last choice. */
 export function useBusFilter() {
   const [filter, setFilter] = useState(busFilter.get);
   const pick = (f: BusFilter) => {
