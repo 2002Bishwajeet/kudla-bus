@@ -8,6 +8,7 @@ import { Check, OpenInNew } from '../src/ui/icons';
 import { MapsIconLink, MapsLink } from '../src/ui/MapsLink';
 import { OperatorBadge } from '../src/ui/OperatorBadge';
 import { OperatorFilter } from '../src/ui/OperatorFilter';
+import { Phrase } from '../src/ui/Phrase';
 import { RideStop, RideStrip } from '../src/ui/RideStrip';
 import { RoutePlate } from '../src/ui/RoutePlate';
 import { TopArea } from '../src/ui/TopArea';
@@ -38,8 +39,9 @@ describe('RoutePlate', () => {
     expect(plate.props.children).toBe('37A');
   });
 
-  test('large size for trip cards', () => {
+  test('large size for trip cards, small inside a chip', () => {
     expect((RoutePlate({ number: '2', size: 'large' }) as Node).props.class).toBe('plate plate-large');
+    expect((RoutePlate({ number: '2', size: 'small' }) as Node).props.class).toBe('plate plate-small');
   });
 
   test('label follows the language, number stays as printed', () => {
@@ -160,7 +162,15 @@ test('MapsLink in place mode says "Find it in Google Maps" for an approximate st
 test('Maps text links lead with the open-in-new icon (#133)', () => {
   const stop = { id: 'kadri', name: { en: 'Kadri Temple' }, lat: 12.88, lon: 74.86, aliases: [] };
   const link = MapsLink({ stop, name: 'Kadri Temple', mode: 'directions' }) as Node;
-  expect(children(children(link)[0])[0].type).toBe(OpenInNew);
+  expect(children(link)[0].type).toBe(OpenInNew);
+});
+
+test("the route list's maps icon is open-in-new, not the Nearby tab's paper plane (#136)", () => {
+  const stop = { id: 'kadri', name: { en: 'Kadri Temple' }, lat: 12.88, lon: 74.86, aliases: [] };
+  const link = MapsIconLink({ stop, name: 'Kadri Temple' }) as Node;
+  expect(link.props.class).toBe('icon-btn');
+  expect(children(link)[0].type).toBe(OpenInNew);
+  expect(spoken(link.props.children as ComponentChildren)).toBe('');
 });
 
 test('the route list\'s maps icon says "Find it in Google Maps" for an approximate stop and "Open in Maps" for an exact one', () => {
@@ -203,4 +213,10 @@ test("OperatorBadge names the operator in the reader's language", () => {
   const badge = OperatorBadge({ operator: 'ksrtc' }) as Node;
   expect(badge.props.class).toBe('badge badge-ksrtc');
   expect(spoken(badge)).toBe('KSRTC');
+});
+
+test('Phrase puts its child where the slot sits in the translated text (#134)', () => {
+  const plate = RoutePlate({ number: '37A' });
+  expect(spoken(Phrase({ text: 'Go to Hampankatta and board {route}', slot: 'route', children: plate }))).toBe('Go to Hampankatta and board Bus 37A');
+  expect(spoken(Phrase({ text: '{route} first', slot: 'route', children: plate }))).toBe('Bus 37A first');
 });

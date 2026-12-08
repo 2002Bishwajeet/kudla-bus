@@ -46,6 +46,7 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
     return next ? [{ from: group[0].fromStopId, ...next }] : [];
   });
   const fare = fareText(data.network.fares, route.operator);
+  const often = frequency(route);
 
   return (
     <article class="route-detail">
@@ -54,47 +55,33 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
         <h2 class="title">
           {name(route.from)} → {name(route.to)}
         </h2>
-        <p class="route-meta">
+        <div class="route-meta">
           <OperatorBadge operator={route.operator} />
+          {often && <span>{often}</span>}
+          {fare && <span>{fare.student ? `${fare.fare} · ${fare.student}` : fare.fare}</span>}
           {route.numberConfidence === 'old' && <span>{t('numberChanged')}</span>}
-        </p>
-        <ShowMap
-          answer={routeAnswer(data, route)}
-          title={
-            <>
-              <RoutePlate number={route.number} /> {name(route.from)} → {name(route.to)}
-            </>
-          }
-        />
+          <ShowMap
+            outlined
+            answer={routeAnswer(data, route)}
+            title={
+              <>
+                <RoutePlate number={route.number} /> {name(route.from)} → {name(route.to)}
+              </>
+            }
+          />
+        </div>
       </header>
 
-      <dl class="card facts">
-        <div>
-          <dt>{t('route.frequency')}</dt>
-          <dd>{frequency(route)}</dd>
-        </div>
-        {departures.length > 0 && (
-          <div>
-            <dt>{t('route.departures')}</dt>
-            {departures.map((d) => (
-              <dd key={d.from}>
-                <span class="facts-note">{t('route.from', { stop: name(d.from) })}</span>
-                {d.next}
-                {d.stale && <span class="facts-note">{t('mayHaveChanged')}</span>}
-              </dd>
-            ))}
-          </div>
-        )}
-        {fare && (
-          <div>
-            <dt>{t('route.fare')}</dt>
-            <dd>
-              {fare.fare}
-              {fare.student && <span class="facts-note">{fare.student}</span>}
-            </dd>
-          </div>
-        )}
-      </dl>
+      {departures.length > 0 && (
+        <ul class="card departures">
+          {departures.map((d) => (
+            <li key={d.from}>
+              {t('route.nextFrom', { stop: name(d.from), times: d.times })}
+              {d.stale && <span class="card-meta">{t('mayHaveChanged')}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
 
       <RouteStops key={route.id} route={route} data={data} name={name} online={online} />
 

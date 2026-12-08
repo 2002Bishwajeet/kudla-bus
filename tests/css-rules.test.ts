@@ -102,7 +102,7 @@ function rawMotion(text: string): string[] {
   );
 }
 
-const PLATES = /^\.(plate|plate-large|brand-plate)$/;
+const PLATES = /^\.(plate|plate-large|plate-small|brand-plate)$/;
 
 function rawType(css: string): string[] {
   return [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]*)\{([^{}]*)\}/g)].flatMap(([, s, body]) => {
@@ -161,6 +161,12 @@ describe('layout rules in components.css', () => {
     const credit = ruleBodies(components, /maplibregl-ctrl-attrib/);
     expect(credit.length).toBeGreaterThan(0);
     for (const rule of credit) expect(rule).not.toMatch(/white-space:\s*nowrap|overflow(-x)?:\s*(auto|hidden|scroll)/);
+  });
+
+  test('a routes-list row keeps plate and ends on one line at 320 px: 256 px of content less a 56 px plate and 16 px gap leaves 184 px (#136)', () => {
+    const text = ruleBodies(components, /^\s*\.route-list \.list-item-text\s*$/).join();
+    const [, em] = text.match(/flex:\s*1 1 ([\d.]+)em/) ?? [];
+    expect(Number(em) * 16).toBeLessThanOrEqual(184);
   });
 
   test('the route timeline ends at the first and last dots, measured on the stop row, not on the row plus its I am here panel (#101)', () => {

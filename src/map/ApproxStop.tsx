@@ -41,12 +41,9 @@ export function ApproxStop({ stop, onClose }: ApproxStopProps) {
         </button>
       </div>
       <p class="card-meta">{t('route.approx')}</p>
-      <p class="card-meta" id="approx-stop-privacy">
-        {t('here.privacy')}
-      </p>
       <div class="approx-stop-actions">
         <MapsLink mode="place" stop={stop} name={name} />
-        <HereButton open={here} onToggle={setHere} aria-describedby="approx-stop-privacy" />
+        <HereButton open={here} onToggle={setHere} />
       </div>
       {here && net.status === 'ready' && <HereReport stop={stop.name.en} version={net.data.network.version} online={online} />}
     </section>

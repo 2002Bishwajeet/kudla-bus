@@ -158,7 +158,7 @@ button.list-item:focus-visible::before {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 8px max(var(--margin), calc(50% - 360px + var(--margin))) 16px;
+  padding: 4px max(var(--margin), calc(50% - 360px + var(--margin))) 12px;
 }
 .top-field .chip {
   border-color: transparent;
@@ -185,6 +185,12 @@ button.list-item:focus-visible::before {
   padding: 9px 11px;
   font-size: 22px;
   line-height: 22px;
+}
+.plate-small {
+  min-width: 0;
+  padding: 3px 6px;
+  font-size: 14px;
+  line-height: 14px;
 }
 
 .brand-mark {
@@ -303,6 +309,14 @@ button.list-item:focus-visible::before {
 .search-bar > svg {
   flex: none;
 }
+.search-bar > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+}
 .search-bar input {
   -webkit-appearance: none;
   appearance: none;
@@ -405,6 +419,12 @@ button.list-item:focus-visible::before {
   color: var(--on-surface-variant);
   font-variant-numeric: tabular-nums;
 }
+.ride-passed .ride-aside {
+  font: var(--body-medium);
+}
+.ride-stop .ride-fold {
+  margin: -12px 0 -12px -12px;
+}
 
 .alert {
   display: flex;
@@ -414,6 +434,7 @@ button.list-item:focus-visible::before {
   border-radius: var(--corner-large);
   background: var(--alert);
   color: var(--on-alert);
+  animation: pop var(--spring-fast-spatial);
 }
 .alert > svg {
   flex: none;
@@ -421,6 +442,10 @@ button.list-item:focus-visible::before {
   height: 32px;
 }
 .alert-title {
+  display: block;
+  font: var(--headline-medium-em);
+}
+.alert-stop {
   display: block;
   font: var(--title-large-em);
 }
@@ -435,9 +460,27 @@ button.list-item:focus-visible::before {
   color: var(--on-surface-variant);
   font: var(--body-medium);
 }
-.location-prompt summary {
-  padding: 12px 0;
+.location-help summary {
+  list-style: none;
+  display: flex;
+  gap: 8px;
+  min-height: 48px;
+  align-items: center;
   cursor: pointer;
+}
+.location-help summary::-webkit-details-marker {
+  display: none;
+}
+.location-help summary svg {
+  flex: none;
+  transition: transform var(--spring-fast-spatial);
+}
+.location-help[open] summary svg {
+  transform: rotate(90deg);
+}
+.location-help p {
+  color: var(--on-surface);
+  font: var(--body-large);
 }
 
 .page {
@@ -608,6 +651,16 @@ label.list-item {
   border-color: var(--outline);
   background: none;
 }
+.route-list .list-item {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.route-list .plate {
+  min-width: 56px;
+}
+.route-list .list-item-text {
+  flex: 1 1 10em;
+}
 
 .route-head {
   padding: 24px var(--margin) 8px;
@@ -623,26 +676,24 @@ label.list-item {
   margin-top: 8px;
   color: var(--on-surface-variant);
   font: var(--body-medium);
-}
-.facts {
-  display: grid;
-  gap: var(--gap);
-  margin: 8px var(--margin);
   font-variant-numeric: tabular-nums;
 }
-.facts dd {
+.route-meta .map-toggle {
+  margin: 0 0 0 auto;
+}
+.route-meta .map-note {
+  flex-basis: 100%;
   margin: 0;
 }
-.facts dd + dd {
-  margin-top: 8px;
-}
-.facts dt,
-.facts-note {
-  color: var(--on-surface-variant);
-  font: var(--body-medium);
+.departures {
+  display: grid;
+  gap: 8px;
+  margin: 8px var(--margin);
+  list-style: none;
+  font: var(--title-medium);
   font-variant-numeric: tabular-nums;
 }
-.facts-note {
+.departures .card-meta {
   display: block;
 }
 
@@ -663,6 +714,16 @@ label.list-item {
 }
 .stops .icon-btn {
   margin-right: 4px;
+  color: var(--on-surface-variant);
+}
+.stops > li.gap .stop-actions::after {
+  content: '';
+  width: 48px;
+  margin-right: 4px;
+}
+.here-btn[aria-expanded='true'] {
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
 }
 .stop-actions :focus-visible {
   outline-offset: -3px;
@@ -672,6 +733,9 @@ label.list-item {
   flex: 1 1 192px;
   min-width: 0;
   padding-left: 56px;
+}
+.stops .list-item:has(.list-item-supporting) {
+  flex-basis: 100%;
 }
 .stops > li.gap .list-item {
   color: var(--on-surface-variant);
@@ -709,23 +773,26 @@ label.list-item {
 }
 .stops > li.gap .list-item::after,
 .stops > li.approx .list-item::after {
-  border-style: dashed;
+  border-color: var(--on-surface-variant);
   background: var(--surface-container-high);
 }
-.stops > li.gap .list-item::after {
-  border-color: var(--on-surface-variant);
+.stops > li.approx:first-child .list-item::after,
+.stops > li.approx:last-child .list-item::after {
+  background: var(--on-surface-variant);
 }
 .here {
   display: flex;
   flex: 1 1 100%;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 8px;
-  padding: 0 16px 8px 44px;
+  gap: 4px 8px;
+  margin: 0 16px 8px 44px;
+  padding: 8px 4px 4px 12px;
+  border-radius: var(--corner-medium);
+  background: var(--surface-container-highest);
 }
 .here > p {
   flex: 1 1 100%;
-  padding: 0 12px;
   color: var(--on-surface-variant);
   font: var(--body-medium);
 }
@@ -853,14 +920,21 @@ label.list-item {
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  padding: 16px 16px 8px;
+  margin: 16px var(--margin) 0;
+  padding: 12px 8px 12px 16px;
   border-radius: var(--corner-large);
   background: var(--surface-container-high);
   color: var(--on-surface);
   font: var(--body-medium);
 }
 .banner > p {
-  flex: 1 1 100%;
+  flex: 1 1 200px;
+}
+.banner > p svg {
+  width: 18px;
+  height: 18px;
+  margin: 0 2px;
+  vertical-align: -3px;
 }
 
 #app {
@@ -931,6 +1005,7 @@ button.search-bar:focus-visible {
 }
 
 .nearby {
+  padding-top: 16px;
   padding-bottom: 88px;
   scroll-padding-bottom: 88px;
 }
@@ -976,6 +1051,13 @@ button.search-bar:focus-visible {
   flex: 1;
   min-width: 0;
   padding-top: 12px;
+}
+.stop-card-link .card-title svg {
+  width: 20px;
+  height: 20px;
+  margin-left: 4px;
+  vertical-align: -4px;
+  color: var(--on-surface-variant);
 }
 .card-link {
   border-radius: var(--corner-large);
@@ -1040,6 +1122,10 @@ button.search-bar:focus-visible {
   padding: 0 4px;
   color: var(--on-surface-variant);
   font: var(--body-medium);
+  font-variant-numeric: tabular-nums;
+}
+.all-routes {
+  margin: -8px 0;
   font-variant-numeric: tabular-nums;
 }
 .nearby-fab {
@@ -1121,7 +1207,7 @@ body[data-snackbar] .nearby-fab {
   display: flex;
   flex-direction: column;
   gap: var(--gap);
-  margin: 12px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -1139,8 +1225,7 @@ body[data-snackbar] .nearby-fab {
   gap: 8px;
 }
 .trip-time {
-  margin-left: auto;
-  text-align: end;
+  flex-basis: 100%;
 }
 .trip-time .card-title {
   font: var(--title-large-em);
@@ -1148,31 +1233,42 @@ body[data-snackbar] .nearby-fab {
 }
 .trip-cards .ride-stop {
   flex-wrap: wrap;
+  row-gap: 0;
 }
 .trip-cards .ride-aside {
-  flex: 0 1 auto;
-  margin-left: auto;
+  flex: 0 0 100%;
+  font: var(--body-medium);
 }
 
 .trip-fares {
-  display: grid;
-  gap: 4px;
   margin: 12px 0 0;
   padding: 12px 0 0;
   border-top: 1px solid var(--outline-variant);
-  list-style: none;
   font-variant-numeric: tabular-nums;
-}
-.trip-student {
-  display: block;
 }
 .trip-start {
   width: 100%;
   margin-top: 16px;
 }
-.card > .report {
-  margin-left: -12px;
-  padding: 8px 0 0;
+.trip-start + .plan-note {
+  margin-top: 8px;
+}
+.trip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 8px -12px 0;
+}
+.trip-actions .map-toggle {
+  margin: 0;
+}
+.trip-actions .report {
+  padding: 0;
+}
+.trip-actions .map-note {
+  flex-basis: 100%;
+  order: 1;
+  margin: 0 12px;
 }
 .trip-cards + .plan-note {
   margin-top: var(--gap);
@@ -1192,6 +1288,32 @@ body[data-snackbar] .nearby-fab {
 .trip-exit {
   margin-top: 12px;
   font: var(--headline-medium-em);
+}
+.trip-head > .trip-exit {
+  flex: 1;
+  margin-top: 0;
+}
+.trip-end {
+  margin-left: auto;
+}
+.trip-count {
+  display: flex;
+  flex-direction: column;
+  color: var(--on-surface-variant);
+  font: var(--body-medium);
+}
+.trip-count-n {
+  color: var(--on-surface);
+  font: var(--display-small-em);
+  font-variant-numeric: tabular-nums;
+}
+.trip-count + .plate {
+  margin-top: 6px;
+}
+.trip-then,
+.trip-next {
+  margin-top: 4px;
+  font: var(--title-medium);
 }
 .trip-view {
   position: fixed;
@@ -1246,6 +1368,16 @@ body[data-snackbar] .nearby-fab {
   flex: 1;
   min-height: 0;
   isolation: isolate;
+}
+.map-inline {
+  flex: 1 1 100%;
+  height: 480px;
+  margin: 12px 0 0;
+  overflow: hidden;
+  border-radius: var(--corner-large);
+}
+.trip-actions .map-inline {
+  margin: 0 12px 8px;
 }
 .sheet-behind .map {
   position: absolute;
@@ -1303,9 +1435,6 @@ body[data-snackbar] .nearby-fab {
   position: absolute;
   right: 16px;
   bottom: 88px;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--corner-extra-large);
 }
 .map-float {
   position: absolute;
@@ -1336,11 +1465,7 @@ p.map-float {
   margin-left: -12px;
 }
 .approx-stop .here {
-  margin-left: -12px;
-  padding: 0 0 4px;
-}
-.approx-stop .here > .btn {
-  margin-left: 12px;
+  margin: 4px 12px 4px 0;
 }
 .sheet {
   position: relative;
@@ -1402,7 +1527,7 @@ p.map-float {
 }
 .sheet-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   padding: 0 4px 8px var(--margin);
 }
@@ -1413,6 +1538,7 @@ p.map-float {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
+  padding-top: 12px;
   font: var(--title-medium);
 }
 .sheet-body {
@@ -1424,10 +1550,14 @@ p.map-float {
 }
 .sheet-stops {
   margin: 0;
-  padding-left: 24px;
+  padding: 0;
 }
-.sheet-stops > li + li {
-  margin-top: 4px;
+.sheet-stops > li {
+  min-height: 48px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
 }
 .sheet-stops .btn-text {
   margin-left: -12px;
@@ -1445,6 +1575,11 @@ p.map-float {
 @keyframes sheet-rise {
   from {
     transform: translateY(100%);
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(0.9);
   }
 }
 
@@ -1500,7 +1635,6 @@ p.map-float {
     overflow-y: auto;
     background: var(--surface-container);
   }
-  .rail .search-bar span,
   .rail .chip span {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1560,7 +1694,7 @@ p.map-float {
   .two-pane {
     --margin: 0px;
     display: grid;
-    grid-template-columns: clamp(424px, 40%, 464px) minmax(0, 1fr);
+    grid-template-columns: clamp(320px, 40%, 464px) minmax(0, 1fr);
     align-items: start;
   }
   .pane {
@@ -1580,11 +1714,25 @@ p.map-float {
   .pane-detail > .card {
     margin-top: 24px;
   }
+  .pane-detail > :not(.map-inline) {
+    max-width: 640px;
+  }
+  .pane-detail > .map-inline {
+    position: sticky;
+    top: 24px;
+    height: calc(100vh - 48px);
+    height: calc(100dvh - 48px);
+    margin-top: 24px;
+  }
+  .pane-detail .trip-start {
+    max-width: 360px;
+  }
   .pane-empty {
     padding-top: 24px;
     color: var(--on-surface-variant);
   }
   .nearby {
+    padding-top: 24px;
     padding-bottom: 0;
     scroll-padding-bottom: 96px;
   }
@@ -1593,6 +1741,7 @@ p.map-float {
     right: auto;
     bottom: 24px;
     align-self: flex-end;
+    margin-top: 16px;
   }
   body[data-snackbar] .nearby-fab {
     bottom: 24px;
@@ -1605,7 +1754,18 @@ p.map-float {
     top: 0;
     bottom: 0;
     left: 264px;
+    display: grid;
+    grid-template-columns: clamp(360px, 35%, 440px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     max-width: none;
+  }
+  .trip-view > .sheet-standard {
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding-top: 24px;
+    border-radius: 0;
+    animation: none;
   }
   .snackbar {
     left: 280px;

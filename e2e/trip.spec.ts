@@ -1,8 +1,8 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type BrowserContext, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { haversine } from '../src/routing/geo';
 import { plan } from '../src/routing/plan';
 import { advance, ALERT_METRES, rides, type ActiveTrip } from '../src/trip';
-import { evidence, cards, en, fill, KAIKAMBA, net, planUrl, serviceWorkerReady, settle, STATE_BANK, stillMap } from './helpers';
+import { evidence, cards, DESKTOP, en, fill, KAIKAMBA, net, noWebGL, plate, planUrl, serviceWorkerReady, settle, STATE_BANK, stillMap } from './helpers';
 
 const stop = (id: string) => net.stops.find((s) => s.id === id)!;
 const coords = (id: string) => ({ latitude: stop(id).lat, longitude: stop(id).lon });
@@ -10,10 +10,15 @@ const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getIte
 const main = (page: Page) => page.getByRole('main');
 const handle = (page: Page) => page.getByRole('button', { name: en['sheet.handle'] });
 const stopList = (page: Page) => page.getByRole('region', { name: en['trip.progress'] });
+const toGo = (n: number) => `${n} ${en[n === 1 ? 'trip.stopToGo' : 'trip.stopsToGo']}`;
+const passedFold = (page: Page) => stopList(page).getByRole('button', { name: new RegExp(fill('trip.stopsPassed', { n: '\\d+' })) });
+const fontPx = (l: Locator) => l.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
 
 async function startTrip(page: Page) {
   await page.goto(planUrl(STATE_BANK, KAIKAMBA));
-  await cards(page).first().getByRole('button', { name: en['trip.start'] }).click();
+  await expect(cards(page).first()).toBeVisible();
+  if (await page.locator('.pane-list').count()) await cards(page).first().getByRole('link').first().click();
+  await main(page).getByRole('button', { name: en['trip.start'] }).first().click();
   await expect(page).toHaveURL(/#\/trip$/);
 }
 
@@ -30,6 +35,10 @@ function quietStops(ids: string[]) {
 async function showStops(page: Page) {
   if (await handle(page).isVisible()) await handle(page).click();
   await expect(stopList(page)).toBeVisible();
+}
+
+async function hideStops(page: Page) {
+  if (await handle(page).isVisible()) await handle(page).click();
 }
 
 /** Screenshots the map-first trip in light and dark, each once the map is redrawn in that scheme and at rest. */
@@ -56,8 +65,12 @@ test('a trip started far from the route waits for boarding: nothing passed, no a
 
   await startTrip(page);
   const number = net.routes.find((r) => r.id === ride.routeId)!.number;
-  await expect(page.getByText(fill('trip.toBoard', { stop: stop(ride.boardStopId).name.en, route: number }))).toBeVisible();
+  const board = fill('trip.boardAt', { stop: stop(ride.boardStopId).name.en, route: plate(number) });
+  await expect(page.getByRole('heading', { level: 2, name: board })).toBeVisible();
+  await expect(page.getByText(fill('trip.thenGetOff', { stop: stop(ride.alightStopId).name.en }))).toBeVisible();
   await expect(page.getByText(new RegExp(fill('trip.fromRoute', { distance: '.+' })))).toBeVisible();
+  await expect(page.getByText(en['trip.keepOpen'])).toBeVisible();
+  await expect(page.getByText(en['trip.stopsToGo'], { exact: true })).toHaveCount(0);
   await settle(page);
 
   await expect(page.getByText(en['trip.passed'], { exact: true })).toHaveCount(0);
@@ -90,9 +103,19 @@ test('a trip started on the bus, past the next stop, tracks from the first fix (
 
   await startTrip(page);
 
-  await expect(page.getByText(fill('trip.stopsLeft', { n: last - seg! }), { exact: true })).toBeVisible();
+  const count = page.getByText(toGo(last - seg!), { exact: true });
+  await expect(count).toBeVisible();
   expect(await saved(page)).toMatchObject({ phase: 'onBoard', boarded: 0, passed: seg });
+  const exit = page.getByRole('heading', { level: 2, name: fill('plan.getOff', { stop: stop(ids[last]).name.en }) });
+  expect(await fontPx(count.getByText(String(last - seg!), { exact: true }))).toBeGreaterThan(await fontPx(exit));
+  await expect(page.getByText(fill('trip.nextStop', { stop: stop(ids[seg! + 1]).name.en }))).toBeVisible();
+
   await showStops(page);
+  await expect(passedFold(page)).toHaveAccessibleName(fill('trip.stopsPassed', { n: seg! + 1 }));
+  await expect(passedFold(page)).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByText(en['trip.passed'], { exact: true })).toHaveCount(0);
+  await expect(stopList(page).locator('[aria-current="step"]')).toContainText(stop(ids[seg! + 1]).name.en);
+  await passedFold(page).click();
   await expect(page.getByText(en['trip.passed'], { exact: true })).toHaveCount(seg! + 1);
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
@@ -127,12 +150,14 @@ test('the get-off alert fires one stop before the exit, and only once', async ({
   await expect(page).toHaveURL(/#\/trip$/);
   const exit = page.getByRole('heading', { level: 2, name: fill('plan.getOff', { stop: stop(KAIKAMBA).name.en }) });
   await expect(exit).toBeVisible();
+  await showStops(page);
   await expect(page.getByText(en['trip.keepOpen'])).toBeVisible();
+  await hideStops(page);
 
   for (const s of [quiet[0], quiet[quiet.length - 1]]) {
     await context.setGeolocation(coords(s.id));
     await expect.poll(() => saved(page)).toMatchObject({ phase: 'onBoard', passed: s.passed });
-    await expect(page.getByText(fill('trip.stopsLeft', { n: s.left }), { exact: true })).toBeVisible();
+    await expect(page.getByText(toGo(s.left), { exact: true })).toBeVisible();
     expect(await alerts()).toEqual([]);
     await expect(page.getByRole('alert')).toHaveCount(0);
   }
@@ -152,7 +177,7 @@ test('the get-off alert fires one stop before the exit, and only once', async ({
 
   await page.reload();
   await expect(exit).toBeVisible();
-  await expect(page.getByText(fill('trip.stopsLeft', { n: 0 }), { exact: true })).toBeVisible();
+  await expect(page.getByText(toGo(0), { exact: true })).toBeVisible();
   await settle(page);
   expect(await alerts()).toEqual([]);
   await expect(page.getByRole('alert')).toHaveCount(0);
@@ -160,6 +185,16 @@ test('the get-off alert fires one stop before the exit, and only once', async ({
   await page.getByRole('button', { name: en['trip.end'] }).click();
   await expect(page).toHaveURL(/#\/plan\?/);
   expect(await page.evaluate(() => localStorage.getItem('mb:v1:trip'))).toBe('null');
+  await expect(page.getByRole('status').getByText(en['trip.ended'])).toBeVisible();
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await evidence(page, testInfo, `trip-ended-${colorScheme}`);
+  }
+
+  await page.getByRole('status').getByRole('button', { name: en['action.undo'] }).click();
+  await expect(page).toHaveURL(/#\/trip$/);
+  await expect(exit).toBeVisible();
+  expect(await saved(page)).toMatchObject({ phase: 'arrived' });
 });
 
 test.describe('map first (#78)', () => {
@@ -219,48 +254,105 @@ test.describe('map first (#78)', () => {
   test('the camera follows the phases: walk to the stop, ride with the dot, frame the exit', async ({ page, context }, testInfo) => {
     test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken at Pixel 5 only');
     test.slow();
-    const [option] = plan(net, { stopId: STATE_BANK }, { stopId: KAIKAMBA });
-    test.skip(!option || option.changes > 0, 'No direct bus from State Bank to Katipalla Kaikamba');
-    const ids = rides(option)[0].stopIds;
-    const quiet = quietStops(ids);
-    test.skip(!quiet.length, 'Every stop on the ride is within the alert radius');
-
-    const stops = new Map(net.stops.map((s) => [s.id, s]));
-    const begin: ActiveTrip = { option, leg: 0, phase: 'toBoard', boarded: -1, passed: -1 };
-    const board = stop(ids[0]);
-    const walking = [-1, 0, 1]
-      .flatMap((n) => [-1, 0, 1].map((e) => ({ lat: board.lat + n * 0.004, lon: board.lon + e * 0.004 })))
-      .find((p) => advance(begin, p, stops) === begin);
-    test.skip(!walking, 'Every spot a short walk from the boarding stop is on the route');
-
-    const phases = [
-      ['to-board', walking!, 'toBoard'],
-      ['on-board', stop(quiet[quiet.length - 1].id), 'onBoard'],
-      ['near-get-off', stop(ids[ids.length - 2]), 'nearGetOff'],
-    ] as const;
-    for (const colorScheme of ['light', 'dark'] as const) {
-      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-      await context.setGeolocation({ latitude: walking!.lat, longitude: walking!.lon });
-      await startTrip(page);
-      for (const [name, at, phase] of phases) {
-        await context.setGeolocation({ latitude: at.lat, longitude: at.lon });
-        await expect.poll(async () => (await saved(page)).phase).toBe(phase);
-        await stillMap(main(page));
-        await evidence(page, testInfo, `trip-map-${name}-${colorScheme}`);
-      }
+    await shootPhases(page, context, testInfo, 'trip-map', async (colorScheme) => {
       await showStops(page);
+      await expect(stopList(page).locator('[aria-current="step"]')).toBeInViewport();
       await evidence(page, testInfo, `trip-map-stops-${colorScheme}`);
-    }
+      await passedFold(page).click();
+      await expect(passedFold(page)).toHaveAttribute('aria-expanded', 'true');
+      await evidence(page, testInfo, `trip-map-passed-${colorScheme}`);
+    });
+  });
+
+  test.describe('on desktop (#139)', () => {
+    test.use(DESKTOP);
+
+    test('the sheet is a column beside the map, pulled up with its stops and no handle', async ({ page }) => {
+      await startTrip(page);
+      await expect(canvas(page)).toBeVisible();
+      await expect(handle(page)).toHaveCount(0);
+      await expect(stopList(page)).toBeVisible();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      const [sheet, map] = await Promise.all([exitSheet(page).boundingBox(), canvas(page).boundingBox()]);
+      expect(sheet!.x + sheet!.width, 'the sheet ends where the map starts').toBeLessThanOrEqual(map!.x + 1);
+      expect(sheet!.height).toBeCloseTo(900, -1);
+      expect(map!.height).toBeCloseTo(900, -1);
+      const scrolls = await exitSheet(page).evaluate((e) => getComputedStyle(e).overflowY);
+      expect(scrolls).toBe('auto');
+    });
+
+    test('Tab from the rail reaches the sheet before the map beside it', async ({ page }) => {
+      await startTrip(page);
+      await expect(canvas(page)).toBeVisible();
+      await page.getByRole('navigation').getByRole('link', { name: en['nav.settings'] }).focus();
+      await page.keyboard.press('Tab');
+      await expect(exitSheet(page).locator(':focus')).toHaveCount(1);
+      const endFirst = await exitSheet(page)
+        .getByRole('button', { name: en['trip.end'] })
+        .evaluate((end) => !!(end.compareDocumentPosition(document.querySelector('.trip-view canvas')!) & Node.DOCUMENT_POSITION_FOLLOWING));
+      expect(endFirst, 'End trip comes before the map in keyboard order').toBe(true);
+    });
+
+    test('the camera follows the phases beside the sheet', async ({ page, context }, testInfo) => {
+      test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken once, in Chromium');
+      test.slow();
+      await shootPhases(page, context, testInfo, 'desktop-trip-map');
+    });
+
+    test('offline with no saved map, the list layout opens no modal map (#139)', async ({ page }) => {
+      await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'onLine', { get: () => false }));
+      await startTrip(page);
+      await expect(stopList(page)).toBeVisible();
+      await expect(canvas(page)).toHaveCount(0);
+      await expect(main(page).getByRole('button', { name: en['map.show'] })).toHaveCount(0);
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+    });
   });
 });
 
+async function shootPhases(
+  page: Page,
+  context: BrowserContext,
+  testInfo: TestInfo,
+  name: string,
+  after?: (colorScheme: 'light' | 'dark') => Promise<void>,
+) {
+  const [option] = plan(net, { stopId: STATE_BANK }, { stopId: KAIKAMBA });
+  test.skip(!option || option.changes > 0, 'No direct bus from State Bank to Katipalla Kaikamba');
+  const ids = rides(option)[0].stopIds;
+  const quiet = quietStops(ids);
+  test.skip(!quiet.length, 'Every stop on the ride is within the alert radius');
+
+  const stops = new Map(net.stops.map((s) => [s.id, s]));
+  const begin: ActiveTrip = { option, leg: 0, phase: 'toBoard', boarded: -1, passed: -1 };
+  const board = stop(ids[0]);
+  const walking = [-1, 0, 1]
+    .flatMap((n) => [-1, 0, 1].map((e) => ({ lat: board.lat + n * 0.004, lon: board.lon + e * 0.004 })))
+    .find((p) => advance(begin, p, stops) === begin);
+  test.skip(!walking, 'Every spot a short walk from the boarding stop is on the route');
+
+  const phases = [
+    ['to-board', walking!, 'toBoard'],
+    ['on-board', stop(quiet[quiet.length - 1].id), 'onBoard'],
+    ['near-get-off', stop(ids[ids.length - 2]), 'nearGetOff'],
+  ] as const;
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await context.setGeolocation({ latitude: walking!.lat, longitude: walking!.lon });
+    await startTrip(page);
+    for (const [phaseName, at, phase] of phases) {
+      await context.setGeolocation({ latitude: at.lat, longitude: at.lon });
+      await expect.poll(async () => (await saved(page)).phase).toBe(phase);
+      await stillMap(main(page));
+      await expect(main(page).getByText(en['attr.osm'])).toBeHidden({ timeout: 10_000 });
+      await evidence(page, testInfo, `${name}-${phaseName}-${colorScheme}`);
+    }
+    await after?.(colorScheme);
+  }
+}
+
 test('without WebGL the trip keeps its list layout and never loads the map (#78)', async ({ page, context }, testInfo) => {
-  await page.addInitScript(() => {
-    const getContext = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: Parameters<typeof getContext>) {
-      return String(args[0]).startsWith('webgl') ? null : getContext.apply(this, args);
-    } as typeof getContext;
-  });
+  await noWebGL(page);
   const mapRequests: string[] = [];
   context.on('request', (r) => {
     if (MAP_FILES.test(r.url())) mapRequests.push(r.url());
@@ -271,11 +363,29 @@ test('without WebGL the trip keeps its list layout and never loads the map (#78)
     await startTrip(page);
     await expect(stopList(page)).toBeVisible();
     await expect(handle(page)).toHaveCount(0);
-    await expect(main(page).getByRole('button', { name: en['map.show'] })).toBeVisible();
+    await expect(main(page).getByRole('button', { name: en['map.show'] })).toHaveCount(0);
+    await expect(main(page).getByText(en['map.unsupported'])).toBeVisible();
     if (testInfo.project.name === 'android-chromium') {
       await evidence(page, testInfo, `trip-list-${colorScheme}`);
     }
   }
   await serviceWorkerReady(page);
   expect(mapRequests).toEqual([]);
+});
+
+test.describe('desktop without WebGL (#139)', () => {
+  test.use(DESKTOP);
+
+  test('the trip keeps its list layout, light and dark', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken once, in Chromium');
+    await noWebGL(page);
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await startTrip(page);
+      await expect(stopList(page)).toBeVisible();
+      await expect(handle(page)).toHaveCount(0);
+      await expect(main(page).getByText(en['map.unsupported'])).toBeVisible();
+      await evidence(page, testInfo, `desktop-trip-list-${colorScheme}`);
+    }
+  });
 });

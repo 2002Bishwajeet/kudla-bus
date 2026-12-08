@@ -75,7 +75,7 @@ The app follows Material 3, implemented by hand with CSS custom properties. Do n
 | Live search | Full-screen M3 search view | Results update on every keystroke, grouped: Recent, Stops, Places, Routes. Matches in all three languages and known spelling variants. Tapping a stop or place goes to Plan with it as "To"; tapping a route opens it. |
 | Plan | Search bar, cards | "From" defaults to my location once location is allowed; until then it is empty, with "My location" in its picker (owner decision 2026-12-08). "To" uses live search. Up to 3 trip cards: walk to stop → bus number chip → get off at stop → (change bus) → walk. Each card shows transfers, total walking, next departures or frequency, fare and student fare. A "Start trip" button turns on the get-off alert. |
 | Trip in progress | Card pinned at top, progress list | Stops passed, next stop, "Get off at X" in large type. Keeps the screen on (Wake Lock). Vibrates and notifies one stop before. "End trip" button. |
-| Routes | Search bar, list | All routes, searchable by number or place. Each row: number, from → to, operator badge (Private / KSRTC). |
+| Routes | Search bar, list | All routes, searchable by number or place. Each row: number, from → to, a KSRTC badge on KSRTC routes only (the operator filter covers the rest), and "via <stop>" when two routes share both ends (#136). |
 | Route detail | Top app bar with back, list | Ordered stop list, frequency, departure times if known, fare, operator, "Report a problem" text button. |
 | Map (optional) | Bottom sheet over full-screen map | Opened from any card. Shows my location, the stops in the answer and the route line. Lazy-loaded. |
 | Settings | List with radio buttons | Language, theme (system/light/dark), pinned places, "Clear recents", data version and date, offline map status, attribution and licences. |
@@ -84,7 +84,8 @@ The app follows Material 3, implemented by hand with CSS custom properties. Do n
 
 - Location off or denied: "Location is off. Search for a stop instead, or allow location in your browser settings."
 - No stop within 1.5 km: "No bus stop nearby. Nearest is X, 2.3 km away."
-- No route found: "No bus connects these within 2 changes. Try a nearby landmark."
+- No route found: "No bus goes between these two places, even with changes. Try a nearby landmark."
+- No bus of the chosen operator: "No KSRTC bus goes there. Private buses do: N ways." plus Show all buses.
 - Offline before first full cache: "Open once with internet to save the app for offline use."
 
 ## Data pipeline

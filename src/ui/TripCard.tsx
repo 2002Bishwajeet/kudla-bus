@@ -4,7 +4,7 @@ import { timing } from '../departures';
 import { fareText } from '../fares';
 import { distance, minutes, number, stopDistance, walkMinutes } from '../format';
 import { getLang, t, type Lang } from '../i18n/t';
-import { tripAnswer } from '../map/answer';
+import { stopAnswer, tripAnswer } from '../map/answer';
 import { ShowMap } from '../map/ShowMap';
 import { stopLabel, stopName } from '../names';
 import { href } from '../router';
@@ -112,6 +112,7 @@ export function TripCard({ option, data, fromName, toName, select, children }: T
   const tripRides = rides(option);
   const meta = [t(`plan.changes.${option.changes}`)];
   if (option.walkMetres > 0) meta.push(t('plan.walking', { distance: distance(option.walkMetres, lang) }));
+  meta.push(t('plan.estimate'));
 
   const row = (s: Step) => {
     if (s.kind === 'walk') {
@@ -141,6 +142,10 @@ export function TripCard({ option, data, fromName, toName, select, children }: T
     const label = tripRides.length > 1 ? <RoutePlate number={route.number} /> : <strong>{t('route.fare')}</strong>;
     return fare ? [{ key: rideKey(r), label, ...fare }] : [];
   });
+  const studentTexts = [...new Set(fares.map((f) => f.student))];
+  const students = studentTexts.flatMap((student) =>
+    student ? [{ student, covers: studentTexts.length > 1 ? fares.filter((f) => f.student === student) : [] }] : [],
+  );
 
   const about = aboutText(option, lang);
   const head = (
@@ -149,6 +154,7 @@ export function TripCard({ option, data, fromName, toName, select, children }: T
       <div class="trip-time">
         <h3 class="card-title">{selectable(about, tripName(option, data, lang), select)}</h3>
         <p class="card-meta">{meta.join(' · ')}</p>
+        {select && <p class="card-meta">{withBoldParts('plan.board', { stop: stop(tripRides[0].boardStopId) })}</p>}
       </div>
     </div>
   );
@@ -168,34 +174,46 @@ export function TripCard({ option, data, fromName, toName, select, children }: T
         })}
       </RideStrip>
       {fares.length > 0 && (
-        <ul class="trip-fares">
-          {fares.map((f) => (
-            <li key={f.key}>
-              {f.label} {f.fare}
-              {f.student && <span class="card-meta trip-student">{f.student}</span>}
-            </li>
-          ))}
-        </ul>
-      )}
-      <ShowMap
-        answer={tripAnswer(data, option)}
-        title={
-          <>
-            {tripRides.map((r) => (
-              <RoutePlate key={rideKey(r)} number={routeNumber(data, r)} />
+        <div class="trip-fares">
+          <p>
+            {fares.map((f, i) => (
+              <Fragment key={f.key}>
+                {i > 0 && ' · '}
+                {f.label} {f.fare}
+              </Fragment>
             ))}
-            → {toName}
-          </>
-        }
-      />
+          </p>
+          {students.map(({ student, covers }) => (
+            <p key={student} class="card-meta">
+              {covers.map((f) => (
+                <Fragment key={f.key}>{f.label} </Fragment>
+              ))}
+              {student}
+            </p>
+          ))}
+        </div>
+      )}
       {children}
-      <WrongBus
-        report={{
-          shown: tripRides.map((r) => shownRide(data, routeOf(r.routeId).number, r.stopIds)),
-          trip: { from: fromName, to: toName },
-          version: data.network.version,
-        }}
-      />
+      <div class="trip-actions">
+        <ShowMap
+          answer={tripAnswer(data, option)}
+          title={
+            <>
+              {tripRides.map((r) => (
+                <RoutePlate key={rideKey(r)} number={routeNumber(data, r)} />
+              ))}
+              → {toName}
+            </>
+          }
+        />
+        <WrongBus
+          report={{
+            shown: tripRides.map((r) => shownRide(data, routeOf(r.routeId).number, r.stopIds)),
+            trip: { from: fromName, to: toName },
+            version: data.network.version,
+          }}
+        />
+      </div>
     </article>
   );
 }
@@ -205,13 +223,29 @@ interface WalkCardProps {
   from?: Stop;
   to: Stop;
   select?: Select;
+  inPane?: boolean;
   children?: ComponentChildren;
 }
 
-export function WalkCard({ metres, from, to, select, children }: WalkCardProps) {
+export function WalkCard({ metres, from, to, select, inPane, children }: WalkCardProps) {
   const lang = getLang();
   const time = minutes(walkMinutes(metres), lang);
   const name = stopName(to, lang);
+  const walkTo = withBoldParts('plan.walkTo', { stop: name });
+  const actions = (
+    <div class="trip-actions">
+      <ShowMap answer={stopAnswer(...(from ? [from, to] : [to]))} title={t('plan.walkTo', { stop: name })} />
+    </div>
+  );
+  if (inPane)
+    return (
+      <article class="card">
+        <h3 class="card-title">{walkTo}</h3>
+        <p class="card-meta">{`${time} · ${distance(metres, lang)}`}</p>
+        {children}
+        {actions}
+      </article>
+    );
   const head = (
     <div class="trip-head">
       <p class="trip-routes card-title">
@@ -230,10 +264,10 @@ export function WalkCard({ metres, from, to, select, children }: WalkCardProps) 
     <article class="card">
       {head}
       <RideStrip>
-        <RideStop kind="walk">{withBoldParts('plan.walkTo', { stop: name })}</RideStop>
+        <RideStop kind="walk">{walkTo}</RideStop>
       </RideStrip>
-      <ShowMap answer={{ lines: [], stops: from ? [from, to] : [to] }} title={t('plan.walkTo', { stop: name })} />
       {children}
+      {actions}
     </article>
   );
 }

@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { evidence, en, failGeolocation, fill, net, plate, read, stopName } from './helpers';
+import { evidence, en, failGeolocation, fill, net, plate, prefix, read, stopName } from './helpers';
 
 const kn = read<Record<string, string>>('src/i18n/kn.json');
 const hi = read<Record<string, string>>('src/i18n/hi.json');
@@ -149,6 +149,87 @@ test('evidence screenshots: routes list and route detail', async ({ page }, test
   }
 });
 
+test('the list badges only KSRTC routes and tells apart routes that share both ends (#136)', async ({ page }, testInfo) => {
+  await page.goto('./#/routes');
+  const ksrtc = net.routes.filter((r) => r.operator === 'ksrtc');
+  await expect(rows(page).getByText(en['operator.ksrtc'], { exact: true })).toHaveCount(ksrtc.length);
+  await expect(rows(page).getByText(en['operator.private'], { exact: true })).toHaveCount(0);
+
+  await search(page).fill('1');
+  const via = (number: string) => routeLink(page, number).getByText(prefix('routes.via'));
+  await expect(via('1B')).toBeVisible();
+  await expect(via('1C')).toBeVisible();
+  expect(await via('1B').textContent()).not.toBe(await via('1C').textContent());
+
+  if (testInfo.project.name !== 'android-chromium') return;
+  await search(page).fill('');
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await evidence(page, testInfo, `routes-list-all-${colorScheme}`);
+  }
+});
+
+test.describe('on a 390 × 844 phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  const stopList = (page: Page) => main(page).getByRole('list', { name: en['route.stops'] });
+
+  test('the route page shows at least five stops before scrolling (#136)', async ({ page }) => {
+    // The one-time iOS home-screen banner (offline.spec.ts) sits above the page until "Got it".
+    await page.addInitScript(() => localStorage.setItem('mb:v1:iosBanner', 'true'));
+    await page.goto(`./#/route/${route.id}`);
+    const stops = stopList(page).getByRole('listitem');
+    await expect(stops.first()).toBeVisible();
+    const navTop = (await page.locator('.nav-bar').boundingBox())!.y;
+    const bottoms = await stops.evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().bottom));
+    expect(bottoms.filter((bottom) => bottom <= navTop).length).toBeGreaterThanOrEqual(5);
+  });
+
+  test('an approximate stop shows a solid ring and a one-line note, down to 320 px (#136)', async ({ page }) => {
+    await page.goto(`./#/route/${route.id}`);
+    const row = stopList(page).locator('li.approx').first();
+    const ring = await row.locator('.list-item').evaluate((item) => {
+      const dot = getComputedStyle(item, '::after');
+      return `${dot.borderTopWidth} ${dot.borderTopStyle}`;
+    });
+    expect(ring).toBe('2px solid');
+
+    const note = row.getByText(en['route.approx'], { exact: true });
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      const lineHeight = await note.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight));
+      expect((await note.boundingBox())!.height, `one line at ${width} px`).toBeLessThanOrEqual(lineHeight + 1);
+    }
+  });
+
+  test('a private route row keeps its plate and ends on one line at 320 px (#136)', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.goto('./#/routes');
+    const link = routeLink(page, route.number);
+    const plateBox = (await link.locator('.plate').boundingBox())!;
+    const textBox = (await link.locator('.list-item-text').boundingBox())!;
+    expect(textBox.x).toBeGreaterThan(plateBox.x + plateBox.width);
+  });
+});
+
+test('a route with mostly approximate stops says so once, and a timed route shows its next buses in a card (#136)', async ({ page }, testInfo) => {
+  const approx = (id: string) => !!net.stops.find((s) => s.id === id)!.approx;
+  const timed = net.routes.find((r) => r.departures?.length && r.stopIds.filter(approx).length * 2 > r.stopIds.length)!;
+  await page.goto(`./#/route/${timed.id}`);
+  const stopList = main(page).getByRole('list', { name: en['route.stops'] });
+  await expect(main(page).getByText(en['route.mostApprox'])).toBeVisible();
+  await expect(stopList.locator('li.approx').first()).toBeVisible();
+  await expect(stopList.getByText(en['route.approx'], { exact: true })).toHaveCount(0);
+
+  const from = stopName(timed.departures![0].fromStopId);
+  await expect(main(page).getByText(fill('route.nextFrom', { stop: from, times: '' }).trim())).toBeVisible();
+
+  if (testInfo.project.name !== 'android-chromium') return;
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await evidence(page, testInfo, `route-mostly-approx-${colorScheme}`);
+  }
+});
+
 test.describe('stops without a known location', () => {
   const HERE = { latitude: 12.88123, longitude: 74.84321 };
   const gapRoute = net.routes.find((r) => r.missing?.some((m) => m.after >= 0))!;
@@ -181,15 +262,17 @@ test.describe('stops without a known location', () => {
       expect(names.map((n) => n.split('\n')[0])).toEqual(expected);
       await expect(gapRow(page)).toContainText(en['route.unlocated']);
       await expect(gapRow(page).getByRole('link')).toHaveCount(0);
-      await expect(main(page)).toContainText(en['here.privacy']);
+      await expect(main(page)).not.toContainText(en['here.privacy']);
       expect(await geoCalls(page)).toBe(0);
 
       await imHere(page).click();
       await expect(imHere(page)).toHaveAttribute('aria-expanded', 'true');
+      await expect(gapRow(page)).toContainText(en['here.privacy']);
       await expect(gapRow(page).getByRole('status')).toHaveText(fill('here.found', { m: 12 }));
       expect(await geoCalls(page)).toBeGreaterThan(0);
 
       const send = gapRow(page).getByRole('link', { name: en['here.send'] });
+      await expect(gapRow(page)).toContainText(en['here.sendNote']);
       const url = new URL((await send.getAttribute('href'))!);
       expect(url.origin + url.pathname).toBe('https://github.com/2002Bishwajeet/kudla-bus/issues/new');
       expect(url.searchParams.get('template')).toBe('stop-location.yml');

@@ -1,8 +1,10 @@
 import { useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
 import { t } from '../i18n/t';
+import { mostlyApprox } from '../route-labels';
 import { href } from '../router';
 import type { Route } from '../types';
+import { ChevronRight } from '../ui/icons';
 import { MapsIconLink } from '../ui/MapsLink';
 import { HereButton, HereReport } from './HereReport';
 
@@ -23,23 +25,20 @@ interface RouteStopsProps {
 
 export function RouteStops({ route, data, name, online }: RouteStopsProps) {
   const [here, setHere] = useState<string | null>(null);
-  const hasGaps = !!route.missing || route.stopIds.some((stopId) => data.stopById.get(stopId)?.approx);
+  const quiet = mostlyApprox(route, data.stopById);
 
   return (
     <>
       <h2 class="list-header" id="route-stops">
         {t('route.stops')}
       </h2>
-      {hasGaps && (
-        <p id="here-privacy" class="list-note">
-          {t('here.privacy')}
-        </p>
-      )}
+      {quiet && <p class="list-note">{t('route.mostApprox')}</p>}
       <ol class="list stops" aria-labelledby="route-stops">
         {stopRows(route).map((row) => {
           const stop = 'stopId' in row ? data.stopById.get(row.stopId) : undefined;
           const label = 'stopId' in row ? name(row.stopId) : row.name;
-          const note = stop ? stop.approx && t('route.approx') : t('route.unlocated');
+          const unmapped = !stop || stop.approx;
+          const note = stop ? stop.approx && !quiet && t('route.approx') : t('route.unlocated');
           const open = here === row.key;
           return (
             <li key={row.key} class={stop ? stop.approx && 'approx' : 'gap'}>
@@ -58,6 +57,7 @@ export function RouteStops({ route, data, name, online }: RouteStopsProps) {
                       </span>
                     )}
                   </span>
+                  <ChevronRight />
                 </a>
               ) : (
                 <span class="list-item">
@@ -68,13 +68,8 @@ export function RouteStops({ route, data, name, online }: RouteStopsProps) {
                 </span>
               )}
               <span class="stop-actions">
-                {note && (
-                  <HereButton
-                    open={open}
-                    onToggle={(o) => setHere(o ? row.key : null)}
-                    aria-label={`${t('here.button')}: ${label}`}
-                    aria-describedby="here-privacy"
-                  />
+                {unmapped && (
+                  <HereButton open={open} onToggle={(o) => setHere(o ? row.key : null)} aria-label={`${t('here.button')}: ${label}`} />
                 )}
                 {stop && <MapsIconLink stop={stop} name={label} />}
               </span>

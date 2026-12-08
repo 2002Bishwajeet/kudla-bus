@@ -70,15 +70,20 @@ interface StandardSheetProps {
   /** Always shown; `children` join it when the sheet is pulled up. */
   peek: ComponentChildren;
   children: ComponentChildren;
+  open?: boolean;
 }
 
 /** Stays on screen beside the content behind it, with no scrim (M3 standard bottom sheet). */
-export function StandardSheet({ labelledBy, peek, children }: StandardSheetProps) {
+export function StandardSheet({ labelledBy, peek, children, open = false }: StandardSheetProps) {
   const sheet = useRef<HTMLElement>(null);
-  const [expanded, setExpanded] = useState(false);
+  const [pulled, setPulled] = useState(false);
+  const expanded = open || pulled;
+  useEffect(() => {
+    if (expanded) sheet.current!.querySelector('[aria-current="step"]')?.scrollIntoView({ block: 'center' });
+  }, [expanded]);
   return (
     <section class="sheet sheet-standard" ref={sheet} aria-labelledby={labelledBy}>
-      <SheetHandle sheet={sheet} expanded={expanded} onExpand={setExpanded} />
+      {!open && <SheetHandle sheet={sheet} expanded={pulled} onExpand={setPulled} />}
       {peek}
       {expanded && children}
     </section>

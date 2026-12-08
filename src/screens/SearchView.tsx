@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { withCurrentIds, type NetworkData } from '../data';
-import { stopDistance } from '../format';
+import { distance } from '../format';
 import { getLang, t } from '../i18n/t';
 import { coordsOf, labelOf, stopLabel, targetOf } from '../names';
 import { href, type Ref } from '../router';
 import { walkMetres, type LatLon } from '../routing/geo';
 import { search, type SearchKind } from '../routing/search';
 import { recents } from '../storage';
-import { ArrowBack, Close, DirectionsBus, History, MyLocation, NearMe, Route as RouteIcon } from '../ui/icons';
+import { ArrowBack, Close, DirectionsBus, History, LocationOn, MyLocation, Route as RouteIcon } from '../ui/icons';
 import { RoutePlate } from '../ui/RoutePlate';
 import { trapFocus } from '../ui/focusTrap';
 
@@ -23,7 +23,7 @@ const GROUPS: [SearchKind, string][] = [
   ['place', 'search.places'],
   ['route', 'search.routes'],
 ];
-const ICONS = { stop: DirectionsBus, place: NearMe, route: RouteIcon };
+const ICONS = { stop: DirectionsBus, place: LocationOn, route: RouteIcon };
 
 function outside(dialog: Element): HTMLElement[] {
   const found: HTMLElement[] = [];
@@ -107,7 +107,7 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
       return r && `${stopLabel(data, r.from, lang)} → ${stopLabel(data, r.to, lang)}`;
     }
     const at = coordsOf(data, kind, id);
-    const away = near && at ? stopDistance(at, walkMetres(near, at), lang) : undefined;
+    const away = near && at ? distance(walkMetres(near, at), lang) : undefined;
     const stopId = kind === 'place' ? data.placeById.get(id)?.nearStopIds[0] : undefined;
     const by = stopId && t('search.near', { name: stopLabel(data, stopId, lang) });
     return [by, away].filter(Boolean).join(' · ') || undefined;

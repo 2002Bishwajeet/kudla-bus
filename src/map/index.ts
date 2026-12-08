@@ -6,7 +6,8 @@ import type { Fix } from '../location';
 import type { LatLon } from '../routing/geo';
 import type { Stop } from '../types';
 import type { MapAnswer } from './answer';
-import { BEAM, bounds, frame, meData, nextData, resolveStyle, TAP_LAYERS, tappedStopId, withAnswer, type Style } from './style';
+import { collapseOnce } from './credits';
+import { BEAM, bounds, exitData, frame, ME_PX, ME_SPACE, meData, nameFilters, nextData, resolveStyle, TAP_LAYERS, tappedStopId, withAnswer, type Style } from './style';
 import { theme } from './theme';
 
 export { MapControls } from './MapControls';
@@ -19,9 +20,10 @@ const MAP_DIR = new URL(`${import.meta.env.BASE_URL}map/`, location.href).href;
 const STREET_ZOOM = 17;
 const BEAM_PX = 48;
 const BEAM_SPREAD = Math.PI / 5;
-/** Keeps what the camera frames clear of the attribution, the centre-on-me button and the sheet's overlap. */
-const EDGES = { top: 48, right: 80, bottom: 112, left: 48 };
+/** Keeps what the camera frames clear of the attribution, the centre-on-me button and the sheet's overlap, with room for names beside the dots. */
+const EDGES = { top: 48, right: 96, bottom: 112, left: 96 };
 const FIT = { padding: EDGES, maxZoom: 16, absolutePadding: true };
+const CREDITS_OPEN_MS = 4000;
 
 export interface MapView {
   /** Resolves once the first complete frame is drawn. */
@@ -29,9 +31,10 @@ export interface MapView {
   locate(me?: Fix, heading?: number, walkTo?: LatLon): void;
   /** Eases to the point; `street` also zooms in to street level. */
   centre(p: LatLon, street?: boolean): void;
-  /** Eases to show every point. */
-  fit(points: LatLon[]): void;
+  /** Eases to show every point; when that would zoom out past `minZoom`, eases to the first one at `minZoom` instead. */
+  fit(points: LatLon[], minZoom?: number): void;
   markNext(stop?: Stop): void;
+  markExit(stop?: Stop, soon?: boolean): void;
   /** Calls back when someone pans the map by hand; returns the unsubscribe. */
   onPan(cb: () => void): () => void;
   /** Calls back with the approximate stop a tap lands on, or nothing for a tap elsewhere; returns the unsubscribe. */
@@ -52,35 +55,63 @@ function beamImage(color: string): ImageData {
 
 const SETTLE_MS = 3000;
 
-export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | undefined, attribution: string[]): Promise<MapView> {
-  const res = await fetch(`${MAP_DIR}style-${theme()}.json`);
+export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | undefined, attribution: string[], scrollZoom: boolean): Promise<MapView> {
+  const scheme = theme();
+  const res = await fetch(`${MAP_DIR}style-${scheme}.json`);
   const css = getComputedStyle(el);
   const ink = (token: string) => css.getPropertyValue(token).trim();
   const map = new MapLibreMap({
     container: el,
-    style: withAnswer(resolveStyle((await res.json()) as Style, MAP_DIR), answer, me, {
-      text: ink('--on-surface'),
-      brand: ink('--primary-container'),
-      surface: ink('--surface'),
-    }),
+    style: withAnswer(
+      resolveStyle((await res.json()) as Style, MAP_DIR),
+      answer,
+      me,
+      { text: ink('--on-surface'), brand: ink('--primary-container'), surface: ink('--surface'), alert: ink('--alert'), onAlert: ink('--on-alert') },
+      scheme === 'dark',
+    ),
     bounds: frame(answer, me),
     fitBoundsOptions: FIT,
     attributionControl: { compact: true, customAttribution: attribution },
+    scrollZoom,
   });
   map.addImage(BEAM, beamImage(ink('--primary-container')), { pixelRatio: devicePixelRatio });
+  const space = Math.round(ME_PX * devicePixelRatio);
+  map.addImage(ME_SPACE, new ImageData(space, space), { pixelRatio: devicePixelRatio });
   const stops = new Map([...answer.stops, ...(answer.along || [])].map((s) => [s.id, s]));
+  const named: { next?: string; exit?: string } = {};
+  const nameOnce = () => {
+    for (const [layer, filter] of Object.entries(nameFilters(named.next, named.exit))) map.setFilter(layer, filter);
+  };
+  const collapseCredits = () => el.querySelector('.maplibregl-compact-show')?.classList.remove('maplibregl-compact-show');
   return {
-    loaded: map.once('load').then(() => {
+    loaded: map.once('load').then(async () => {
       map.resize();
       map.fitBounds(frame(answer, me), { ...FIT, animate: false });
       map.triggerRepaint();
-      return Promise.race([map.once('idle'), new Promise((done) => setTimeout(done, SETTLE_MS))]);
+      await Promise.race([map.once('idle'), new Promise((done) => setTimeout(done, SETTLE_MS))]);
+      collapseOnce(collapseCredits, CREDITS_OPEN_MS, (cb) => {
+        const sub = map.on('movestart', cb);
+        return () => sub.unsubscribe();
+      });
     }),
     locate: (p, heading, walkTo) => map.getSource<GeoJSONSource>('me')?.setData(meData(p, heading, walkTo)),
     centre: (p, street) =>
       map.easeTo({ center: [p.lon, p.lat], zoom: street ? Math.max(map.getZoom(), STREET_ZOOM) : undefined, padding: EDGES }),
-    fit: (points) => map.fitBounds(bounds(points), FIT),
-    markNext: (stop) => map.getSource<GeoJSONSource>('next')?.setData(nextData(stop)),
+    fit: (points, minZoom = 0) => {
+      const zoom = map.cameraForBounds(bounds(points), FIT)?.zoom ?? 0;
+      if (zoom >= minZoom) map.fitBounds(bounds(points), FIT);
+      else map.easeTo({ center: [points[0].lon, points[0].lat], zoom: minZoom, padding: EDGES });
+    },
+    markNext: (stop) => {
+      map.getSource<GeoJSONSource>('next')?.setData(nextData(stop));
+      named.next = stop?.id;
+      nameOnce();
+    },
+    markExit: (stop, soon) => {
+      map.getSource<GeoJSONSource>('exit')?.setData(exitData(stop, soon));
+      named.exit = stop?.id;
+      nameOnce();
+    },
     onPan: (cb) => {
       const sub = map.on('dragstart', cb);
       return () => sub.unsubscribe();

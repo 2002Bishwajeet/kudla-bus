@@ -101,15 +101,20 @@ describe('frequency', () => {
     expect(frequency(route('r1', '1', ['a', 'b'], 10))).toBe('about every 10 min')
     expect(frequency(route('r3', '3', ['a', 'b']))).toBe('Irregular')
   })
+
+  it('says nothing when how often the bus comes is not known', () => {
+    expect(frequency({ ...route('r3', '3', ['a', 'b']), headwayText: 'Unknown' })).toBe('')
+    expect(frequency({ ...route('r3', '3', ['a', 'b']), headwayText: '' })).toBe('')
+  })
 })
 
 describe('upcoming', () => {
   const now = ist('2026-12-07T10:30')
 
   it('names the next departures and whether they may have changed', () => {
-    expect(upcoming([dep('daily', ['10:40', '10:55'])], now)).toEqual({ next: 'Next: 10:40, 10:55', stale: false })
+    expect(upcoming([dep('daily', ['10:40', '10:55'])], now)).toEqual({ times: '10:40, 10:55', stale: false })
     expect(upcoming([{ ...dep('daily', ['10:40', '10:55']), checked: '2026-05-01' }], now)).toEqual({
-      next: 'Next: 10:40, 10:55',
+      times: '10:40, 10:55',
       stale: true,
     })
   })
@@ -133,6 +138,10 @@ describe('timing', () => {
 
   it('shows the published text for an irregular route', () => {
     expect(timing(route('r3', '3', ['a', 'b']), 'a', now)).toBe('Irregular')
+  })
+
+  it('is empty when neither times nor how often are known', () => {
+    expect(timing({ ...route('r3', '3', ['a', 'b']), headwayText: 'Unknown' }, 'a', now)).toBe('')
   })
 
   it('shows the next departures from the boarding stop', () => {

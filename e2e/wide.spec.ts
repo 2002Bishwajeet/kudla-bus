@@ -3,6 +3,7 @@ import {
   STATE_BANK_BUS_STAND,
   chooseStop,
   en,
+  failGeolocation,
   fill,
   KAIKAMBA,
   net,
@@ -15,6 +16,7 @@ import {
   STATE_BANK,
   stopName,
   evidence,
+  stillMap,
 } from './helpers';
 
 const TRIP_LINK = new RegExp(fill('aboutMin', { min: '\\d+' }));
@@ -62,9 +64,12 @@ async function expectRailListDetail(page: Page) {
   expect(r!.width).toBe(264);
   expect(r!.x + r!.width).toBeLessThanOrEqual(l!.x);
   expect(l!.x + l!.width).toBeLessThanOrEqual(d!.x);
-  expect(l!.width).toBeGreaterThanOrEqual(424);
+  expect(l!.width).toBeGreaterThanOrEqual(320);
   expect(l!.width).toBeLessThanOrEqual(464);
+  expect(d!.width, 'the detail pane has room for a route or a trip (#139)').toBeGreaterThanOrEqual(400);
 }
+
+const nearbyPane = (page: Page) => detailPane(page).locator('canvas').or(detailPane(page).getByText(en['pane.stop']));
 
 test.use({ geolocation: STATE_BANK_BUS_STAND, permissions: ['geolocation'] });
 
@@ -81,7 +86,7 @@ for (const viewport of [
       await expect(rail(page).getByRole('button', { name: en['search.hint'] })).toBeVisible();
 
       for (const [key, hash, empty] of [
-        ['nav.nearby', /#\/nearby$/, 'pane.stop'],
+        ['nav.nearby', /#\/nearby$/, undefined],
         ['nav.plan', /#\/plan$/, 'pane.trip'],
         ['nav.routes', /#\/routes$/, 'pane.route'],
       ] as const) {
@@ -89,7 +94,8 @@ for (const viewport of [
         await tab.click();
         await expect(page).toHaveURL(hash);
         await expect(tab).toHaveAttribute('aria-current', 'page');
-        await expect(detailPane(page)).toHaveText(en[empty]);
+        if (empty) await expect(detailPane(page)).toHaveText(en[empty]);
+        else await expect(nearbyPane(page)).toBeVisible();
         await expectRailListDetail(page);
         await expectNoSideScroll(page, key);
       }
@@ -204,6 +210,16 @@ for (const viewport of [
       await expect(card).toBeFocused();
     });
 
+    test('"All N buses" links to the stop beside the list (#134)', async ({ page }) => {
+      await page.goto('./');
+      const all = listPane(page)
+        .getByRole('link', { name: new RegExp(`^${fill('nearby.allRoutes', { n: '\\d+' })}$`) })
+        .first();
+      await all.click();
+      await expect(page).toHaveURL(/#\/nearby\?stop=.+$/);
+      await expect(detailPane(page).getByRole('button', { name: en['nearby.planFrom'] })).toBeVisible();
+    });
+
     test('Plan from here asks where to, then plans from that stop', async ({ page }) => {
       await page.goto('./');
       const card = stopCardLink(listPane(page));
@@ -309,6 +325,78 @@ for (const viewport of [
 
     test('the nav keeps focus when it switches tabs', async ({ page, browserName }) => {
       await expectNavKeepsFocus(page, browserName);
+    });
+
+    test('maps open in the detail pane, never in a modal sheet (#139)', async ({ page, browserName }) => {
+      test.skip(browserName !== 'chromium', 'The WebGL2 map is checked in Chromium');
+      const paneMap = detailPane(page).locator('canvas');
+      const noSheet = async () => {
+        await expect(page.getByRole('main').getByRole('button', { name: en['map.show'] })).toHaveCount(0);
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+      };
+
+      await page.goto('./');
+      await expect(listPane(page).getByRole('list', { name: prefix('nearby.routesAt') })).toHaveCount(3);
+      await expect(paneMap).toBeVisible();
+      await noSheet();
+      await stopCardLink(listPane(page)).click();
+      await expect(detailPane(page).getByRole('button', { name: en['nearby.planFrom'] })).toBeVisible();
+      await expect(paneMap).toBeVisible();
+      await noSheet();
+
+      await page.goto(ROUTE);
+      await expect(paneMap).toBeVisible();
+      await noSheet();
+
+      await page.goto(PLAN);
+      await listPane(page).getByRole('article').first().getByRole('link', { name: TRIP_LINK }).click();
+      await expect(detailPane(page).getByRole('button', { name: en['trip.start'] })).toBeVisible();
+      await expect(paneMap).toBeVisible();
+      await noSheet();
+      const [start, map] = await Promise.all([
+        detailPane(page).getByRole('button', { name: en['trip.start'] }).boundingBox(),
+        paneMap.boundingBox(),
+      ]);
+      expect(start!.width, 'the filled button stops at 360 px').toBeLessThanOrEqual(360);
+      expect(map!.width, 'the detail stops at 640 px').toBeLessThanOrEqual(640);
+    });
+
+    test('with location off, the detail pane maps no stops near an old fix (#139)', async ({ page }) => {
+      await failGeolocation(page, 1);
+      await page.addInitScript(
+        (fix) => localStorage.setItem('mb:v1:lastfix', JSON.stringify(fix)),
+        { lat: STATE_BANK_BUS_STAND.latitude, lon: STATE_BANK_BUS_STAND.longitude, t: 0 },
+      );
+      await page.goto('./');
+      await expect(listPane(page).getByRole('region', { name: en['location.offTitle'] })).toBeVisible();
+      await expect(detailPane(page).getByText(en['pane.stop'])).toBeVisible();
+      await expect(detailPane(page).locator('canvas')).toHaveCount(0);
+    });
+
+    test('offline with no saved map, the detail pane says so in one line and draws no map (#139)', async ({ page }) => {
+      await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'onLine', { get: () => false }));
+      await page.goto('./');
+      await expect(listPane(page).getByRole('list', { name: prefix('nearby.routesAt') })).toHaveCount(3);
+      await expect(detailPane(page).getByText(en['pane.stop'])).toBeVisible();
+      await expect(detailPane(page).locator('canvas')).toHaveCount(0);
+      await expect(page.getByRole('status').getByRole('button', { name: en['action.reload'] })).toHaveCount(0);
+    });
+
+    test('the wheel over a map in the route pane scrolls the page, not the map (#139)', async ({ page, browserName }) => {
+      test.skip(browserName !== 'chromium', 'The WebGL2 map is checked in Chromium');
+      await page.goto(ROUTE);
+      const map = detailPane(page).locator('canvas');
+      await expect(map).toBeVisible();
+      await map.hover();
+      await page.mouse.wheel(0, 400);
+      await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    });
+
+    test('each trip in the list says where to board, so options compare at a glance (#139)', async ({ page }) => {
+      await page.goto(PLAN);
+      const cards = listPane(page).getByRole('article');
+      await expect(cards.first()).toBeVisible();
+      for (const card of await cards.all()) await expect(card).toContainText(new RegExp(fill('plan.board', { stop: '.+' })));
     });
 
     test('keyboard order runs rail, list, detail', async ({ page, browserName }) => {
@@ -446,7 +534,20 @@ test.describe('evidence screenshots', () => {
         await page.goto('./#/nearby');
         await expect(page.getByRole('main').getByRole('list', { name: prefix('nearby.routesAt') })).toHaveCount(3);
         await expect(page.getByText(en['locating'])).toHaveCount(0);
+        if (wide) await stillMap(detailPane(page));
         await shot(`${size}-nearby-${colorScheme}`);
+
+        if (wide) {
+          await stopCardLink(listPane(page)).click();
+          await expect(detailPane(page).getByRole('button', { name: en['nearby.planFrom'] })).toBeVisible();
+          await stillMap(detailPane(page));
+          await shot(`${size}-nearby-stop-${colorScheme}`);
+
+          await rail(page).getByRole('button', { name: en['search.hint'] }).click();
+          await searchDialog(page).getByRole('searchbox', { name: en['search.hint'] }).fill('kank');
+          await expect(searchDialog(page).getByRole('region', { name: en['search.stops'] }).getByRole('button').first()).toBeVisible();
+          await shot(`${size}-search-${colorScheme}`);
+        }
 
         await page.goto(PLAN);
         const first = page.getByRole('main').getByRole('article').first();
@@ -454,6 +555,7 @@ test.describe('evidence screenshots', () => {
         if (wide) {
           await first.getByRole('link', { name: TRIP_LINK }).click();
           await expect(detailPane(page).getByRole('button', { name: en['trip.start'] })).toBeVisible();
+          await stillMap(detailPane(page));
         }
         await shot(`${size}-plan-${colorScheme}`);
 
@@ -467,12 +569,44 @@ test.describe('evidence screenshots', () => {
         await expect(page.getByRole('main').getByRole('heading', { level: 2 }).first()).toHaveText(
           `${stopName(route.from)} → ${stopName(route.to)}`,
         );
+        if (wide) await stillMap(detailPane(page));
         await shot(`${size}-routes-${colorScheme}`);
+
+        if (wide) {
+          await page.goto(ROUTE);
+          await expect(detailPane(page).getByRole('heading', { level: 2 }).first()).toBeVisible();
+          await stillMap(detailPane(page));
+          await shot(`${size}-route-link-${colorScheme}`);
+        }
 
         await page.goto('./#/settings');
         await expect(page.getByRole('radio', { name: 'English' })).toBeVisible();
         await shot(`${size}-settings-${colorScheme}`);
       }
+    }
+  });
+
+  test('two panes at exactly 1024×768, light and dark (#139)', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken once, in Chromium');
+    await page.setViewportSize({ width: 1024, height: 768 });
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      for (const [name, url] of [
+        ['routes', ROUTE],
+        ['nearby', './#/nearby'],
+      ] as const) {
+        await page.goto(url);
+        await expect(listPane(page)).toBeVisible();
+        await stillMap(detailPane(page));
+        await expectRailListDetail(page);
+        await page.mouse.move(0, 0);
+        await evidence(page, testInfo, `desktop-1024-${name}-${colorScheme}`);
+      }
+      await page.goto(PLAN);
+      await listPane(page).getByRole('article').first().getByRole('link', { name: TRIP_LINK }).click();
+      await stillMap(detailPane(page));
+      await page.mouse.move(0, 0);
+      await evidence(page, testInfo, `desktop-1024-plan-${colorScheme}`);
     }
   });
 });

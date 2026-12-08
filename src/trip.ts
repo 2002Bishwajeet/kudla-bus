@@ -114,10 +114,16 @@ function progress(trip: ActiveTrip, fix: LatLon & { accuracy?: number }, stops: 
     : next('arrived', passed);
 }
 
+export const passedStops = (trip: ActiveTrip): number =>
+  rides(trip.option)
+    .slice(0, trip.leg)
+    .reduce((n, r) => n + r.stopIds.length, trip.passed + 1);
+
 export const alertDue = (before: ActiveTrip, after: ActiveTrip): boolean =>
   after.phase === 'nearGetOff' && (before.phase !== 'nearGetOff' || before.leg !== after.leg);
 
 let inMemory: ActiveTrip | undefined;
+let ended: ActiveTrip | undefined;
 
 const fits = (trip: ActiveTrip, data: NetworkData): boolean =>
   rides(trip.option).every((r) => data.routeById.has(r.routeId) && r.stopIds.every((id) => data.stopById.has(id)));
@@ -127,7 +133,7 @@ export function loadTrip(data?: NetworkData): ActiveTrip | undefined {
   const saved = read<ActiveTrip | null>(TRIP_KEY, null);
   const trip = inMemory || (typeof saved?.boarded === 'number' ? saved : undefined);
   if (!trip || !data || fits(trip, data)) return trip;
-  endTrip();
+  clearTrip();
   return undefined;
 }
 
@@ -136,9 +142,22 @@ export function saveTrip(trip: ActiveTrip): void {
   write(TRIP_KEY, trip);
 }
 
-export function endTrip(): void {
+function clearTrip(): void {
   inMemory = undefined;
   write(TRIP_KEY, null);
+}
+
+export function endTrip(): void {
+  ended = loadTrip();
+  clearTrip();
+}
+
+/** Brings back the last ended trip unless another one has started since; true when it did. */
+export function resumeTrip(): boolean {
+  if (!ended || loadTrip()) return false;
+  saveTrip(ended);
+  ended = undefined;
+  return true;
 }
 
 export async function startTrip(option: TripOption): Promise<void> {

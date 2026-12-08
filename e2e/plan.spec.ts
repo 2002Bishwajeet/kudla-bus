@@ -1,7 +1,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { mapsLink } from '../src/maps-link';
 import { plan, type TripOption } from '../src/routing/plan';
-import { evidence, STATE_BANK_BUS_STAND, cards, en, fill, KAIKAMBA, net, pickStop, planEnd, planUrl, plate, STATE_BANK, stopName } from './helpers';
+import { evidence, STATE_BANK_BUS_STAND, cards, DESKTOP, en, fill, KAIKAMBA, net, pickStop, planEnd, planUrl, plate, STATE_BANK, stillMap, stopName } from './helpers';
 
 const NEAR_BUS_STAND = { latitude: 12.8622, longitude: 74.83735 };
 
@@ -17,7 +17,6 @@ function findPair(wanted: (options: TripOption[]) => boolean) {
 
 const stopById = (id: string) => net.stops.find((s) => s.id === id)!;
 const walkPair = () => findPair((options) => !!options[0]?.legs.every((l) => l.kind === 'walk'));
-const DESKTOP = { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 };
 
 async function shot(page: Page, testInfo: TestInfo, name: string) {
   if (testInfo.project.name !== 'android-chromium') return;
@@ -29,6 +28,9 @@ test('State Bank to Katipalla Kaikamba shows a direct 45C first', async ({ page 
   test.skip(!route, 'The data has no 45C');
   const fare = net.fares.find((f) => f.operator === route!.operator)!;
   const count = plan(net, { stopId: STATE_BANK }, { stopId: KAIKAMBA }).length;
+  await page.setViewportSize({ width: 390, height: 720 });
+  // The one-time iOS home-screen banner (offline.spec.ts) sits above the plan until "Got it".
+  await page.addInitScript(() => localStorage.setItem('mb:v1:iosBanner', 'true'));
 
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
@@ -46,7 +48,17 @@ test('State Bank to Katipalla Kaikamba shows a direct 45C first', async ({ page 
       await expect(first).toContainText(fill(fare.studentNote || 'studentOff', { pct: fare.studentDiscountPct }));
     }
     await expect(first.getByRole('heading', { level: 3 })).toHaveText(/\d/);
-    await expect(page.getByRole('main')).toContainText(en['plan.estimates']);
+    await expect(first).toContainText(en['plan.estimate']);
+    await expect(first).toContainText(en['plan.alertNote']);
+    await expect(page.getByRole('main')).not.toContainText('Unknown');
+
+    const start = (await first.getByRole('button', { name: en['trip.start'] }).boundingBox())!;
+    const nav = (await page.getByRole('navigation').boundingBox())!;
+    expect(start.y + start.height).toBeLessThanOrEqual(nav.y);
+    const showMap = (await first.getByRole('button', { name: en['map.show'] }).boundingBox())!;
+    const wrongBus = (await first.getByRole('link', { name: en['report.wrongBus'] }).boundingBox())!;
+    expect(wrongBus.y).toBeCloseTo(showMap.y, 0);
+    expect(wrongBus.x).toBeGreaterThan(showMap.x + showMap.width);
     await shot(page, testInfo, `plan-${colorScheme}`);
   }
 
@@ -70,12 +82,20 @@ test('a pair on different routes shows a one-change card naming the change stop'
   test.skip(!pair, 'Every pair of stops is direct or unconnected');
   const [change] = pair!.options[0].legs.flatMap((l) => (l.kind === 'ride' ? [l.alightStopId] : []));
 
-  await page.goto(planUrl(pair!.from, pair!.to));
-  const first = cards(page).first();
-  await expect(first).toContainText(en['plan.changes.1']);
-  await expect(first).toContainText(fill('plan.changeAt', { stop: stopName(change) }));
-  await expect(first.locator('a.plate-link')).toHaveCount(2);
-  await shot(page, testInfo, 'plan-one-change-light');
+  const fare = net.fares.find((f) => f.operator === 'private')!;
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.goto(planUrl(pair!.from, pair!.to));
+    const first = cards(page).first();
+    await expect(first).toContainText(en['plan.changes.1']);
+    await expect(first).toContainText(fill('plan.changeAt', { stop: stopName(change) }));
+    await expect(first.locator('a.plate-link')).toHaveCount(2);
+    const student = first.getByText(fill(fare.studentNote || 'studentOff', { pct: fare.studentDiscountPct ?? 0 }));
+    expect(await student.count()).toBeLessThanOrEqual(1);
+    await expect(page.getByRole('main')).not.toContainText('Unknown');
+    await shot(page, testInfo, `plan-one-change-${colorScheme}`);
+  }
 });
 
 test('a destination a short walk away shows a Walk card first, with walking directions and the map', async ({ page, browserName }, testInfo) => {
@@ -116,7 +136,7 @@ test('a destination a short walk away shows a Walk card first, with walking dire
 test.describe('desktop', () => {
   test.use(DESKTOP);
 
-  test('choosing the walk shows walking directions and the map in the detail pane', async ({ page }, testInfo) => {
+  test('choosing the walk shows walking directions and the map in the detail pane, without repeating the walk card (#139)', async ({ page }, testInfo) => {
     const pair = walkPair();
     test.skip(!pair, 'No two stops are within walking distance');
 
@@ -138,21 +158,26 @@ test.describe('desktop', () => {
         'href',
         mapsLink(stopById(pair!.to), 'directions', stopById(pair!.from))!,
       );
-      await expect(detail.getByRole('button', { name: en['map.show'] })).toBeVisible();
+      await expect(detail.getByRole('button', { name: en['map.show'] })).toHaveCount(0);
+      await expect(detail.getByRole('heading', { level: 3 })).toHaveText(fill('plan.walkTo', { stop: stopName(pair!.to) }));
       await expect(detail.getByRole('heading', { level: 3 })).toBeFocused();
+      if (testInfo.project.name === 'android-chromium') await stillMap(detail);
       await shot(page, testInfo, `plan-walk-desktop-${colorScheme}`);
     }
   });
 });
 
-test('no bus within 2 changes says so and offers another destination', async ({ page }, testInfo) => {
+test('no bus between the two says so and offers another destination', async ({ page }, testInfo) => {
   const pair = findPair((options) => options.length === 0);
-  test.skip(!pair, 'Every pair of stops connects within 2 changes');
+  test.skip(!pair, 'A bus goes between every pair of stops');
 
-  await page.goto(planUrl(pair!.from, pair!.to));
-  await expect(page.getByText(en['state.noRoute'])).toBeVisible();
-  await expect(cards(page)).toHaveCount(0);
-  await shot(page, testInfo, 'plan-empty-light');
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.goto(planUrl(pair!.from, pair!.to));
+    await expect(page.getByText(en['state.noRoute'])).toBeVisible();
+    await expect(cards(page)).toHaveCount(0);
+    await shot(page, testInfo, `plan-empty-${colorScheme}`);
+  }
 
   await page.getByRole('button', { name: en['plan.changeTo'] }).click();
   await expect(page.getByRole('searchbox', { name: en['search.hint'] })).toBeFocused();

@@ -6,6 +6,7 @@ import { ShowMap } from '../src/map/ShowMap';
 import { plan, type TripOption } from '../src/routing/plan';
 import { rides } from '../src/trip';
 import { RideStop } from '../src/ui/RideStrip';
+import { WrongBus } from '../src/ui/Report';
 import { RoutePlate } from '../src/ui/RoutePlate';
 import { aboutMinutes, RidePlates, steps, TripCard, tripName, WalkCard } from '../src/ui/TripCard';
 import { stop, toyNetwork } from './fixtures/toy-network';
@@ -113,6 +114,16 @@ describe('WalkCard', () => {
     expect(nodes(card).some((n) => n.props.href === '#go')).toBe(true);
   });
 
+  it('in the detail pane, does not repeat the list card: the walk to the stop is its title (#139)', () => {
+    const card = WalkCard({ metres: 280, from, to, inPane: true, children: go });
+    const title = nodes(card).find((n) => n.type === 'h3')!;
+    expect(text(title)).toBe('Walk to Stop B');
+    expect(text(card)).toContain('4 min · 280 m');
+    expect(nodes(card).some(is(RideStop))).toBe(false);
+    expect(nodes(card).find(is(ShowMap))!.props.answer).toEqual({ lines: [], stops: [from, to] });
+    expect(nodes(card).some((n) => n.props.href === '#go')).toBe(true);
+  });
+
   it('maps only the destination when the walk starts at my location', () => {
     const map = nodes(WalkCard({ metres: 280, to })).find(is(ShowMap))!;
     expect(map.props.answer).toEqual({ lines: [], stops: [to] });
@@ -156,5 +167,48 @@ describe('TripCard', () => {
   it('says "about" how far the walk is when it ends at an approximate stop, as search does', () => {
     expect(walkAside(true)).toBe('about 120 m · 2 min');
     expect(walkAside()).toBe('120 m · 2 min');
+  });
+});
+
+describe('TripCard with two buses', () => {
+  const fare = { operator: 'private', minimumInr: 13, studentDiscountPct: 60, studentNote: '', source: '', checked: '' } as const;
+  const data = indexNetwork({ ...toyNetwork, fares: [fare] });
+  const [trip] = plan(toyNetwork, { stopId: 'a' }, { stopId: 'f' });
+  const start = h('button', { class: 'trip-start' }, 'Start trip');
+  const card = TripCard({ option: trip, data, fromName: 'Stop A', toName: 'Stop F', children: start }) as Node;
+  const byClass = (cls: string) => nodes(card).find((n) => n.props.class === cls)!;
+
+  it('puts every bus fare on one line and the student discount once', () => {
+    const fares = byClass('trip-fares');
+    expect(nodes(fares).filter(is(RoutePlate)).map((p) => p.props.number)).toEqual(['1', '2']);
+    expect(text(fares)).toBe(' from ₹13 ·  from ₹13Students: 60% off');
+  });
+
+  it('names the bus the student discount is for when the other bus has none', () => {
+    const routes = toyNetwork.routes.map((r) => (r.id === 'r2' ? { ...r, operator: 'ksrtc' as const } : r));
+    const ksrtc = { ...fare, operator: 'ksrtc', minimumInr: 15, studentDiscountPct: 0 } as const;
+    const mixed = indexNetwork({ ...toyNetwork, routes, fares: [fare, ksrtc] });
+    const fares = nodes(TripCard({ option: trip, data: mixed, fromName: 'Stop A', toName: 'Stop F' }) as Node).find(
+      (n) => n.props.class === 'trip-fares',
+    )!;
+    const student = nodes(fares).find((n) => n.props.class === 'card-meta')!;
+    expect(nodes(student).filter(is(RoutePlate)).map((p) => p.props.number)).toEqual(['1']);
+    expect(text(student)).toBe(' Students: 60% off');
+  });
+
+  it('in a list, names where to board so options can be compared (#139)', () => {
+    const select = TripCard({ option: trip, data, fromName: 'Stop A', toName: 'Stop F', select: { href: '#', current: false } });
+    expect(text(select as Node)).toContain('Board at Stop A');
+  });
+
+  it('says in its meta that the time is an estimate', () => {
+    expect(text(byClass('card-meta'))).toBe('1 change · Estimated time');
+  });
+
+  it('holds Start trip, then Show map and Wrong bus on one row', () => {
+    const parts = (card.props.children as ComponentChildren[]).flat().filter((c): c is Node => !!c && typeof c === 'object');
+    const actions = byClass('trip-actions');
+    expect(parts.findIndex((n) => n.props.class === 'trip-start')).toBeLessThan(parts.indexOf(actions));
+    expect(nodes(actions).map((n) => n.type)).toEqual(expect.arrayContaining([ShowMap, WrongBus]));
   });
 });
