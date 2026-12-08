@@ -698,9 +698,6 @@ label.list-item:active::before {
   font-size: 14px;
   line-height: 20px;
 }
-.snackbar[hidden] {
-  display: none;
-}
 .snackbar > :first-child {
   flex: 1;
 }
@@ -951,7 +948,7 @@ button.search-bar:focus-visible {
   bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   z-index: 1;
 }
-.nearby-fab.lifted {
+body:has(.snackbar) .nearby-fab {
   bottom: calc(152px + env(safe-area-inset-bottom, 0px));
 }
 
