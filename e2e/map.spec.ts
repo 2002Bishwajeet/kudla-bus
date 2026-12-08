@@ -63,7 +63,7 @@ test.describe('with WebGL', () => {
     await showMap(page).click();
     await sheet(page).getByRole('button', { name: en['action.close'] }).click();
     await expect(sheet(page)).toHaveCount(0);
-    await expect(main(page).getByRole('list', { name: en['route.stops'] }).getByRole('link')).toHaveCount(route.stopIds.length);
+    await expect(main(page).getByRole('list', { name: en['route.stops'] }).getByRole('listitem')).toHaveCount(route.stopIds.length);
   });
 
   test('once the attribution collapses, a tap anywhere on its 48 px target brings it back', async ({ page }) => {
@@ -175,7 +175,7 @@ test.describe('without WebGL', () => {
       await expect(main(page).getByRole('status')).toHaveText(en['map.noWebgl']);
       await expect(showMap(page)).toBeVisible();
       await expect(sheet(page)).toHaveCount(0);
-      await expect(main(page).getByRole('list', { name: en['route.stops'] }).getByRole('link')).toHaveCount(route.stopIds.length);
+      await expect(main(page).getByRole('list', { name: en['route.stops'] }).getByRole('listitem')).toHaveCount(route.stopIds.length);
       if (testInfo.project.name === 'android-chromium') {
         await page.screenshot({ path: testInfo.outputPath(`map-no-webgl-${colorScheme}.png`), fullPage: true });
       }
