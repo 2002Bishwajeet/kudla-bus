@@ -1050,3 +1050,26 @@ button.search-bar:focus-visible {
 .trip-student {
   display: block;
 }
+.trip-start {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.trip-pinned {
+  position: sticky;
+  top: calc(64px + env(safe-area-inset-top, 0px));
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  margin: -12px calc(-1 * var(--margin)) 0;
+  padding: 12px var(--margin);
+  background: var(--ground);
+}
+.trip-exit {
+  margin-top: 12px;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}

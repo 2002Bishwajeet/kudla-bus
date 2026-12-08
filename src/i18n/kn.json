@@ -100,5 +100,17 @@
   "plan.getOff": "{stop} ನಲ್ಲಿ ಇಳಿಯಿರಿ",
   "plan.stop": "1 ನಿಲ್ದಾಣ",
   "plan.stops": "{n} ನಿಲ್ದಾಣಗಳು",
-  "route.plate": "ಬಸ್ {number}"
+  "route.plate": "ಬಸ್ {number}",
+  "trip.start": "ಪ್ರಯಾಣ ಆರಂಭಿಸಿ",
+  "trip.end": "ಪ್ರಯಾಣ ಮುಗಿಸಿ",
+  "trip.keepOpen": "ಎಚ್ಚರಿಕೆಗಾಗಿ ಆ್ಯಪ್ ತೆರೆದಿಡಿ ಮತ್ತು ಪರದೆ ಆನ್ ಆಗಿರಲಿ.",
+  "trip.noLocation": "ಇಳಿಯುವ ಎಚ್ಚರಿಕೆಗಾಗಿ ಸ್ಥಳವನ್ನು ಆನ್ ಮಾಡಿ.",
+  "trip.none": "ಯಾವುದೇ ಪ್ರಯಾಣ ನಡೆಯುತ್ತಿಲ್ಲ.",
+  "trip.plan": "ಪ್ರಯಾಣ ಯೋಜಿಸಿ",
+  "trip.progress": "ನಿಮ್ಮ ನಿಲ್ದಾಣಗಳು",
+  "trip.stopLeft": "ಇನ್ನು 1 ನಿಲ್ದಾಣ",
+  "trip.stopsLeft": "ಇನ್ನು {n} ನಿಲ್ದಾಣಗಳು",
+  "trip.next": "ಮುಂದಿನದು",
+  "trip.passed": "ದಾಟಿದೆ",
+  "getOffSoon": "ಮುಂದಿನ ನಿಲ್ದಾಣದಲ್ಲಿ ಇಳಿಯಿರಿ"
 }

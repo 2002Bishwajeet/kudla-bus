@@ -6,6 +6,7 @@ import { href, parseRoute, useRoute, type Ref } from '../router';
 import { planTrip } from '../routing/client';
 import type { Endpoint, TripOption } from '../routing/plan';
 import { pinned, recents } from '../storage';
+import { startTrip } from '../trip';
 import { PushPin, SwapVert } from '../ui/icons';
 import { Loading } from '../ui/Loading';
 import { TripCard } from '../ui/TripCard';
@@ -130,9 +131,17 @@ function PlanScreen({ data }: { data: NetworkData }) {
         </h2>
         <p class="plan-note">{t('plan.estimates')}</p>
         <ol class="trip-cards">
-          {options.map((o) => (
+          {options.map((o, i) => (
             <li key={o.legs.flatMap((l) => (l.kind === 'ride' ? [l.routeId] : [])).join('>')}>
-              <TripCard option={o} data={data} toName={toName} />
+              <TripCard option={o} data={data} toName={toName}>
+                <button
+                  class={i ? 'btn-secondary trip-start' : 'btn trip-start'}
+                  type="button"
+                  onClick={() => startTrip(o).then(() => (location.hash = href({ name: 'trip', params: {} })))}
+                >
+                  {t('trip.start')}
+                </button>
+              </TripCard>
             </li>
           ))}
         </ol>
