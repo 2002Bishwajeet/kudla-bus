@@ -5,8 +5,7 @@ import { getLang, t } from '../i18n/t';
 import { useLocation } from '../location';
 import { tripAnswer, tripFocus } from '../map/answer';
 import { MapStage } from '../map/MapStage';
-import { mapReachable } from '../map/offline';
-import { ShowMap } from '../map/ShowMap';
+import { ShowMap, useMapReachable } from '../map/ShowMap';
 import { mapSupported } from '../map/support';
 import { stopLabel } from '../names';
 import { back, href } from '../router';
@@ -101,7 +100,11 @@ interface OnTripProps {
 function OnTrip({ trip, data, wide, onUpdate, onEnd }: OnTripProps) {
   const lang = getLang();
   const loc = useLocation();
-  const [mapFirst, setMapFirst] = useState(() => mapSupported() && mapReachable());
+  const reachable = useMapReachable();
+  const [stale, setStale] = useState(false);
+  const [shown, setShown] = useState(false);
+  const mapFirst = mapSupported() && !stale && (shown || reachable);
+  if (mapFirst && !shown) setShown(true);
   const [tapped, setTapped] = useState<Stop>();
   useWakeLock();
 
@@ -183,7 +186,7 @@ function OnTrip({ trip, data, wide, onUpdate, onEnd }: OnTripProps) {
             loc={loc}
             follow
             focus={tripFocus(data, trip)}
-            onStale={() => setMapFirst(false)}
+            onStale={() => setStale(true)}
             tapped={tapped}
             onStopTap={setTapped}
           />

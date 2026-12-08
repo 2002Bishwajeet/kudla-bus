@@ -1421,6 +1421,16 @@ body[data-snackbar] .nearby-fab {
   bottom: -12px;
   left: -12px;
 }
+.sheet-behind .maplibregl-cooperative-gesture-screen {
+  background: none;
+  font: var(--body-medium);
+}
+.sheet-behind .maplibregl-cooperative-gesture-screen > div {
+  padding: 14px 16px;
+  border-radius: var(--corner-extra-small);
+  background: var(--inverse-surface);
+  color: var(--inverse-on-surface);
+}
 .map-status {
   position: absolute;
   top: 50%;
