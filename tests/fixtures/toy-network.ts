@@ -11,6 +11,7 @@
 // Cases: direct (a→d), one change at a shared stop (a→f: 1 then 2 at c), one change via a walk
 // (e→i: 2, walk f→g, 3), two changes (a→i), two-way route in reverse (d→a), oneWay not reversed
 // (l→j), unreachable stop (m).
+import { buildSearchIndex } from '../../src/routing/search';
 import type { Network, Route, Stop } from '../../src/types';
 
 const LAT0 = 12.85;
@@ -65,5 +66,5 @@ export const toyNetwork: Network = {
   ],
   fares: [],
   places: [],
-  searchIndex: null,
+  searchIndex: buildSearchIndex([]),
 };
