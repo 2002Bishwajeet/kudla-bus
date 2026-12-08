@@ -421,9 +421,8 @@ button.list-item:focus-visible::before {
   gap: 16px;
 }
 .location-prompt p {
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 22px;
+  color: var(--on-surface-variant);
+  font: var(--body-medium);
 }
 .location-prompt summary {
   padding: 12px 0;

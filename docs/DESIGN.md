@@ -88,6 +88,8 @@ The phone's system fonts (`--font`) with the M3 type scale. No web fonts: Kannad
 | `--body-medium` | 14/20, 400 | Supporting text, meta, notes, the snackbar |
 | `--label-large` / `-em` | 14/20, 500 / 700 | Buttons, chips, badges, nav labels; `-em` for the selected chip and the active nav label |
 
+Every `font` in `src/` is one of these tokens. Only the plates set their own digit size and weight, and the search field keeps 16 px so iOS does not zoom. `<strong>` uses the browser's bold. `tests/css-rules.test.ts` enforces this.
+
 ## Components (one implementation each: `src/ui/` and `components.css`)
 
 | Component | Spec |
@@ -107,8 +109,9 @@ The phone's system fonts (`--font`) with the M3 type scale. No web fonts: Kannad
 | `Alert` | `error-container`, icon in `error`, `title-large-em` headline. Only for the get-off alert and errors. |
 | `Snackbar` | `inverse-surface`, `inverse-primary` action. It rises with the default spatial spring. |
 | `BottomSheet` | Standard sheet: `surface-container-low`, extra-large top corners, a 32×4 drag handle, no outline. The focus ring wraps only the handle pill. |
-| Map attribution | A compact chip in `surface-container`: a yellow ⓘ that expands to one scrollable line of credits. It is open on first show and collapses on drag or tap. |
+| Map attribution | A compact chip in `surface-container`: a yellow ⓘ that expands to the credits, wrapping onto a second line on narrow screens so the OSM and Protomaps credit stays readable. It is open on first show and collapses on drag or tap. |
 | Empty or error state | One sentence and one action, inside the card or block it belongs to. |
+| `LocationPrompt` | Shown on Nearby and Trip until location is allowed; opening the app never asks. A card with a `title-medium` title, one `body-medium` sentence in `on-surface-variant` saying why, and one filled "Use my location" button. When location is off: a "How to turn it on" disclosure (48 px summary), Try again and, on Nearby, an outlined search button. |
 
 ## Wide screens
 
@@ -129,4 +132,4 @@ Rules:
 
 ## Screenshots
 
-`e2e/design.spec.ts` screenshots every phone screen in light and dark at Pixel 5. `e2e/wide.spec.ts` does the same for desktop and tablet. `docs/design/direction.*` is the earlier, pre-M3 mock. Replace it with those CI screenshots.
+`e2e/design.spec.ts` screenshots every phone screen in light and dark at Pixel 5. `e2e/wide.spec.ts` does the same for desktop and tablet. `e2e/nearby.spec.ts` adds the first-open location card (`nearby-ask-*`) and the denied card. `docs/design/direction.*` is the earlier, pre-M3 mock. Replace it with those CI screenshots.

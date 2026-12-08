@@ -88,6 +88,7 @@ for (const [theme, colors] of Object.entries(themes)) {
 
 describe('spring curves', () => {
   const peak = (points: number[]) => Math.max(...points);
+  const peakOf = (s: (typeof SPRINGS)[keyof typeof SPRINGS]) => peak(springCurve(s.damping, s.stiffness, s.ms));
 
   test.each(Object.entries(SPRINGS))('%s starts at 0, ends on 1, one point per frame', (_, s) => {
     const points = springCurve(s.damping, s.stiffness, s.ms);
@@ -97,8 +98,8 @@ describe('spring curves', () => {
   });
 
   test('spatial springs overshoot (the bounce), the fast one more', () => {
-    const fast = peak(springCurve(0.6, 800, 350));
-    const normal = peak(springCurve(0.8, 380, 500));
+    const fast = peakOf(SPRINGS['fast-spatial']);
+    const normal = peakOf(SPRINGS['default-spatial']);
     expect(normal).toBeGreaterThan(1);
     expect(fast).toBeGreaterThan(normal);
   });

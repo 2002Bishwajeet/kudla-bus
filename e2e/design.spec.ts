@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 
 const en: Record<string, string> = JSON.parse(readFileSync(join(process.cwd(), 'src/i18n/en.json'), 'utf8'));
+const stopCards = new RegExp('^' + en['nearby.routesAt'].split('{')[0]);
 
 // The service bus stand at State Bank, Hampankatta.
 test.use({ geolocation: { latitude: 12.86317, longitude: 74.83735 }, permissions: ['geolocation'] });
@@ -19,7 +20,7 @@ test('every phone screen in light and dark, for docs/design (docs/DESIGN.md)', a
       page.screenshot({ path: testInfo.outputPath(`${screen}-${colorScheme}.png`), fullPage: true, animations: 'disabled' });
 
     await page.goto('./');
-    await expect(page.getByText(en['locating'])).toHaveCount(0);
+    await expect(main.getByRole('list', { name: stopCards })).toHaveCount(3);
     await shot('nearby');
 
     await page.getByRole('button', { name: en['search.hint'] }).click();
