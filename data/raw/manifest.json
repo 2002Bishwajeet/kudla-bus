@@ -21,6 +21,22 @@
       "licence": "ODbL 1.0",
       "fetched": "2026-12-08",
       "sha256": "be59d083b965b199b64942b1eb64995f3ccb433bcd3ac8b27b1c2113192bd4d8"
+    },
+    {
+      "name": "News Karnataka: KSRTC launches city bus services from Mangaluru Junction station (13 Jun 2026)",
+      "url": "https://newskarnataka.com/mangaluru/ksrtc-launches-city-bus-services-from-mangaluru-junction-station/13062026/",
+      "licence": "© Spearhead Media; route facts cited, article text kept for checking",
+      "fetched": "2026-12-08",
+      "sha256": "5ed6b694a6c3ff8d06ea3d4185e4e9cae25233949aeee7670a5a1dd3714220bb",
+      "file": "news-karnataka-ksrtc-mangaluru-junction.txt"
+    },
+    {
+      "name": "News Karnataka: KSRTC launches new Mangaluru–Polali bus service (4 Oct 2025)",
+      "url": "https://newskarnataka.com/karnataka/mangaluru/ksrtc-launches-new-mangaluru-polali-bus-service/04102025/",
+      "licence": "© Spearhead Media; route facts cited, article text kept for checking",
+      "fetched": "2026-12-08",
+      "sha256": "661011516bf245898ada8a9e02a5e1e624a5926979af61fb21129bb2a3fe7c8b",
+      "file": "news-karnataka-ksrtc-polali.txt"
     }
   ]
 }

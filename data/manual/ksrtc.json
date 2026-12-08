@@ -1,10 +1,5 @@
 [
   {
-    "number": "Kateel",
-    "stops": ["Mangaluru Junction", "Kuloor", "Surathkal", "Chokkabettu", "Katipalla", "Shibaroor", "Balavinagudde", "Kateel"],
-    "source": "News Karnataka, 13 Jun 2026: https://newskarnataka.com/mangaluru/ksrtc-launches-city-bus-services-from-mangaluru-junction-station/13062026/ (Mangaluru-3 depot, from Mangaluru Junction railway station)"
-  },
-  {
     "number": "Bokkapatna",
     "stops": ["Mangaluru Junction", "Kankanady", "Jyothi", "PVS", "Lalbagh", "Sulthan Bathery", "Amrita Vidyalaya", "Boloor", "Bokkapatna"],
     "source": "News Karnataka, 13 Jun 2026: https://newskarnataka.com/mangaluru/ksrtc-launches-city-bus-services-from-mangaluru-junction-station/13062026/ (the article's \"Bolar\" is Boloor, between Sultan Battery and Bokkapatna)"
