@@ -13,7 +13,7 @@ const elements: SlimElement[] = [
   node(6, 12.8693, 74.8443, { name: 'Milagres Bus Stop', highway: 'bus_stop' }), // ~205 m away
   node(7, 12.8646, 74.86, { name: 'Kankanady', 'name:kn': 'ಕಂಕನಾಡಿ', place: 'suburb' }),
   node(8, 12.8891, 74.8562, { name: 'Kadri Park', leisure: 'park' }),
-  node(9, 12.7924, 74.855, { name: 'Ullal', public_transport: 'platform', train: 'yes' }), // railway platform without a railway tag
+  node(9, 12.7924, 74.855, { name: 'Ullal', public_transport: 'platform', train: 'yes' }), // railway platform tagged train=yes
   node(10, 12.8181, 74.8459, { name: 'Ullal', place: 'town' }),
   node(11, 12.8797, 74.8404, { name: 'Empire Mall', shop: 'mall' }),
   node(12, 12.7923655, 74.8548862, { name: 'Ullal', railway: 'station' }),

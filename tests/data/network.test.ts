@@ -4,8 +4,8 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { buildData, NETWORK_FILE, REPORT_FILE, ROOT } from '../../scripts/build-data';
 import { createMatcher } from '../../scripts/data/match';
-import { BBOX, type SlimElement } from '../../scripts/fetch-raw';
-import { haversine, type LatLon } from '../../src/routing/geo';
+import { BBOX, busStopFilter, type SlimElement } from '../../scripts/fetch-raw';
+import { haversine } from '../../src/routing/geo';
 import type { Network } from '../../src/types';
 
 const read = (file: string) => readFileSync(path.join(ROOT, file), 'utf8');
@@ -81,15 +81,9 @@ describe('network.json', () => {
 
   test('no railway platform is used as a bus stop', () => {
     const { elements } = JSON.parse(read('data/raw/overpass.json')) as { elements: SlimElement[] };
-    const stations = elements.filter((e) => e.tags.railway === 'station' && e.lat !== undefined) as (SlimElement & LatLon)[];
-    const railPlatforms = elements.filter(
-      (e) =>
-        e.tags.public_transport === 'platform' &&
-        e.tags.highway !== 'bus_stop' &&
-        e.tags.bus !== 'yes' &&
-        (['train', 'tram', 'ferry', 'railway'].some((k) => e.tags[k] && e.tags[k] !== 'no') ||
-          stations.some((s) => haversine(s, e as LatLon) <= 100)),
-    );
+    // Platforms the fetch-raw filter rejects as bus stops; the four named ways anchor it to the real data.
+    const isBusStop = busStopFilter(elements);
+    const railPlatforms = elements.filter((e) => e.tags.public_transport === 'platform' && !isBusStop(e));
     const railIds = new Set(railPlatforms.map((e) => `${e.type}/${e.id}`));
     for (const id of ['way/1468433934', 'way/1533003548', 'way/1533776607', 'way/1533776616']) expect(railIds.has(id), id).toBe(true);
 
