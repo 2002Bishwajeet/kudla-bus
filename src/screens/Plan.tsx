@@ -5,16 +5,15 @@ import { askOnNextScreen, liveFix, useLocation } from '../location';
 import { mapsLink } from '../maps-link';
 import { href, parseRoute, useRoute, type Ref } from '../router';
 import { planTrip } from '../routing/client';
-import type { LatLon } from '../routing/geo';
 import type { Endpoint, TripOption } from '../routing/plan';
 import { pinned, recents, type Pinned } from '../storage';
 import { rides, startTrip } from '../trip';
-import type { Stop } from '../types';
 import { PushPin, SwapVert } from '../ui/icons';
 import { Loading } from '../ui/Loading';
 import { OperatorFilter, useBusFilter } from '../ui/OperatorFilter';
 import { TripCard, WalkCard } from '../ui/TripCard';
 import { TwoPane } from '../ui/TwoPane';
+import { walkEnds } from '../walk-ends';
 import { labelOf, SearchView } from './SearchView';
 
 interface Ends {
@@ -25,7 +24,6 @@ interface Ends {
 const refKey = (r?: { kind: string; id: string }) => (r ? `${r.kind}:${r.id}` : 'here');
 const planHref = (ends: Ends & { trip?: string }) => href({ name: 'plan', params: ends });
 const tripKey = (o: TripOption) => o.legs.flatMap((l) => (l.kind === 'ride' ? [l.routeId] : [])).join('>') || 'walk';
-const spot = (id: string, label: string, at: LatLon): Stop => ({ id, name: { en: label }, lat: at.lat, lon: at.lon, aliases: [] });
 
 let persistAsked = false;
 function persistStorageOnce() {
@@ -145,8 +143,6 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
       {t('trip.start')}
     </button>
   );
-  const endStop = (r: Ref): Stop =>
-    r.kind === 'stop' ? data.stopById.get(r.id)! : spot(refKey(r), name(r)!, data.network.places[+r.id]);
   const card = (o: TripOption, primary: boolean, select?: { href: string; current: boolean }) => {
     if (rides(o).length)
       return (
@@ -154,11 +150,10 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
           {start(o, primary)}
         </TripCard>
       );
-    const walkFrom = ends.from && endStop(ends.from);
-    const walkTo = dest ? endStop(dest) : spot('here', toName, fix!);
+    const walk = walkEnds(data, ends, { name: t('plan.here'), at: fix! });
     return (
-      <WalkCard metres={o.walkMetres} from={walkFrom} to={walkTo} select={select}>
-        <a class={action(primary)} href={mapsLink(walkTo, 'directions', walkFrom)!} target="_blank" rel="noopener">
+      <WalkCard metres={o.walkMetres} from={walk.from} to={walk.to} select={select}>
+        <a class={action(primary)} href={mapsLink(walk.to, 'directions', walk.from)!} target="_blank" rel="noopener">
           {t('plan.walkDirections')}
         </a>
       </WalkCard>
