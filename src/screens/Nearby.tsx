@@ -5,8 +5,7 @@ import { distance } from '../format';
 import { getLang, t } from '../i18n/t';
 import { nearby, routesAt, useLocation } from '../location';
 import { stopAnswer } from '../map/answer';
-import { mapReachable } from '../map/offline';
-import { ShowMap } from '../map/ShowMap';
+import { ShowMap, useMapReachable } from '../map/ShowMap';
 import { mapSupported } from '../map/support';
 import { stopName, targetOf } from '../names';
 import { href } from '../router';
@@ -36,6 +35,7 @@ interface NearbyProps {
 export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOverlay }: NearbyProps) {
   const lang = getLang();
   const loc = useLocation();
+  const reachable = useMapReachable();
   const [filter, setFilter] = useBusFilter();
   const [planningFrom, setPlanningFrom] = useState(false);
   const planFrom = useRef<HTMLButtonElement>(null);
@@ -147,7 +147,7 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
               !off &&
               !!near?.stops.length &&
               mapSupported() &&
-              mapReachable() && <ShowMap answer={stopAnswer(...near.stops.map((s) => s.stop))} title={t('nav.nearby')} scrollZoom />
+              reachable && <ShowMap answer={stopAnswer(...near.stops.map((s) => s.stop))} title={t('nav.nearby')} scrollZoom />
             )
           }
           selected={selected}

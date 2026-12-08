@@ -2,6 +2,7 @@ import { addProtocol, MapLibreMap, setWorkerUrl, type GeoJSONSource } from 'mapl
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { Protocol } from 'pmtiles';
+import { t } from '../i18n/t';
 import type { Fix } from '../location';
 import type { LatLon } from '../routing/geo';
 import type { Stop } from '../types';
@@ -72,7 +73,12 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
     bounds: frame(answer, me),
     fitBoundsOptions: FIT,
     attributionControl: { compact: true, customAttribution: attribution },
-    scrollZoom,
+    cooperativeGestures: !scrollZoom,
+    locale: {
+      'CooperativeGesturesHandler.WindowsHelpText': t('map.zoomCtrl'),
+      'CooperativeGesturesHandler.MacHelpText': t('map.zoomCmd'),
+      'CooperativeGesturesHandler.MobileHelpText': t('map.twoFingers'),
+    },
   });
   map.addImage(BEAM, beamImage(ink('--primary-container')), { pixelRatio: devicePixelRatio });
   const space = Math.round(ME_PX * devicePixelRatio);

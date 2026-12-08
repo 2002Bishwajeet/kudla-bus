@@ -6,11 +6,15 @@ import { stopName } from '../names';
 import type { Stop } from '../types';
 import { BottomSheet } from '../ui/BottomSheet';
 import { MapIcon } from '../ui/icons';
+import { useOnline } from '../ui/Report';
 import { InDetailPane } from '../ui/TwoPane';
 import type { MapAnswer } from './answer';
 import { MapStage, type MapStageProps } from './MapStage';
 import { mapReachable } from './offline';
 import { mapSupported } from './support';
+
+/** Whether a map can be drawn now: online, or with the offline map saved. Re-renders when the connection comes or goes. */
+export const useMapReachable = (): boolean => useOnline() || mapReachable();
 
 type SheetMapProps = Omit<MapStageProps, 'loc'>;
 
@@ -21,7 +25,8 @@ function SheetMap(props: SheetMapProps) {
 function InlineMap({ answer, follow, scrollZoom }: { answer: MapAnswer; follow: boolean; scrollZoom: boolean }) {
   const [tapped, setTapped] = useState<Stop>();
   const [stale, setStale] = useState(false);
-  return stale ? null : (
+  const reachable = useMapReachable();
+  return stale || !reachable ? null : (
     <div class="sheet-behind map-inline">
       <SheetMap answer={answer} follow={follow} scrollZoom={scrollZoom} onStale={() => setStale(true)} tapped={tapped} onStopTap={setTapped} />
     </div>
@@ -85,7 +90,7 @@ interface ShowMapProps {
   /** Keep my location in view as it moves (the trip in progress). */
   follow?: boolean;
   outlined?: boolean;
-  /** Let the wheel zoom the map drawn in the detail pane; off where the pane scrolls past it. */
+  /** Let the wheel zoom the map drawn in the detail pane; off where the pane scrolls past it, so Ctrl + wheel zooms instead. */
   scrollZoom?: boolean;
 }
 
@@ -95,7 +100,7 @@ export function ShowMap({ answer, title, follow = false, outlined = false, scrol
     <InDetailPane.Consumer>
       {(inPane) =>
         inPane ? (
-          mapReachable() && <InlineMap key={answerKey(answer)} answer={answer} follow={follow} scrollZoom={scrollZoom} />
+          <InlineMap key={answerKey(answer)} answer={answer} follow={follow} scrollZoom={scrollZoom} />
         ) : (
           <button class={`${outlined ? 'btn-secondary' : 'btn-text'} map-toggle`} type="button" aria-haspopup="dialog" onClick={() => openMap(answer, title, follow)}>
             <MapIcon />

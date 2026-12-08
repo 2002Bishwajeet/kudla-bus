@@ -20,7 +20,7 @@ export interface MapStageProps {
   /** The approximate stop explained over the map; a tap on the map sets or clears it. */
   tapped?: Stop;
   onStopTap: (stop?: Stop) => void;
-  /** Let the wheel zoom the map; off for a map inside a scrolling page. */
+  /** Let the wheel zoom the map; off for a map inside a scrolling page, where Ctrl + wheel zooms and a hint says so. */
   scrollZoom?: boolean;
 }
 
