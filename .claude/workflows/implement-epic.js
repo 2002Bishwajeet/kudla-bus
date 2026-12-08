@@ -3,7 +3,7 @@ export const meta = {
   description: 'Implement → simplify → review + verify → fix → PR for agent-ready Kudla Bus issues picked by scripts/harness/select.mjs',
   whenToUse: 'Run via /implement; args = { issues: [{number,title,size,area?,model?,effort?}], repoRoot }',
   phases: [
-    { title: 'Implement', detail: 'one worktree per issue, 2 issues at a time; model/effort follow Size' },
+    { title: 'Implement', detail: 'one worktree per issue, 3 issues at a time; model/effort follow Size' },
     { title: 'Simplify', detail: 'fresh agent trims over-engineering in the diff' },
     { title: 'Check', detail: 'fresh reviewer (bugs, spec) and verifier (commands) in parallel; 2 fix rounds' },
     { title: 'Publish', detail: 'PR on pass, STOP comment + blocked label otherwise', model: 'haiku' },
@@ -12,7 +12,7 @@ export const meta = {
 
 const REPO = '2002Bishwajeet/kudla-bus'
 const MAX_FIX_ROUNDS = 2 // each round re-runs the reviewer + verifier; a third failure needs a human
-const LANES = 2 // 16 GB machine; heavy commands are serialised by serial.sh anyway
+const LANES = 3 // 16 GB machine; heavy commands are serialised by serial.sh, agents mostly think
 const { issues = [], repoRoot } = args || {}
 
 // Adaptive routing. Implementer model/effort follow the issue's Size unless its Metadata has Model:/Effort: lines.
