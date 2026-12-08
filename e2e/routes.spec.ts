@@ -1,19 +1,10 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import type { Network } from '../src/types';
+import { en, fill, net, plate, read, stopName } from './helpers';
 
-const read = <T>(path: string): T => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8'));
-const en = read<Record<string, string>>('src/i18n/en.json');
 const kn = read<Record<string, string>>('src/i18n/kn.json');
 const hi = read<Record<string, string>>('src/i18n/hi.json');
-const net = read<Network>('public/data/network.json');
-const fill = (key: string, vars: Record<string, string | number>) =>
-  en[key].replace(/\{(\w+)\}/g, (_, k) => String(vars[k]));
-const plate = (number: string) => fill('route.plate', { number });
 
 const route = net.routes.find((r) => r.number === '45C')!;
-const stopName = (id: string) => net.stops.find((s) => s.id === id)!.name.en;
 const fare = net.fares.find((f) => f.operator === route.operator)!;
 
 const main = (page: Page) => page.getByRole('main');

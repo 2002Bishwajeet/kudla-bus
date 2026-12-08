@@ -31,7 +31,7 @@ import { labelOf } from './SearchView';
 const PLAN = { name: 'plan', params: {} } as const;
 
 export function Trip({ data }: { data: NetworkData }) {
-  const [trip, setTrip] = useState(loadTrip);
+  const [trip, setTrip] = useState(() => loadTrip(data));
   if (!trip)
     return (
       <div class="page">

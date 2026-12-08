@@ -1,23 +1,8 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { plan, type TripOption } from '../src/routing/plan';
-import type { Network } from '../src/types';
+import { STATE_BANK_BUS_STAND, cards, en, fill, KAIKAMBA, net, pickStop, planEnd, planUrl, plate, STATE_BANK, stopName } from './helpers';
 
-const read = <T>(path: string): T => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8'));
-const en = read<Record<string, string>>('src/i18n/en.json');
-const net = read<Network>('public/data/network.json');
-const fill = (key: string, vars: Record<string, string | number>) =>
-  en[key].replace(/\{(\w+)\}/g, (_, k) => String(vars[k]));
-const stopName = (id: string) => net.stops.find((s) => s.id === id)!.name.en;
-
-const BUS_STAND = { latitude: 12.86317, longitude: 74.83735 };
 const NEAR_BUS_STAND = { latitude: 12.8622, longitude: 74.83735 };
-const STATE_BANK = 'state-bank';
-const KAIKAMBA = 'katipalla-kaikamba';
-
-const planUrl = (from: string, to: string) => `./#/plan?to=stop:${to}&from=stop:${from}`;
-const cards = (page: Page) => page.getByRole('main').getByRole('article');
 
 function findPair(wanted: (options: TripOption[]) => boolean) {
   for (const a of net.stops)
@@ -47,8 +32,7 @@ test('State Bank to Katipalla Kaikamba shows a direct 45C first', async ({ page 
 
     const first = cards(page).first();
     await expect(first.locator('a.plate-link')).toHaveCount(1);
-    const plate = fill('route.plate', { number: '45C' });
-    await expect(first.getByRole('link', { name: plate, exact: true })).toHaveAttribute('href', `#/route/${route!.id}`);
+    await expect(first.getByRole('link', { name: plate('45C'), exact: true })).toHaveAttribute('href', `#/route/${route!.id}`);
     await expect(first).toContainText(en['plan.changes.0']);
     await expect(first).toContainText(fill('plan.board', { stop: stopName(STATE_BANK) }));
     await expect(first).toContainText(fill('plan.getOff', { stop: stopName(KAIKAMBA) }));
@@ -124,12 +108,12 @@ test('no bus within 2 changes says so and offers another destination', async ({ 
 });
 
 test.describe('from my location', () => {
-  test.use({ geolocation: BUS_STAND, permissions: ['geolocation'] });
+  test.use({ geolocation: STATE_BANK_BUS_STAND, permissions: ['geolocation'] });
 
   test('the destination is remembered, pinned and swapped with my location', async ({ page }) => {
     await page.goto(`./#/plan?to=stop:${KAIKAMBA}`);
-    const fromField = page.getByRole('button', { name: new RegExp(`^${en['plan.from']}`) });
-    const toField = page.getByRole('button', { name: new RegExp(`^${en['plan.to']}`) });
+    const fromField = planEnd(page, 'plan.from');
+    const toField = planEnd(page, 'plan.to');
     await expect(fromField).toContainText(en['plan.here']);
     await expect(toField).toContainText(stopName(KAIKAMBA));
     await expect(cards(page).first()).toBeVisible();
@@ -153,24 +137,18 @@ test.describe('from my location', () => {
   test('a stop picked in search becomes the destination', async ({ page }) => {
     await page.goto('./#/plan');
     await expect(page.getByText(en['plan.pickTo'])).toBeVisible();
-    await page.getByRole('button', { name: new RegExp(`^${en['plan.to']}`) }).click();
-    await page.getByRole('searchbox', { name: en['search.hint'] }).fill('kaikamba');
-    await page.getByRole('region', { name: en['search.stops'] }).getByRole('button').first().click();
+    await pickStop(page, 'plan.to', KAIKAMBA);
     await expect(page).toHaveURL(new RegExp(`#/plan\\?to=stop:${KAIKAMBA}$`));
     await expect(cards(page).first()).toBeVisible();
   });
 
   test('a stop picked in search for From keeps the destination', async ({ page }) => {
     await page.goto(`./#/plan?to=stop:${KAIKAMBA}`);
-    const fromField = page.getByRole('button', { name: new RegExp(`^${en['plan.from']}`) });
-    await fromField.click();
-    await page.getByRole('searchbox', { name: en['search.hint'] }).fill(stopName(STATE_BANK));
-    const stops = page.getByRole('region', { name: en['search.stops'] });
-    await stops.getByRole('button').filter({ hasText: stopName(STATE_BANK) }).first().click();
+    await pickStop(page, 'plan.from', STATE_BANK);
     await expect(page).toHaveURL(new RegExp(`#/plan\\?to=stop:${KAIKAMBA}&from=stop:${STATE_BANK}$`));
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(fromField).toContainText(stopName(STATE_BANK));
-    await expect(page.getByRole('button', { name: new RegExp(`^${en['plan.to']}`) })).toContainText(stopName(KAIKAMBA));
+    await expect(planEnd(page, 'plan.from')).toContainText(stopName(STATE_BANK));
+    await expect(planEnd(page, 'plan.to')).toContainText(stopName(KAIKAMBA));
     await expect(cards(page).first()).toBeVisible();
   });
 });
