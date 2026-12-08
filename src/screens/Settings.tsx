@@ -79,6 +79,7 @@ export function OfflineMapCard({ status, lang, onDownload }: { status: OfflineMa
   const ready = status.state === 'ready';
   return (
     <div class="card offline-map">
+      <h2 class="offline-map-title">{t('offlineMap.title')}</h2>
       <p class="offline-map-status" aria-live="polite">
         {offlineMapNote(status, lang)}
       </p>
@@ -106,7 +107,6 @@ function OfflineMapSection({ lang }: { lang: Lang }) {
   if (!status) return null;
   return (
     <section>
-      <h2 class="list-header">{t('offlineMap.title')}</h2>
       <OfflineMapCard status={status} lang={lang} onDownload={download} />
     </section>
   );

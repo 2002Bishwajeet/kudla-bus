@@ -37,6 +37,7 @@ test('offline map card: not downloaded offers Download with size and no progress
   const c = card({ state: 'none', bytes: 12_300_000 });
   expect(text(find(c, 'p')?.props.children)).toBe('Not downloaded');
   expect(text(find(c, 'button')?.props.children)).toBe('Download · 12.3 MB');
+  expect(text(find(c, 'h2')?.props.children)).toBe('Offline map');
   expect(find(c, 'progress')).toBeUndefined();
 });
 

@@ -92,6 +92,7 @@ test('theme choice sets data-theme and persists', async ({ page }) => {
   const html = page.locator('html');
   await page.goto('./#/settings');
   await expect(html).not.toHaveAttribute('data-theme', /./);
+  await expect(page.getByText(en['settings.busesNote'], { exact: true })).toBeVisible();
 
   await page.getByRole('radio', { name: en['settings.themeDark'] }).check();
   await expect(html).toHaveAttribute('data-theme', 'dark');

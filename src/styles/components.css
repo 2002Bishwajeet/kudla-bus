@@ -1451,6 +1451,9 @@ p.map-float {
   gap: 12px;
   margin: 0 var(--margin);
 }
+.offline-map-title {
+  font: var(--title-medium);
+}
 .offline-map-status {
   color: var(--on-surface-variant);
   font: var(--body-medium);
