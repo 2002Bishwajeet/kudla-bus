@@ -53,12 +53,13 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
 
   const idle = loc.status === 'idle';
   const off = loc.status === 'off';
+  const searching = t(loc.status === 'unavailable' ? 'here.off' : 'locating');
   let body;
   if (off) body = null;
   else if (!near)
     body = !idle && (
       <p class="nearby-status" aria-live="polite">
-        {t('locating')}
+        {searching}
       </p>
     );
   else if (!near.stops.length && near.nearest)
@@ -77,7 +78,7 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
       <>
         {loc.status !== 'fresh' && (
           <p class="nearby-status" aria-live="polite">
-            {t(idle ? 'location.lastKnown' : 'locating')}
+            {idle ? t('location.lastKnown') : searching}
           </p>
         )}
         {filter !== 'all' &&

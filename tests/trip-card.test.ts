@@ -5,7 +5,7 @@ import { setLang } from '../src/i18n/t';
 import { plan, type TripOption } from '../src/routing/plan';
 import { rides } from '../src/trip';
 import { RoutePlate } from '../src/ui/RoutePlate';
-import { aboutMinutes, RidePlates, steps } from '../src/ui/TripCard';
+import { aboutMinutes, RidePlates, steps, tripName } from '../src/ui/TripCard';
 import { toyNetwork } from './fixtures/toy-network';
 
 beforeAll(() => setLang('en'));
@@ -43,6 +43,21 @@ describe('steps', () => {
     const [trip] = plan(toyNetwork, { stopId: 'e' }, { stopId: 'i' });
     const kinds = steps(trip).map((s) => `${s.kind}:${s.stopId}`);
     expect(kinds).toEqual(['board:e', 'change:f', 'walk:g', 'board:g', 'alight:i']);
+  });
+});
+
+describe('tripName', () => {
+  const data = {
+    network: toyNetwork,
+    stopById: new Map(toyNetwork.stops.map((s) => [s.id, s])),
+    routeById: new Map(toyNetwork.routes.map((r) => [r.id, r])),
+  };
+
+  it('names every bus, the time and the changes, so each select link reads differently', () => {
+    const [trip] = plan(toyNetwork, { stopId: 'a' }, { stopId: 'f' });
+    expect(tripName(trip, data, 'en')).toBe(`Bus 1 then Bus 2, about ${aboutMinutes(trip.scoreMin)} min, 1 change`);
+    const [direct] = plan(toyNetwork, { stopId: 'a' }, { stopId: 'c' });
+    expect(tripName(direct, data, 'en')).toBe(`Bus 1, about ${aboutMinutes(direct.scoreMin)} min, Direct`);
   });
 });
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useNetwork, type NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
-import { askOnNextScreen, liveFix, useLocation } from '../location';
+import { askOnNextScreen, liveFix, useLocation, type LocationState } from '../location';
 import { labelOf } from '../names';
 import { href, parseRoute, useRoute, type Ref } from '../router';
 import { planTrip } from '../routing/client';
@@ -24,6 +24,13 @@ interface Ends {
 
 const refKey = (r?: { kind: string; id: string }) => (r ? `${r.kind}:${r.id}` : 'here');
 const planHref = (ends: Ends & { trip?: string }) => href({ name: 'plan', params: ends });
+const NO_FIX: Record<LocationState['status'], string> = {
+  idle: 'plan.pickHere',
+  locating: 'locating',
+  fresh: 'locating',
+  unavailable: 'here.off',
+  off: 'state.locationOff',
+};
 const tripKey = (o: TripOption) => o.legs.flatMap((l) => (l.kind === 'ride' ? [l.routeId] : [])).join('>');
 
 let persistAsked = false;
@@ -61,17 +68,16 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
   const ends: Ends = { from: known(params.from), to: known(params.to) };
   const dest = ends.to;
   const chosen = !!(ends.from || dest);
-  const hereEnd: keyof Ends | undefined = !ends.from ? 'from' : !dest ? 'to' : undefined;
   const idle = loc.status === 'idle';
-  const toName = dest ? name(dest)! : hereEnd === 'to' && !idle ? t('plan.here') : '';
+  const toName = dest ? name(dest)! : '';
   const fromName = ends.from ? name(ends.from)! : t('plan.here');
 
   const fix = liveFix(loc);
   const point = (r: Ref): Endpoint => (r.kind === 'stop' ? { stopId: r.id } : data.network.places[+r.id]);
   const from = ends.from ? point(ends.from) : fix;
-  const to = dest ? point(dest) : hereEnd === 'to' ? fix : undefined;
+  const to = dest && point(dest);
   const refs = `${refKey(ends.from)}>${refKey(dest)}|${filter}`;
-  const near = hereEnd && fix ? `${fix.lat.toFixed(3)},${fix.lon.toFixed(3)}` : '';
+  const near = !ends.from && fix ? `${fix.lat.toFixed(3)},${fix.lon.toFixed(3)}` : '';
 
   useEffect(() => {
     if (!from || !to) return;
@@ -139,10 +145,9 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
       {t('trip.start')}
     </button>
   );
-  const noFix = t(idle ? 'plan.pickHere' : loc.status === 'off' ? 'state.locationOff' : 'locating');
   let body;
-  if (!chosen) body = emptyState(t('plan.pickTo'), t('nearby.search'), () => setSearching('to'));
-  else if (!from || !to) body = emptyState(noFix, t('nearby.search'), () => setSearching(hereEnd));
+  if (!to) body = emptyState(t('plan.pickTo'), t('nearby.search'), () => setSearching('to'));
+  else if (!from) body = emptyState(t(NO_FIX[loc.status]), t('nearby.search'), () => setSearching('from'));
   else if (!current) body = <Loading />;
   else if (!options) body = emptyState(t('state.offlineFirst'), t('action.retry'), retry);
   else if (!options.length && filter !== 'all')
@@ -223,9 +228,9 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
           {t('nearby.pinsFull')}
         </p>
       )}
-      {hereEnd && from && to && loc.status === 'locating' && (
+      {!ends.from && from && to && (loc.status === 'locating' || loc.status === 'unavailable') && (
         <p class="plan-note" role="status">
-          {t('locating')}
+          {t(NO_FIX[loc.status])}
         </p>
       )}
       <OperatorFilter value={filter} onChange={setFilter} />
@@ -255,7 +260,9 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
       ) : (
         page
       )}
-      {searching && <SearchView data={data} near={fix} onHere={loc.request} onClose={closeSearch} />}
+      {searching && (
+        <SearchView data={data} near={fix} onHere={searching === 'from' ? loc.request : undefined} onClose={closeSearch} />
+      )}
     </>
   );
 }

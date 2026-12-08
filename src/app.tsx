@@ -58,10 +58,7 @@ export function App() {
 
   const parent = PARENT[route.name];
   const tab = parent && route.name !== 'settings' ? parent.name : route.name;
-  const routeNumber =
-    route.name === 'route'
-      ? (net.status === 'ready' && net.data.routeById.get(route.params.id)?.number) || route.params.id
-      : '';
+  const routeNumber = (route.name === 'route' && net.status === 'ready' && net.data.routeById.get(route.params.id)?.number) || '';
   const heading = route.name === 'settings' ? t('nav.settings') : route.name === 'trip' ? t('nav.trip') : routeNumber;
 
   useEffect(() => {

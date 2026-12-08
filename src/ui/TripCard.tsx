@@ -3,7 +3,7 @@ import type { NetworkData } from '../data';
 import { timing } from '../departures';
 import { fareText } from '../fares';
 import { distance, minutes, number, walkMinutes } from '../format';
-import { getLang, t } from '../i18n/t';
+import { getLang, t, type Lang } from '../i18n/t';
 import { tripAnswer } from '../map/answer';
 import { ShowMap } from '../map/ShowMap';
 import { stopLabel } from '../names';
@@ -36,6 +36,17 @@ export function steps(option: TripOption): Step[] {
 const STOP_KIND = { walk: 'walk', board: undefined, change: 'off', alight: 'off' } as const;
 
 export const aboutMinutes = (scoreMin: number): number => Math.max(5, Math.round(scoreMin / 5) * 5);
+
+const aboutText = (option: TripOption, lang: Lang) => t('aboutMin', { min: number(aboutMinutes(option.scoreMin), lang) });
+
+export const tripName = (option: TripOption, data: NetworkData, lang: Lang): string =>
+  [
+    rides(option)
+      .map((r) => t('route.plate', { number: routeNumber(data, r) }))
+      .join(` ${t('plan.then')} `),
+    aboutText(option, lang),
+    t(`plan.changes.${option.changes}`),
+  ].join(', ');
 
 const withBoldParts = (key: string, parts: Record<string, string>) =>
   t(key)
@@ -115,14 +126,19 @@ export function TripCard({ option, data, fromName, toName, select, children }: T
     return fare ? [{ key: rideKey(r), label, ...fare }] : [];
   });
 
-  const about = t('aboutMin', { min: number(aboutMinutes(option.scoreMin), lang) });
+  const about = aboutText(option, lang);
   const head = (
     <div class="trip-head">
       <RidePlates data={data} rides={tripRides} linked={!select} />
       <div class="trip-time">
         <h3 class="card-title">
           {select ? (
-            <a class="card-link" href={select.href} aria-current={select.current ? 'true' : undefined}>
+            <a
+              class="card-link"
+              href={select.href}
+              aria-label={tripName(option, data, lang)}
+              aria-current={select.current ? 'true' : undefined}
+            >
               {about}
             </a>
           ) : (

@@ -30,6 +30,6 @@ export function fareText(
   const lang = getLang()
   const fare = t(q.exact ? 'fareExact' : 'fareFrom', { inr: number(q.inr, lang) })
   return q.studentPct
-    ? { fare, student: t('studentOff', { pct: number(q.studentPct, lang), note: q.studentNote }).trim() }
+    ? { fare, student: t(q.studentNote || 'studentOff', { pct: number(q.studentPct, lang) }) }
     : { fare }
 }

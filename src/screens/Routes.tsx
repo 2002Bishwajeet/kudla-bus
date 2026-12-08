@@ -68,7 +68,7 @@ export function Routes({ data, selected }: { data: NetworkData; selected?: strin
 
   return (
     <>
-      <div class="screen-search search-bar" role="search">
+      <div class="screen-search search-bar" role="search" aria-label={t('routes.search')}>
         <Search />
         <input
           ref={input}
