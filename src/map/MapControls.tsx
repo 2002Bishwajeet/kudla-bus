@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n/t';
 import { liveFix, type LocationState } from '../location';
+import type { LatLon } from '../routing/geo';
 import { MyLocation, NearMe } from '../ui/icons';
 import { LocationPrompt } from '../ui/LocationPrompt';
 import { compassHeading } from './compass';
+import type { TripFocus } from './answer';
 import type { MapView } from './index';
 import { approximate } from './style';
 
@@ -11,6 +13,7 @@ interface MapControlsProps {
   view: MapView;
   loc: LocationState & { request: () => void };
   follow: boolean;
+  focus?: TripFocus;
 }
 
 type MotionPermission = { requestPermission?: () => Promise<PermissionState> };
@@ -29,7 +32,7 @@ function useCompass(on: boolean): number | undefined {
   return on ? heading : undefined;
 }
 
-export function MapControls({ view, loc, follow: followFromStart }: MapControlsProps) {
+export function MapControls({ view, loc, follow: followFromStart, focus = {} }: MapControlsProps) {
   const me = liveFix(loc);
   const [follow, setFollow] = useState(followFromStart);
   const [asked, setAsked] = useState(false);
@@ -38,15 +41,21 @@ export function MapControls({ view, loc, follow: followFromStart }: MapControlsP
   const heading = beam ? (compass ?? me?.heading) : undefined;
   const zoomIn = useRef(followFromStart);
 
+  const { next, target, walkTo } = focus;
+  const aim = (me: LatLon, street: boolean) => (target ? view.fit([me, target]) : view.centre(me, street));
+
   useEffect(() => view.onPan(() => setFollow(false)), []);
   useEffect(() => {
-    view.locate(me, heading);
-  }, [me, heading]);
+    view.locate(me, heading, walkTo);
+  }, [me, heading, walkTo]);
+  useEffect(() => {
+    view.markNext(next);
+  }, [next]);
   useEffect(() => {
     if (!follow || !me) return;
-    view.centre(me, zoomIn.current);
+    aim(me, zoomIn.current);
     zoomIn.current = false;
-  }, [me]);
+  }, [me, target]);
 
   const direction = follow && !!me && hasCompass;
   const showDirection = () => {
@@ -58,7 +67,7 @@ export function MapControls({ view, loc, follow: followFromStart }: MapControlsP
   };
   const onTap = () => {
     if (direction) return beam ? setBeam(false) : showDirection();
-    if (me) view.centre(me, true);
+    if (me) aim(me, true);
     else {
       zoomIn.current = true;
       setAsked(true);

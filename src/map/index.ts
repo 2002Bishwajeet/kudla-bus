@@ -4,8 +4,10 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { Protocol } from 'pmtiles';
 import type { Fix } from '../location';
 import type { LatLon } from '../routing/geo';
+import type { Stop } from '../types';
 import type { MapAnswer } from './answer';
-import { BEAM, frame, meData, resolveStyle, withAnswer, type Style } from './style';
+import { BEAM, bounds, frame, meData, nextData, resolveStyle, withAnswer, type Style } from './style';
+import { theme } from './theme';
 
 export { MapControls } from './MapControls';
 
@@ -17,20 +19,23 @@ const MAP_DIR = new URL(`${import.meta.env.BASE_URL}map/`, location.href).href;
 const STREET_ZOOM = 17;
 const BEAM_PX = 48;
 const BEAM_SPREAD = Math.PI / 5;
+/** Keeps what the camera frames clear of the attribution, the centre-on-me button and the sheet's overlap. */
+const EDGES = { top: 48, right: 80, bottom: 112, left: 48 };
+const FIT = { padding: EDGES, maxZoom: 16, absolutePadding: true };
 
 export interface MapView {
   /** Resolves once the first complete frame is drawn. */
   loaded: Promise<unknown>;
-  locate(me?: Fix, heading?: number): void;
+  locate(me?: Fix, heading?: number, walkTo?: LatLon): void;
   /** Eases to the point; `street` also zooms in to street level. */
   centre(p: LatLon, street?: boolean): void;
+  /** Eases to show every point. */
+  fit(points: LatLon[]): void;
+  markNext(stop?: Stop): void;
   /** Calls back when someone pans the map by hand; returns the unsubscribe. */
   onPan(cb: () => void): () => void;
   remove(): void;
 }
-
-const theme = () =>
-  document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
 function beamImage(color: string): ImageData {
   const size = Math.round(BEAM_PX * 2 * devicePixelRatio);
@@ -55,14 +60,17 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
       surface: ink('--surface'),
     }),
     bounds: frame(answer, me),
-    fitBoundsOptions: { padding: 48, maxZoom: 16 },
+    fitBoundsOptions: FIT,
     attributionControl: { compact: true, customAttribution: attribution },
   });
   map.addImage(BEAM, beamImage(ink('--primary-container')), { pixelRatio: devicePixelRatio });
   return {
     loaded: map.once('load'),
-    locate: (p, heading) => map.getSource<GeoJSONSource>('me')?.setData(meData(p, heading)),
-    centre: (p, street) => map.easeTo({ center: [p.lon, p.lat], zoom: street ? Math.max(map.getZoom(), STREET_ZOOM) : undefined }),
+    locate: (p, heading, walkTo) => map.getSource<GeoJSONSource>('me')?.setData(meData(p, heading, walkTo)),
+    centre: (p, street) =>
+      map.easeTo({ center: [p.lon, p.lat], zoom: street ? Math.max(map.getZoom(), STREET_ZOOM) : undefined, padding: EDGES }),
+    fit: (points) => map.fitBounds(bounds(points), FIT),
+    markNext: (stop) => map.getSource<GeoJSONSource>('next')?.setData(nextData(stop)),
     onPan: (cb) => {
       const sub = map.on('dragstart', cb);
       return () => sub.unsubscribe();

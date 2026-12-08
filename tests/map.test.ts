@@ -2,12 +2,13 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { NetworkData } from '../src/data';
-import { routeAnswer, stopAnswer, tripAnswer } from '../src/map/answer';
+import { routeAnswer, stopAnswer, tripAnswer, tripFocus } from '../src/map/answer';
 import { compassHeading } from '../src/map/compass';
-import { approximate, frame, meData, resolveStyle, withAnswer, type Style } from '../src/map/style';
+import { approximate, frame, meData, nextData, resolveStyle, withAnswer, type Style } from '../src/map/style';
 import { haversine } from '../src/routing/geo';
 import { loadMap } from '../src/map/load';
 import { plan } from '../src/routing/plan';
+import type { ActiveTrip } from '../src/trip';
 import { dismiss, queued } from '../src/ui/Snackbar';
 import { toyNetwork } from './fixtures/toy-network';
 
@@ -104,11 +105,35 @@ describe('map answers', () => {
       ['c', 'e', 'f'],
     ]);
     expect(ids(answer.stops)).toEqual(['a', 'c', 'f']);
+    expect(ids(answer.along!)).toEqual(['a', 'b', 'c', 'e', 'f']);
   });
 
   test('a stop missing from the data is left out instead of breaking the map', () => {
     const route = { ...data.routeById.get('r1')!, stopIds: ['a', 'gone', 'b'] };
     expect(ids(routeAnswer(data, route).stops)).toEqual(['a', 'b']);
+  });
+});
+
+describe('trip focus (#78)', () => {
+  const [option] = plan(toyNetwork, { stopId: 'a' }, { stopId: 'f' });
+  const on = (leg: number, phase: ActiveTrip['phase'], passed: number) => tripFocus(data, { option, leg, phase, boarded: 0, passed });
+
+  test('on the way to the bus: frames me with the boarding stop and draws the walk to it', () => {
+    expect(on(0, 'toBoard', -1)).toEqual({ next: stop('a'), target: stop('a'), walkTo: stop('a') });
+  });
+
+  test('on the bus: follows me alone and names the next stop', () => {
+    expect(on(0, 'onBoard', 0)).toEqual({ next: stop('b') });
+  });
+
+  test('near the exit: frames me with the stop to get off at', () => {
+    expect(on(0, 'nearGetOff', 1)).toEqual({ next: stop('c'), target: stop('c') });
+  });
+
+  test('after a change: walks to the next bus, then follows it to the end', () => {
+    expect(on(1, 'toBoard', -1)).toEqual({ next: stop('c'), target: stop('c'), walkTo: stop('c') });
+    expect(on(1, 'nearGetOff', 1)).toEqual({ next: stop('f'), target: stop('f') });
+    expect(on(1, 'arrived', 2)).toEqual({});
   });
 });
 
@@ -132,8 +157,12 @@ describe('map style', () => {
     expect(out.layers.slice(style.layers.length).map((l) => l.id)).toEqual([
       'answer-casing',
       'answer-line',
+      'me-walk',
+      'answer-along',
       'answer-stops',
+      'next-stop',
       'answer-names',
+      'next-name',
       'me-halo',
       'me-beam',
       'me',
@@ -146,6 +175,24 @@ describe('map style', () => {
       data: { features: answer.stops.map((s) => ({ properties: { name: s.name.en } })) },
     });
     expect(out.sources.me).toEqual({ type: 'geojson', data: meData(undefined) });
+    expect(out.sources.next).toEqual({ type: 'geojson', data: nextData(undefined) });
+  });
+
+  test('a trip draws every stop along its rides as small dots', () => {
+    const [trip] = plan(toyNetwork, { stopId: 'a' }, { stopId: 'f' });
+    const out = withAnswer(resolved, tripAnswer(data, trip), undefined, ink);
+    expect(out.sources['answer-along']).toMatchObject({
+      data: { features: ['a', 'b', 'c', 'e', 'f'].map((id) => ({ geometry: { coordinates: [stop(id).lon, stop(id).lat] } })) },
+    });
+    expect(withAnswer(resolved, stopAnswer(stop('a')), undefined, ink).sources['answer-along']).toMatchObject({ data: { features: [] } });
+  });
+
+  test('the next stop is one named point, or nothing', () => {
+    expect(nextData(stop('b'))).toEqual({
+      type: 'FeatureCollection',
+      features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [stop('b').lon, stop('b').lat] }, properties: { name: 'Stop B' } }],
+    });
+    expect(nextData(undefined)).toEqual({ type: 'FeatureCollection', features: [] });
   });
 
   test('a stop on its own has no line to draw', () => {
@@ -177,6 +224,16 @@ describe('map style', () => {
     expect(shapes(meData({ ...HERE, accuracy: 500 }))).toEqual(['Polygon', 'Point']);
     expect(shapes(meData({ ...HERE, accuracy: 501 }))).toEqual(['Point']);
     expect([undefined, HERE, { ...HERE, accuracy: 500 }, { ...HERE, accuracy: 501 }].map(approximate)).toEqual([false, false, false, true]);
+  });
+
+  test('the walk to the bus is a line from me to the stop, drawn only once I am located', () => {
+    const walk = meData(HERE, undefined, stop('a'));
+    expect(shapes(walk)).toEqual(['LineString', 'Point']);
+    expect(walk.features[0].geometry.coordinates).toEqual([
+      [HERE.lon, HERE.lat],
+      [stop('a').lon, stop('a').lat],
+    ]);
+    expect(meData(undefined, undefined, stop('a')).features).toEqual([]);
   });
 
   test('the dot carries a heading for the direction beam only when there is one', () => {
