@@ -410,19 +410,14 @@ button.list-item:focus-visible::before {
   align-items: flex-start;
   gap: 16px;
 }
-.location-prompt {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
 .location-prompt p {
   color: var(--muted);
   font-size: 15px;
   line-height: 22px;
 }
-.location-prompt .btn {
-  margin-top: 8px;
+.location-prompt summary {
+  padding: 12px 0;
+  cursor: pointer;
 }
 
 .page {

@@ -157,14 +157,35 @@ test.describe('location denied', () => {
     });
   });
 
-  test('shows one line and a search action', async ({ page }, testInfo) => {
+  test('shows how to turn it on, Try again and a search action', async ({ page }, testInfo) => {
     await page.goto('./');
     await page.getByRole('button', { name: en['location.use'] }).click();
-    await expect(page.getByText(en['state.locationOff'])).toBeVisible();
-    await expect(page.getByRole('button', { name: en['location.use'] })).toHaveCount(0);
+    const card = page.getByRole('region', { name: en['location.offTitle'] });
+    await expect(card).toBeVisible();
+    await card.getByText(en['location.howOn']).click();
+    const steps = testInfo.project.name === 'android-chromium' ? 'location.help.androidBrowser' : 'location.help.iphoneBrowser';
+    await expect(card.getByText(en[steps])).toBeVisible();
+    await expect(card.getByRole('button', { name: en['action.retry'] })).toBeVisible();
     await shot(page, testInfo, 'nearby-denied-light');
-    await page.getByRole('button', { name: en['nearby.search'] }).click();
+    await card.getByRole('button', { name: en['nearby.search'] }).click();
     await expect(page.getByRole('searchbox', { name: en['search.hint'] })).toBeFocused();
+  });
+});
+
+test.describe('location allowed after a denial', () => {
+  test.use({ geolocation: BUS_STAND });
+
+  test('the card turns into nearby stops without a reload', async ({ page, context, browserName }) => {
+    test.skip(browserName === 'webkit', 'Playwright WebKit fires no PermissionStatus change event');
+    await context.grantPermissions([]);
+    await page.goto('./');
+    await expect(page.getByRole('region', { name: en['location.offTitle'] })).toBeVisible();
+    await page.evaluate(() => Object.assign(window, { sameLoad: true }));
+
+    await context.grantPermissions(['geolocation']);
+    await expect(stopCards(page)).toHaveCount(3);
+    await expect(page.getByRole('region', { name: en['location.offTitle'] })).toHaveCount(0);
+    expect(await page.evaluate(() => 'sameLoad' in window)).toBe(true);
   });
 });
 

@@ -148,10 +148,10 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
           {meta && <p class="card-meta">{meta}</p>}
         </section>
       </div>
-      {loc.status === 'idle' ? (
-        <LocationPrompt title={t('location.tripTitle')} why={t('location.tripWhy')} onUse={loc.request} />
+      {loc.status === 'idle' || loc.status === 'off' ? (
+        <LocationPrompt title={t('location.tripTitle')} why={t('location.tripWhy')} off={loc.status === 'off'} onUse={loc.request} />
       ) : (
-        <p class="plan-note">{t(loc.status === 'off' ? 'trip.noLocation' : 'trip.keepOpen')}</p>
+        <p class="plan-note">{t('trip.keepOpen')}</p>
       )}
       <section class="card" aria-label={t('trip.progress')}>
         <RideStrip>{all.map((r, l) => r.stopIds.map((_, i) => row(l, i)))}</RideStrip>

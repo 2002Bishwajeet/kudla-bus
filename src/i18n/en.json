@@ -105,7 +105,6 @@
   "trip.start": "Start trip",
   "trip.end": "End trip",
   "trip.keepOpen": "Keep the app open and the screen on for the alert.",
-  "trip.noLocation": "Turn on location for the get-off alert.",
   "trip.none": "No trip in progress.",
   "trip.plan": "Plan a trip",
   "trip.progress": "Your stops",
@@ -147,5 +146,12 @@
   "location.onPhone": "Used on this phone only, never sent anywhere",
   "plan.whereFrom": "Where from?",
   "plan.pickHere": "Pick a stop, or use your location.",
-  "plan.alertNote": "Start trip asks for your location, for the get-off alert."
+  "plan.alertNote": "Start trip asks for your location, for the get-off alert.",
+  "location.offTitle": "Location is off for this site",
+  "location.howOn": "How to turn it on",
+  "location.help.androidBrowser": "Tap the icon left of the address, then Permissions → Location → Allow.",
+  "location.help.androidApp": "Long-press the app icon, then App info → Permissions → Location → Allow.",
+  "location.help.iphoneBrowser": "Tap “aA” in the address bar, then Website Settings → Location → Allow. If it is still blocked: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App.",
+  "location.help.iphoneApp": "Settings → Privacy & Security → Location Services → Safari Websites → While Using the App.",
+  "location.help.desktop": "Click the icon left of the address, then Location → Allow."
 }

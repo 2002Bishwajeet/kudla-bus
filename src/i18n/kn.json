@@ -105,7 +105,6 @@
   "trip.start": "ಪ್ರಯಾಣ ಆರಂಭಿಸಿ",
   "trip.end": "ಪ್ರಯಾಣ ಮುಗಿಸಿ",
   "trip.keepOpen": "ಎಚ್ಚರಿಕೆಗಾಗಿ ಆ್ಯಪ್ ತೆರೆದಿಡಿ ಮತ್ತು ಪರದೆ ಆನ್ ಆಗಿರಲಿ.",
-  "trip.noLocation": "ಇಳಿಯುವ ಎಚ್ಚರಿಕೆಗಾಗಿ ಸ್ಥಳವನ್ನು ಆನ್ ಮಾಡಿ.",
   "trip.none": "ಯಾವುದೇ ಪ್ರಯಾಣ ನಡೆಯುತ್ತಿಲ್ಲ.",
   "trip.plan": "ಪ್ರಯಾಣ ಯೋಜಿಸಿ",
   "trip.progress": "ನಿಮ್ಮ ನಿಲ್ದಾಣಗಳು",
@@ -147,5 +146,12 @@
   "location.onPhone": "ಈ ಫೋನ್‌ನಲ್ಲಿ ಮಾತ್ರ ಬಳಕೆ, ಎಲ್ಲಿಗೂ ಕಳುಹಿಸುವುದಿಲ್ಲ",
   "plan.whereFrom": "ಎಲ್ಲಿಂದ?",
   "plan.pickHere": "ನಿಲ್ದಾಣವನ್ನು ಆರಿಸಿ, ಅಥವಾ ನಿಮ್ಮ ಸ್ಥಳ ಬಳಸಿ.",
-  "plan.alertNote": "ಇಳಿಯುವ ಎಚ್ಚರಿಕೆಗಾಗಿ, ಪ್ರಯಾಣ ಆರಂಭಿಸಿದಾಗ ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಕೇಳಲಾಗುತ್ತದೆ."
+  "plan.alertNote": "ಇಳಿಯುವ ಎಚ್ಚರಿಕೆಗಾಗಿ, ಪ್ರಯಾಣ ಆರಂಭಿಸಿದಾಗ ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಕೇಳಲಾಗುತ್ತದೆ.",
+  "location.offTitle": "ಈ ಸೈಟ್‌ಗೆ ಸ್ಥಳ ಆಫ್ ಆಗಿದೆ",
+  "location.howOn": "ಆನ್ ಮಾಡುವುದು ಹೇಗೆ",
+  "location.help.androidBrowser": "ವಿಳಾಸದ ಎಡಭಾಗದ ಐಕಾನ್ ಒತ್ತಿ, ನಂತರ Permissions → Location → Allow.",
+  "location.help.androidApp": "ಆ್ಯಪ್ ಐಕಾನ್ ಅನ್ನು ಒತ್ತಿ ಹಿಡಿಯಿರಿ, ನಂತರ App info → Permissions → Location → Allow.",
+  "location.help.iphoneBrowser": "ವಿಳಾಸ ಪಟ್ಟಿಯಲ್ಲಿ “aA” ಒತ್ತಿ, ನಂತರ Website Settings → Location → Allow. ಆಗಲೂ ತಡೆಯಾಗಿದ್ದರೆ: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App.",
+  "location.help.iphoneApp": "Settings → Privacy & Security → Location Services → Safari Websites → While Using the App.",
+  "location.help.desktop": "ವಿಳಾಸದ ಎಡಭಾಗದ ಐಕಾನ್ ಕ್ಲಿಕ್ ಮಾಡಿ, ನಂತರ Location → Allow."
 }

@@ -1,23 +1,37 @@
+import type { ComponentChildren } from 'preact';
 import { t } from '../i18n/t';
+import { locationHelp } from '../location';
 import { MyLocation } from './icons';
 
 interface LocationPromptProps {
   title: string;
   why: string;
+  off: boolean;
   onUse: () => void;
+  children?: ComponentChildren;
 }
 
-export function LocationPrompt({ title, why, onUse }: LocationPromptProps) {
+const help = () => locationHelp(navigator.userAgent, matchMedia('(display-mode: standalone)').matches);
+
+export function LocationPrompt({ title, why, off, onUse, children }: LocationPromptProps) {
   return (
-    <section class="card location-prompt" aria-labelledby="location-prompt">
+    <section class="card empty location-prompt" aria-labelledby="location-prompt">
       <h2 id="location-prompt" class="card-title">
-        {title}
+        {off ? t('location.offTitle') : title}
       </h2>
-      <p>{why}</p>
+      {off ? (
+        <details>
+          <summary>{t('location.howOn')}</summary>
+          <p>{t(`location.help.${help()}`)}</p>
+        </details>
+      ) : (
+        <p>{why}</p>
+      )}
       <button class="btn" type="button" onClick={onUse}>
         <MyLocation />
-        {t('location.use')}
+        {t(off ? 'action.retry' : 'location.use')}
       </button>
+      {children}
     </section>
   );
 }

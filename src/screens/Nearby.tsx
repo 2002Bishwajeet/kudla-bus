@@ -60,8 +60,9 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
   const routesNear = (stopId: string) => routesAt(data.network, stopId).filter((r) => busFilter.shows(filter, r.operator));
 
   const idle = loc.status === 'idle';
+  const off = loc.status === 'off';
   let body;
-  if (loc.status === 'off') body = empty(t('state.locationOff'));
+  if (off) body = null;
   else if (!near)
     body = !idle && (
       <p class="nearby-status" aria-live="polite">
@@ -141,7 +142,15 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
   const list = (
     <>
       <div class="page nearby">
-        {idle && <LocationPrompt title={t('location.nearbyTitle')} why={t('location.nearbyWhy')} onUse={loc.request} />}
+        {(idle || off) && (
+          <LocationPrompt title={t('location.nearbyTitle')} why={t('location.nearbyWhy')} off={off} onUse={loc.request}>
+            {off && (
+              <button class="btn-secondary" type="button" onClick={onSearch}>
+                {t('nearby.search')}
+              </button>
+            )}
+          </LocationPrompt>
+        )}
         {body}
       </div>
       <button class="fab nearby-fab" type="button" aria-label={t('nearby.locate')} onClick={loc.request}>

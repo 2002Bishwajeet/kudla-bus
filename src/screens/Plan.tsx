@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useNetwork, type NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
-import { liveFix, useLocation } from '../location';
+import { askOnNextScreen, liveFix, useLocation } from '../location';
 import { href, parseRoute, useRoute, type Ref } from '../router';
 import { planTrip } from '../routing/client';
 import type { Endpoint, TripOption } from '../routing/plan';
@@ -131,10 +131,12 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
     <button
       class={primary ? 'btn trip-start' : 'btn-secondary trip-start'}
       type="button"
-      onClick={() => {
-        loc.request();
-        startTrip(o).then(() => (location.hash = href({ name: 'trip', params: {} })));
-      }}
+      onClick={() =>
+        startTrip(o).then(() => {
+          askOnNextScreen();
+          location.hash = href({ name: 'trip', params: {} });
+        })
+      }
     >
       {t('trip.start')}
     </button>

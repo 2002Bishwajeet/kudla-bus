@@ -86,8 +86,15 @@ export interface LocationState {
   fix?: Fix;
 }
 
+let askNext = false;
+
+/** For a tap that asks for location and then changes screen: the next screen's session asks once on start. */
+export const askOnNextScreen = (): void => {
+  askNext = true;
+};
+
 export const initialLocation = (): LocationState => ({
-  status: read(LOCATION_OK, false) ? 'locating' : 'idle',
+  status: askNext || read(LOCATION_OK, false) ? 'locating' : 'idle',
   fix: lastFix(),
 });
 
@@ -96,6 +103,8 @@ export const liveFix = ({ status, fix }: LocationState): Fix | undefined =>
 
 export function trackLocation(onState: (s: LocationState) => void): { request: () => void; stop: () => void } {
   let state = initialLocation();
+  const ask = askNext;
+  askNext = false;
   let live = true;
   let perm: PermissionStatus | undefined;
   let unwatch: (() => void) | undefined;
@@ -122,7 +131,7 @@ export function trackLocation(onState: (s: LocationState) => void): { request: (
   // Safari before 16 has no geolocation permission query, so a stored earlier grant stands in for it.
   const begin = (p?: PermissionState) => {
     if (!live) return;
-    if (p === 'granted' || (!p && read(LOCATION_OK, false))) request();
+    if (ask || p === 'granted' || (!p && read(LOCATION_OK, false))) request();
     else set({ status: p === 'denied' ? 'off' : 'idle' });
   };
 
@@ -147,6 +156,13 @@ export function trackLocation(onState: (s: LocationState) => void): { request: (
       unwatch?.();
     },
   };
+}
+
+export type HelpPlatform = 'androidBrowser' | 'androidApp' | 'iphoneBrowser' | 'iphoneApp' | 'desktop';
+
+export function locationHelp(userAgent: string, standalone: boolean): HelpPlatform {
+  const os = /Android/i.test(userAgent) ? 'android' : /iPhone|iPad|iPod/.test(userAgent) ? 'iphone' : undefined;
+  return os ? `${os}${standalone ? 'App' : 'Browser'}` : 'desktop';
 }
 
 export function useLocation(): LocationState & { request: () => void } {
