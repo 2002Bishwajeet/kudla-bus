@@ -126,5 +126,12 @@
   "map.show": "नक्शा दिखाएँ",
   "map.noWebgl": "नक्शे के लिए WebGL चाहिए; ऊपर की सूची में सब कुछ है।",
   "map.failed": "नक्शा लोड नहीं हुआ। सूची में सब कुछ है।",
-  "sheet.handle": "विवरण दिखाएँ"
+  "sheet.handle": "विवरण दिखाएँ",
+  "offlineMap.title": "ऑफ़लाइन नक्शा",
+  "offlineMap.none": "डाउनलोड नहीं हुआ · {size}",
+  "offlineMap.downloading": "डाउनलोड हो रहा है… {percent}",
+  "offlineMap.ready": "ऑफ़लाइन तैयार · {size} · {date} को सहेजा गया",
+  "offlineMap.download": "ऑफ़लाइन नक्शा डाउनलोड करें",
+  "offlineMap.remove": "ऑफ़लाइन नक्शा हटाएँ",
+  "offlineMap.failed": "नक्शा डाउनलोड नहीं हुआ। Wi-Fi पर फिर से कोशिश करें।"
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useNetwork } from './data';
 import { getLang, setLang, t, type Lang } from './i18n/t';
+import { autoDownloadOfflineMap } from './map/offline';
 import { applyUpdate, startPwa } from './pwa';
 import { syncThemeColor } from './themeColor';
 import { back, useRoute, type AppRoute } from './router';
@@ -41,6 +42,7 @@ export function App() {
   }, [lang]);
   useEffect(() => scrollTo(0, 0), [route]);
   useEffect(syncThemeColor, []);
+  useEffect(autoDownloadOfflineMap, []);
   useEffect(
     () =>
       startPwa(() =>
