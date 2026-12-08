@@ -18,7 +18,7 @@ export function NavBar({ tab, wide }: { tab: string; wide: boolean }) {
           <span class="nav-indicator">
             <Icon />
           </span>
-          {t(label)}
+          <span class="nav-label">{t(label)}</span>
         </a>
       ))}
     </nav>

@@ -25,8 +25,10 @@ const TRIP_KEY = 'mb:v1:trip';
 
 export const rides = (option: TripOption): Ride[] => option.legs.filter((l): l is Ride => l.kind === 'ride');
 
+const lonScale2 = (p: LatLon): number => Math.cos((p.lat * Math.PI) / 180) ** 2;
+
 function metresToSegment(p: LatLon, a: LatLon, b: LatLon): number {
-  const cos2 = Math.cos((p.lat * Math.PI) / 180) ** 2;
+  const cos2 = lonScale2(p);
   const dLat = b.lat - a.lat;
   const dLon = b.lon - a.lon;
   const len = dLat ** 2 + cos2 * dLon ** 2;
@@ -49,29 +51,57 @@ export const fromRoute = (trip: ActiveTrip, p: LatLon, stops: Stops): number => 
 
 export const usable = (fix: { accuracy?: number }): boolean => (fix.accuracy ?? 0) <= WORST_ACCURACY_METRES;
 
+function nearestStop(ids: string[], p: LatLon, stops: Stops, from: number, to: number): number {
+  let best = -1;
+  let metres = Infinity;
+  for (let i = from; i <= to; i++) {
+    const d = haversine(p, stops.get(ids[i])!);
+    if (d <= AT_STOP_METRES && d < metres) [best, metres] = [i, d];
+  }
+  return best;
+}
+
+function pastNextStop(ids: string[], p: LatLon, stops: Stops): boolean {
+  const at = (i: number) => stops.get(ids[i])!;
+  return (
+    haversine(p, at(0)) >= AT_STOP_METRES &&
+    haversine(p, at(ids.length - 1)) > AT_STOP_METRES &&
+    ids.slice(2).some((id, k) => metresToSegment(p, at(k + 1), stops.get(id)!) <= CORRIDOR_METRES)
+  );
+}
+
+function pastExit(ids: string[], p: LatLon, stops: Stops): boolean {
+  const [a, b] = [stops.get(ids[ids.length - 2])!, stops.get(ids[ids.length - 1])!];
+  return (p.lat - b.lat) * (b.lat - a.lat) + lonScale2(p) * (p.lon - b.lon) * (b.lon - a.lon) >= 0;
+}
+
 /** The trip after one location fix; returns `trip` itself when nothing changed. */
 export function advance(trip: ActiveTrip, fix: LatLon & { accuracy?: number }, stops: Stops): ActiveTrip {
   if (!usable(fix) || trip.phase === 'arrived') return trip;
   const all = rides(trip.option);
+  if (trip.phase === 'toBoard') {
+    const ids = all[trip.leg].stopIds;
+    const boarded = nearestStop(ids, fix, stops, 0, ids.length - 2);
+    if (boarded >= 0) return { ...trip, phase: 'onBoard', boarded, passed: boarded };
+  }
+  const leaving = trip.phase === 'nearGetOff' && pastExit(all[trip.leg].stopIds, fix, stops);
+  const boarding = leaving ? trip.leg + 1 : trip.leg;
+  if ((trip.phase === 'toBoard' || leaving) && boarding < all.length && pastNextStop(all[boarding].stopIds, fix, stops))
+    return progress({ ...trip, leg: boarding, phase: 'onBoard', boarded: 0, passed: 0 }, fix, stops);
+  return trip.phase === 'toBoard' ? trip : progress(trip, fix, stops);
+}
+
+function progress(trip: ActiveTrip, fix: LatLon & { accuracy?: number }, stops: Stops): ActiveTrip {
+  const all = rides(trip.option);
   const ids = all[trip.leg].stopIds;
   const last = ids.length - 1;
   const away = (i: number) => haversine(fix, stops.get(ids[i])!);
-  const nearest = (from: number, to: number) => {
-    let best = -1;
-    for (let i = from; i <= to; i++) if (away(i) <= AT_STOP_METRES && (best < 0 || away(i) < away(best))) best = i;
-    return best;
-  };
   const next = (phase: Phase, passed: number): ActiveTrip =>
     phase === trip.phase && passed === trip.passed ? trip : { ...trip, phase, passed };
-
-  if (trip.phase === 'toBoard') {
-    const boarded = nearest(0, last - 1);
-    return boarded < 0 ? trip : { ...trip, phase: 'onBoard', boarded, passed: boarded };
-  }
   const waiting = trip.passed === trip.boarded && away(trip.boarded) <= AT_STOP_METRES + (fix.accuracy ?? 0);
   if (waiting) return trip;
   const { metres, seg } = nearestSegmentAhead(trip, fix, stops);
-  let passed = Math.max(trip.passed, nearest(trip.passed, seg + 1));
+  let passed = Math.max(trip.passed, nearestStop(ids, fix, stops, trip.passed, seg + 1));
   if (metres <= CORRIDOR_METRES && away(seg + 1) < away(seg)) passed = Math.max(passed, seg);
   if (trip.phase === 'onBoard') {
     const soon = away(last) <= ALERT_METRES || (last > 1 && away(last - 1) <= ALERT_METRES);
@@ -84,7 +114,7 @@ export function advance(trip: ActiveTrip, fix: LatLon & { accuracy?: number }, s
 }
 
 export const alertDue = (before: ActiveTrip, after: ActiveTrip): boolean =>
-  before.phase === 'onBoard' && after.phase === 'nearGetOff';
+  after.phase === 'nearGetOff' && (before.phase !== 'nearGetOff' || before.leg !== after.leg);
 
 let inMemory: ActiveTrip | undefined;
 

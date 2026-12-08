@@ -10,7 +10,7 @@ function files(dir: string, ext = /\.(css|tsx)$/): string[] {
   );
 }
 
-const THIRTEEN_PX_OK = new Set(['.nav-item', '.brand-plate']);
+const THIRTEEN_PX_OK = new Set(['.brand-plate']);
 
 function selectorAt(css: string, at: number): string {
   const open = css.lastIndexOf('{', at);
@@ -27,7 +27,7 @@ function violations(text: string): string[] {
   if (/@font-face/i.test(text)) out.push('@font-face');
   if (/@import\s+url/i.test(text)) out.push('@import url');
   const uncommented = text.replace(/\/\*[\s\S]*?\*\//g, '');
-  for (const m of uncommented.matchAll(/font(?:-size)?\s*:\s*(?:\d{3}\s+)?([\d.]+)(px|rem)\b/gi)) {
+  for (const m of uncommented.matchAll(/(?:font(?:-size)?\s*:\s*(?:\d{3}\s+)?|--[\w-]+:\s*\d{3}\s+)([\d.]+)(px|rem)\b/gi)) {
     const [, n, unit] = m;
     const px = unit === 'px' ? Number(n) : Number(n) * 16;
     if (px < 14 && !(px === 13 && THIRTEEN_PX_OK.has(selectorAt(uncommented, m.index)))) out.push(`font-size ${n}${unit}`);
@@ -56,14 +56,16 @@ describe('theme rules in src', () => {
     expect(violations('a{font-size: 0.75rem}')).toHaveLength(1);
     expect(violations('a{font-size: 0.875rem}')).toEqual([]);
     expect(violations('a{font: 600 12px/16px x}')).toHaveLength(1);
-    expect(violations('.nav-item{font-size: 13px}')).toEqual([]);
-    expect(violations('.nav-item{font-size: 12px}')).toHaveLength(1);
-    expect(violations('.card-meta{font-size: 13px}')).toHaveLength(1);
-    expect(violations('@media (x){.nav-item{font-size: 13px}}')).toEqual([]);
+    expect(violations('.brand-plate{font-size: 13px}')).toEqual([]);
+    expect(violations('.brand-plate{font-size: 12px}')).toHaveLength(1);
+    expect(violations('.nav-item{font-size: 13px}')).toHaveLength(1);
+    expect(violations('@media (x){.brand-plate{font-size: 13px}}')).toEqual([]);
     expect(violations('<i style="font-size: 12px">{x}</i>')).toHaveLength(1);
-    expect(violations('.nav-item{x}<i style="font-size: 13px">{x}</i>')).toHaveLength(1);
+    expect(violations('.brand-plate{x}<i style="font-size: 13px">{x}</i>')).toHaveLength(1);
     expect(violations('<i style={{ fontSize: 12 }} />')).toHaveLength(1);
     expect(violations('fill={`url(#${id})`}')).toEqual([]);
+    expect(violations(':root{--label-small: 500 11px/16px x}')).toHaveLength(1);
+    expect(violations(':root{--body-medium: 400 14px/20px x; --gap: 12px}')).toEqual([]);
   });
 
   test('only sticky and fixed layers set z-index, so list content never paints over the bars', () => {
@@ -79,8 +81,93 @@ function routeNumbersAsText(tsx: string): string[] {
   return [...tsx.matchAll(/(\bnumber=)?\{[\w.?!]*[nN]umber\}/g)].filter(([, prop]) => !prop).map(([m]) => m);
 }
 
+const TOKENS = join(srcDir, 'styles/tokens.css');
+const styled = () => files(srcDir, /\.(css|tsx?)$/).filter((f) => f !== TOKENS);
+const declarations = (text: string, property: RegExp) =>
+  [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([\w-]+)\s*:\s*([^;{}]+)/g)]
+    .filter(([, name]) => property.test(name))
+    .map(([, name, value]) => `${name}: ${value.trim()}`);
+
+function rawColours(text: string): string[] {
+  return [...text.matchAll(/#[0-9a-f]{3,8}\b(?![-/])|\b(?:rgba?|hsla?)\(/gi)].map(([m]) => m);
+}
+
+function rawCorners(text: string): string[] {
+  return declarations(text, /^border(-[a-z]+)*-radius$/).filter(
+    (d) => !/^[\w-]+: (?:(?:var\(--corner-[a-z-]+\)|0|inherit)\s*)+$/.test(d),
+  );
+}
+
+function rawMotion(text: string): string[] {
+  return declarations(text, /^(transition|animation)(-duration|-timing-function)?$/).filter(
+    (d) => /\d(m?s)\b|cubic-bezier|ease|linear\(/.test(d.replace(/var\(--spring-[a-z-]+\)/g, '')) && !/infinite/.test(d),
+  );
+}
+
+const PLATES = /^\.(plate|plate-large|brand-plate)$/;
+
+function rawType(css: string): string[] {
+  return [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]*)\{([^{}]*)\}/g)].flatMap(([, s, body]) => {
+    const selector = s.trim();
+    return declarations(body, /^(font|font-size|line-height|font-weight)$/)
+      .filter((d) => !/^font: (var\(--[a-z-]+\)|inherit)$/.test(d) && !PLATES.test(selector))
+      .filter((d) => !(selector === 'input' && d === 'font-size: 16px'))
+      .map((d) => `${selector} { ${d} }`);
+  });
+}
+
+const declaredVars = new Set(
+  files(join(srcDir, 'styles'), /\.css$/).flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/(--[\w-]+)\s*:/g)].map(([, name]) => name)),
+);
+const usedVars = (text: string) => [...text.matchAll(/var\(\s*(--[\w-]+)|['"](--[\w-]+)['"]/g)].map(([, v, s]) => v ?? s);
+
+describe('design tokens (docs/DESIGN.md): colour, shape, motion and type come from tokens.css', () => {
+  test.each(styled().map((f) => [f.slice(srcDir.length + 1), f]))('%s', (_, file) => {
+    const text = readFileSync(file, 'utf8');
+    expect(rawColours(text), 'colours').toEqual([]);
+    expect(usedVars(text).filter((v) => !declaredVars.has(v)), 'undeclared custom properties').toEqual([]);
+    if (file.endsWith('.css')) {
+      expect(rawCorners(text), 'corner radii').toEqual([]);
+      expect(rawMotion(text), 'motion').toEqual([]);
+      expect(rawType(text), 'type').toEqual([]);
+    }
+  });
+
+  test('detectors catch raw values', () => {
+    expect(rawColours('a{color:#fff}b{background:rgba(0,0,0,.5)}')).toEqual(['#fff', 'rgba(']);
+    expect(rawColours('<a href="#/plan">x</a> fill={`url(#${id})`}')).toEqual([]);
+    expect(rawCorners('a{border-radius:8px}b{border-top-left-radius: 50%}')).toHaveLength(2);
+    expect(rawCorners('a{border-radius: var(--corner-large) var(--corner-large) 0 0}b{border-radius:inherit}')).toEqual([]);
+    expect(rawMotion('a{transition: opacity 200ms ease}b{animation: x 1s linear}')).toHaveLength(2);
+    expect(rawMotion('a{transition: transform var(--spring-fast-spatial), opacity var(--spring-fast-effects)}')).toEqual([]);
+    expect(rawMotion('a{animation: pulse 1.2s ease-in-out infinite alternate}')).toEqual([]);
+    expect(rawType('a p{font-size: 15px; line-height: 22px}b,\nstrong{font-weight: 600}c{font: 500 14px/20px x}')).toHaveLength(4);
+    expect(rawType('a{font: var(--body-medium)}button{font: inherit}/* iOS */\ninput{font-size: 16px}')).toEqual([]);
+    expect(rawType('.plate{font-size: 16px; font-weight: 700}@media (x){.brand-plate{line-height: 13px}}')).toEqual([]);
+    expect(rawType('input{font-size: 14px}.chip{font-weight: 700}')).toHaveLength(2);
+    expect(usedVars("a{color: var(--muted)}b{margin: var( --gap)} ink('--surface')")).toEqual(['--muted', '--gap', '--surface']);
+  });
+});
+
+const components = readFileSync(join(srcDir, 'styles/components.css'), 'utf8');
+const ruleBodies = (css: string, selector: RegExp) =>
+  [...css.matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter(([, s]) => selector.test(s)).map(([, s, body]) => `${s.trim()} {${body}}`);
+
+describe('layout rules in components.css', () => {
+  test('the rail draws the focus ring outside the yellow pill that fills the current item', () => {
+    const wide = components.slice(components.indexOf('@media (min-width: 1024px)'));
+    expect(ruleBodies(wide, /^\s*\.nav-item:focus-visible\s*$/).join()).toMatch(/outline-offset:\s*[1-9]/);
+  });
+
+  test('the map credit wraps instead of clipping, so "Map: Protomaps" stays readable at 320 px (SPEC)', () => {
+    const credit = ruleBodies(components, /maplibregl-ctrl-attrib/);
+    expect(credit.length).toBeGreaterThan(0);
+    for (const rule of credit) expect(rule).not.toMatch(/white-space:\s*nowrap|overflow(-x)?:\s*(auto|hidden|scroll)/);
+  });
+});
+
 describe('design rules in src (docs/DESIGN.md)', () => {
-  test('no Material theme tokens and no tile-roof motif left', () => {
+  test('no --md-sys-* token names and no tile-roof motif left', () => {
     const left = files(srcDir, /\.(css|ts|tsx)$/).filter((f) => /md-sys|RoofEdge/.test(readFileSync(f, 'utf8')));
     expect(left).toEqual([]);
   });

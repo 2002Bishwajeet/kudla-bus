@@ -2,6 +2,7 @@ import type { ComponentChildren, VNode } from 'preact';
 import { afterEach, describe, expect, test } from 'vitest';
 import { setLang } from '../src/i18n/t';
 import { BrandMark } from '../src/ui/BrandMark';
+import { Check } from '../src/ui/icons';
 import { OperatorFilter } from '../src/ui/OperatorFilter';
 import { RideStop, RideStrip } from '../src/ui/RideStrip';
 import { RoutePlate } from '../src/ui/RoutePlate';
@@ -115,6 +116,12 @@ describe('OperatorFilter', () => {
     expect(options.map(([input]) => input.props.type)).toEqual(['radio', 'radio', 'radio']);
     expect(new Set(options.map(([input]) => input.props.name)).size).toBe(1);
     expect(options.map(([input]) => input.props.checked)).toEqual([false, true, false]);
+  });
+
+  test('only the chosen chip carries the check mark', () => {
+    const group = OperatorFilter({ value: 'ksrtc', onChange: () => {} }) as Node;
+    const checked = radios(group).map(([, chip]) => children(chip).some((c) => !!c && c.type === Check));
+    expect(checked).toEqual([false, false, true]);
   });
 
   test('picking an option reports it', () => {

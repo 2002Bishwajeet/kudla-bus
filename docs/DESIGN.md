@@ -1,71 +1,139 @@
 # Kudla Bus design
 
-Owner decision, 2026-12-08: this replaces the terracotta Material 3 theme in `docs/SPEC.md` → "Theme". The reference mock is `docs/design/direction.html` (rendered: `docs/design/direction.png`). Where this file and the spec disagree on looks, this file wins; the spec's hard constraints (budgets, no web fonts, 48 px targets, 4.5:1 contrast, reduced motion) still hold.
+Material 3 Expressive with the yellow brand (owner decisions, 2026-12-08; issue #53). This file replaces the terracotta theme in `docs/SPEC.md` → "Theme". Where this file and the spec disagree on looks, this file wins. The spec's hard constraints still hold: the budgets, no web fonts, 48 px targets, 4.5:1 contrast and reduced motion.
 
 ## The idea
 
-The route number is what everyone at a Mangalore bus stop looks for, so it is the one thing in colour: **yellow digits on a black plate**, like a bus's LED route board, in the yellow of the Kannada flag. The screens around it are ink on a pale stone ground, readable in full sun. The bold variant puts that yellow behind the top of each screen as one solid field.
+At a Mangalore bus stop, everyone looks for the route number, so it stays the one fixed brand element: **yellow digits on a black plate**, like a bus's LED route board, in the yellow of the Kannada flag. Everything around it is Material 3 Expressive, built on that yellow:
 
-## Rules
-
-- **Yellow is a field or a plate, never text on a light surface.** It sits behind ink (`--on-brand`) or as digits on the black plate.
-- **Ink chrome.** The one primary action per screen is near-black (`--primary`). Secondary actions are outlined or text.
-- **Red only means "act now"**: the get-off alert and real errors.
-- **Surfaces**: white cards on the stone ground with a 1px `--border`; no shadows at rest, no gradients, no textures, no tile motif.
-- **Radius**: cards 8 px; plates 5 px; pills (search, chips, buttons, nav indicator) fully round.
-- **Type**: system font stack only; sizes 13/14/15/16/17/20/22/24 px, weights 400/600/700. Tabular figures on distances, times, fares and plates. Sentence case, no tracked capitals.
-- **Comments and copy**: plain words of the trade ("Get off at", "Board at", "every 10 min"), never generic nouns.
+- the yellow field at the top of every screen;
+- tonal surfaces that are easy to read in full sun;
+- springy shapes that respond to a press.
 
 ## Tokens
 
-```css
-:root {
-  --ground: #f5f3f1;  --surface: #ffffff; --raised: #ecebe9;
-  --border: #e6e3e0;  --rule: #efedeb;    --control: #d4d1ce;
-  --text: #0b0b0b;    --muted: #5f5d5b;
-  --primary: #141414; --on-primary: #ffffff;
-  --brand: #ffc928;   --on-brand: #141414;  /* header field, active nav indicator */
-  --plate: #141414;   --plate-ink: #ffc928; /* route numbers */
-  --alert: #c4242a;   --alert-bg: #ffedea; --alert-ink: #831c1e;
-  --radius-card: 8px; --radius-plate: 5px; --gap: 12px; --margin: 16px;
-}
-[data-theme="dark"] {  /* also under prefers-color-scheme: dark unless data-theme="light" */
-  --ground: #0b0b0b;  --surface: #151515; --raised: #222222;
-  --border: #262626;  --rule: #1d1d1d;    --control: #444444;
-  --text: #f5f5f5;    --muted: #b4b4b4;
-  --primary: #f5f5f5; --on-primary: #0b0b0b;
-  --brand: #ffc928;   --on-brand: #141414;
-  --plate: #000000;   --plate-ink: #ffc928;
-  --alert: #ff6b6b;   --alert-bg: #2c1a1a; --alert-ink: #ffb3ad;
-}
+`src/styles/tokens.css` is generated, never edited by hand:
+
+```sh
+npx tsx scripts/gen-tokens.ts
 ```
 
-## Components (one implementation each, in `src/ui/`)
+`tests/tokens.test.ts` fails if the file and the generator drift apart. It also checks contrast in both themes: 4.5:1 for every `on-*` role on its pair, for `on-surface`, `on-surface-variant` and `primary` on every surface, and for `inverse-primary` on `inverse-surface`; 3:1 for `error` on `error-container`, `secondary` on every surface and `outline` on `surface`.
+
+### Colour
+
+Colour roles come from `@material/material-color-utilities` (a dev dependency, used only at build time). They use `SchemeFidelity` on `#ffc928` at standard contrast. Fidelity keeps the true brand yellow as `primary-container` in light and dark.
+
+| Role | Used for |
+|---|---|
+| `primary-container` / `on-primary-container` | The yellow: the top app bar and field, the active nav indicator, the FAB, selected filter chips, the pressed pin toggle, the map attribution ⓘ. |
+| `primary` / `on-primary` | The one filled button per screen, text buttons, radios, the loading bar. |
+| `secondary` | The focus ring. On the yellow field the ring is `on-primary-container`, and in the snackbar it takes the text colour. |
+| `secondary-container` / `on-secondary-container` | The selected route row in the desktop list pane. |
+| `surface` / `on-surface` / `on-surface-variant` | The page and its text; supporting text, icons, hints. |
+| `surface-container-low` … `-highest` | Tonal levels instead of borders. Low: sheets, the search view, chips on the yellow field. Container: the nav bar and rail, the map attribution chip. High: cards, list segments, banners, the search bar. Highest: badges, hovered filter chips. |
+| `outline` / `outline-variant` | The KSRTC badge outline; outlined buttons, filter chips and dividers. |
+| `error` / `error-container` / `on-error-container` | Only "act now": the get-off alert. |
+| `inverse-surface` / `inverse-on-surface` / `inverse-primary` | The snackbar and its action. |
+| `plate` / `plate-ink` | Fixed `#141414` and `#ffc928` in both themes: `RoutePlate` and the `BrandMark` plate. |
+
+Rules:
+
+- Container roles are fills, never text colours.
+- Plate-ink text always sits on the plate.
+- No hex or `rgb()` outside `tokens.css`. `tests/css-rules.test.ts` enforces this for all of `src/`.
+
+### Shape
+
+M3 Expressive corner scale: `--corner-extra-small` 4, `-small` 8, `-medium` 12, `-large` 16, `-large-increased` 20, `-extra-large` 28, `-full`. Every `border-radius` is one of these tokens (or `0` / `inherit`); the test enforces it.
+
+| Element | Shape |
+|---|---|
+| Cards, the alert, list groups, banners | Large |
+| List segments | Extra-small inside a large group, 2 px apart (segmented list) |
+| Bottom sheet | Extra-large top corners |
+| Search bar | Full |
+| Buttons | Full at rest (extra-large), medium when pressed |
+| Icon buttons | Full (extra-large); the pressed pin toggle is a large-corner yellow square |
+| Chips | Full at rest (large-increased), small when pressed |
+| FAB | Large, medium when pressed |
+| Nav indicator | Full at rest (large), small when pressed |
+| Snackbar, plates | Extra-small |
+| Badges | Small |
+
+Shape morph needs a numeric rest corner. A round control's rest corner is the first step at or above half its height, so it draws fully round and still animates. From `9999px` the corner would look full for almost the whole spring.
+
+### Motion
+
+M3 Expressive springs. `scripts/gen-tokens.ts` samples each spring once per frame into a CSS `linear()` curve. Browsers without `linear()` get M3's cubic-bezier for the same token, and with reduced motion every token is `0s`.
+
+| Token | Spring (damping, stiffness) | Duration | Used for |
+|---|---|---|---|
+| `--spring-fast-spatial` | 0.6, 800 | 350 ms | Shape morph on press, the nav indicator growing in |
+| `--spring-default-spatial` | 0.8, 380 | 500 ms | Sheet open and close, card press, snackbar rise |
+| `--spring-fast-effects` | 1, 3800 | 150 ms | State layers, chip colour, the nav indicator fading in |
+| `--spring-default-effects` | 1, 1600 | 200 ms | The map dialog fading in and out, snackbar fade |
+
+Every transition and animation uses a spring token. The only exception is the infinite loading pulse, which reduced motion switches off. We left out the slow spatial spring and full-screen transitions. The search view opens without animation, so the keyboard focus lands at once on iOS.
+
+### Type
+
+The phone's system fonts (`--font`) with the M3 type scale. No web fonts: Kannada and Devanagari use the phone's own fonts. Figures are tabular on distances, times, fares and plates. Text is sentence case, with no tracked capitals. Comments and copy use plain words of the trade ("Get off at", "Board at", "every 10 min"), never generic nouns.
+
+| Token | Size / line | Used for |
+|---|---|---|
+| `--headline-medium-em` | 28/36, 500 | The trip's "Get off at …" |
+| `--headline-small-em` | 24/32, 500 | Screen titles (`.title`) |
+| `--title-large-em` | 22/28, 500 | The top app bar title, the alert headline, the trip time |
+| `--title-medium` | 16/24, 500 | Card and sheet titles, plan ends |
+| `--body-large` | 16/24, 400 | Body text, the search field, ride strips |
+| `--body-medium` | 14/20, 400 | Supporting text, meta, notes, the snackbar |
+| `--label-large` / `-em` | 14/20, 500 / 700 | Buttons, chips, badges, nav labels; `-em` for the selected chip and the active nav label |
+
+Every `font` in the CSS is one of these tokens. Only the plates set their own digit size and weight, and the search field keeps 16 px so iOS does not zoom. `<strong>` uses the browser's bold. `tests/css-rules.test.ts` enforces this.
+
+## Components (one implementation each: `src/ui/` and `components.css`)
 
 | Component | Spec |
 |---|---|
-| `RoutePlate` | Black plate, yellow 16/700 tabular digits, 8×9 px padding, min-width 44 px, radius 5. `size="large"` = 22 px digits for trip cards. Every route number in the app renders through it. |
-| `BrandMark` | "KB" on a small plate (13/700) + "Kudla Bus" 20/700 wordmark. |
-| Top area (bold) | `--brand` field holding the app bar (mark or screen title, settings/back icon button) and, on Nearby, the search field and the pinned/recent chips. Search: white pill, 52 px, 1 px `--on-brand` border. Chips on the field: 36 px pills, white at 55%. |
-| `Card` | White, 1 px border, radius 8, 16 px padding, 12 px gap between cards. Title 17/600; meta 14 px `--muted` with tabular figures. |
-| `RideStrip` | Vertical line in `--text`; hollow dot = board, filled dot = get off, dotted grey = walk/passed. Rows 15 px, right column = metres, time or stop count. |
-| `Button` | Primary: 48 px pill, `--primary` fill. Secondary: outlined. One primary per screen. |
-| `NavBar` | White bar, 1 px top border; active item = 56×30 `--brand` pill behind the icon, label 13/600 in `--text`; others `--muted`. |
-| `Alert` | `--alert-bg` block, bell icon in `--alert`, 20 px headline in `--alert`, 15 px detail. Used only for the get-off alert and errors. |
-| Empty/error state | One sentence + one action, inside the card or block it belongs to. |
+| `RoutePlate` | Black plate, yellow 16/700 tabular digits, min-width 44 px, extra-small corners. `size="large"` uses 22 px digits: trip cards, the trip screen and the route page's title. Every route number in the app renders through it. |
+| `BrandMark` | "KB" on a small plate plus the "Kudla Bus" wordmark in the app bar. |
+| Top app bar and field | A `primary-container` field holding the app bar (mark or title, back and settings icon buttons). On Nearby it also holds the search bar and the pinned and recent chips (`surface-container-low`). |
+| Search bar | M3 search bar: 56 px, full pill, `surface-container-high`, leading search icon, hint in `on-surface-variant`. In the top field it is a button that opens the full-screen search view (`surface-container-low`), whose bar holds a back button, the field and a clear button. The Routes filter uses the same bar with a field and a clear button. |
+| Card | `surface-container-high`, large corners, 16 px padding, 12 px apart. Tonal, with no border and no shadow. A card that opens something (stop and trip cards) scales to 98% on press; on desktop the selected one gets a 2 px `on-surface` outline. |
+| List | Segmented: large-corner group, rows 56 px on `surface-container-high`, 2 px apart. The stop list on a route is one continuous group so its timeline line is unbroken. |
+| `RideStrip` | Vertical line in `on-surface`. Hollow dot = board, filled dot = get off, dotted `on-surface-variant` = walk or passed. |
+| Buttons | Filled (`primary`), outlined (`outline-variant`) and text. 48 px, full pill, morph to medium corners on press. One filled button per screen. |
+| FAB | 56 px, `primary-container`, large corners: Nearby's "Locate me". We did not add a "Plan a trip" FAB, because Plan is already a nav destination and Nearby has its one FAB. |
+| Filter chips (`OperatorFilter`) | 36 px chips in a 48 px target. Outlined at rest; selected = `primary-container` with a check icon and a bold label. |
+| Assist chips | Pinned and recent stops and routes on the yellow field: 36 px, `surface-container-low` with no outline, in a 48 px target. |
+| `NavBar` | `surface-container`, 72 px. The active item gets a 56×32 `primary-container` pill that springs in behind the icon, with a bold label. On desktop it becomes the rail list, where the active row is the pill. |
+| Alert | `error-container`, icon in `error`, `title-large-em` headline. Only for the get-off alert. |
+| `Snackbar` | `inverse-surface`, `inverse-primary` action. It rises with the default spatial spring. |
+| `BottomSheet` | Standard sheet: `surface-container-low`, extra-large top corners, a 32×4 drag handle, no outline. The focus ring wraps only the handle pill. |
+| Map attribution | MapLibre's compact control as a `surface-container` chip: a round chip with a yellow ⓘ that expands to the credits on a large-corner chip, wrapping onto a second line on narrow screens so the OSM and Protomaps credit stays readable. It is open on first show, collapses when the map is dragged, and the ⓘ toggles it. |
+| Empty or error state | One sentence and one action, inside the card or block it belongs to. |
+| `LocationPrompt` | Shown on Nearby and Trip until location is allowed; opening the app never asks. A card with a `title-medium` title, one `body-medium` sentence in `on-surface-variant` saying why, and one filled "Use my location" button. When location is off: a "How to turn it on" disclosure (48 px summary), Try again and, on Nearby, an outlined search button. |
 
 ## Wide screens
 
-Mobile-first; wider screens use the room instead of centring a phone column (owner decision, 2026-12-08).
+Mobile-first. Wider screens use the room instead of centring a phone column (owner decision, 2026-12-08).
 
 | Width | Layout |
 |---|---|
 | < 600 px | Phone: one column, 16 px margins, bottom nav bar, yellow top field. |
-| 600–1023 px | Tablet: one column up to 720 px, centred; bottom nav bar; top field spans the width. |
-| ≥ 1024 px | Desktop: a 264 px left rail (yellow field at its top with `BrandMark` and search; labelled nav below on `--surface`, active item = `--brand` pill), then two panes on the ground: a list pane (400–440 px: nearby stops, trip options, routes) and a detail pane filling the rest (route stop list, trip ride strip, later the map). Selecting a list item fills the detail pane and updates the URL; the detail pane shows a one-line empty state until something is chosen. 24 px gutters, one gap value. |
+| 600–1023 px | Tablet: one column up to 720 px, centred; bottom nav bar; the top field spans the width. |
+| ≥ 1024 px | Desktop: a 264 px left rail, then two panes on `surface`. The rail has the yellow field at its top with `BrandMark` and search, and the labelled nav below on `surface-container`. The list pane (424–464 px) holds nearby stops, trip options and routes. The detail pane fills the rest with the route stop list or the trip ride strip. Selecting a list item fills the detail pane and updates the URL. Until then, the detail pane shows a one-line empty state. 24 px gutters, one gap value. |
 
-Rules: the same components at every width (no desktop-only variants); hash routes keep working (a route URL on desktop opens with the list and that detail side by side); keyboard order is rail → list → detail; nothing in the phone layout changes.
+Rules:
 
-## Next: Material 3 Expressive (owner decision, 2026-12-08)
+- The same components at every width, with no desktop-only variants.
+- Hash routes keep working: a route URL on desktop opens with the list and that detail side by side.
+- Keyboard order is rail → list → detail.
+- Nothing in the phone layout changes.
 
-After the MVP screens land, the app moves to **Material 3 Expressive** as its design language, keeping the yellow brand. Issue #53 does it centrally (tokens, `src/ui/`, motion), so screens built before then keep using the components above and get converted in one pass. What changes then: M3 colour roles generated around the yellow brand (yellow as `primary-container`, ink on it; neutral surface containers instead of the stone ground), the Expressive shape scale and shape morphing, spring motion, emphasized type, M3 search bar, navigation bar, chips, cards and bottom sheet. What stays: `RoutePlate` (black plate, yellow digits) as the brand element, contrast and size rules, no web fonts.
+## Screenshots
+
+`docs/design/` holds screenshots of the real app, not mocks. The "evidence screenshots" test in `e2e/shell.spec.ts` takes them at Pixel 5, as `<screen>-light.png` and `<screen>-dark.png`: `nearby-location` (the first-open location card), `nearby`, `search`, `plan`, `plan-options`, `trip`, `routes`, `route`, `route-map` and `settings` (plus `settings-end`, scrolled to the bottom). CI uploads them in the `e2e-evidence` artifact; a PR that changes the look commits the new set to `docs/design/`.
+
+`e2e/wide.spec.ts` takes the desktop and tablet screenshots, and `e2e/nearby.spec.ts` the location-off card.
