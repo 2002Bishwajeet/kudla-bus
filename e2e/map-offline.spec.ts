@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { evidence, controlledByServiceWorker, en, net } from './helpers';
 
 const route = net.routes.find((r) => r.number === '45C')!;
@@ -11,6 +11,13 @@ const offlineNote = (page: Page) => offlineSection(page).locator('p[aria-live]')
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'Service-worker offline and the WebGL2 map run in Chromium');
 
+const shootBoth = async (page: Page, testInfo: TestInfo, name: string) => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await evidence(page, testInfo, `${name}-${colorScheme}`);
+  }
+};
+
 test('after "Download offline map" the map renders in airplane mode with no failed map requests', async ({ page, context }, testInfo) => {
   test.slow();
   await page.goto('./');
@@ -18,17 +25,15 @@ test('after "Download offline map" the map renders in airplane mode with no fail
 
   await page.goto('./#/settings');
   await expect(offlineNote(page)).toContainText(en['offlineMap.none']);
+  const shoot = testInfo.project.name === 'android-chromium';
+  if (shoot) await shootBoth(page, testInfo, 'settings-offline-map-none');
   await offlineSection(page).getByRole('button', { name: /^Download/ }).click();
+  const progress = offlineSection(page).locator('progress');
+  if (shoot && (await progress.isVisible())) await shootBoth(page, testInfo, 'settings-offline-map-downloading');
   await expect(offlineSection(page).getByRole('button', { name: en['offlineMap.remove'] })).toBeVisible({ timeout: 60_000 });
   await expect(offlineNote(page)).toContainText(en['offlineMap.ready'].split(' ·')[0]);
 
-  const shoot = testInfo.project.name === 'android-chromium';
-  if (shoot) {
-    for (const colorScheme of ['light', 'dark'] as const) {
-      await page.emulateMedia({ colorScheme });
-      await evidence(page, testInfo, `settings-offline-map-ready-${colorScheme}`);
-    }
-  }
+  if (shoot) await shootBoth(page, testInfo, 'settings-offline-map-ready');
 
   const failed: string[] = [];
   // Service-worker requests are reported on the context, not the page.

@@ -32,7 +32,7 @@ function readTheme(): Theme {
   return v === 'light' || v === 'dark' ? v : 'system';
 }
 
-function dataVersion(version: string | undefined, lang: Lang): string {
+export function dataVersion(version: string | undefined, lang: Lang): string {
   if (!version) return '—';
   const d = /^\d{4}-\d{2}-\d{2}/.test(version) ? new Date(version.slice(0, 10)) : null;
   if (!d || isNaN(+d)) return version;
@@ -74,6 +74,27 @@ export function Credits() {
   );
 }
 
+export function OfflineMapCard({ status, lang, onDownload }: { status: OfflineMap; lang: Lang; onDownload: () => void }) {
+  const busy = status.state === 'downloading';
+  const ready = status.state === 'ready';
+  return (
+    <div class="card offline-map">
+      <p class="offline-map-status" aria-live="polite">
+        {offlineMapNote(status, lang)}
+      </p>
+      {busy && <progress max={status.total || 1} value={status.done} aria-label={t('offlineMap.title')} />}
+      <button
+        class={ready ? 'btn-secondary' : 'btn'}
+        type="button"
+        aria-disabled={busy}
+        onClick={busy ? undefined : ready ? removeOfflineMap : onDownload}
+      >
+        {ready ? t('offlineMap.remove') : t('offlineMap.download', { size: megabytes(busy ? status.total : status.bytes, lang) })}
+      </button>
+    </div>
+  );
+}
+
 function OfflineMapSection({ lang }: { lang: Lang }) {
   const [status, setStatus] = useState<OfflineMap>();
   useEffect(() => watchOfflineMap(setStatus), []);
@@ -83,25 +104,10 @@ function OfflineMapSection({ lang }: { lang: Lang }) {
     );
 
   if (!status) return null;
-  const busy = status.state === 'downloading';
-  const ready = status.state === 'ready';
   return (
     <section>
       <h2 class="list-header">{t('offlineMap.title')}</h2>
-      <div class="card offline-map">
-        <p class="offline-map-status" aria-live="polite">
-          {offlineMapNote(status, lang)}
-        </p>
-        {busy && <progress max={status.total || 1} value={status.done} aria-label={t('offlineMap.title')} />}
-        <button
-          class={ready ? 'btn-secondary' : 'btn'}
-          type="button"
-          aria-disabled={busy}
-          onClick={busy ? undefined : ready ? removeOfflineMap : download}
-        >
-          {ready ? t('offlineMap.remove') : t('offlineMap.download', { size: megabytes(busy ? status.total : status.bytes, lang) })}
-        </button>
-      </div>
+      <OfflineMapCard status={status} lang={lang} onDownload={download} />
     </section>
   );
 }
