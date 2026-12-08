@@ -9,6 +9,7 @@ import {
   LANDMARK_AMENITIES,
   USER_AGENT,
   buildOverpassQuery,
+  busStopFilter,
   fetchWithRetry,
   isBusStop,
   parseOverpassResponse,
@@ -194,13 +195,61 @@ test('file names and date helper', () => {
 });
 
 describe('isBusStop', () => {
+  const at = (tags: Record<string, string>, lat = 12.9, lon = 74.85) => ({ type: 'node', id: 1, lat, lon, tags });
+  const surathkalStation = { lat: 12.9902433, lon: 74.8053518 };
+  const mulkiStation = { lat: 13.068958, lon: 74.8052727 };
+  const ullalStation = { lat: 12.7923655, lon: 74.8548862 };
+  const stations = [surathkalStation, mulkiStation, ullalStation];
+
   test('counts highway=bus_stop and bus platforms, not rail platforms', () => {
-    expect(isBusStop({ highway: 'bus_stop' })).toBe(true);
-    expect(isBusStop({ public_transport: 'platform' })).toBe(true);
-    expect(isBusStop({ public_transport: 'platform', bus: 'yes', railway: 'platform' })).toBe(true);
-    expect(isBusStop({ public_transport: 'platform', railway: 'platform' })).toBe(false);
-    expect(isBusStop({ public_transport: 'station' })).toBe(false);
-    expect(isBusStop({ amenity: 'hospital' })).toBe(false);
+    expect(isBusStop(at({ highway: 'bus_stop' }), stations)).toBe(true);
+    expect(isBusStop(at({ public_transport: 'platform' }), stations)).toBe(true);
+    expect(isBusStop(at({ public_transport: 'platform', bus: 'yes', railway: 'platform' }), stations)).toBe(true);
+    expect(isBusStop(at({ public_transport: 'platform', railway: 'platform' }), stations)).toBe(false);
+    expect(isBusStop(at({ public_transport: 'station' }), stations)).toBe(false);
+    expect(isBusStop(at({ amenity: 'hospital' }), stations)).toBe(false);
+  });
+
+  test('a platform tagged train, tram, ferry or railway is a bus stop only with bus=yes', () => {
+    for (const mode of ['train', 'tram', 'ferry']) {
+      expect(isBusStop(at({ public_transport: 'platform', [mode]: 'yes' }), []), mode).toBe(false);
+      expect(isBusStop(at({ public_transport: 'platform', [mode]: 'yes', bus: 'yes' }), []), `${mode} + bus`).toBe(true);
+    }
+    expect(isBusStop(at({ public_transport: 'platform', railway: 'platform' }), [])).toBe(false);
+  });
+
+  test('an untagged platform within 100 m of a railway=station is a railway platform', () => {
+    expect(isBusStop(at({ public_transport: 'platform' }, 12.7928655, 74.8548862), stations)).toBe(false);
+    expect(isBusStop(at({ public_transport: 'platform' }, 12.7943655, 74.8548862), stations)).toBe(true);
+    expect(isBusStop(at({ public_transport: 'platform', bus: 'yes' }, 12.7928655, 74.8548862), stations)).toBe(true);
+    expect(isBusStop(at({ highway: 'bus_stop' }, 12.7928655, 74.8548862), stations)).toBe(true);
+  });
+
+  const reviewWays = [
+    { type: 'way', id: 1468433934, lat: 12.9918397, lon: 74.8051943, tags: { name: 'Surathkal', public_transport: 'platform', train: 'yes' } },
+    { type: 'way', id: 1533003548, lat: 13.0678583, lon: 74.8049276, tags: { name: 'Mulki', public_transport: 'platform', train: 'yes' } },
+    { type: 'way', id: 1533776607, lat: 12.7923783, lon: 74.8549649, tags: { name: 'Ullal', public_transport: 'platform', train: 'yes' } },
+    { type: 'way', id: 1533776616, lat: 12.7924238, lon: 74.8551969, tags: { name: 'Ullal', public_transport: 'platform', train: 'yes' } },
+  ];
+
+  test('the four railway platform ways from the PR #17 review are not bus stops', () => {
+    for (const w of reviewWays) expect(isBusStop(w, stations), `way ${w.id}`).toBe(false);
+  });
+
+  test('the Ullal ways stay out without the train tag too: they are next to the station', () => {
+    const untagged = reviewWays.slice(2).map((w) => ({ ...w, tags: { name: w.tags.name, public_transport: 'platform' } }));
+    for (const w of untagged) expect(isBusStop(w, stations), `way ${w.id}`).toBe(false);
+  });
+
+  test('busStopFilter takes the railway stations from the same elements', () => {
+    const station = { type: 'node', id: 9, ...ullalStation, tags: { name: 'Ullal', railway: 'station' } };
+    const platform = { type: 'way', id: 1533776607, lat: 12.7923783, lon: 74.8549649, tags: { name: 'Ullal', public_transport: 'platform' } };
+    expect([platform].filter(busStopFilter([platform]))).toEqual([platform]);
+    expect([station, platform].filter(busStopFilter([station, platform]))).toEqual([]);
+  });
+
+  test('keeps the mode tags that tell platforms apart', () => {
+    for (const k of ['train', 'tram', 'ferry', 'bus', 'railway']) expect(KEPT_TAGS).toContain(k);
   });
 });
 
@@ -211,6 +260,18 @@ describe('parseOverpassResponse', () => {
   test('counts bus_stop plus bus platforms toward the minimum', () => {
     const r = parseOverpassResponse({ elements: [...stops(30, { highway: 'bus_stop' }), ...stops(30, { public_transport: 'platform' }).map((e) => ({ ...e, id: e.id + 100 }))] });
     expect(r.busStops).toBe(60);
+  });
+
+  test('does not count railway platforms toward the minimum', () => {
+    const r = parseOverpassResponse({
+      elements: [
+        ...stops(50, { highway: 'bus_stop' }),
+        ...stops(5, { public_transport: 'platform', train: 'yes' }).map((e) => ({ ...e, id: e.id + 100 })),
+        ...stops(5, { public_transport: 'platform' }).map((e) => ({ ...e, id: e.id + 200 })),
+        { type: 'node', id: 300, lat: 12.9, lon: 74.8, tags: { name: 'X', railway: 'station' } },
+      ],
+    });
+    expect(r.busStops).toBe(50);
   });
 
   test('throws when too few bus stops', () => {

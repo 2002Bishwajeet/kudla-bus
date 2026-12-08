@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { buildData, NETWORK_FILE, REPORT_FILE, ROOT } from '../../scripts/build-data';
-import { BBOX } from '../../scripts/fetch-raw';
+import { createMatcher } from '../../scripts/data/match';
+import { BBOX, busStopFilter, type SlimElement } from '../../scripts/fetch-raw';
 import { haversine } from '../../src/routing/geo';
 import type { Network } from '../../src/types';
 
@@ -76,6 +77,24 @@ describe('network.json', () => {
     expect(r).toMatchObject({ from: 'state-bank', to: 'katipalla-kaikamba' });
     // OSM way 258778496, the service bus stand (spec, merge rule 8).
     expect(haversine(stops.get('state-bank')!, { lat: 12.86317, lon: 74.83735 })).toBeLessThan(50);
+  });
+
+  test('no railway platform is used as a bus stop', () => {
+    const { elements } = JSON.parse(read('data/raw/overpass.json')) as { elements: SlimElement[] };
+    // Platforms the fetch-raw filter rejects as bus stops; the four named ways anchor it to the real data.
+    const isBusStop = busStopFilter(elements);
+    const railPlatforms = elements.filter((e) => e.tags.public_transport === 'platform' && !isBusStop(e));
+    const railIds = new Set(railPlatforms.map((e) => `${e.type}/${e.id}`));
+    for (const id of ['way/1468433934', 'way/1533003548', 'way/1533776607', 'way/1533776616']) expect(railIds.has(id), id).toBe(true);
+
+    const manual = (m: string) => JSON.parse(read(`data/manual/${m}.json`));
+    const matcher = createMatcher(elements, manual('aliases'), manual('stops'));
+    for (const s of network.stops)
+      for (const name of [s.name.en, ...s.aliases]) {
+        const m = matcher.match(matcher.key(name));
+        const used = m.kind !== 'matched' ? [] : m.elements.map((e) => `${e.type}/${e.id}`);
+        expect(used.filter((id) => railIds.has(id)), `${s.id} ("${name}")`).toEqual([]);
+      }
   });
 
   test('the committed network.json and report.md are what npm run data:build makes', () => {
