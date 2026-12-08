@@ -19,6 +19,7 @@ import {
   fromRoute,
   loadTrip,
   OFF_ROUTE_METRES,
+  resumeTrip,
   rides,
   saveTrip,
   usable,
@@ -58,8 +59,7 @@ export function Trip({ data }: { data: NetworkData }) {
       message: 'trip.ended',
       actionLabel: 'action.undo',
       onAction: () => {
-        saveTrip(trip);
-        location.hash = href(TRIP);
+        if (resumeTrip(trip)) location.hash = href(TRIP);
       },
     });
   };

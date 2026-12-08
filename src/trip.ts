@@ -146,6 +146,13 @@ export function endTrip(): void {
   write(TRIP_KEY, null);
 }
 
+/** Brings back an ended trip unless another one has started since; true when it did. */
+export function resumeTrip(trip: ActiveTrip): boolean {
+  if (loadTrip()) return false;
+  saveTrip(trip);
+  return true;
+}
+
 export async function startTrip(option: TripOption): Promise<void> {
   if (typeof Notification !== 'undefined' && Notification.permission === 'default') await Notification.requestPermission();
   saveTrip({ option, leg: 0, phase: 'toBoard', boarded: -1, passed: -1 });

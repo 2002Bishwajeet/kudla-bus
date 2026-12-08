@@ -11,6 +11,7 @@ import {
   loadTrip,
   OFF_ROUTE_METRES,
   passedStops,
+  resumeTrip,
   saveTrip,
   startTrip,
   usable,
@@ -318,6 +319,16 @@ describe('the saved trip', () => {
     endTrip();
     expect(localStorage.getItem('mb:v1:trip')).toBe('null');
     expect(loadTrip()).toBeUndefined();
+  });
+
+  it('undoes an ended trip, but not over a trip started since', () => {
+    const ended: ActiveTrip = { option: direct, leg: 0, phase: 'onBoard', boarded: 0, passed: 1 };
+    expect(resumeTrip(ended)).toBe(true);
+    expect(loadTrip()).toEqual(ended);
+    endTrip();
+    saveTrip(begin(oneChange));
+    expect(resumeTrip(ended)).toBe(false);
+    expect(loadTrip()).toEqual(begin(oneChange));
   });
 
   it('drops a trip saved before progress phases or the boarding stop', () => {
