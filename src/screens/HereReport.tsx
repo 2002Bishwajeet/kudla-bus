@@ -12,12 +12,21 @@ interface HereReportProps {
   online: boolean;
 }
 
-export function HereReport({ stop, route, version, online }: HereReportProps) {
+export function HereReport(props: HereReportProps) {
+  return (
+    <div class="here">
+      <p>{t('here.privacy')}</p>
+      <HereFix {...props} />
+    </div>
+  );
+}
+
+function HereFix({ stop, route, version, online }: HereReportProps) {
   const { status, fix, request } = useLocation();
   if (status !== 'fresh' || !fix) {
     const failed = status === 'off' || status === 'unavailable';
     return (
-      <div class="here">
+      <>
         <p role="status">{t(failed ? 'here.off' : 'here.locating')}</p>
         {status === 'off' && <LocationHelp />}
         {failed && (
@@ -25,7 +34,7 @@ export function HereReport({ stop, route, version, online }: HereReportProps) {
             {t('action.retry')}
           </button>
         )}
-      </div>
+      </>
     );
   }
 
@@ -33,7 +42,7 @@ export function HereReport({ stop, route, version, online }: HereReportProps) {
   const rough = isRough(accuracy);
   const report = { stop, route: route?.number, lat: fix.lat, lon: fix.lon, accuracy, version };
   return (
-    <div class="here">
+    <>
       <p role="status">{t(rough ? 'here.rough' : 'here.found', { m: number(Math.round(accuracy), getLang()) })}</p>
       {rough && (
         <button class="btn-text" type="button" onClick={request}>
@@ -41,9 +50,12 @@ export function HereReport({ stop, route, version, online }: HereReportProps) {
         </button>
       )}
       {online ? (
-        <a class={rough ? 'btn-text' : 'btn'} href={stopLocationHref(report)} target="_blank" rel="noopener">
-          {t(rough ? 'here.sendAnyway' : 'here.send')}
-        </a>
+        <>
+          <a class={rough ? 'btn-text' : 'btn'} href={stopLocationHref(report)} target="_blank" rel="noopener">
+            {t(rough ? 'here.sendAnyway' : 'here.send')}
+          </a>
+          <span class="card-meta">{t('here.sendNote')}</span>
+        </>
       ) : (
         <p>{t('report.offline')}</p>
       )}
@@ -52,7 +64,7 @@ export function HereReport({ stop, route, version, online }: HereReportProps) {
           {t('report.email')}
         </a>
       )}
-    </div>
+    </>
   );
 }
 
@@ -60,13 +72,12 @@ interface HereButtonProps {
   open: boolean;
   onToggle: (open: boolean) => void;
   'aria-label'?: string;
-  'aria-describedby'?: string;
 }
 
 export function HereButton({ open, onToggle, ...aria }: HereButtonProps) {
   return (
     <button
-      class="btn-text"
+      class="btn-text here-btn"
       type="button"
       {...aria}
       aria-expanded={open}

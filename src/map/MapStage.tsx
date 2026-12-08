@@ -20,6 +20,8 @@ export interface MapStageProps {
   /** The approximate stop explained over the map; a tap on the map sets or clears it. */
   tapped?: Stop;
   onStopTap: (stop?: Stop) => void;
+  /** Let the wheel zoom the map; off for a map inside a scrolling page. */
+  scrollZoom?: boolean;
 }
 
 function useTheme(): string {
@@ -33,7 +35,7 @@ export function MapStage(props: MapStageProps) {
   return <Stage key={useTheme()} {...props} />;
 }
 
-function Stage({ answer, loc, follow, focus, onStale, tapped, onStopTap }: MapStageProps) {
+function Stage({ answer, loc, follow, focus, onStale, tapped, onStopTap, scrollZoom = true }: MapStageProps) {
   const el = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<{ view: MapView; Controls: MapModule['MapControls'] }>();
   const [failed, setFailed] = useState(false);
@@ -44,7 +46,7 @@ function Stage({ answer, loc, follow, focus, onStale, tapped, onStopTap }: MapSt
     (async () => {
       const m = await loadMap();
       if (!m) return live && onStale();
-      view = await m.mapView(el.current!, answer, liveFix(loc), [t('attr.osm'), t('attr.map')]);
+      view = await m.mapView(el.current!, answer, liveFix(loc), [t('attr.osm'), t('attr.map')], scrollZoom);
       if (!live) return view.remove();
       await view.loaded;
       if (live) setMap({ view, Controls: m.MapControls });

@@ -4,7 +4,7 @@ import { timing } from '../departures';
 import { fareText } from '../fares';
 import { distance, minutes, number, stopDistance, walkMinutes } from '../format';
 import { getLang, t, type Lang } from '../i18n/t';
-import { tripAnswer } from '../map/answer';
+import { stopAnswer, tripAnswer } from '../map/answer';
 import { ShowMap } from '../map/ShowMap';
 import { stopLabel, stopName } from '../names';
 import { href } from '../router';
@@ -154,6 +154,7 @@ export function TripCard({ option, data, fromName, toName, select, children }: T
       <div class="trip-time">
         <h3 class="card-title">{selectable(about, tripName(option, data, lang), select)}</h3>
         <p class="card-meta">{meta.join(' · ')}</p>
+        {select && <p class="card-meta">{withBoldParts('plan.board', { stop: stop(tripRides[0].boardStopId) })}</p>}
       </div>
     </div>
   );
@@ -222,13 +223,29 @@ interface WalkCardProps {
   from?: Stop;
   to: Stop;
   select?: Select;
+  inPane?: boolean;
   children?: ComponentChildren;
 }
 
-export function WalkCard({ metres, from, to, select, children }: WalkCardProps) {
+export function WalkCard({ metres, from, to, select, inPane, children }: WalkCardProps) {
   const lang = getLang();
   const time = minutes(walkMinutes(metres), lang);
   const name = stopName(to, lang);
+  const walkTo = withBoldParts('plan.walkTo', { stop: name });
+  const actions = (
+    <div class="trip-actions">
+      <ShowMap answer={stopAnswer(...(from ? [from, to] : [to]))} title={t('plan.walkTo', { stop: name })} />
+    </div>
+  );
+  if (inPane)
+    return (
+      <article class="card">
+        <h3 class="card-title">{walkTo}</h3>
+        <p class="card-meta">{`${time} · ${distance(metres, lang)}`}</p>
+        {children}
+        {actions}
+      </article>
+    );
   const head = (
     <div class="trip-head">
       <p class="trip-routes card-title">
@@ -247,12 +264,10 @@ export function WalkCard({ metres, from, to, select, children }: WalkCardProps) 
     <article class="card">
       {head}
       <RideStrip>
-        <RideStop kind="walk">{withBoldParts('plan.walkTo', { stop: name })}</RideStop>
+        <RideStop kind="walk">{walkTo}</RideStop>
       </RideStrip>
       {children}
-      <div class="trip-actions">
-        <ShowMap answer={{ lines: [], stops: from ? [from, to] : [to] }} title={t('plan.walkTo', { stop: name })} />
-      </div>
+      {actions}
     </article>
   );
 }
