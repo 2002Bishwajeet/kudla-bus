@@ -31,6 +31,8 @@ export function record(history: IdChange[], changes: IdChange[]): IdChange[] {
   return [...history, ...changes.filter((c) => latest.get(`${c.kind} ${c.from}`) !== c.to)];
 }
 
+const likeness = (a: string[], b: string[]) => shareInOrder(a, b) + shareInOrder(b, a);
+
 /** Each previous id given to at most one new item, taking the pairs in order. */
 function keep<N>(pairs: { id: string; n: N }[]): Map<N, string> {
   const kept = new Map<N, string>();
@@ -74,7 +76,7 @@ export function keptRouteIds(previous: Route[], after: Route[], base: (r: Route)
     const stops = p.stopIds.map(stopNow);
     return after
       .filter((r) => new RegExp(`^${base(r)}(-\\d+)?$`).test(p.id) && sameRoute(stops, r.stopIds))
-      .map((r) => ({ id: p.id, n: r, likeness: shareInOrder(stops, r.stopIds) + shareInOrder(r.stopIds, stops) }));
+      .map((r) => ({ id: p.id, n: r, likeness: likeness(stops, r.stopIds) }));
   });
   return keep(pairs.sort((a, b) => b.likeness - a.likeness));
 }
@@ -94,14 +96,15 @@ export function successors<T extends LatLon & { id: string }>(kind: SearchKind, 
     });
 }
 
-/** The id each gone route took: the route with its number and ends, else a renumbering of it. `stopNow` gives a stop's new id. */
+/** The id each gone route took: the likest route with its number and ends, else the likest renumbering of it. `stopNow` gives a stop's new id. */
 export function routeSuccessors(before: Route[], after: Route[], stopNow: (id: string) => string): IdChange[] {
   const ids = new Set(after.map((r) => r.id));
   return before
     .filter((old) => !ids.has(old.id))
     .flatMap((old) => {
       const stops = old.stopIds.map(stopNow);
-      const to = after.find((r) => r.number === old.number && sameEnds(stops, r.stopIds)) ?? after.find((r) => sameRoute(stops, r.stopIds));
+      const likest = (fits: (r: Route) => boolean) => after.filter(fits).sort((a, b) => likeness(stops, b.stopIds) - likeness(stops, a.stopIds))[0];
+      const to = likest((r) => r.number === old.number && sameEnds(stops, r.stopIds)) ?? likest((r) => sameRoute(stops, r.stopIds));
       return to ? [{ kind: 'route' as const, from: old.id, to: to.id }] : [];
     });
 }

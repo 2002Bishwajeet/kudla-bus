@@ -223,8 +223,13 @@ export function buildNetwork(
     chains.push({ d, stops });
   }
 
-  const onRoute = new Set(chains.flatMap((c) => c.stops));
-  const keptStops = keptIds(previous.stops, (s) => slug(s.name.en), stopGroups, (g) => slug(g.en), (g) => onRoute.has(g));
+  const previousBase = (s: Stop) => slug(s.name.en);
+  const groupBase = (g: Group) => slug(g.en);
+  const previousNow = movedIds(manual.idHistory, 'stop', new Set(previous.stops.map((s) => s.id)));
+  const corrected = new Set(manual.corrections.flatMap((c) => ('stopIds' in c ? c.stopIds.map((id) => previousNow[id] ?? id) : [])));
+  const correctedGroups = keptIds(previous.stops.filter((s) => corrected.has(s.id)), previousBase, stopGroups, groupBase).keys();
+  const onRoute = new Set([...chains.flatMap((c) => c.stops), ...correctedGroups]);
+  const keptStops = keptIds(previous.stops, previousBase, stopGroups, groupBase, (g) => onRoute.has(g));
   const takenStops = new Set(keptStops.values());
   const stopIdByKey = new Map<string, string>();
   const groupOf = new Map<string, Group>();
