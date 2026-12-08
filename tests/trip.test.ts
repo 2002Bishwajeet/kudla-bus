@@ -190,6 +190,55 @@ describe('a one-change trip a → b → c, change, c → e → f', () => {
   it('does not board the first ride at a stop of the second', () => {
     expect(final(oneChange, [at('e')])).toEqual({ leg: 0, phase: 'toBoard', passed: -1, alerts: 0 });
   });
+
+  it('tracks ride 2 after a quick change with no fix at the change stop, alerting once for the final exit', () => {
+    const onRide2 = at('e', -NEAR);
+    expect(haversine(onRide2, at('c'))).toBeGreaterThan(150);
+    expect(track(oneChange, [at('a'), at('b'), onRide2, at('f', -0.004), at('f'), at('f')])).toEqual([
+      { leg: 0, phase: 'onBoard', passed: 0, alerts: 0 },
+      { leg: 0, phase: 'nearGetOff', passed: 1, alerts: 1 },
+      { leg: 1, phase: 'nearGetOff', passed: 0, alerts: 2 },
+      { leg: 1, phase: 'nearGetOff', passed: 1, alerts: 2 },
+      { leg: 1, phase: 'arrived', passed: 2, alerts: 2 },
+      { leg: 1, phase: 'arrived', passed: 2, alerts: 2 },
+    ]);
+  });
+
+  it('tracks ride 2 when the only fix at the change stop ended ride 1', () => {
+    expect(track(oneChange, [at('a'), at('b'), at('c'), at('f', -NEAR), at('f')])).toEqual([
+      { leg: 0, phase: 'onBoard', passed: 0, alerts: 0 },
+      { leg: 0, phase: 'nearGetOff', passed: 1, alerts: 1 },
+      { leg: 1, phase: 'toBoard', passed: -1, alerts: 1 },
+      { leg: 1, phase: 'nearGetOff', passed: 1, alerts: 2 },
+      { leg: 1, phase: 'arrived', passed: 2, alerts: 2 },
+    ]);
+  });
+
+  it.each([
+    ['away from the change stop along ride 1', [at('c', 0, 0.0018), at('c', 0, 0.003)]],
+    ['beside the first stretch of ride 2', [at('c', 0.003, 0.0023), at('e', -0.004, 0.0023)]],
+  ])('does not board ride 2 while walking %s', (_, walk) => {
+    expect(final(oneChange, [at('a'), at('b'), ...walk])).toMatchObject({ leg: 0, phase: 'nearGetOff', alerts: 1 });
+    expect(final(oneChange, [at('a'), at('b'), at('c'), ...walk])).toMatchObject({ leg: 1, phase: 'toBoard', alerts: 1 });
+  });
+});
+
+describe('a trip started on the bus (direct a → b → c → d)', () => {
+  it('tracks from the first fix on the route past the boarding stop', () => {
+    expect(track(direct, [at('b', 0, 0.006), at('c', 0, -NEAR), at('d')])).toEqual([
+      { leg: 0, phase: 'onBoard', passed: 1, alerts: 0 },
+      { leg: 0, phase: 'nearGetOff', passed: 1, alerts: 1 },
+      { leg: 0, phase: 'arrived', passed: 3, alerts: 1 },
+    ]);
+  });
+
+  it('alerts at once when the first fix is already near the stop before the exit', () => {
+    expect(final(direct, [at('c', 0, -NEAR)])).toEqual({ leg: 0, phase: 'nearGetOff', passed: 1, alerts: 1 });
+  });
+
+  it('does not count a fix on the first stretch, before the next stop', () => {
+    expect(final(direct, [at('a', 0, 0.004)])).toEqual({ leg: 0, phase: 'toBoard', passed: -1, alerts: 0 });
+  });
 });
 
 describe('the saved trip', () => {
