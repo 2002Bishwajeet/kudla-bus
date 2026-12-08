@@ -17,9 +17,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      GH_TOKEN: ${{ github.token }}
+      # A PR opened with the default GITHUB_TOKEN does not trigger the pull_request CI workflow.
+      # Set the DATA_PR_TOKEN secret (PAT or GitHub App token) so typecheck, e2e and size run on the PR.
+      GH_TOKEN: ${{ secrets.DATA_PR_TOKEN || github.token }}
+      CI_WILL_RUN: ${{ secrets.DATA_PR_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.DATA_PR_TOKEN || github.token }}
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - name: Save the current network and report
@@ -49,6 +54,10 @@ jobs:
           npx tsx scripts/data-diff.ts \
             "$RUNNER_TEMP/before/network.json" public/data/network.json \
             "$RUNNER_TEMP/before/report.md" data/report.md > "$RUNNER_TEMP/body.md"
+          if [ "$CI_WILL_RUN" != "true" ]; then
+            printf '%s\n' '> CI has not run on this PR: it was opened with the default GITHUB_TOKEN. Run the CI workflow on this branch (typecheck, e2e golden trips, size budget) before merging.' '' | cat - "$RUNNER_TEMP/body.md" > "$RUNNER_TEMP/body-final.md"
+            mv "$RUNNER_TEMP/body-final.md" "$RUNNER_TEMP/body.md"
+          fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

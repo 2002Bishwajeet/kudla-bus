@@ -164,6 +164,14 @@ describe('monthly-data workflow', () => {
     expect(wf).not.toMatch(/gh pr merge|--auto|deploy/);
   });
 
+  test('pushes and opens the PR with DATA_PR_TOKEN so CI triggers, and warns in the body when it is absent', () => {
+    expect(wf).toContain('GH_TOKEN: ${{ secrets.DATA_PR_TOKEN || github.token }}');
+    expect(wf).toMatch(/uses: actions\/checkout@v5\s*\n\s*with:\s*\n\s*token: \$\{\{ secrets\.DATA_PR_TOKEN \|\| github\.token \}\}/);
+    expect(wf).toContain('CI_WILL_RUN: ${{ secrets.DATA_PR_TOKEN != \'\' }}');
+    expect(wf).toContain('CI has not run on this PR');
+    expect(at('CI has not run on this PR')).toBeLessThan(at('gh pr create'));
+  });
+
   test('has no attribution lines', () => {
     expect(wf).not.toMatch(/co-authored-by|generated with|claude/i);
   });
