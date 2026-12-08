@@ -2,27 +2,48 @@ import { addProtocol, MapLibreMap, setWorkerUrl, type GeoJSONSource } from 'mapl
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { Protocol } from 'pmtiles';
+import type { Fix } from '../location';
 import type { LatLon } from '../routing/geo';
 import type { MapAnswer } from './answer';
-import { frame, meData, resolveStyle, withAnswer, type Style } from './style';
+import { BEAM, frame, meData, resolveStyle, withAnswer, type Style } from './style';
+
+export { MapControls } from './MapControls';
 
 // MapLibre looks for its worker next to its own module, which no longer exists once bundled.
 setWorkerUrl(workerUrl);
 addProtocol('pmtiles', new Protocol().tile);
 
 const MAP_DIR = new URL(`${import.meta.env.BASE_URL}map/`, location.href).href;
+const STREET_ZOOM = 17;
+const BEAM_PX = 48;
+const BEAM_SPREAD = Math.PI / 5;
 
 export interface MapView {
   /** Resolves once the first complete frame is drawn. */
   loaded: Promise<unknown>;
-  locate(me?: LatLon): void;
+  locate(me?: Fix, heading?: number): void;
+  /** Eases to the point; `street` also zooms in to street level. */
+  centre(p: LatLon, street?: boolean): void;
+  /** Calls back when someone pans the map by hand; returns the unsubscribe. */
+  onPan(cb: () => void): () => void;
   remove(): void;
 }
 
 const theme = () =>
   document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
-export async function mapView(el: HTMLElement, answer: MapAnswer, me: LatLon | undefined, attribution: string[]): Promise<MapView> {
+function beamImage(color: string): ImageData {
+  const size = Math.round(BEAM_PX * 2 * devicePixelRatio);
+  const c = Object.assign(document.createElement('canvas'), { width: size, height: size }).getContext('2d')!;
+  c.fillStyle = color;
+  c.globalAlpha = 0.5;
+  c.moveTo(size / 2, size / 2);
+  c.arc(size / 2, size / 2, size / 2, -Math.PI / 2 - BEAM_SPREAD, -Math.PI / 2 + BEAM_SPREAD);
+  c.fill();
+  return c.getImageData(0, 0, size, size);
+}
+
+export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | undefined, attribution: string[]): Promise<MapView> {
   const res = await fetch(`${MAP_DIR}style-${theme()}.json`);
   const css = getComputedStyle(el);
   const ink = (token: string) => css.getPropertyValue(token).trim();
@@ -37,9 +58,15 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: LatLon | u
     fitBoundsOptions: { padding: 48, maxZoom: 16 },
     attributionControl: { compact: true, customAttribution: attribution },
   });
+  map.addImage(BEAM, beamImage(ink('--primary-container')), { pixelRatio: devicePixelRatio });
   return {
     loaded: map.once('load'),
-    locate: (p) => map.getSource<GeoJSONSource>('me')?.setData(meData(p)),
+    locate: (p, heading) => map.getSource<GeoJSONSource>('me')?.setData(meData(p, heading)),
+    centre: (p, street) => map.easeTo({ center: [p.lon, p.lat], zoom: street ? Math.max(map.getZoom(), STREET_ZOOM) : undefined }),
+    onPan: (cb) => {
+      const sub = map.on('dragstart', cb);
+      return () => sub.unsubscribe();
+    },
     remove: () => map.remove(),
   };
 }
