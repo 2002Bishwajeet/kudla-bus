@@ -1,29 +1,30 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { useNetwork } from './data';
 import { getLang, setLang, t, type Lang } from './i18n/t';
 import { autoDownloadOfflineMap } from './map/offline';
+import { lastFix } from './location';
 import { applyUpdate, startPwa } from './pwa';
 import { syncThemeColor } from './themeColor';
 import { back, useRoute, type AppRoute } from './router';
+import type { LatLon } from './routing/geo';
 import { Nearby } from './screens/Nearby';
 import { Plan } from './screens/Plan';
 import { RouteDetail } from './screens/RouteDetail';
 import { Routes } from './screens/Routes';
+import { SearchView } from './screens/SearchView';
 import { Settings } from './screens/Settings';
+import { Shortcuts } from './screens/Shortcuts';
 import { Trip } from './screens/Trip';
+import { pinned } from './storage';
 import { IosBanner } from './ui/Banner';
 import { BRAND, BrandMark } from './ui/BrandMark';
-import { ArrowBack, DirectionsBus, NearMe, Route, Settings as SettingsIcon } from './ui/icons';
+import { ArrowBack, Search, Settings as SettingsIcon } from './ui/icons';
 import { Loading } from './ui/Loading';
+import { NavBar, Rail } from './ui/Rail';
 import { RoutePlate } from './ui/RoutePlate';
 import { SnackbarHost, showSnackbar } from './ui/Snackbar';
-import { TopArea, type TopBar } from './ui/TopArea';
-
-const TABS = [
-  { name: 'nearby', label: 'nav.nearby', Icon: NearMe },
-  { name: 'plan', label: 'nav.plan', Icon: Route },
-  { name: 'routes', label: 'nav.routes', Icon: DirectionsBus },
-] as const;
+import type { TopBar } from './ui/TopArea';
+import { TwoPane, useWide } from './ui/TwoPane';
 
 // Which tab a screen belongs to, and where its back button goes on a cold deep link.
 const PARENT: Partial<Record<AppRoute['name'], AppRoute>> = {
@@ -35,7 +36,11 @@ const PARENT: Partial<Record<AppRoute['name'], AppRoute>> = {
 export function App() {
   const route = useRoute();
   const net = useNetwork();
+  const wide = useWide();
   const [lang, setLangState] = useState(getLang);
+  const [pins, setPins] = useState(pinned.get);
+  const [searching, setSearching] = useState(false);
+  const searchBar = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -68,23 +73,36 @@ export function App() {
     document.title = heading ? `${heading} · ${BRAND}` : BRAND;
   }, [heading]);
 
-  const top: TopBar = {
-    start: parent && (
-      <button class="icon-btn" type="button" aria-label={t('action.back')} onClick={() => back(parent)}>
-        <ArrowBack />
-      </button>
-    ),
-    title: routeNumber ? <RoutePlate number={routeNumber} size="large" /> : heading || <BrandMark />,
-    end: route.name !== 'settings' && (
-      <a class="icon-btn" href="#/settings" aria-label={t('nav.settings')}>
-        <SettingsIcon />
-      </a>
-    ),
-  };
+  const top: TopBar = wide
+    ? { title: <BrandMark /> }
+    : {
+        start: parent && (
+          <button class="icon-btn" type="button" aria-label={t('action.back')} onClick={() => back(parent)}>
+            <ArrowBack />
+          </button>
+        ),
+        title: routeNumber ? <RoutePlate number={routeNumber} size="large" /> : heading || <BrandMark />,
+        end: route.name !== 'settings' && (
+          <a class="icon-btn" href="#/settings" aria-label={t('nav.settings')}>
+            <SettingsIcon />
+          </a>
+        ),
+      };
+  const nav = <NavBar tab={tab} wide={wide} />;
 
+  const openSearch = () => setSearching(true);
+  const closeSearch = () => {
+    setSearching(false);
+    searchBar.current?.focus();
+  };
+  const searchOverlay = (near?: LatLon) =>
+    searching && net.status === 'ready' && <SearchView data={net.data} near={near} onClose={closeSearch} />;
+  const nearbyData = route.name === 'nearby' && net.status === 'ready' ? net.data : undefined;
+
+  const routeId = route.name === 'route' ? route.params.id : undefined;
   const body =
     route.name === 'settings' ? (
-      <Settings lang={lang} onLang={changeLang} net={net} />
+      <Settings lang={lang} onLang={changeLang} net={net} pins={pins} onPins={setPins} />
     ) : net.status === 'error' ? (
       <div class="page">
         <div class="card empty">
@@ -96,39 +114,66 @@ export function App() {
       </div>
     ) : net.status !== 'ready' ? (
       <Loading />
-    ) : route.name === 'routes' ? (
-      <Routes data={net.data} />
-    ) : route.name === 'route' ? (
-      <RouteDetail id={route.params.id} data={net.data} />
+    ) : route.name === 'nearby' ? (
+      <Nearby
+        data={net.data}
+        wide={wide}
+        selected={wide ? route.params.stop : undefined}
+        pins={pins}
+        onPins={setPins}
+        onSearch={openSearch}
+        searchOverlay={searchOverlay}
+      />
+    ) : route.name === 'routes' || routeId ? (
+      wide ? (
+        <TwoPane
+          list={<Routes data={net.data} selected={routeId} />}
+          detail={
+            routeId && (
+              <RouteDetail id={routeId} data={net.data}>
+                <RoutePlate number={routeNumber} size="large" />
+              </RouteDetail>
+            )
+          }
+          selected={routeId}
+          empty={t('pane.route')}
+        />
+      ) : routeId ? (
+        <RouteDetail id={routeId} data={net.data} />
+      ) : (
+        <Routes data={net.data} />
+      )
     ) : route.name === 'plan' ? (
-      <Plan />
+      <Plan wide={wide} pins={pins} onPins={setPins} />
     ) : route.name === 'trip' ? (
       <Trip data={net.data} />
     ) : null;
 
   return (
     <>
-      {route.name === 'nearby' && net.status === 'ready' ? (
-        <Nearby data={net.data} top={top} />
-      ) : (
-        <>
-          <TopArea {...top} />
-          <main class="shell-main" aria-busy={net.status === 'loading' && route.name !== 'settings'}>
-            <IosBanner />
-            {body}
-          </main>
-        </>
-      )}
-      <nav class="nav-bar">
-        {TABS.map(({ name, label, Icon }) => (
-          <a class="nav-item" key={name} href={`#/${name}`} aria-current={tab === name ? 'page' : undefined}>
-            <span class="nav-indicator">
-              <Icon />
-            </span>
-            {t(label)}
-          </a>
-        ))}
-      </nav>
+      <Rail {...top} nav={wide && nav}>
+        {(wide || nearbyData) && (
+          <>
+            <button
+              class="search-bar"
+              type="button"
+              ref={searchBar}
+              disabled={net.status !== 'ready'}
+              onClick={openSearch}
+            >
+              <Search />
+              <span>{t('search.hint')}</span>
+            </button>
+            {nearbyData && <Shortcuts data={nearbyData} pins={pins} />}
+          </>
+        )}
+      </Rail>
+      <main class="shell-main" aria-busy={net.status === 'loading' && route.name !== 'settings'}>
+        <IosBanner />
+        {body}
+      </main>
+      {!wide && nav}
+      {route.name !== 'nearby' && searchOverlay(lastFix())}
       <SnackbarHost />
     </>
   );

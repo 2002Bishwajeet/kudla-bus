@@ -1,0 +1,443 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import type { Network } from '../src/types';
+
+const read = <T>(path: string): T => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8'));
+const en = read<Record<string, string>>('src/i18n/en.json');
+const net = read<Network>('public/data/network.json');
+const fill = (key: string, vars: Record<string, string | number>) =>
+  en[key].replace(/\{(\w+)\}/g, (_, k) => String(vars[k]));
+const prefix = (key: string) => new RegExp('^' + en[key].split('{')[0]);
+const plate = (number: string) => fill('route.plate', { number });
+const stopName = (id: string) => net.stops.find((s) => s.id === id)!.name.en;
+
+const BUS_STAND = { latitude: 12.86317, longitude: 74.83735 };
+const STATE_BANK = 'state-bank';
+const KAIKAMBA = 'katipalla-kaikamba';
+const PLAN = `./#/plan?to=stop:${KAIKAMBA}&from=stop:${STATE_BANK}`;
+const route = net.routes.find((r) => r.number === '37A')!;
+const ROUTE = `./#/route/${route.id}`;
+const DESKTOP = { isMobile: false, hasTouch: false, deviceScaleFactor: 1 };
+
+const rail = (page: Page) => page.locator('.rail');
+const listPane = (page: Page) => page.locator('.pane-list');
+const detailPane = (page: Page) => page.locator('.pane-detail');
+const nav = (page: Page) => page.getByRole('navigation');
+const plateLink = (scope: Locator, number: string) =>
+  scope.getByRole('link').filter({ has: scope.page().getByRole('img', { name: plate(number), exact: true }) });
+const stopCardLink = (scope: Locator) =>
+  scope.getByRole('link').filter({ has: scope.page().getByRole('heading', { level: 2 }) }).first();
+const searchDialog = (page: Page) => page.getByRole('dialog', { name: en['search.hint'] });
+const planEnd = (page: Page, key: 'plan.from' | 'plan.to') =>
+  page.getByRole('button', { name: new RegExp(`^${en[key]}`) });
+const tripCard = (scope: Locator, number: string) =>
+  scope.getByRole('article').filter({ has: scope.page().getByRole('img', { name: plate(number), exact: true }) }).first();
+// Preact runs effects after the next frame; wait for them before checking where focus went.
+const settle = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 100))));
+
+async function expectNoSideScroll(page: Page, where = '') {
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), where)
+    .toBeLessThanOrEqual(0);
+}
+
+async function expectNavKeepsFocus(page: Page, browserName: string) {
+  test.skip(browserName !== 'chromium', 'Focus is checked once, in Chromium');
+  await page.goto('./');
+  for (const [key, hash] of [
+    ['nav.plan', /#\/plan$/],
+    ['nav.nearby', /#\/nearby$/],
+  ] as const) {
+    const tab = nav(page).getByRole('link', { name: en[key] });
+    await tab.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(hash);
+    await expect(tab, `${en[key]} keeps focus after switching tabs`).toBeFocused();
+  }
+}
+
+async function expectRailListDetail(page: Page) {
+  const [r, l, d] = await Promise.all([rail(page), listPane(page), detailPane(page)].map((x) => x.boundingBox()));
+  expect(r && l && d, 'rail, list pane and detail pane are laid out').toBeTruthy();
+  expect(r!.x).toBe(0);
+  expect(r!.width).toBe(264);
+  expect(r!.x + r!.width).toBeLessThanOrEqual(l!.x);
+  expect(l!.x + l!.width).toBeLessThanOrEqual(d!.x);
+  expect(l!.width).toBeGreaterThanOrEqual(424);
+  expect(l!.width).toBeLessThanOrEqual(464);
+}
+
+test.use({ geolocation: BUS_STAND, permissions: ['geolocation'] });
+
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 1024, height: 768 },
+]) {
+  test.describe(`desktop ${viewport.width}×${viewport.height}`, () => {
+    test.use({ viewport, ...DESKTOP });
+
+    test('every tab shows the rail beside a list pane and a detail pane', async ({ page }) => {
+      await page.goto('./');
+      await expect(rail(page).getByRole('heading', { level: 1, name: 'Kudla Bus' })).toBeVisible();
+      await expect(rail(page).getByRole('button', { name: en['search.hint'] })).toBeVisible();
+
+      for (const [key, hash, empty] of [
+        ['nav.nearby', /#\/nearby$/, 'pane.stop'],
+        ['nav.plan', /#\/plan$/, 'pane.trip'],
+        ['nav.routes', /#\/routes$/, 'pane.route'],
+      ] as const) {
+        const tab = nav(page).getByRole('link', { name: en[key] });
+        await tab.click();
+        await expect(page).toHaveURL(hash);
+        await expect(tab).toHaveAttribute('aria-current', 'page');
+        await expect(detailPane(page)).toHaveText(en[empty]);
+        await expectRailListDetail(page);
+        await expectNoSideScroll(page, key);
+      }
+
+      const settings = nav(page).getByRole('link', { name: en['nav.settings'] });
+      await settings.click();
+      await expect(page).toHaveURL(/#\/settings$/);
+      await expect(settings).toHaveAttribute('aria-current', 'page');
+      await expect(listPane(page)).toHaveCount(0);
+      const settingsBox = (await settings.boundingBox())!;
+      expect(settingsBox.y + settingsBox.height, 'Settings sits at the bottom of the rail').toBeGreaterThan(
+        viewport.height - 80,
+      );
+      const column = (await page.locator('main .settings').boundingBox())!;
+      const vw = await page.evaluate(() => document.documentElement.clientWidth);
+      expect(column.x + column.width / 2, 'Settings is centred in the content area').toBeCloseTo((264 + vw) / 2, 0);
+    });
+
+    test('the rail search waits for the data and does not open on its own later', async ({ page }) => {
+      let release: (value: void) => void = () => {};
+      const held = new Promise<void>((r) => (release = r));
+      await page.route('**/data/network.json', async (r) => {
+        await held;
+        await r.continue();
+      });
+      await page.goto('./#/routes');
+      const search = rail(page).getByRole('button', { name: en['search.hint'] });
+      await expect(search).toBeDisabled();
+      await search.click({ force: true });
+
+      release();
+      await expect(listPane(page)).toBeVisible();
+      await expect(search).toBeEnabled();
+      await settle(page);
+      await expect(searchDialog(page)).toHaveCount(0);
+    });
+
+    test('a route link opens Routes with that route beside the list', async ({ page }) => {
+      await page.goto(ROUTE);
+      await expect(nav(page).getByRole('link', { name: en['nav.routes'] })).toHaveAttribute('aria-current', 'page');
+      await expect(plateLink(listPane(page), '37A')).toHaveAttribute('aria-current', 'true');
+      await expect(detailPane(page).getByRole('heading', { level: 2 }).first()).toHaveText(
+        `${stopName(route.from)} → ${stopName(route.to)}`,
+      );
+      await expect(detailPane(page).getByRole('img', { name: plate('37A'), exact: true })).toBeVisible();
+      await expectRailListDetail(page);
+    });
+
+    test('choosing a route fills the detail pane and moves focus there; Escape returns to it', async ({ page }) => {
+      await page.goto('./#/routes');
+      await page.getByRole('searchbox', { name: en['routes.search'] }).fill('37');
+      const item = plateLink(listPane(page), '37A');
+      await item.click();
+
+      await expect(page).toHaveURL(new RegExp(`#/route/${route.id}$`));
+      await expect(item).toHaveAttribute('aria-current', 'true');
+      const heading = detailPane(page).getByRole('heading', { level: 2 }).first();
+      await expect(heading).toHaveText(`${stopName(route.from)} → ${stopName(route.to)}`);
+      await expect(heading).toBeFocused();
+
+      await page.keyboard.press('Escape');
+      await expect(item).toBeFocused();
+    });
+
+    test('choosing a stop shows its buses and Plan from here', async ({ page }) => {
+      await page.goto('./');
+      await expect(listPane(page).getByRole('list', { name: prefix('nearby.routesAt') })).toHaveCount(3);
+      const card = stopCardLink(listPane(page));
+      await expect(card).toHaveAttribute('href', /^#\/nearby\?stop=.+$/);
+      const name = (await card.getByRole('heading', { level: 2 }).textContent())!;
+      await card.click();
+
+      await expect(page).toHaveURL(/#\/nearby\?stop=.+$/);
+      await expect(card).toHaveAttribute('aria-current', 'true');
+      const heading = detailPane(page).getByRole('heading', { level: 2 });
+      await expect(heading).toHaveText(name);
+      await expect(heading).toBeFocused();
+      const buses = detailPane(page).getByRole('list', { name: fill('nearby.routesAt', { name }) });
+      await expect(buses.getByRole('link').first()).toHaveAttribute('href', /^#\/route\/.+$/);
+      await expect(detailPane(page).getByRole('button', { name: en['nearby.planFrom'] })).toBeVisible();
+
+      await page.keyboard.press('Escape');
+      await expect(card).toBeFocused();
+    });
+
+    test('Plan from here asks where to, then plans from that stop', async ({ page }) => {
+      await page.goto('./');
+      const card = stopCardLink(listPane(page));
+      const stop = new URLSearchParams((await card.getAttribute('href'))!.split('?')[1]).get('stop')!;
+      await card.click();
+      const planFrom = detailPane(page).getByRole('button', { name: en['nearby.planFrom'] });
+
+      await planFrom.click();
+      const input = searchDialog(page).getByRole('searchbox', { name: en['search.hint'] });
+      await expect(input).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(searchDialog(page)).toHaveCount(0);
+      await expect(planFrom).toBeFocused();
+
+      await planFrom.click();
+      await input.fill(stopName(KAIKAMBA));
+      await searchDialog(page)
+        .getByRole('region', { name: en['search.stops'] })
+        .getByRole('button')
+        .filter({ hasText: stopName(KAIKAMBA) })
+        .first()
+        .click();
+      await expect(page).toHaveURL(new RegExp(`#/plan\\?to=stop:${KAIKAMBA}&from=stop:${stop}$`));
+      await expect(planEnd(page, 'plan.from')).toContainText(stopName(stop));
+      await expect(planEnd(page, 'plan.to')).toContainText(stopName(KAIKAMBA));
+    });
+
+    test('choosing a trip shows its ride strip and Start trip in the detail pane', async ({ page }) => {
+      await page.goto(PLAN);
+      const first = listPane(page).getByRole('article').first();
+      await expect(first).toBeVisible();
+      await expect(listPane(page).getByRole('button', { name: en['trip.start'] })).toHaveCount(0);
+      await expect(detailPane(page)).toHaveText(en['pane.trip']);
+
+      const pick = first.getByRole('link', { name: prefix('aboutMin') });
+      await pick.click();
+      await expect(page).toHaveURL(/#\/plan\?.*trip=.+$/);
+      await expect(pick).toHaveAttribute('aria-current', 'true');
+
+      const trip = detailPane(page).getByRole('article');
+      await expect(trip).toContainText(fill('plan.board', { stop: stopName(STATE_BANK) }));
+      await expect(trip).toContainText(fill('plan.getOff', { stop: stopName(KAIKAMBA) }));
+      await expect(trip.getByRole('button', { name: en['trip.start'] })).toBeVisible();
+      await expect(trip.getByRole('heading', { level: 3 })).toBeFocused();
+
+      await page.keyboard.press('Escape');
+      await expect(pick).toBeFocused();
+    });
+
+    test('a trip card in the list is one link; the chosen trip links its routes', async ({ page }) => {
+      await page.goto(PLAN);
+      const card = tripCard(listPane(page), '37A');
+      await expect(plateLink(card, '37A')).toHaveCount(0);
+      const box = (await card.getByRole('img', { name: plate('37A'), exact: true }).boundingBox())!;
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(page).toHaveURL(/#\/plan\?.*trip=.+$/);
+
+      await plateLink(detailPane(page), '37A').click();
+      await expect(page).toHaveURL(new RegExp(`#/route/${route.id}$`));
+    });
+
+    test('the From and To search draws over the chosen trip', async ({ page }) => {
+      await page.goto(PLAN);
+      await listPane(page).getByRole('article').first().getByRole('link', { name: prefix('aboutMin') }).click();
+      await expect(detailPane(page).getByRole('button', { name: en['trip.start'] })).toBeVisible();
+
+      await planEnd(page, 'plan.from').click();
+      await expect(searchDialog(page)).toBeVisible();
+      const onTop = await searchDialog(page).evaluate((d) => {
+        const r = d.getBoundingClientRect();
+        return [0.25, 0.5, 0.75].flatMap((x) =>
+          [0.05, 0.5].map((y) => d.contains(document.elementFromPoint(r.left + r.width * x, r.top + r.height * y))),
+        );
+      });
+      expect(onTop, 'nothing paints over the search').toEqual(Array(6).fill(true));
+    });
+
+    test('a filter change or a deep-linked trip leaves focus where it was', async ({ page }) => {
+      await page.goto(PLAN);
+      await tripCard(listPane(page), '37A').getByRole('link', { name: prefix('aboutMin') }).click();
+      const start = detailPane(page).getByRole('button', { name: en['trip.start'] });
+      await expect(detailPane(page).getByRole('heading', { level: 3 })).toBeFocused();
+
+      const operator = listPane(page).getByRole('radio', { name: en[`operator.${route.operator}`] });
+      await operator.focus();
+      await page.keyboard.press('Space');
+      await expect(operator).toBeChecked();
+      await expect(listPane(page).getByRole('article').first()).toBeVisible();
+      await expect(start).toBeVisible();
+      await settle(page);
+      await expect(operator).toBeFocused();
+
+      await page.reload();
+      await expect(start).toBeVisible();
+      await settle(page);
+      await expect(detailPane(page).getByRole('heading', { level: 3 })).not.toBeFocused();
+    });
+
+    test('the nav keeps focus when it switches tabs', async ({ page, browserName }) => {
+      await expectNavKeepsFocus(page, browserName);
+    });
+
+    test('keyboard order runs rail, list, detail', async ({ page, browserName }) => {
+      await page.goto(ROUTE);
+      await expect(detailPane(page).getByRole('heading', { level: 2 }).first()).toBeVisible();
+      const order = await page.evaluate(() => {
+        const [r, l, d] = ['.rail', '.pane-list', '.pane-detail'].map((s) => document.querySelector(s)!);
+        return [r.compareDocumentPosition(l), l.compareDocumentPosition(d)].map(
+          (p) => (p & Node.DOCUMENT_POSITION_FOLLOWING) > 0,
+        );
+      });
+      expect(order).toEqual([true, true]);
+
+      // WebKit leaves links out of the Tab order unless the user turns that on.
+      if (browserName !== 'chromium') return;
+      await nav(page).getByRole('link', { name: en['nav.settings'] }).focus();
+      await page.keyboard.press('Tab');
+      expect(await page.evaluate(() => !!document.activeElement?.closest('.pane-list'))).toBe(true);
+    });
+  });
+}
+
+test.describe('tablet 820×1180', () => {
+  test.use({ viewport: { width: 820, height: 1180 }, ...DESKTOP });
+
+  test('one centred 720 px column under a full-width top field, bottom nav bar', async ({ page }) => {
+    await page.goto('./');
+    await expect(page.getByRole('main').getByRole('list', { name: prefix('nearby.routesAt') })).toHaveCount(3);
+    const vw = await page.evaluate(() => document.documentElement.clientWidth);
+
+    const main = (await page.getByRole('main').boundingBox())!;
+    expect(main.width).toBe(720);
+    expect(main.x).toBeCloseTo((vw - 720) / 2, 0);
+    expect((await page.getByRole('banner').boundingBox())!.width).toBeCloseTo(vw, 0);
+    expect((await page.getByRole('search').boundingBox())!.width).toBeCloseTo(vw, 0);
+
+    await expect(nav(page).getByRole('link')).toHaveCount(3);
+    const bar = (await nav(page).boundingBox())!;
+    expect(bar.y + bar.height).toBeCloseTo(1180, 0);
+    await expect(listPane(page)).toHaveCount(0);
+    await expect(stopCardLink(page.getByRole('main'))).toHaveAttribute('href', /^#\/plan\?to=stop:.+$/);
+  });
+});
+
+test.describe('phone 390 px', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('keeps the top bar, the bottom nav bar and one column', async ({ page }) => {
+    await page.goto('./');
+    await expect(page.getByRole('banner').getByRole('link', { name: en['nav.settings'] })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('list', { name: prefix('nearby.routesAt') })).toHaveCount(3);
+    await expect(nav(page).getByRole('link')).toHaveCount(3);
+    const bar = (await nav(page).boundingBox())!;
+    expect(bar.width).toBe(390);
+    expect(bar.y + bar.height).toBeCloseTo(844, 0);
+    await expect(listPane(page)).toHaveCount(0);
+    await expect(stopCardLink(page.getByRole('main'))).toHaveAttribute('href', /^#\/plan\?to=stop:.+$/);
+
+    await page.goto(ROUTE);
+    await expect(page.getByRole('heading', { level: 1, name: plate('37A') })).toBeVisible();
+    await expect(page.getByRole('button', { name: en['action.back'] })).toBeVisible();
+    await expect(listPane(page)).toHaveCount(0);
+    await expectNoSideScroll(page);
+
+    const navFollowsMain = await page.evaluate(
+      () =>
+        (document.querySelector('main')!.compareDocumentPosition(document.querySelector('nav')!) &
+          Node.DOCUMENT_POSITION_FOLLOWING) >
+        0,
+    );
+    expect(navFollowsMain, 'the bottom nav bar comes after the content in reading order').toBe(true);
+  });
+
+  test('the nav keeps focus when it switches tabs', async ({ page, browserName }) => {
+    await expectNavKeepsFocus(page, browserName);
+  });
+
+  test('search on Nearby measures from the live fix with storage blocked', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', {
+        get() {
+          throw new DOMException('The operation is insecure.', 'SecurityError');
+        },
+      });
+    });
+    await page.goto('./');
+    await expect(page.getByRole('main').getByRole('list', { name: prefix('nearby.routesAt') })).toHaveCount(3);
+    await page.getByRole('button', { name: en['search.hint'] }).click();
+    await searchDialog(page).getByRole('searchbox', { name: en['search.hint'] }).fill(stopName(KAIKAMBA));
+    const result = searchDialog(page)
+      .getByRole('region', { name: en['search.stops'] })
+      .getByRole('button')
+      .filter({ hasText: stopName(KAIKAMBA) })
+      .first();
+    await expect(result).toContainText(/\d\s?k?m\b/);
+  });
+});
+
+test.describe('every width', () => {
+  test.use(DESKTOP);
+
+  test('no sideways scroll at any width from 320 to 1920 px', async ({ page }) => {
+    for (const url of ['./#/nearby', PLAN, ROUTE, './#/settings']) {
+      await page.goto(url);
+      await expect(page.getByRole('main').getByRole('heading', { level: 2 }).first()).toBeVisible();
+      for (const width of [320, 390, 600, 820, 1023, 1024, 1280, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        await expectNoSideScroll(page, `${url} at ${width} px`);
+      }
+    }
+  });
+});
+
+test.describe('evidence screenshots', () => {
+  test.use(DESKTOP);
+
+  test('Nearby, Plan, Routes and Settings on desktop and tablet, light and dark', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken once, in Chromium');
+    test.slow();
+    const shot = (name: string) => page.screenshot({ path: testInfo.outputPath(`${name}.png`), fullPage: true });
+
+    for (const [size, viewport] of [
+      ['desktop', { width: 1440, height: 900 }],
+      ['tablet', { width: 820, height: 1180 }],
+    ] as const) {
+      await page.setViewportSize(viewport);
+      const wide = size === 'desktop';
+
+      for (const colorScheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme });
+
+        await page.goto('./#/nearby');
+        await expect(page.getByRole('main').getByRole('list', { name: prefix('nearby.routesAt') })).toHaveCount(3);
+        await expect(page.getByText(en['locating'])).toHaveCount(0);
+        await shot(`${size}-nearby-${colorScheme}`);
+
+        await page.goto(PLAN);
+        const first = page.getByRole('main').getByRole('article').first();
+        await expect(first).toBeVisible();
+        if (wide) {
+          await first.getByRole('link', { name: prefix('aboutMin') }).click();
+          await expect(detailPane(page).getByRole('button', { name: en['trip.start'] })).toBeVisible();
+        }
+        await shot(`${size}-plan-${colorScheme}`);
+
+        if (wide) {
+          await page.goto('./#/routes');
+          await page.getByRole('searchbox', { name: en['routes.search'] }).fill('37');
+          await plateLink(listPane(page), '37A').click();
+        } else {
+          await page.goto(ROUTE);
+        }
+        await expect(page.getByRole('main').getByRole('heading', { level: 2 }).first()).toHaveText(
+          `${stopName(route.from)} → ${stopName(route.to)}`,
+        );
+        await shot(`${size}-routes-${colorScheme}`);
+
+        await page.goto('./#/settings');
+        await expect(page.getByRole('radio', { name: 'English' })).toBeVisible();
+        await shot(`${size}-settings-${colorScheme}`);
+      }
+    }
+  });
+});
