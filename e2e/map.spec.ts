@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { STATE_BANK_BUS_STAND, en, BENGALURU, net, plate, serviceWorkerReady, stopName } from './helpers';
+import { haversine } from '../src/routing/geo';
+import type { Stop } from '../src/types';
+import { STATE_BANK_BUS_STAND, en, BENGALURU, net, plate, prefix, searchDialog, serviceWorkerReady, stillMap, stopName } from './helpers';
 
 const route = net.routes.find((r) => r.number === '45C')!;
 
@@ -185,6 +187,77 @@ test.describe('with WebGL', () => {
       if (testInfo.project.name === 'android-chromium') {
         await page.screenshot({ path: testInfo.outputPath('map-locate-off-light.png') });
       }
+    });
+  });
+
+  test.describe('approximate stops (#101)', () => {
+    const nearest = (a: Stop) => Math.min(...net.stops.filter((b) => b !== a).map((b) => haversine(a, b)));
+    const [lonely] = net.stops.filter((s) => s.approx).sort((a, b) => nearest(b) - nearest(a));
+    const onRoute = net.routes.find((r) => r.stopIds.some((id) => !!net.stops.find((s) => s.id === id)!.approx))!;
+    const EDGES = { top: 48, right: 80, bottom: 112, left: 48 };
+    const near = (north: number) => ({ latitude: lonely.lat + north, longitude: lonely.lon });
+    test.use({ geolocation: near(0.001), permissions: ['geolocation'] });
+
+    test('Nearby says about how far; the map draws an area, and a tap on it explains, with Google Maps and I am here', async ({ page, context }, testInfo) => {
+      for (const colorScheme of ['light', 'dark'] as const) {
+        await context.setGeolocation(near(0.001));
+        await page.emulateMedia({ colorScheme });
+        await page.goto('./');
+        const card = main(page).locator('.stop-card').filter({ hasText: lonely.name.en });
+        await expect(card.locator('.stop-card-meta')).toHaveText(prefix('distance.about'));
+        await card.getByRole('button', { name: en['map.show'] }).click();
+        await stillMap(sheet(page));
+
+        const map = (await sheet(page).locator('canvas').boundingBox())!;
+        await page.mouse.click(
+          map.x + EDGES.left + (map.width - EDGES.left - EDGES.right) / 2,
+          map.y + EDGES.top + (map.height - EDGES.top - EDGES.bottom) / 2,
+        );
+        const explain = sheet(page).getByRole('region', { name: lonely.name.en });
+        await expect(explain).toContainText(en['route.approx']);
+        await expect(explain.getByRole('link', { name: `${en['maps.find']}: ${lonely.name.en}` })).toHaveAttribute(
+          'href',
+          `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lonely.name.en} bus stop Mangaluru`).replace(/%20/g, '+')}`,
+        );
+        const here = explain.getByRole('button', { name: en['here.button'] });
+        await here.click();
+        await expect(here).toHaveAttribute('aria-expanded', 'true');
+        // Chromium gives a watchPosition started while Nearby's watch runs no fix until the position changes.
+        await context.setGeolocation(near(0.0011));
+        await expect(explain.getByRole('link', { name: en['here.send'] })).toHaveAttribute('href', /template=stop-location\.yml/);
+        await page.screenshot({ path: testInfo.outputPath(`map-approx-stop-${colorScheme}.png`) });
+
+        await explain.getByRole('button', { name: en['action.close'] }).click();
+        await expect(explain).toHaveCount(0);
+
+        await sheet(page).getByRole('button', { name: en['sheet.handle'] }).click();
+        const listed = sheet(page).locator('.sheet-stops').getByRole('button', { name: lonely.name.en });
+        await expect(sheet(page).locator('.sheet-stops')).toContainText(en['route.approx']);
+        await listed.click();
+        await expect(explain).toBeFocused();
+        await expect(listed).toHaveAttribute('aria-expanded', 'true');
+        await explain.getByRole('button', { name: en['action.close'] }).click();
+        await expect(explain).toHaveCount(0);
+        await expect(listed).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(sheet(page)).toHaveCount(0);
+
+        await page.goto(`./#/route/${onRoute.id}`);
+        await showMap(page).click();
+        await stillMap(sheet(page));
+        await page.screenshot({ path: testInfo.outputPath(`map-approx-route-${colorScheme}.png`) });
+        await page.keyboard.press('Escape');
+        await expect(sheet(page)).toHaveCount(0);
+      }
+    });
+
+    test('search says about how far to an approximate stop', async ({ page }) => {
+      await page.goto('./');
+      await expect(main(page).locator('.stop-card').filter({ hasText: lonely.name.en })).toBeVisible();
+      await page.getByRole('button', { name: en['search.hint'] }).click();
+      await searchDialog(page).getByRole('searchbox', { name: en['search.hint'] }).fill(lonely.name.en);
+      const row = searchDialog(page).getByRole('region', { name: en['search.stops'] }).getByRole('button').filter({ hasText: lonely.name.en });
+      await expect(row.locator('.list-item-supporting')).toHaveText(prefix('distance.about'));
     });
   });
 

@@ -1,11 +1,10 @@
 import { useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
 import { t } from '../i18n/t';
-import { askOnNextScreen } from '../location';
 import { href } from '../router';
 import type { Route } from '../types';
 import { MapsIconLink } from '../ui/MapsLink';
-import { HereReport } from './HereReport';
+import { HereButton, HereReport } from './HereReport';
 
 type StopRow = { key: string; stopId: string } | { key: string; name: string };
 
@@ -70,19 +69,12 @@ export function RouteStops({ route, data, name, online }: RouteStopsProps) {
               )}
               <span class="stop-actions">
                 {note && (
-                  <button
-                    class="btn-text"
-                    type="button"
+                  <HereButton
+                    open={open}
+                    onToggle={(o) => setHere(o ? row.key : null)}
                     aria-label={`${t('here.button')}: ${label}`}
                     aria-describedby="here-privacy"
-                    aria-expanded={open}
-                    onClick={() => {
-                      if (!open) askOnNextScreen();
-                      setHere(open ? null : row.key);
-                    }}
-                  >
-                    {t('here.button')}
-                  </button>
+                  />
                 )}
                 {stop && <MapsIconLink stop={stop} name={label} />}
               </span>

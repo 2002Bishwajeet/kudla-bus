@@ -1,13 +1,13 @@
 import { number } from '../format';
 import { getLang, t } from '../i18n/t';
-import { useLocation } from '../location';
+import { askOnNextScreen, useLocation } from '../location';
 import { canEmail, isRough, stopLocationHref, stopLocationMailto } from '../report';
 import type { Route } from '../types';
 import { LocationHelp } from '../ui/LocationPrompt';
 
 interface HereReportProps {
   stop: string;
-  route: Route;
+  route?: Route;
   version: string;
   online: boolean;
 }
@@ -31,7 +31,7 @@ export function HereReport({ stop, route, version, online }: HereReportProps) {
 
   const accuracy = fix.accuracy ?? Infinity;
   const rough = isRough(accuracy);
-  const report = { stop, route: route.number, lat: fix.lat, lon: fix.lon, accuracy, version };
+  const report = { stop, route: route?.number, lat: fix.lat, lon: fix.lon, accuracy, version };
   return (
     <div class="here">
       <p role="status">{t(rough ? 'here.rough' : 'here.found', { m: number(Math.round(accuracy), getLang()) })}</p>
@@ -53,5 +53,29 @@ export function HereReport({ stop, route, version, online }: HereReportProps) {
         </a>
       )}
     </div>
+  );
+}
+
+interface HereButtonProps {
+  open: boolean;
+  onToggle: (open: boolean) => void;
+  'aria-label'?: string;
+  'aria-describedby'?: string;
+}
+
+export function HereButton({ open, onToggle, ...aria }: HereButtonProps) {
+  return (
+    <button
+      class="btn-text"
+      type="button"
+      {...aria}
+      aria-expanded={open}
+      onClick={() => {
+        if (!open) askOnNextScreen();
+        onToggle(!open);
+      }}
+    >
+      {t('here.button')}
+    </button>
   );
 }

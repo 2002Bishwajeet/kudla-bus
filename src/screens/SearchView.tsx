@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { withCurrentIds, type NetworkData } from '../data';
-import { distance } from '../format';
+import { stopDistance } from '../format';
 import { getLang, t } from '../i18n/t';
 import { coordsOf, labelOf, stopLabel, targetOf } from '../names';
 import { href, type Ref } from '../router';
@@ -107,7 +107,7 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
       return r && `${stopLabel(data, r.from, lang)} → ${stopLabel(data, r.to, lang)}`;
     }
     const at = coordsOf(data, kind, id);
-    const away = near && at ? distance(walkMetres(near, at), lang) : undefined;
+    const away = near && at ? stopDistance(at, walkMetres(near, at), lang) : undefined;
     const stopId = kind === 'place' ? data.placeById.get(id)?.nearStopIds[0] : undefined;
     const by = stopId && t('search.near', { name: stopLabel(data, stopId, lang) });
     return [by, away].filter(Boolean).join(' · ') || undefined;

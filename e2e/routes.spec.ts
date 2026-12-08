@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { en, failGeolocation, fill, net, plate, read, stopName } from './helpers';
 
 const kn = read<Record<string, string>>('src/i18n/kn.json');
@@ -72,8 +72,10 @@ test('route detail shows stops, frequency, fare and a prefilled report link', as
   await expect(stops.last()).toHaveText(stopName(route.stopIds[route.stopIds.length - 1]));
 
   const first = net.stops.find((s) => s.id === route.stopIds[0])!;
-  const maps = stopList.getByRole('link', { name: new RegExp(`^${en['maps.open']}: `) });
+  const maps = stopList.getByRole('link', { name: new RegExp(`^(${en['maps.open']}|${en['maps.find']}): `) });
   await expect(maps).toHaveCount(route.stopIds.length);
+  const approx = net.stops.find((s) => s.approx && route.stopIds.includes(s.id))!;
+  await expect(stopList.getByRole('link', { name: `${en['maps.find']}: ${stopName(approx.id)}`, exact: true }).first()).toBeVisible();
   await expect(maps.first()).toHaveAccessibleName(`${en['maps.open']}: ${stopName(first.id)}`);
   await expect(maps.first()).toHaveAttribute(
     'href',
@@ -203,6 +205,46 @@ test.describe('stops without a known location', () => {
       for (const colorScheme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme });
         await page.screenshot({ path: testInfo.outputPath(`route-gaps-${colorScheme}.png`), fullPage: true });
+      }
+    });
+
+    test('the timeline meets the first and last dots and runs on through an open I am here panel (#101)', async ({ page }, testInfo) => {
+      const approx = (id: string) => !!net.stops.find((s) => s.id === id)!.approx;
+      const ends = net.routes.find((r) => !r.missing && [r.stopIds[0], r.stopIds[1], r.stopIds.at(-1)!].every(approx))!;
+      await page.goto(`./#/route/${ends.id}`);
+      const rows = stopList(page).getByRole('listitem');
+      const [first, second, last] = [rows.first(), rows.nth(1), rows.last()];
+      const line = (row: Locator) =>
+        row.evaluate((li) => {
+          const item = li.querySelector('.list-item')!.getBoundingClientRect();
+          const drawn = getComputedStyle(li.querySelector('.list-item-text')!, '::before');
+          const bottom = li.getBoundingClientRect().bottom - item.top;
+          const from = parseFloat(drawn.top);
+          return { from, to: Math.min(from + parseFloat(drawn.height), bottom), dot: item.height / 2, bottom };
+        });
+      const openHere = async (row: Locator) => {
+        await row.getByRole('button', { name: new RegExp(`^${en['here.button']}: `) }).click();
+        await expect(row.getByRole('status')).toHaveText(fill('here.found', { m: 12 }));
+        await expect(stopList(page).getByRole('status')).toHaveCount(1);
+        const measured = await line(row);
+        expect(measured.bottom).toBeGreaterThan(2 * measured.dot + 40);
+        return measured;
+      };
+
+      const top = await openHere(first);
+      expect(top.from).toBeCloseTo(top.dot, 0);
+      expect(top.to).toBeCloseTo(top.bottom, 0);
+      const middle = await openHere(second);
+      expect(middle.from).toBe(0);
+      expect(middle.to).toBeCloseTo(middle.bottom, 0);
+      const end = await openHere(last);
+      expect(end.from).toBe(0);
+      expect(end.to).toBeCloseTo(end.dot, 0);
+
+      if (testInfo.project.name !== 'android-chromium') return;
+      for (const colorScheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme });
+        await page.screenshot({ path: testInfo.outputPath(`route-timeline-here-${colorScheme}.png`), fullPage: true });
       }
     });
 

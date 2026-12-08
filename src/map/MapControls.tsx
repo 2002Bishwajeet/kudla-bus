@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n/t';
 import { liveFix, type LocationState } from '../location';
 import type { LatLon } from '../routing/geo';
+import type { Stop } from '../types';
 import { MyLocation, NearMe } from '../ui/icons';
 import { LocationPrompt } from '../ui/LocationPrompt';
-import { compassHeading } from './compass';
+import { ApproxStop } from './ApproxStop';
 import type { TripFocus } from './answer';
+import { compassHeading } from './compass';
 import type { MapView } from './index';
 import { approximate } from './style';
 
@@ -14,6 +16,8 @@ interface MapControlsProps {
   loc: LocationState & { request: () => void };
   follow: boolean;
   focus?: TripFocus;
+  tapped?: Stop;
+  onStopTap: (stop?: Stop) => void;
 }
 
 type MotionPermission = { requestPermission?: () => Promise<PermissionState> };
@@ -32,7 +36,7 @@ function useCompass(on: boolean): number | undefined {
   return on ? heading : undefined;
 }
 
-export function MapControls({ view, loc, follow: followFromStart, focus = {} }: MapControlsProps) {
+export function MapControls({ view, loc, follow: followFromStart, focus = {}, tapped, onStopTap }: MapControlsProps) {
   const me = liveFix(loc);
   const [follow, setFollow] = useState(followFromStart);
   const [asked, setAsked] = useState(false);
@@ -48,6 +52,7 @@ export function MapControls({ view, loc, follow: followFromStart, focus = {} }: 
   const aim = (me: LatLon, street: boolean) => (target ? view.fit([me, target]) : view.centre(me, street));
 
   useEffect(() => view.onPan(() => setFollow(false)), []);
+  useEffect(() => view.onStopTap(onStopTap), []);
   useEffect(() => {
     view.locate(me, heading, walkTo);
   }, [me, heading, walkTo]);
@@ -88,7 +93,9 @@ export function MapControls({ view, loc, follow: followFromStart, focus = {} }: 
           : '';
   return (
     <>
-      {asked && loc.status === 'off' ? (
+      {tapped ? (
+        <ApproxStop key={tapped.id} stop={tapped} onClose={() => onStopTap()} />
+      ) : asked && loc.status === 'off' ? (
         <div class="map-float">
           <LocationPrompt title={t('map.centre')} why={t('location.mapWhy')} off onUse={loc.request} />
         </div>

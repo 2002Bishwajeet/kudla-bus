@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { distance, walkMinutes, minutes, number, unit, longDate } from '../src/format'
+import { distance, walkMinutes, minutes, number, unit, longDate, stopDistance } from '../src/format'
+import { setLang } from '../src/i18n/t'
 
 describe('format', () => {
   it('formats numbers in the reader\'s language', () => {
@@ -37,5 +38,13 @@ describe('format', () => {
   })
   it('minutes in en', () => {
     expect(minutes(5, 'en')).toBe('5 min')
+  })
+  it('stopDistance reads "about" only for an approximate stop (#101)', () => {
+    setLang('en')
+    expect(stopDistance({}, 300, 'en')).toBe('300 m')
+    expect(stopDistance({ approx: true }, 300, 'en')).toBe('about 300 m')
+    setLang('kn')
+    expect(stopDistance({ approx: true }, 300, 'kn')).toBe(`ಸುಮಾರು ${distance(300, 'kn')}`)
+    setLang('en')
   })
 })

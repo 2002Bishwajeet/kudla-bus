@@ -1,4 +1,5 @@
-import type { Lang } from './i18n/t'
+import { t, type Lang } from './i18n/t'
+import type { Stop } from './types'
 
 export const number = (n: number, lang: Lang, options?: Intl.NumberFormatOptions): string =>
   new Intl.NumberFormat(lang, options).format(n)
@@ -21,6 +22,10 @@ export function distance(m: number, lang: Lang): string {
   const r = Math.round(m / 10) * 10
   return r < 1000 ? unit(r, 'meter', lang) : unit(m / 1000, 'kilometer', lang, 1)
 }
+
+/** Reads "about" before the distance when the stop's location is approximate. */
+export const stopDistance = (stop: Pick<Stop, 'approx'>, m: number, lang: Lang): string =>
+  stop.approx ? t('distance.about', { distance: distance(m, lang) }) : distance(m, lang)
 
 export const walkMinutes = (m: number): number => Math.ceil(m / 75)
 

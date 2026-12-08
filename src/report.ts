@@ -16,7 +16,7 @@ export interface Correction {
 
 export interface StopLocation {
   stop: string
-  route: string
+  route?: string
   lat: number
   lon: number
   accuracy: number
@@ -63,22 +63,23 @@ function stopLocation(h: StopLocation): Draft {
     title: `Stop location: ${h.stop}`,
     body: [
       `Stop: ${h.stop}`,
-      `Route: ${h.route}`,
+      h.route && `Route: ${h.route}`,
       `Coordinates: ${coordinates(h)}`,
       `Accuracy: ${Math.round(h.accuracy)} m`,
       `Data version: ${h.version}`,
       'I was standing at this stop when I sent this.',
-    ].join('\n'),
+    ]
+      .filter(Boolean)
+      .join('\n'),
   }
 }
 
 const enc = encodeURIComponent
 const mailto = ({ title, body }: Draft) => `mailto:${EMAIL}?subject=${enc(title)}&body=${enc(body)}`
 
-const form = (template: string, fields: Record<string, string>) =>
+const form = (template: string, fields: Record<string, string | undefined>) =>
   `${NEW_ISSUE}?template=${template}&${Object.entries(fields)
-    .filter(([, v]) => v)
-    .map(([k, v]) => `${k}=${enc(v)}`)
+    .flatMap(([k, v]) => (v ? [`${k}=${enc(v)}`] : []))
     .join('&')}`
 
 export const canEmail = EMAIL !== ''

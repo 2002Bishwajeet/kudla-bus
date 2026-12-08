@@ -22,6 +22,6 @@ export const stopLabel = (data: NetworkData, id: string, lang: Lang): string => 
 export const targetOf = (kind: SearchKind, id: string, from?: Ref): string =>
   kind === 'route' ? href({ name: 'route', params: { id } }) : href({ name: 'plan', params: { to: { kind, id }, from } });
 
-export function coordsOf(data: NetworkData, kind: SearchKind, id: string): LatLon | undefined {
+export function coordsOf(data: NetworkData, kind: SearchKind, id: string): (LatLon & Pick<Stop, 'approx'>) | undefined {
   return kind === 'stop' ? data.stopById.get(id) : kind === 'place' ? data.placeById.get(id) : undefined;
 }

@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
-import { distance, minutes, walkMinutes } from '../format';
+import { minutes, stopDistance, walkMinutes } from '../format';
 import { getLang, t } from '../i18n/t';
 import { nearby, routesAt, useLocation } from '../location';
 import { stopAnswer } from '../map/answer';
@@ -67,7 +67,7 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
       <EmptyState
         message={t('state.noStopNearby', {
           name: stopName(near.nearest.stop, lang),
-          distance: distance(near.nearest.metres, lang),
+          distance: stopDistance(near.nearest.stop, near.nearest.metres, lang),
         })}
         action={t('nearby.search')}
         onAction={onSearch}
@@ -104,7 +104,7 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
                   >
                     <h2 class="card-title">{name}</h2>
                     <p class="card-meta stop-card-meta">
-                      {distance(metres, lang)}
+                      {stopDistance(stop, metres, lang)}
                       <span aria-hidden="true"> · </span>
                       <DirectionsWalk />
                       {t('nearby.walk', { time: minutes(walkMinutes(metres), lang) })}

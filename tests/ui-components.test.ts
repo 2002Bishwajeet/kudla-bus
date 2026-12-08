@@ -4,6 +4,7 @@ import { setLang } from '../src/i18n/t';
 import { BrandMark } from '../src/ui/BrandMark';
 import { EmptyState } from '../src/ui/EmptyState';
 import { Check } from '../src/ui/icons';
+import { FindInMaps, MapsIconLink, MapsLink } from '../src/ui/MapsLink';
 import { OperatorBadge } from '../src/ui/OperatorBadge';
 import { OperatorFilter } from '../src/ui/OperatorFilter';
 import { RideStop, RideStrip } from '../src/ui/RideStrip';
@@ -137,6 +138,26 @@ describe('OperatorFilter', () => {
     const [legend] = children(OperatorFilter({ value: 'all', onChange: () => {}, showLabel: true }) as Node);
     expect(legend.props.class).toBe('list-header');
   });
+});
+
+test('FindInMaps names the search for an approximate stop by its name, where the plain link says "Open in Maps" (#101)', () => {
+  const stop = { id: 'kadri', name: { en: 'Kadri Temple' }, lat: 12.88, lon: 74.86, aliases: [], approx: true as const };
+  const find = FindInMaps({ stop, name: 'Kadri Temple' }) as Node;
+  expect(find.props).toMatchObject({
+    class: 'btn-text',
+    href: 'https://www.google.com/maps/search/?api=1&query=Kadri+Temple+bus+stop+Mangaluru',
+    target: '_blank',
+    'aria-label': 'Find it in Google Maps: Kadri Temple',
+    children: 'Find it in Google Maps',
+  });
+  expect((MapsLink({ stop, name: 'Kadri Temple', mode: 'place' }) as Node).props.children).toBe('Open in Maps');
+});
+
+test('the route list\'s maps icon says "Find it in Google Maps" for an approximate stop and "Open in Maps" for an exact one', () => {
+  const exact = { id: 'kadri', name: { en: 'Kadri Temple' }, lat: 12.88, lon: 74.86, aliases: [] };
+  const label = (approx?: true) => (MapsIconLink({ stop: { ...exact, approx }, name: 'Kadri Temple' }) as Node).props['aria-label'];
+  expect(label(true)).toBe('Find it in Google Maps: Kadri Temple');
+  expect(label()).toBe('Open in Maps: Kadri Temple');
 });
 
 describe('EmptyState', () => {

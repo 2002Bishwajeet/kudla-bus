@@ -6,7 +6,7 @@ import type { Fix } from '../location';
 import type { LatLon } from '../routing/geo';
 import type { Stop } from '../types';
 import type { MapAnswer } from './answer';
-import { BEAM, bounds, frame, meData, nextData, resolveStyle, withAnswer, type Style } from './style';
+import { BEAM, bounds, frame, meData, nextData, resolveStyle, TAP_LAYERS, tappedStopId, withAnswer, type Style } from './style';
 import { theme } from './theme';
 
 export { MapControls } from './MapControls';
@@ -34,6 +34,8 @@ export interface MapView {
   markNext(stop?: Stop): void;
   /** Calls back when someone pans the map by hand; returns the unsubscribe. */
   onPan(cb: () => void): () => void;
+  /** Calls back with the approximate stop a tap lands on, or nothing for a tap elsewhere; returns the unsubscribe. */
+  onStopTap(cb: (stop?: Stop) => void): () => void;
   remove(): void;
 }
 
@@ -64,6 +66,7 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
     attributionControl: { compact: true, customAttribution: attribution },
   });
   map.addImage(BEAM, beamImage(ink('--primary-container')), { pixelRatio: devicePixelRatio });
+  const stops = new Map([...answer.stops, ...(answer.along || [])].map((s) => [s.id, s]));
   return {
     loaded: map.once('load'),
     locate: (p, heading, walkTo) => map.getSource<GeoJSONSource>('me')?.setData(meData(p, heading, walkTo)),
@@ -73,6 +76,13 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
     markNext: (stop) => map.getSource<GeoJSONSource>('next')?.setData(nextData(stop)),
     onPan: (cb) => {
       const sub = map.on('dragstart', cb);
+      return () => sub.unsubscribe();
+    },
+    onStopTap: (cb) => {
+      const sub = map.on('click', (e) => {
+        const id = tappedStopId(map.queryRenderedFeatures(e.point, { layers: TAP_LAYERS }));
+        cb(id ? stops.get(id) : undefined);
+      });
       return () => sub.unsubscribe();
     },
     remove: () => map.remove(),

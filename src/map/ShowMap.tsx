@@ -3,13 +3,52 @@ import { useState } from 'preact/hooks';
 import { getLang, t } from '../i18n/t';
 import { useLocation } from '../location';
 import { stopName } from '../names';
+import type { Stop } from '../types';
 import { BottomSheet } from '../ui/BottomSheet';
 import type { MapAnswer } from './answer';
-import { MapStage } from './MapStage';
+import { MapStage, type MapStageProps } from './MapStage';
 import { mapSupported } from './support';
 
-function SheetMap(props: { answer: MapAnswer; follow: boolean; onStale: () => void }) {
+type SheetMapProps = Omit<MapStageProps, 'loc'>;
+
+function SheetMap(props: SheetMapProps) {
   return <MapStage {...props} loc={useLocation()} />;
+}
+
+interface MapSheetProps {
+  answer: MapAnswer;
+  title: ComponentChildren;
+  follow: boolean;
+  onClose: () => void;
+}
+
+function MapSheet({ answer, title, follow, onClose }: MapSheetProps) {
+  const [tapped, setTapped] = useState<Stop>();
+  const lang = getLang();
+  return (
+    <BottomSheet
+      title={title}
+      behind={<SheetMap answer={answer} follow={follow} onStale={onClose} tapped={tapped} onStopTap={setTapped} />}
+      onClose={onClose}
+    >
+      <ol class="sheet-stops">
+        {answer.stops.map((s, i) => (
+          <li key={`${i}-${s.id}`}>
+            {s.approx ? (
+              <>
+                <button class="btn-text" type="button" aria-expanded={tapped?.id === s.id} onClick={() => setTapped(s)}>
+                  {stopName(s, lang)}
+                </button>
+                <span class="card-meta">{t('route.approx')}</span>
+              </>
+            ) : (
+              stopName(s, lang)
+            )}
+          </li>
+        ))}
+      </ol>
+    </BottomSheet>
+  );
 }
 
 /**
@@ -17,22 +56,12 @@ function SheetMap(props: { answer: MapAnswer; follow: boolean; onStale: () => vo
  * otherwise drop the modal <dialog> out of the top layer or close it mid-use.
  */
 function openMap(answer: MapAnswer, title: ComponentChildren, follow: boolean) {
-  const lang = getLang();
   const host = document.body.appendChild(document.createElement('div'));
   const close = () => {
     render(null, host);
     host.remove();
   };
-  render(
-    <BottomSheet title={title} behind={<SheetMap answer={answer} follow={follow} onStale={close} />} onClose={close}>
-      <ol class="sheet-stops">
-        {answer.stops.map((s, i) => (
-          <li key={`${i}-${s.id}`}>{stopName(s, lang)}</li>
-        ))}
-      </ol>
-    </BottomSheet>,
-    host,
-  );
+  render(<MapSheet answer={answer} title={title} follow={follow} onClose={close} />, host);
 }
 
 interface ShowMapProps {

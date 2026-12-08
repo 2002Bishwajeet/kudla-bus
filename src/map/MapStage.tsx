@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n/t';
 import { liveFix, type LocationState } from '../location';
+import type { Stop } from '../types';
 import type { MapAnswer, TripFocus } from './answer';
 import type { MapView } from './index';
 import { loadMap } from './load';
@@ -8,13 +9,16 @@ import { onThemeChange, theme } from './theme';
 
 type MapModule = typeof import('./index');
 
-interface MapStageProps {
+export interface MapStageProps {
   answer: MapAnswer;
   loc: LocationState & { request: () => void };
   /** Keep my location in view as it moves (the trip in progress). */
   follow: boolean;
   focus?: TripFocus;
   onStale: () => void;
+  /** The approximate stop explained over the map; a tap on the map sets or clears it. */
+  tapped?: Stop;
+  onStopTap: (stop?: Stop) => void;
 }
 
 function useTheme(): string {
@@ -28,7 +32,7 @@ export function MapStage(props: MapStageProps) {
   return <Stage key={useTheme()} {...props} />;
 }
 
-function Stage({ answer, loc, follow, focus, onStale }: MapStageProps) {
+function Stage({ answer, loc, follow, focus, onStale, tapped, onStopTap }: MapStageProps) {
   const el = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<{ view: MapView; Controls: MapModule['MapControls'] }>();
   const [failed, setFailed] = useState(false);
@@ -54,7 +58,7 @@ function Stage({ answer, loc, follow, focus, onStale }: MapStageProps) {
     <>
       <div class="map" ref={el} />
       {map ? (
-        <map.Controls view={map.view} loc={loc} follow={follow} focus={focus} />
+        <map.Controls view={map.view} loc={loc} follow={follow} focus={focus} tapped={tapped} onStopTap={onStopTap} />
       ) : (
         <p class="map-status" role="status">
           {t(failed ? 'map.failed' : 'state.loading')}

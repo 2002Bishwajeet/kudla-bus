@@ -26,6 +26,13 @@ describe('stopLocationHref', () => {
       details: body,
     });
   });
+
+  it('leaves the route out when the stop was found away from a route, on a map', () => {
+    const { route: _, ...noRoute } = here;
+    const q = Object.fromEntries(new URL(stopLocationHref(noRoute)).searchParams);
+    expect(q).not.toHaveProperty('route');
+    expect(q.details).toBe(body.replace('Route: 9\n', ''));
+  });
 });
 
 describe('stopLocationMailto', () => {
