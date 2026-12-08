@@ -38,5 +38,22 @@
   "attr.osm": "© OpenStreetMap योगदानकर्ता",
   "attr.routes": "रूट डेटा: Wikipedia योगदानकर्ता (CC BY-SA 4.0), Mangalore-Bus-Routes (MIT)",
   "attr.map": "नक्शा: Protomaps",
-  "attr.icons": "आइकन: Google के Material Symbols (Apache 2.0)"
+  "attr.icons": "आइकन: Google के Material Symbols (Apache 2.0)",
+  "search.hint": "स्टॉप, जगह, रूट खोजें",
+  "search.recent": "हाल के",
+  "search.stops": "स्टॉप",
+  "search.places": "जगहें",
+  "search.routes": "रूट",
+  "search.none": "कुछ नहीं मिला। दूसरी वर्तनी आज़माएँ।",
+  "search.count": "{n} नतीजे",
+  "search.clear": "साफ़ करें",
+  "search.near": "{name} के पास",
+  "nearby.search": "स्टॉप खोजें",
+  "nearby.locate": "मेरी जगह दिखाएँ",
+  "nearby.walk": "{time} पैदल",
+  "nearby.pin": "{name} पिन करें",
+  "nearby.pinsFull": "आप अधिकतम 5 स्थान पिन कर सकते हैं। सेटिंग्स में एक हटाएँ।",
+  "nearby.moreRoutes": "+{n} और",
+  "nearby.shortcuts": "पिन किए और हाल के",
+  "nearby.routesAt": "{name} पर बसें"
 }
