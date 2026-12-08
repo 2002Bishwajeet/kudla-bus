@@ -7,9 +7,9 @@ Attribution: Map: Protomaps © OpenStreetMap
 | File | Source |
 |---|---|
 | `mangalore.pmtiles` | `pmtiles extract https://build.protomaps.com/20261207.pmtiles --bbox=74.78,12.78,75,13.1 --maxzoom=15` with pmtiles CLI 1.31.2; 3.6 MB |
-| `style-light.json`, `style-dark.json` | `layers()` from [@protomaps/basemaps](https://github.com/protomaps/basemaps) (dev dependency), English labels, relative URLs |
+| `style-light.json`, `style-dark.json` | `layers()` from [@protomaps/basemaps](https://github.com/protomaps/basemaps) (dev dependency), English-only labels (local-script lines removed), relative URLs |
 | `sprites/v4/` | [protomaps/basemaps-assets](https://github.com/protomaps/basemaps-assets/tree/028c18f713baecad011301ff7a69acc39bcc2ae7/sprites/v4) at `028c18f713baecad011301ff7a69acc39bcc2ae7`, light and dark flavours |
-| `glyphs/` | [protomaps/basemaps-assets](https://github.com/protomaps/basemaps-assets/tree/028c18f713baecad011301ff7a69acc39bcc2ae7/fonts) at `028c18f713baecad011301ff7a69acc39bcc2ae7`: Noto Sans Regular, Noto Sans Medium, Noto Sans Italic; ranges 0-255, 256-511 |
+| `glyphs/` | [protomaps/basemaps-assets](https://github.com/protomaps/basemaps-assets/tree/028c18f713baecad011301ff7a69acc39bcc2ae7/fonts) at `028c18f713baecad011301ff7a69acc39bcc2ae7`: Noto Sans Regular, Noto Sans Medium, Noto Sans Italic; ranges 0-255, 256-511, 8192-8447 |
 
 Protomaps build date: 20261207. Basemap data is © OpenStreetMap contributors (ODbL). Fonts are Noto Sans (SIL OFL 1.1).
 

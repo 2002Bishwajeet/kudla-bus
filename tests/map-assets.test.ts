@@ -63,9 +63,17 @@ describe.each(FLAVOURS)('%s style', (flavour: Flavour) => {
   });
 
   test('uses only fonts whose glyph ranges exist', () => {
-    const used = new Set(
-      style.layers.flatMap((l: { layout?: Record<string, unknown> }) => strings(l.layout?.['text-font']).filter((s) => s.startsWith('Noto Sans'))),
-    );
+    const used = new Set<string>();
+    const collect = (v: unknown) => {
+      if (Array.isArray(v)) v.forEach(collect);
+      else if (v && typeof v === 'object') {
+        for (const [k, x] of Object.entries(v)) {
+          if (k === 'text-font') strings(x).filter((s) => s.startsWith('Noto ')).forEach((s) => used.add(s));
+          collect(x);
+        }
+      }
+    };
+    collect(style.layers);
     expect(used.size).toBeGreaterThan(0);
     for (const font of used) {
       expect(FONTS).toContain(font);
@@ -74,6 +82,17 @@ describe.each(FLAVOURS)('%s style', (flavour: Flavour) => {
         expect(existsSync(pbf), pbf).toBe(true);
       }
     }
+  });
+
+  test('labels are English only, with no local-script second line', () => {
+    const text = JSON.stringify(style.layers.map((l: { layout?: Record<string, unknown> }) => l.layout?.['text-field']));
+    expect(text).not.toContain('pgf:name');
+    expect(text).not.toContain('Devanagari');
+    expect(text).not.toContain('name2');
+  });
+
+  test('glyph ranges cover typographic punctuation in Latin labels', () => {
+    expect(GLYPH_RANGES).toContain('8192-8447');
   });
 
   test('every static icon-image is in the sprite sheet', () => {

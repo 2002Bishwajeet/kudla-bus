@@ -24,7 +24,7 @@ export const FLAVOURS = ['light', 'dark'] as const;
 export type Flavour = (typeof FLAVOURS)[number];
 
 export const FONTS = ['Noto Sans Regular', 'Noto Sans Medium', 'Noto Sans Italic'];
-export const GLYPH_RANGES = ['0-255', '256-511'];
+export const GLYPH_RANGES = ['0-255', '256-511', '8192-8447'];
 export const SPRITE_VERSION = 'v4';
 export const ATTRIBUTION = 'Map: Protomaps © OpenStreetMap';
 
@@ -41,6 +41,24 @@ export function cliAsset(platform: string, arch: string): string {
   throw new Error(`no pmtiles CLI for platform ${platform}`);
 }
 
+const LATIN_LABEL = ['coalesce', ['get', 'name:en'], ['case', ['has', 'script'], '', ['get', 'name']]];
+
+type Json = unknown;
+
+function latinOnly(node: Json): Json {
+  if (!Array.isArray(node)) return node;
+  if (node[0] === 'case' && JSON.stringify(node).includes('"pgf:name"')) return LATIN_LABEL;
+  return node.map(latinOnly);
+}
+
+function englishLayers(flavour: Flavour) {
+  return layers('protomaps', namedFlavor(flavour), { lang: 'en' }).map((layer) => {
+    const field = (layer.layout as Record<string, Json> | undefined)?.['text-field'];
+    if (field === undefined) return layer;
+    return { ...layer, layout: { ...layer.layout, 'text-field': latinOnly(field) } };
+  });
+}
+
 export function buildStyle(flavour: Flavour) {
   return {
     version: 8,
@@ -50,7 +68,7 @@ export function buildStyle(flavour: Flavour) {
     sources: {
       protomaps: { type: 'vector', url: `pmtiles://${PMTILES_FILE}`, attribution: ATTRIBUTION },
     },
-    layers: layers('protomaps', namedFlavor(flavour), { lang: 'en' }),
+    layers: englishLayers(flavour),
   };
 }
 
@@ -64,7 +82,7 @@ Attribution: ${ATTRIBUTION}
 | File | Source |
 |---|---|
 | \`${PMTILES_FILE}\` | \`pmtiles extract ${BUILD_URL} --bbox=${BBOX.west},${BBOX.south},${BBOX.east},${BBOX.north} --maxzoom=${zoom}\` with pmtiles CLI ${PMTILES_CLI_VERSION}; ${(bytes / 1024 / 1024).toFixed(1)} MB |
-| \`${FLAVOURS.map(styleFile).join('\`, \`')}\` | \`layers()\` from [@protomaps/basemaps](https://github.com/protomaps/basemaps) (dev dependency), English labels, relative URLs |
+| \`${FLAVOURS.map(styleFile).join('\`, \`')}\` | \`layers()\` from [@protomaps/basemaps](https://github.com/protomaps/basemaps) (dev dependency), English-only labels (local-script lines removed), relative URLs |
 | \`sprites/${SPRITE_VERSION}/\` | [${ASSETS_REPO}](https://github.com/${ASSETS_REPO}/tree/${ASSETS_COMMIT}/sprites/${SPRITE_VERSION}) at \`${ASSETS_COMMIT}\`, ${FLAVOURS.join(' and ')} flavours |
 | \`glyphs/\` | [${ASSETS_REPO}](https://github.com/${ASSETS_REPO}/tree/${ASSETS_COMMIT}/fonts) at \`${ASSETS_COMMIT}\`: ${FONTS.join(', ')}; ranges ${GLYPH_RANGES.join(', ')} |
 
