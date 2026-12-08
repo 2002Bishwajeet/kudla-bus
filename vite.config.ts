@@ -21,8 +21,16 @@ export default defineConfig({
         theme_color: '#ffc928',
         background_color: '#f5f3f1',
         display: 'standalone',
-        icons: [],
+        start_url: base,
+        scope: base,
+        icons: [
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
       },
+      // Precache everything Nearby, Plan and Routes need: shell, worker chunk, network.json, icons.
+      // The map (public/map/**) downloads separately, on Wi-Fi or from Settings.
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,json,webmanifest}'],
         globIgnores: ['map/**'],

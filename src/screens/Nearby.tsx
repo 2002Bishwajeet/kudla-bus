@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { useNetwork, type NetworkData } from '../data';
+import type { NetworkData } from '../data';
 import { distance, minutes, walkMinutes } from '../format';
 import { getLang, t } from '../i18n/t';
 import { nearby, routesAt, useLocation } from '../location';
 import { href } from '../router';
 import { pinned, recents } from '../storage';
+import { IosBanner } from '../ui/Banner';
 import { DirectionsWalk, History, MyLocation, PushPin, Search } from '../ui/icons';
 import { RoutePlate } from '../ui/RoutePlate';
 import { TopArea, type TopBar } from '../ui/TopArea';
@@ -12,12 +13,7 @@ import { labelOf, SearchView, stopName, targetOf } from './SearchView';
 
 const ROUTE_PLATES = 8;
 
-export function Nearby({ top }: { top: TopBar }) {
-  const net = useNetwork();
-  return net.status === 'ready' ? <NearbyScreen data={net.data} top={top} /> : null;
-}
-
-function NearbyScreen({ data, top }: { data: NetworkData; top: TopBar }) {
+export function Nearby({ data, top }: { data: NetworkData; top: TopBar }) {
   const lang = getLang();
   const loc = useLocation();
   const [searching, setSearching] = useState(false);
@@ -163,6 +159,7 @@ function NearbyScreen({ data, top }: { data: NetworkData; top: TopBar }) {
       </TopArea>
 
       <main class="shell-main">
+        <IosBanner />
         <div class="page nearby">{body}</div>
 
         <button class={note ? 'fab nearby-fab lifted' : 'fab nearby-fab'} type="button" aria-label={t('nearby.locate')} onClick={loc.refresh}>

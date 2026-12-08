@@ -4,12 +4,15 @@ import { getLang, setLang, t, type Lang } from './i18n/t';
 import { back, useRoute, type AppRoute } from './router';
 import { Nearby } from './screens/Nearby';
 import { Plan } from './screens/Plan';
+import { RouteDetail } from './screens/RouteDetail';
 import { Routes } from './screens/Routes';
 import { Settings } from './screens/Settings';
+import { IosBanner } from './ui/Banner';
 import { BRAND, BrandMark } from './ui/BrandMark';
 import { ArrowBack, DirectionsBus, NearMe, Route, Settings as SettingsIcon } from './ui/icons';
 import { Loading } from './ui/Loading';
 import { RoutePlate } from './ui/RoutePlate';
+import { UpdateSnackbar } from './ui/Snackbar';
 import { TopArea, type TopBar } from './ui/TopArea';
 
 const TABS = [
@@ -66,8 +69,7 @@ export function App() {
     ),
   };
 
-  // Route detail and trip get their screens in later issues; until then only their app bar shows.
-  const Screen = route.name === 'plan' ? Plan : route.name === 'routes' ? Routes : null;
+  // Trip gets its screen in a later issue; until then only its app bar shows.
   const body =
     route.name === 'settings' ? (
       <Settings lang={lang} onLang={changeLang} net={net} />
@@ -80,20 +82,25 @@ export function App() {
           </button>
         </div>
       </div>
-    ) : net.status === 'ready' && Screen ? (
-      <Screen />
-    ) : Screen || route.name === 'nearby' ? (
-      <Loading />
+    ) : net.status !== 'ready' ? (
+      route.name !== 'trip' && <Loading />
+    ) : route.name === 'routes' ? (
+      <Routes data={net.data} />
+    ) : route.name === 'route' ? (
+      <RouteDetail id={route.params.id} data={net.data} />
+    ) : route.name === 'plan' ? (
+      <Plan />
     ) : null;
 
   return (
     <>
       {route.name === 'nearby' && net.status === 'ready' ? (
-        <Nearby top={top} />
+        <Nearby data={net.data} top={top} />
       ) : (
         <>
           <TopArea {...top} />
           <main class="shell-main" aria-busy={net.status === 'loading' && route.name !== 'settings'}>
+            <IosBanner />
             {body}
           </main>
         </>
@@ -108,6 +115,7 @@ export function App() {
           </a>
         ))}
       </nav>
+      <UpdateSnackbar />
     </>
   );
 }

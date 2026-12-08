@@ -4,9 +4,9 @@ import { describe, expect, test } from 'vitest';
 
 const srcDir = new URL('../src', import.meta.url).pathname;
 
-function files(dir: string): string[] {
+function files(dir: string, ext = /\.(css|tsx)$/): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory() ? files(join(dir, e.name)) : /\.(css|tsx)$/.test(e.name) ? [join(dir, e.name)] : [],
+    e.isDirectory() ? files(join(dir, e.name), ext) : ext.test(e.name) ? [join(dir, e.name)] : [],
   );
 }
 
@@ -72,5 +72,30 @@ describe('theme rules in src', () => {
         if (/z-index/.test(body)) expect(body, selector.trim()).toMatch(/position:\s*(sticky|fixed)/);
       }
     }
+  });
+});
+
+function routeNumbersAsText(tsx: string): string[] {
+  return [...tsx.matchAll(/(\bnumber=)?\{[\w.?!]*[nN]umber\}/g)].filter(([, prop]) => !prop).map(([m]) => m);
+}
+
+describe('design rules in src (docs/DESIGN.md)', () => {
+  test('no Material theme tokens and no tile-roof motif left', () => {
+    const left = files(srcDir, /\.(css|ts|tsx)$/).filter((f) => /md-sys|RoofEdge/.test(readFileSync(f, 'utf8')));
+    expect(left).toEqual([]);
+  });
+
+  test('every route number renders through RoutePlate', () => {
+    for (const file of files(srcDir, /\.tsx$/).filter((f) => !f.endsWith('/ui/RoutePlate.tsx'))) {
+      expect(routeNumbersAsText(readFileSync(file, 'utf8')), file).toEqual([]);
+    }
+  });
+
+  test('detector catches a route number drawn as text', () => {
+    expect(routeNumbersAsText('<span class="route-number">{r.number}</span>')).toEqual(['{r.number}']);
+    expect(routeNumbersAsText('<h1>{route?.number}</h1>')).toEqual(['{route?.number}']);
+    expect(routeNumbersAsText('<p>{number}</p>')).toEqual(['{number}']);
+    expect(routeNumbersAsText('<RoutePlate number={r.number} />')).toEqual([]);
+    expect(routeNumbersAsText("t('route.formerly', { number: route.oldNumber })")).toEqual([]);
   });
 });
