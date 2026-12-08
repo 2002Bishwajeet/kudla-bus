@@ -2,6 +2,7 @@ import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import {
   STATE_BANK_BUS_STAND,
   en,
+  evidenceBoth,
   fill,
   BENGALURU,
   cards,
@@ -356,12 +357,13 @@ test.describe('location allowed but no fix', () => {
     await page.addInitScript(() => localStorage.setItem('mb:v1:locationOk', 'true'));
   });
 
-  test('Nearby never says location is off', async ({ page }) => {
+  test('Nearby never says location is off', async ({ page }, testInfo) => {
     await page.goto('./');
     await expect.poll(() => geoErrors(page)).toBeGreaterThan(0);
     await expect(page.getByRole('region', { name: en['location.offTitle'] })).toHaveCount(0);
     await expect(page.getByText(en['here.off'])).toBeVisible();
     await expect(page.getByText(en['locating'])).toHaveCount(0);
+    if (testInfo.project.name === 'android-chromium') await evidenceBoth(page, testInfo, 'nearby-no-fix');
   });
 
   test('Plan says it could not get a fix, not that location is off', async ({ page }) => {
