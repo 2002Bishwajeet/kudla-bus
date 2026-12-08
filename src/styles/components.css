@@ -1629,6 +1629,25 @@ p.map-float {
   justify-self: start;
 }
 
+@media (max-height: 500px) {
+  .trip-pinned {
+    position: static;
+  }
+  .alert {
+    padding: 8px 16px;
+  }
+  .alert > svg {
+    width: 24px;
+    height: 24px;
+  }
+  .alert-title {
+    font: var(--title-large-em);
+  }
+  .alert-stop {
+    font: var(--title-medium);
+  }
+}
+
 @media (min-width: 1024px) {
   #app {
     display: grid;
