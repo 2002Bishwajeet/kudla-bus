@@ -1,17 +1,19 @@
 export const meta = {
   name: 'implement-epic',
-  description: 'Implement → simplify → review + verify → fix → PR for agent-ready Kudla Bus issues picked by scripts/harness/select.mjs',
-  whenToUse: 'Run via /implement; args = { issues: [{number,title,size,area?,model?,effort?}], repoRoot }',
+  description: 'Implement → simplify → review + verify → fix → PR → land on green CI, starting each Kudla Bus issue as soon as its dependencies merge',
+  whenToUse: 'Run via /implement; args = { issues: [{number,title,size,area?,model?,effort?,dependsOn?}], repoRoot }',
   phases: [
     { title: 'Implement', detail: 'one worktree per issue, 3 issues at a time; model/effort follow Size' },
     { title: 'Simplify', detail: 'fresh agent trims over-engineering in the diff' },
     { title: 'Check', detail: 'fresh reviewer (bugs, spec) and verifier (commands) in parallel; 2 fix rounds' },
     { title: 'Publish', detail: 'PR on pass, STOP comment + blocked label otherwise', model: 'haiku' },
+    { title: 'Land', detail: 'wait for CI, check screenshots + diff, squash-merge, clean worktree; CI fix rounds' },
   ],
 }
 
 const REPO = '2002Bishwajeet/kudla-bus'
 const MAX_FIX_ROUNDS = 2 // each round re-runs the reviewer + verifier; a third failure needs a human
+const MAX_CI_ROUNDS = 2 // CI fix attempts per PR before it is left for the owner
 const LANES = 3 // 16 GB machine; heavy commands are serialised by serial.sh, agents mostly think
 const { issues = [], repoRoot } = args || {}
 
@@ -203,6 +205,55 @@ function needsSimplify(issue, impl) {
   return issue.size !== 'S' || (impl.linesChanged || 0) > 150 || files.length > 4 || files.some((f) => COMPLEX.test(f))
 }
 
+const LAND_SCHEMA = {
+  type: 'object',
+  properties: {
+    outcome: { type: 'string', enum: ['merged', 'ci-failed', 'held', 'rejected'] },
+    pr: { type: 'string', description: 'PR URL' },
+    reason: { type: 'string', description: 'why not merged; for ci-failed, the failing job, step and the key error lines' },
+  },
+  required: ['outcome', 'reason'],
+}
+
+const SCREENSHOT_AREAS = /ui|pwa|e2e/
+
+function landPrompt(issue, impl, prUrl) {
+  const shots = SCREENSHOT_AREAS.test((issue.area || '').toLowerCase())
+  return `You land PR ${prUrl} (issue #${issue.number} of ${REPO}, branch ${impl.branch}). Work from ${repoRoot} for gh commands. Never edit code. ${NO_ATTRIBUTION}
+
+1. Hold check: \`gh pr view ${prUrl} --json isDraft,labels,body,mergeable,mergeStateStatus\`. A draft, a \`hold\` label, or an unchecked \`- [ ]\` box in the body that needs the owner (field test, real device, native-speaker review, visual taste) → stop with outcome "held" and name it. Owner boxes about Kannada/Hindi review or real-device/field tests do NOT block: they are tracked for later; list them in reason and continue.
+2. Wait for CI: \`gh pr checks ${prUrl} --watch --interval 30\` in the foreground with a 600000 ms timeout; repeat until no check is pending (at most 40 minutes in total). Any failed check → outcome "ci-failed": get the log with \`gh run view <run-id> --log-failed | tail -80\` and put the failing job, step and the decisive error lines in reason. Stop there.
+3. ${shots ? `Screenshots: \`gh run download <the CI run id for this PR's head> -n e2e-evidence -D /tmp/kb-land-${issue.number}\` and open every .png under it with the Read tool. Each must show what the issue asks for, rendered properly (not blank, not an error page, no clipped or overlapping text, readable contrast in light and dark). A missing, blank or wrong one → outcome "rejected" with what is wrong.` : 'This issue has no screenshots to check.'}
+4. Read \`gh pr diff ${prUrl}\` once. Reject (outcome "rejected", concrete reason) only for: files outside the issue's Scope (\`gh issue view ${issue.number} -R ${REPO}\`), a broken spec hard constraint (docs/SPEC.md), committed secrets, or attribution lines. Taste is not a reason.
+5. If \`mergeStateStatus\` is BEHIND: \`gh pr update-branch ${prUrl}\`, then go back to step 2 once. A real conflict (DIRTY) → outcome "ci-failed" with reason "merge conflict with main: <files>".
+6. Merge: \`gh pr merge ${prUrl} --squash --delete-branch\`. Then clean up: \`git -C ${repoRoot} worktree remove --force ${impl.worktreePath} 2>/dev/null; git -C ${repoRoot} branch -D ${impl.branch} 2>/dev/null; git -C ${repoRoot} worktree prune\`. Outcome "merged".`
+}
+
+function ciFixPrompt(issue, impl, prUrl, land) {
+  return `CI or landing failed on PR ${prUrl} (issue #${issue.number} of ${REPO}, branch ${impl.branch}). ${cdInto(impl)}; \`git fetch origin && git checkout ${impl.branch} && git pull --ff-only\`.
+Problem: ${land.reason}
+Fix it within the issue's Scope. For a merge conflict, \`git merge origin/main\` and resolve keeping both sides' intent. For an e2e failure, read the spec and the app code (and \`gh run download <run> -n e2e-evidence\` for traces/screenshots if useful); never run Playwright or a browser locally. ${SCOPE} ${HEAVY} Commit (\`fix: CI for #${issue.number}\`), \`git push\`, and return. ${NO_ATTRIBUTION} If it needs work outside the Scope, return status "stopped".`
+}
+
+async function land(issue, impl, prUrl, model, effort) {
+  const tag = `#${issue.number}`
+  const ui = SCREENSHOT_AREAS.test((issue.area || '').toLowerCase())
+  for (let round = 0; ; round++) {
+    const res = await agent(landPrompt(issue, impl, prUrl), {
+      label: `land ${tag}${round ? ` (round ${round + 1})` : ''}`, phase: 'Land', schema: LAND_SCHEMA,
+      model: ui ? 'opus' : 'sonnet', effort: 'medium',
+    })
+    if (!res) return 'land agent died'
+    if (res.outcome === 'merged' || res.outcome === 'held') return `${res.outcome}: ${prUrl}${res.reason ? ` — ${res.reason}` : ''}`
+    if (round === MAX_CI_ROUNDS) return `not merged (${res.outcome}): ${prUrl} — ${res.reason}`
+    log(`${tag}: ${res.outcome} — ${res.reason.slice(0, 160)}; fix round ${round + 1}`)
+    const fixed = await agent(ciFixPrompt(issue, impl, prUrl, res), {
+      label: `ci-fix ${tag} (round ${round + 1})`, phase: 'Land', schema: IMPL_SCHEMA, model, effort,
+    })
+    if (!fixed || fixed.status === 'stopped') return `not merged: ${prUrl} — CI fix stopped: ${fixed?.condition || 'fixer died'}`
+  }
+}
+
 async function runIssue(issue) {
   const tag = `#${issue.number}`
   const size = issue.size || 'M'
@@ -250,21 +301,61 @@ async function runIssue(issue) {
   const pub = await agent(publishPrompt(issue, impl, verdict, review), {
     label: `publish ${tag}`, phase: 'Publish', schema: PUBLISH_SCHEMA, model: 'haiku', effort: 'low',
   })
-  return { issue: issue.number, result: pub?.result || `publish failed (${impl.status})` }
+  const prUrl = pub?.result?.match(/https:\/\/github\.com\/\S+\/pull\/\d+/)?.[0]
+  if (!prUrl) return { issue: issue.number, merged: false, result: pub?.result || `publish failed (${impl.status})` }
+  const result = await land(issue, impl, prUrl, model, effort)
+  return { issue: issue.number, merged: result.startsWith('merged'), result }
 }
 
 if (!repoRoot) throw new Error('args.repoRoot is required')
 if (!issues.length) return { report: [] }
 
-// LANES workers pull from one queue: at most LANES issues in flight, no barrier between issues.
-const queue = [...issues]
+// Dependency-aware scheduling: an issue starts once every dependency that is part of this run has merged.
+// Dependencies outside the run were already closed when select.mjs checked them.
+const inRun = new Set(issues.map((i) => i.number))
+const merged = new Set()
+const failed = new Set()
+const pending = [...issues]
 const report = []
-await parallel(Array.from({ length: Math.min(LANES, queue.length) }, () => async () => {
-  while (queue.length) {
-    const issue = queue.shift()
-    const row = await runIssue(issue).catch((e) => ({ issue: issue.number, result: `error: ${e.message}` }))
+let wake = null
+const signal = () => { if (wake) { const w = wake; wake = null; w() } }
+const depsOf = (i) => (i.dependsOn || []).filter((d) => inRun.has(d))
+const blockedBy = (i) => depsOf(i).filter((d) => failed.has(d))
+
+function takeReady() {
+  for (let k = 0; k < pending.length; k++) {
+    const i = pending[k]
+    if (blockedBy(i).length) {
+      pending.splice(k--, 1); failed.add(i.number)
+      report.push({ issue: i.number, merged: false, result: `skipped: dependency ${blockedBy(i).map((d) => `#${d}`).join(', ')} did not merge` })
+      continue
+    }
+    if (depsOf(i).every((d) => merged.has(d))) return pending.splice(k, 1)[0]
+  }
+  return null
+}
+
+let inFlight = 0
+await parallel(Array.from({ length: Math.min(LANES, issues.length) }, () => async () => {
+  while (pending.length) {
+    const issue = takeReady()
+    if (!issue) {
+      if (!pending.length) break
+      if (!inFlight) { // nothing running and nothing startable: the rest wait on something outside this run
+        for (const i of pending.splice(0)) report.push({ issue: i.number, merged: false, result: `skipped: waiting on ${depsOf(i).filter((d) => !merged.has(d)).map((d) => `#${d}`).join(', ')}` })
+        signal(); break
+      }
+      await new Promise((r) => { const prev = wake; wake = () => { prev?.(); r() } })
+      continue
+    }
+    inFlight++
+    const row = await runIssue(issue).catch((e) => ({ issue: issue.number, merged: false, result: `error: ${e.message}` }))
+    inFlight--
+    ;(row.merged ? merged : failed).add(issue.number)
     report.push(row)
     log(`#${row.issue}: ${row.result}`)
+    signal()
   }
+  signal()
 }))
 return { report }

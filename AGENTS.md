@@ -74,8 +74,9 @@ Work is tracked as GitHub issues in `2002Bishwajeet/kudla-bus`. `/implement <iss
 3. **Review** — a fresh agent looks for correctness bugs and spec violations in the diff; high-effort for L issues.
 4. **Verify** — runs the issue's Verification commands (scoped), checks acceptance boxes; one fix round on failure.
 5. **Publish** — push, open the PR (label `agent-harness`), or record a STOP on the issue.
+6. **Land** — a fresh agent waits for CI, opens every e2e screenshot (UI issues), reads the diff against the Scope and the spec, squash-merges, and removes the worktree and branch. Failed CI or a rejected screenshot gets up to 2 fix rounds. Drafts, `hold` PRs and owner-only boxes that need a human are left open.
 
-The orchestrating session watches CI, reviews screenshots, merges, and sends fix agents. Heavy commands run through `scripts/harness/serial.sh` (one at a time on the machine).
+Issues start as soon as the issues they depend on have merged (3 lanes), so a run covers a whole dependency graph. Heavy commands run through `scripts/harness/serial.sh` (one at a time on the machine).
 
 ### Issue format (required for `agent-ready`)
 
