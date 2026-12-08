@@ -1,4 +1,4 @@
-// Trip in progress and the get-off alert (docs/SPEC.md → Get-off alert): all on the phone, no server.
+// docs/SPEC.md → Get-off alert
 import { haversine, type LatLon } from './routing/geo';
 import type { Leg, TripOption } from './routing/plan';
 import { read, write } from './storage';
@@ -7,16 +7,12 @@ export type Ride = Extract<Leg, { kind: 'ride' }>;
 
 export interface ActiveTrip {
   option: TripOption;
-  /** Rides whose alert has fired. */
   alerted: number[];
 }
 
 export interface Progress {
-  /** Index of the current ride among the option's rides. */
   leg: number;
-  /** Index in that ride's stopIds of the last stop passed, -1 before the first; the next stop is passed + 1. */
   passed: number;
-  /** Within ALERT_METRES of the stop before the ride's exit, or past it. */
   reached: boolean;
 }
 
@@ -25,7 +21,6 @@ const TRIP_KEY = 'mb:v1:trip';
 
 export const rides = (option: TripOption): Ride[] => option.legs.filter((l): l is Ride => l.kind === 'ride');
 
-/** Where `position` is on the trip: the nearest stop of any ride, and whether the bus has passed it. */
 export function progress(option: TripOption, position: LatLon, stops: Map<string, LatLon>): Progress {
   const all = rides(option);
   const away = (id: string) => haversine(position, stops.get(id)!);
@@ -65,7 +60,6 @@ export function endTrip(): void {
   write(TRIP_KEY, null);
 }
 
-/** Notification permission is asked for here, on "Start trip", and nowhere else. */
 export async function startTrip(option: TripOption): Promise<void> {
   if (typeof Notification !== 'undefined' && Notification.permission === 'default') await Notification.requestPermission();
   saveTrip({ option, alerted: [] });

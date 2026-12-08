@@ -5,13 +5,12 @@ import { fareText } from '../fares';
 import { distance, minutes, walkMinutes } from '../format';
 import { getLang, t } from '../i18n/t';
 import { href } from '../router';
-import type { Leg, TripOption } from '../routing/plan';
+import type { TripOption } from '../routing/plan';
 import { labelOf } from '../screens/SearchView';
+import { rides, type Ride } from '../trip';
 import type { Route } from '../types';
 import { RideStop, RideStrip } from './RideStrip';
 import { RoutePlate } from './RoutePlate';
-
-type Ride = Extract<Leg, { kind: 'ride' }>;
 
 export type Step =
   | { kind: 'walk'; stopId?: string; metres: number }
@@ -63,7 +62,7 @@ export function TripCard({ option, data, toName, children }: TripCardProps) {
   const now = new Date();
   const stop = (id: string) => labelOf(data, 'stop', id, lang) || id;
   const routeOf = (id: string) => data.routeById.get(id)!;
-  const rides = option.legs.filter((l): l is Ride => l.kind === 'ride');
+  const tripRides = rides(option);
   const meta = [t(`plan.changes.${option.changes}`)];
   if (option.walkMetres > 0) meta.push(t('plan.walking', { distance: distance(option.walkMetres, lang) }));
 
@@ -82,10 +81,10 @@ export function TripCard({ option, data, toName, children }: TripCardProps) {
     return [line, s.stops === 1 ? t('plan.stop') : t('plan.stops', { n: num(s.stops) })] as const;
   };
 
-  const fares = rides.flatMap((r) => {
+  const fares = tripRides.flatMap((r) => {
     const route = routeOf(r.routeId);
     const fare = fareText(data.network.fares, route.operator, r.stops);
-    const label = rides.length > 1 ? <RoutePlate number={route.number} /> : <strong>{t('route.fare')}</strong>;
+    const label = tripRides.length > 1 ? <RoutePlate number={route.number} /> : <strong>{t('route.fare')}</strong>;
     return fare ? [{ key: rideKey(r), label, ...fare }] : [];
   });
 
@@ -93,7 +92,7 @@ export function TripCard({ option, data, toName, children }: TripCardProps) {
     <article class="card">
       <div class="trip-head">
         <p class="trip-routes">
-          {rides.map((r, i) => (
+          {tripRides.map((r, i) => (
             <Fragment key={rideKey(r)}>
               {i > 0 && <span class="plate-more">{t('plan.then')}</span>}
               <a class="plate-link" href={href({ name: 'route', params: { id: r.routeId } })}>
