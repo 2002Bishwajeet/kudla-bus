@@ -5,11 +5,10 @@ import { setLang } from '../src/i18n/t';
 import { ShowMap } from '../src/map/ShowMap';
 import { plan, type TripOption } from '../src/routing/plan';
 import { rides } from '../src/trip';
-import type { Departures } from '../src/types';
 import { RideStop } from '../src/ui/RideStrip';
 import { RoutePlate } from '../src/ui/RoutePlate';
-import { aboutMinutes, RidePlates, steps, stopLabel, timing, tripName, WalkCard } from '../src/ui/TripCard';
-import { route, stop, toyNetwork } from './fixtures/toy-network';
+import { aboutMinutes, RidePlates, steps, tripName, WalkCard } from '../src/ui/TripCard';
+import { stop, toyNetwork } from './fixtures/toy-network';
 
 beforeAll(() => setLang('en'));
 
@@ -58,9 +57,9 @@ describe('tripName', () => {
 
   it('names every bus, the time and the changes, so each select link reads differently', () => {
     const [trip] = plan(toyNetwork, { stopId: 'a' }, { stopId: 'f' });
-    expect(tripName(trip, data)).toBe(`Bus 1 then Bus 2, about ${aboutMinutes(trip.scoreMin)} min, 1 change`);
+    expect(tripName(trip, data, 'en')).toBe(`Bus 1 then Bus 2, about ${aboutMinutes(trip.scoreMin)} min, 1 change`);
     const [direct] = plan(toyNetwork, { stopId: 'a' }, { stopId: 'c' });
-    expect(tripName(direct, data)).toBe(`Bus 1, about ${aboutMinutes(direct.scoreMin)} min, Direct`);
+    expect(tripName(direct, data, 'en')).toBe(`Bus 1, about ${aboutMinutes(direct.scoreMin)} min, Direct`);
   });
 });
 
@@ -71,40 +70,6 @@ describe('aboutMinutes', () => {
     expect(aboutMinutes(42.5)).toBe(45);
     expect(aboutMinutes(7.5)).toBe(10);
     expect(aboutMinutes(1)).toBe(5);
-  });
-});
-
-describe('timing', () => {
-  const now = new Date('2026-12-07T10:30+05:30');
-  const dep = (fromStopId: string, checked = '2026-11-01'): Departures => ({
-    fromStopId,
-    times: ['06:40', '10:40', '10:55'],
-    days: 'daily',
-    source: 'timing board',
-    checked,
-  });
-
-  it('shows the frequency when there is no timetable', () => {
-    expect(timing(route('r1', '1', ['a', 'b'], 10), 'a', now)).toBe('about every 10 min');
-  });
-
-  it('shows the published text for an irregular route', () => {
-    expect(timing(route('r3', '3', ['a', 'b']), 'a', now)).toBe('Irregular');
-  });
-
-  it('shows the next departures from the boarding stop', () => {
-    const r = { ...route('r1', '1', ['a', 'b'], 10), departures: [dep('a')] };
-    expect(timing(r, 'a', now)).toBe('Next: 10:40, 10:55');
-  });
-
-  it('ignores departure times from another stop', () => {
-    const r = { ...route('r1', '1', ['a', 'b'], 10), departures: [dep('b')] };
-    expect(timing(r, 'a', now)).toBe('about every 10 min');
-  });
-
-  it('marks timings checked more than 6 months ago', () => {
-    const r = { ...route('r1', '1', ['a', 'b'], 10), departures: [dep('a', '2026-05-01')] };
-    expect(timing(r, 'a', now)).toBe('Next: 10:40, 10:55 · may have changed');
   });
 });
 
@@ -183,13 +148,5 @@ describe('RidePlates', () => {
       ['a', '#/route/r1'],
       ['a', '#/route/r2'],
     ]);
-  });
-});
-
-describe('stopLabel', () => {
-  it('names a stop, or falls back to its id', () => {
-    const data = { network: toyNetwork, stopById: new Map(toyNetwork.stops.map((s) => [s.id, s])), routeById: new Map() } as NetworkData;
-    expect(stopLabel(data, 'a')).toBe('Stop A');
-    expect(stopLabel(data, 'gone')).toBe('gone');
   });
 });

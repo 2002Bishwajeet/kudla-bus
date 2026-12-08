@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { backTarget, href, nextDepth, parseRoute } from '../src/router'
-import { targetOf } from '../src/screens/SearchView'
+import { targetOf } from '../src/names'
 
 describe('parseRoute', () => {
   it('defaults to nearby', () => {

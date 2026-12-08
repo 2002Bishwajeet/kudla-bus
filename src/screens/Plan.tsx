@@ -3,11 +3,13 @@ import { useNetwork, type NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
 import { askOnNextScreen, liveFix, useLocation, type LocationState } from '../location';
 import { mapsLink } from '../maps-link';
+import { labelOf } from '../names';
 import { href, parseRoute, useRoute, type Ref } from '../router';
 import { planTrip } from '../routing/client';
 import type { Endpoint, TripOption } from '../routing/plan';
 import { pinned, recents, type Pinned } from '../storage';
 import { rides, startTrip } from '../trip';
+import { EmptyState } from '../ui/EmptyState';
 import { PushPin, SwapVert } from '../ui/icons';
 import { Loading } from '../ui/Loading';
 import { OperatorFilter, useBusFilter } from '../ui/OperatorFilter';
@@ -15,7 +17,7 @@ import { DataNotice } from '../ui/Report';
 import { TripCard, WalkCard } from '../ui/TripCard';
 import { TwoPane } from '../ui/TwoPane';
 import { walkEnds } from '../walk-ends';
-import { labelOf, SearchView } from './SearchView';
+import { SearchView } from './SearchView';
 
 interface Ends {
   from?: Ref;
@@ -103,8 +105,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
   const pin = dest && pins.find((p) => refKey(p) === toId);
   const togglePin = (r: Ref) => {
     const at = r.kind === 'stop' ? data.stopById.get(r.id)! : data.network.places[+r.id];
-    if (pin) pinned.remove(pin.name);
-    else if (!pinned.add({ name: toName, kind: r.kind, id: r.id, lat: at.lat, lon: at.lon })) setPinsFullAt(refKey(r));
+    if (!pinned.toggle({ name: toName, kind: r.kind, id: r.id, lat: at.lat, lon: at.lon })) setPinsFullAt(refKey(r));
     onPins(pinned.get());
   };
 
@@ -125,13 +126,8 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
     setAttempt((n) => n + 1);
   };
 
-  const emptyState = (line: string, action: string, onAction: () => void) => (
-    <div class="card empty">
-      <p role="status">{line}</p>
-      <button class="btn" type="button" onClick={onAction}>
-        {action}
-      </button>
-    </div>
+  const emptyState = (message: string, action: string, onAction: () => void) => (
+    <EmptyState message={message} action={action} onAction={onAction} status />
   );
 
   const current = result && result.refs === refs ? result : undefined;
