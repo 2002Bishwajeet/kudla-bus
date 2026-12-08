@@ -72,8 +72,8 @@ describe('network.json', () => {
     }
   });
 
-  test('37A runs from State Bank (the service bus stand) to Katipalla Kaikamba', () => {
-    const r = network.routes.find((x) => x.number === '37A' && x.numberConfidence === 'current');
+  test('45C (Wikipedia 37A) runs from State Bank (the service bus stand) to Katipalla Kaikamba', () => {
+    const r = network.routes.find((x) => x.number === '45C' && x.numberConfidence === 'current');
     expect(r).toMatchObject({ from: 'state-bank', to: 'katipalla-kaikamba' });
     // OSM way 258778496, the service bus stand (spec, merge rule 8).
     expect(haversine(stops.get('state-bank')!, { lat: 12.86317, lon: 74.83735 })).toBeLessThan(50);

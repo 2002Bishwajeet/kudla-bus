@@ -2,6 +2,10 @@
 
 Kudla Bus is MIT licensed (see `LICENSE`). It includes third-party material under these terms.
 
+## MangaluruBus route data
+
+The routes in `public/data/network.json` (numbers, stop orders and bus-stop positions) come mainly from [MangaluruBus (mangaluru-bus.in)](https://mangaluru-bus.in/), used with its maintainer's permission (December 2026) and credited in the app's Settings. `scripts/fetch-mangalurubus.ts` snapshots its public pages into `data/raw/mangalurubus/`.
+
 ## Material Symbols
 
 `src/ui/icons.tsx` contains SVG path data from [Material Symbols](https://github.com/google/material-design-icons) (Outlined, weight 400, 24 px) by Google, licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). The paths are copied unmodified.

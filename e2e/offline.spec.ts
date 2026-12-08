@@ -1,8 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { controlledByServiceWorker, en } from './helpers';
 
-const en: Record<string, string> = JSON.parse(readFileSync(join(process.cwd(), 'src/i18n/en.json'), 'utf8'));
 const nav = (page: Page) => page.getByRole('navigation');
 const RECENT = [{ kind: 'route', id: '37A', label: '37A' }];
 
@@ -18,10 +16,7 @@ test('every screen works offline after the first visit', async ({ page, context 
   test.skip(testInfo.project.name !== 'android-chromium', 'Service-worker offline runs in Chromium');
 
   await page.goto('./');
-  // First visit: the worker installs and precaches; it controls the page from the next load.
-  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
-  await page.reload();
-  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await controlledByServiceWorker(page);
   await page.evaluate((r) => localStorage.setItem('mb:v1:recents', JSON.stringify(r)), RECENT);
 
   await context.setOffline(true);

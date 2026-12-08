@@ -4,6 +4,8 @@ import type { NetworkData } from '../data';
 import { distance } from '../format';
 import { getLang, t } from '../i18n/t';
 import { useLocation } from '../location';
+import { tripAnswer } from '../map/answer';
+import { ShowMap } from '../map/ShowMap';
 import { back, href } from '../router';
 import { walkMetres } from '../routing/geo';
 import {
@@ -29,7 +31,7 @@ import { labelOf } from './SearchView';
 const PLAN = { name: 'plan', params: {} } as const;
 
 export function Trip({ data }: { data: NetworkData }) {
-  const [trip, setTrip] = useState(loadTrip);
+  const [trip, setTrip] = useState(() => loadTrip(data));
   if (!trip)
     return (
       <div class="page">
@@ -177,6 +179,18 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
             </p>
           )}
           {meta && <p class="card-meta">{meta}</p>}
+          <ShowMap
+            answer={tripAnswer(data, trip.option)}
+            title={
+              <>
+                {all.map((r, l) => (
+                  <RoutePlate key={`${l}-${r.routeId}`} number={routeNumber(r)} />
+                ))}
+                → {exit}
+              </>
+            }
+            follow
+          />
         </section>
       </div>
       {loc.status === 'idle' || loc.status === 'off' ? (

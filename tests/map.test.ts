@@ -3,9 +3,10 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { NetworkData } from '../src/data';
 import { routeAnswer, stopAnswer, tripAnswer } from '../src/map/answer';
-import { frame, meData, resolveStyle, withAnswer, type Style } from '../src/map/style';
+import { compassHeading } from '../src/map/compass';
+import { approximate, frame, meData, resolveStyle, withAnswer, type Style } from '../src/map/style';
+import { haversine } from '../src/routing/geo';
 import { loadMap } from '../src/map/load';
-import { mapSupported } from '../src/map/support';
 import { plan } from '../src/routing/plan';
 import { dismiss, queued } from '../src/ui/Snackbar';
 import { toyNetwork } from './fixtures/toy-network';
@@ -28,21 +29,35 @@ describe('mapSupported', () => {
     vi.stubGlobal('document', { createElement: () => ({ getContext }) });
     return getContext;
   };
+  const fresh = async () => {
+    vi.resetModules();
+    return (await import('../src/map/support')).mapSupported;
+  };
 
-  test('needs a WebGL2 context', () => {
+  test('needs a WebGL2 context', async () => {
     const getContext = withCanvas({});
-    expect(mapSupported()).toBe(true);
+    expect((await fresh())()).toBe(true);
     expect(getContext).toHaveBeenCalledWith('webgl2');
     withCanvas(null);
-    expect(mapSupported()).toBe(false);
+    expect((await fresh())()).toBe(false);
+  });
+
+  test('makes a WebGL2 context only once', async () => {
+    const getContext = withCanvas({});
+    const mapSupported = await fresh();
+    mapSupported();
+    withCanvas(null);
+    expect(mapSupported()).toBe(true);
+    expect(getContext).toHaveBeenCalledOnce();
   });
 
   test.each([
     ['Object.hasOwn', Object, 'hasOwn'],
     ['Array#at', Array.prototype, 'at'],
     ['String#replaceAll', String.prototype, 'replaceAll'],
-  ] as const)('needs %s, and then never asks for WebGL', (_, owner, key) => {
+  ] as const)('needs %s, and then never asks for WebGL', async (_, owner, key) => {
     const getContext = withCanvas({});
+    const mapSupported = await fresh();
     const saved = Object.getOwnPropertyDescriptor(owner, key)!;
     Reflect.deleteProperty(owner, key);
     try {
@@ -119,6 +134,8 @@ describe('map style', () => {
       'answer-line',
       'answer-stops',
       'answer-names',
+      'me-halo',
+      'me-beam',
       'me',
     ]);
     expect(JSON.stringify(out.layers.slice(style.layers.length))).toContain('"#ffc928"');
@@ -137,11 +154,36 @@ describe('map style', () => {
   });
 
   test('my location is a point, or nothing when unknown', () => {
-    expect(meData({ lat: 12.9, lon: 74.8 })).toEqual({
+    expect(meData({ lat: 12.9, lon: 74.8, t: 0 })).toEqual({
       type: 'FeatureCollection',
       features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [74.8, 12.9] }, properties: {} }],
     });
     expect(meData(undefined)).toEqual({ type: 'FeatureCollection', features: [] });
+  });
+
+  const HERE = { lat: 12.87, lon: 74.84, t: 0 };
+  const shapes = (data: ReturnType<typeof meData>) => data.features.map((f) => f.geometry.type);
+
+  test('the accuracy halo is a closed circle of the accuracy radius, under the dot', () => {
+    const data = meData({ ...HERE, accuracy: 40 });
+    expect(shapes(data)).toEqual(['Polygon', 'Point']);
+    const [ring] = data.features[0].geometry.coordinates as number[][][];
+    expect(ring.at(-1)).toEqual(ring[0]);
+    for (const [lon, lat] of ring) expect(haversine(HERE, { lat, lon })).toBeCloseTo(40, 0);
+  });
+
+  test('no halo without an accuracy, or above 500 m, where the location is approximate instead', () => {
+    expect(shapes(meData(HERE))).toEqual(['Point']);
+    expect(shapes(meData({ ...HERE, accuracy: 500 }))).toEqual(['Polygon', 'Point']);
+    expect(shapes(meData({ ...HERE, accuracy: 501 }))).toEqual(['Point']);
+    expect([undefined, HERE, { ...HERE, accuracy: 500 }, { ...HERE, accuracy: 501 }].map(approximate)).toEqual([false, false, false, true]);
+  });
+
+  test('the dot carries a heading for the direction beam only when there is one', () => {
+    const dot = (heading?: number) => meData(HERE, heading).features[0].properties;
+    expect(dot()).toEqual({});
+    expect(dot(0)).toEqual({ heading: 0 });
+    expect(dot(271)).toEqual({ heading: 271 });
   });
 
   test('frames the answer, and me only when I am within walking distance of it', () => {
@@ -154,6 +196,22 @@ describe('map style', () => {
     const near = { lat: stop('a').lat - 0.005, lon: stop('a').lon };
     expect(frame(answer, near)).toEqual([[stop('a').lon, near.lat], route[1]]);
     expect(frame(answer, { lat: 19.07, lon: 72.87 })).toEqual(route);
+  });
+});
+
+describe('compassHeading', () => {
+  test("uses iOS's compass heading", () => {
+    expect(compassHeading({ webkitCompassHeading: 30, alpha: 100, absolute: false })).toBe(30);
+  });
+
+  test('turns an absolute alpha, counter-clockwise from north, into a clockwise heading', () => {
+    expect(compassHeading({ alpha: 90, absolute: true })).toBe(270);
+    expect(compassHeading({ alpha: 0, absolute: true })).toBe(0);
+  });
+
+  test('has no heading from a relative alpha or none at all', () => {
+    expect(compassHeading({ alpha: 90, absolute: false })).toBeUndefined();
+    expect(compassHeading({ alpha: null, absolute: true })).toBeUndefined();
   });
 });
 

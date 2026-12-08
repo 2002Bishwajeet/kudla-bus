@@ -5,9 +5,9 @@ vi.mock('../src/map/support', () => ({ mapSupported: () => true }))
 const ORIGIN = 'https://kudla.test'
 const BASE = `${ORIGIN}${import.meta.env.BASE_URL}`
 const LIST = [
-  { path: 'assets/map-abc.js', bytes: 300 },
-  { path: 'map/mangalore.pmtiles', bytes: 1000 },
-  { path: 'map/glyphs/Noto Sans Regular/0-255.pbf', bytes: 200 },
+  { path: 'assets/map-abc.js', bytes: 300, rev: 'a1' },
+  { path: 'map/mangalore.pmtiles', bytes: 1000, rev: 'b1' },
+  { path: 'map/glyphs/Noto Sans Regular/0-255.pbf', bytes: 200, rev: 'c1' },
 ]
 const TOTAL = 1500
 
@@ -28,6 +28,7 @@ class FakeCache {
   }
 }
 
+let list: typeof LIST
 let cache: FakeCache
 let storage: Map<string, string>
 let fetched: string[]
@@ -39,6 +40,7 @@ function stubBrowser(connection?: { type?: string }) {
 
 beforeEach(() => {
   vi.resetModules()
+  list = LIST
   cache = new FakeCache()
   storage = new Map()
   fetched = []
@@ -56,17 +58,19 @@ beforeEach(() => {
     },
   })
   vi.stubGlobal('fetch', async (url: string) => {
-    const path = decodeURI(url.slice(BASE.length))
-    if (path === 'offline-map.json') return Response.json(LIST)
+    const path = decodeURI(url.slice(BASE.length)).split('?')[0]
+    if (path === 'offline-map.json') return Response.json(list)
     fetched.push(path)
     if (path === failing) return new Response('gone', { status: 404 })
-    return new Response(new Uint8Array(LIST.find((f) => f.path === path)!.bytes))
+    return new Response(new Uint8Array(list.find((f) => f.path === path)!.bytes))
   })
   stubBrowser()
 })
 
 const load = () => import('../src/map/offline')
+const settle = () => new Promise((r) => setTimeout(r, 0))
 const url = (path: string) => new URL(path, BASE).href
+const key = (f: (typeof LIST)[number]) => `${url(f.path)}?v=${f.rev}`
 
 describe('offline map', () => {
   it('is not downloaded at first and says how much it will take', async () => {
@@ -74,65 +78,142 @@ describe('offline map', () => {
     expect(await offlineMapStatus()).toEqual({ state: 'none', bytes: TOTAL })
   })
 
-  it('downloads every file into the cache, reporting bytes against the total, then is ready', async () => {
-    const { downloadOfflineMap, offlineMapStatus } = await load()
+  it('downloads every file into the cache by revision, reporting bytes against the total, then is ready', async () => {
+    const { downloadOfflineMap, offlineMapStatus, watchOfflineMap } = await load()
     const progress: [number, number][] = []
+    watchOfflineMap((s) => s.state === 'downloading' && progress.push([s.done, s.total]))
     vi.setSystemTime(new Date('2026-12-08T10:00:00Z'))
-    await downloadOfflineMap((done, total) => progress.push([done, total]))
+    await downloadOfflineMap()
     vi.useRealTimers()
 
     expect(progress[progress.length - 1]).toEqual([TOTAL, TOTAL])
     expect(progress.map(([done]) => done)).toEqual([...progress.map(([done]) => done)].sort((a, b) => a - b))
-    expect([...cache.store.keys()].sort()).toEqual(LIST.map((f) => url(f.path)).sort())
-    expect(cache.store.get(url('map/mangalore.pmtiles'))!.byteLength).toBe(1000)
+    expect([...cache.store.keys()].sort()).toEqual(LIST.map(key).sort())
+    expect(cache.store.get(key(LIST[1]))!.byteLength).toBe(1000)
     expect(await offlineMapStatus()).toEqual({ state: 'ready', bytes: TOTAL, date: Date.parse('2026-12-08T10:00:00Z') })
   })
 
   it('reports downloading while a download runs, and a second caller joins the same download', async () => {
     const { downloadOfflineMap, offlineMapStatus } = await load()
-    const first = downloadOfflineMap(() => {})
-    const joined: number[] = []
-    const second = downloadOfflineMap((done) => joined.push(done))
+    const first = downloadOfflineMap()
+    const second = downloadOfflineMap()
     expect((await offlineMapStatus()).state).toBe('downloading')
     await Promise.all([first, second])
     expect(fetched).toHaveLength(LIST.length)
-    expect(joined[joined.length - 1]).toBe(TOTAL)
   })
 
   it('fetches only what is missing and drops cached files the build no longer lists', async () => {
-    cache.store.set(url('map/mangalore.pmtiles'), new ArrayBuffer(1000))
+    cache.store.set(key(LIST[1]), new ArrayBuffer(1000))
     cache.store.set(url('assets/map-old.js'), new ArrayBuffer(10))
     const { downloadOfflineMap, offlineMapStatus } = await load()
     expect(await offlineMapStatus()).toEqual({ state: 'none', bytes: 500 })
 
-    await downloadOfflineMap(() => {})
+    await downloadOfflineMap()
     expect(fetched).toEqual(['assets/map-abc.js', 'map/glyphs/Noto Sans Regular/0-255.pbf'])
     expect(cache.store.has(url('assets/map-old.js'))).toBe(false)
     expect((await offlineMapStatus()).state).toBe('ready')
   })
 
+  it('treats a file whose revision changed as not downloaded, and replaces it', async () => {
+    const { downloadOfflineMap, offlineMapStatus } = await load()
+    await downloadOfflineMap()
+    list = LIST.map((f) => (f.path === 'map/mangalore.pmtiles' ? { ...f, rev: 'b2' } : f))
+    expect(await offlineMapStatus()).toEqual({ state: 'none', bytes: 1000 })
+
+    fetched = []
+    await downloadOfflineMap()
+    expect(fetched).toEqual(['map/mangalore.pmtiles'])
+    expect([...cache.store.keys()].sort()).toEqual(list.map(key).sort())
+    expect((await offlineMapStatus()).state).toBe('ready')
+  })
+
+  it('counts a file cached without a revision (the map viewed online) as not downloaded', async () => {
+    LIST.forEach((f) => cache.store.set(url(f.path), new ArrayBuffer(f.bytes)))
+    const { offlineMapStatus } = await load()
+    expect(await offlineMapStatus()).toEqual({ state: 'none', bytes: TOTAL })
+  })
+
   it('rejects when a file fails, stays not downloaded, and can be retried', async () => {
     failing = 'map/mangalore.pmtiles'
     const { downloadOfflineMap, offlineMapStatus } = await load()
-    await expect(downloadOfflineMap(() => {})).rejects.toThrow()
+    await expect(downloadOfflineMap()).rejects.toThrow()
     expect((await offlineMapStatus()).state).toBe('none')
 
     failing = undefined
-    await downloadOfflineMap(() => {})
+    await downloadOfflineMap()
     expect((await offlineMapStatus()).state).toBe('ready')
   })
 
   it('removes the offline map', async () => {
     const { downloadOfflineMap, offlineMapStatus, removeOfflineMap } = await load()
-    await downloadOfflineMap(() => {})
+    await downloadOfflineMap()
     await removeOfflineMap()
     expect(await offlineMapStatus()).toEqual({ state: 'none', bytes: TOTAL })
   })
 })
 
-describe('starting on its own', () => {
-  const settle = () => new Promise((r) => setTimeout(r, 0))
+describe('the saved date', () => {
+  const ready = async () => {
+    LIST.forEach((f) => cache.store.set(key(f), new ArrayBuffer(f.bytes)))
+    return (await load()).offlineMapStatus()
+  }
 
+  it.each([
+    ['removed', JSON.stringify('removed')],
+    ['missing', null],
+    ['not a date', JSON.stringify({ at: 'x' })],
+  ])('is left out when the stored value is %s', async (_, stored) => {
+    if (stored !== null) storage.set('mb:v1:offlineMap', stored)
+    expect(await ready()).toEqual({ state: 'ready', bytes: TOTAL })
+  })
+
+  it('is left out, never 1970, when storage is blocked', async () => {
+    const boom = () => {
+      throw new Error('blocked')
+    }
+    vi.stubGlobal('localStorage', { getItem: boom, setItem: boom })
+    const { downloadOfflineMap, offlineMapStatus } = await load()
+    await downloadOfflineMap()
+    expect(await offlineMapStatus()).toEqual({ state: 'ready', bytes: TOTAL })
+  })
+})
+
+describe('watching the offline map', () => {
+  it('reports the status now and after a download, remove or failure', async () => {
+    const { downloadOfflineMap, removeOfflineMap, watchOfflineMap } = await load()
+    const seen: string[] = []
+    watchOfflineMap((s) => seen.push(s.state))
+    await settle()
+    expect(seen).toEqual(['none'])
+
+    await downloadOfflineMap()
+    await settle()
+    expect(seen).toContain('downloading')
+    expect(seen[seen.length - 1]).toBe('ready')
+
+    await removeOfflineMap()
+    await settle()
+    expect(seen[seen.length - 1]).toBe('none')
+
+    failing = 'map/mangalore.pmtiles'
+    await downloadOfflineMap().catch(() => {})
+    await settle()
+    expect(seen[seen.length - 1]).toBe('none')
+  })
+
+  it('stops reporting once unsubscribed, as the Settings section does on unmount', async () => {
+    const { downloadOfflineMap, watchOfflineMap } = await load()
+    const listener = vi.fn()
+    const unwatch = watchOfflineMap(listener)
+    unwatch()
+    failing = 'map/mangalore.pmtiles'
+    await downloadOfflineMap().catch(() => {})
+    await settle()
+    expect(listener).not.toHaveBeenCalled()
+  })
+})
+
+describe('starting on its own', () => {
   it('downloads on Wi-Fi', async () => {
     stubBrowser({ type: 'wifi' })
     const { autoDownloadOfflineMap, offlineMapStatus } = await load()
@@ -155,7 +236,7 @@ describe('starting on its own', () => {
   it('never brings back a map the user removed', async () => {
     stubBrowser({ type: 'wifi' })
     const { autoDownloadOfflineMap, downloadOfflineMap, removeOfflineMap } = await load()
-    await downloadOfflineMap(() => {})
+    await downloadOfflineMap()
     await removeOfflineMap()
     fetched = []
     autoDownloadOfflineMap()

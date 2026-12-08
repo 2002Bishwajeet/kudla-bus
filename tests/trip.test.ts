@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { NetworkData } from '../src/data';
 import { haversine, type LatLon } from '../src/routing/geo';
 import { plan, type TripOption } from '../src/routing/plan';
 import {
@@ -317,5 +318,28 @@ describe('the saved trip', () => {
     expect(loadTrip()).toEqual(begin(direct));
     endTrip();
     expect(loadTrip()).toBeUndefined();
+  });
+
+  describe('against a newer network', () => {
+    const without = ({ stop, route }: { stop?: string; route?: string }): NetworkData => ({
+      network: toyNetwork,
+      stopById: new Map(toyNetwork.stops.filter((s) => s.id !== stop).map((s) => [s.id, s])),
+      routeById: new Map(toyNetwork.routes.filter((r) => r.id !== route).map((r) => [r.id, r])),
+    });
+
+    it('keeps a trip whose routes and stops are all still there', () => {
+      saveTrip(begin(oneChange));
+      expect(loadTrip(without({}))).toEqual(begin(oneChange));
+    });
+
+    it.each([
+      ['route', { route: 'r1' }],
+      ['stop on the ride', { stop: 'c' }],
+    ])('ends a trip whose %s is gone', (_, gone) => {
+      saveTrip(begin(direct));
+      expect(loadTrip(without(gone))).toBeUndefined();
+      expect(localStorage.getItem('mb:v1:trip')).toBe('null');
+      expect(loadTrip()).toBeUndefined();
+    });
   });
 });

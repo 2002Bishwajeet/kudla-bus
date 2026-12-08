@@ -1,18 +1,7 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import type { Network } from '../src/types';
+import { STATE_BANK_BUS_STAND, en, BENGALURU, net, prefix, read } from './helpers';
 
-const read = <T>(path: string): T => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8'));
-const en = read<Record<string, string>>('src/i18n/en.json');
 const kn = read<Record<string, string>>('src/i18n/kn.json');
-const net = read<Network>('public/data/network.json');
-const prefix = (key: string) => new RegExp('^' + en[key].split('{')[0]);
-
-// The service bus stand at State Bank, Hampankatta.
-const BUS_STAND = { latitude: 12.86317, longitude: 74.83735 };
-// Bengaluru: far from every Mangalore stop.
-const FAR_AWAY = { latitude: 12.9716, longitude: 77.5946 };
 
 /** Evidence screenshots, once per run (Pixel 5). */
 async function shot(page: Page, testInfo: TestInfo, name: string) {
@@ -23,7 +12,7 @@ async function shot(page: Page, testInfo: TestInfo, name: string) {
 const stopCards = (page: Page) => page.getByRole('main').getByRole('list', { name: prefix('nearby.routesAt') });
 
 test.describe('near the service bus stand', () => {
-  test.use({ geolocation: BUS_STAND, permissions: ['geolocation'] });
+  test.use({ geolocation: STATE_BANK_BUS_STAND, permissions: ['geolocation'] });
 
   test('shows the 3 nearest stops with route chips', async ({ page }, testInfo) => {
     for (const colorScheme of ['light', 'dark'] as const) {
@@ -123,8 +112,8 @@ test.describe('near the service bus stand', () => {
     await expect(rows.first()).toContainText(/\d\s?k?m\b/);
     const before = await rows.allTextContents();
 
-    await context.setGeolocation(FAR_AWAY);
-    await expect.poll(() => page.evaluate(() => localStorage.getItem('mb:v1:lastfix'))).toContain(String(FAR_AWAY.longitude));
+    await context.setGeolocation(BENGALURU);
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('mb:v1:lastfix'))).toContain(String(BENGALURU.longitude));
     expect(await rows.allTextContents()).toEqual(before);
   });
 
@@ -235,7 +224,7 @@ test.describe('location allowed but no fix', () => {
   test('Plan from a stored fix says it could not update the location', async ({ page }) => {
     await page.addInitScript((f) => {
       localStorage.setItem('mb:v1:lastfix', JSON.stringify({ lat: f.latitude, lon: f.longitude, t: 0 }));
-    }, BUS_STAND);
+    }, STATE_BANK_BUS_STAND);
     await page.goto('./#/plan?to=stop:state-bank');
     await expect.poll(() => geoErrors(page)).toBeGreaterThan(0);
     await expect(page.getByRole('button', { name: new RegExp(`^${en['plan.from']}`) })).toContainText(en['plan.here']);
@@ -273,7 +262,7 @@ test.describe('location denied', () => {
 });
 
 test.describe('location allowed after a denial', () => {
-  test.use({ geolocation: BUS_STAND });
+  test.use({ geolocation: STATE_BANK_BUS_STAND });
 
   test('the card turns into nearby stops without a reload', async ({ page, context, browserName }) => {
     test.skip(browserName === 'webkit', 'Playwright WebKit fires no PermissionStatus change event');
@@ -290,7 +279,7 @@ test.describe('location allowed after a denial', () => {
 });
 
 test.describe('far from every stop', () => {
-  test.use({ geolocation: FAR_AWAY, permissions: ['geolocation'] });
+  test.use({ geolocation: BENGALURU, permissions: ['geolocation'] });
 
   test('names the nearest stop and its distance', async ({ page }) => {
     await page.goto('./');

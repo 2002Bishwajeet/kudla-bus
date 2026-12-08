@@ -9,43 +9,39 @@ import type { MapView } from './index';
 import { loadMap } from './load';
 import { mapSupported } from './support';
 
-let supported: boolean | undefined;
+type MapModule = typeof import('./index');
 
-function MapStage({ answer, onStale }: { answer: MapAnswer; onStale: () => void }) {
+function MapStage({ answer, follow, onStale }: { answer: MapAnswer; follow: boolean; onStale: () => void }) {
   const el = useRef<HTMLDivElement>(null);
-  const view = useRef<MapView | null>(null);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [map, setMap] = useState<{ view: MapView; Controls: MapModule['MapControls'] }>();
+  const [failed, setFailed] = useState(false);
   const loc = useLocation();
-  const me = liveFix(loc);
 
   useEffect(() => {
     let live = true;
-    loadMap()
-      .then((m) => m?.mapView(el.current!, answer, me, [t('attr.osm'), t('attr.map')]))
-      .then((v) => {
-        if (!v) return live && onStale();
-        if (!live) return v.remove();
-        view.current = v;
-        return v.loaded;
-      })
-      .then(
-        () => live && setStatus('ready'),
-        () => live && setStatus('failed'),
-      );
+    let view: MapView | undefined;
+    (async () => {
+      const m = await loadMap();
+      if (!m) return live && onStale();
+      view = await m.mapView(el.current!, answer, liveFix(loc), [t('attr.osm'), t('attr.map')]);
+      if (!live) return view.remove();
+      await view.loaded;
+      if (live) setMap({ view, Controls: m.MapControls });
+    })().catch(() => live && setFailed(true));
     return () => {
       live = false;
-      view.current?.remove();
+      view?.remove();
     };
   }, []);
-
-  useEffect(() => view.current?.locate(me), [me?.lat, me?.lon, status]);
 
   return (
     <>
       <div class="map" ref={el} />
-      {status !== 'ready' && (
+      {map ? (
+        <map.Controls view={map.view} loc={loc} follow={follow} />
+      ) : (
         <p class="map-status" role="status">
-          {t(status === 'failed' ? 'map.failed' : 'state.loading')}
+          {t(failed ? 'map.failed' : 'state.loading')}
         </p>
       )}
     </>
@@ -56,7 +52,7 @@ function MapStage({ answer, onStale }: { answer: MapAnswer; onStale: () => void 
  * The sheet gets its own root under <body>: moving or removing the list item that opened it would
  * otherwise drop the modal <dialog> out of the top layer or close it mid-use.
  */
-function openMap(answer: MapAnswer, title: ComponentChildren) {
+function openMap(answer: MapAnswer, title: ComponentChildren, follow: boolean) {
   const lang = getLang();
   const host = document.body.appendChild(document.createElement('div'));
   const close = () => {
@@ -64,7 +60,7 @@ function openMap(answer: MapAnswer, title: ComponentChildren) {
     host.remove();
   };
   render(
-    <BottomSheet title={title} behind={<MapStage answer={answer} onStale={close} />} onClose={close}>
+    <BottomSheet title={title} behind={<MapStage answer={answer} follow={follow} onStale={close} />} onClose={close}>
       <ol class="sheet-stops">
         {answer.stops.map((s, i) => (
           <li key={`${i}-${s.id}`}>{stopName(s, lang)}</li>
@@ -75,9 +71,16 @@ function openMap(answer: MapAnswer, title: ComponentChildren) {
   );
 }
 
-export function ShowMap({ answer, title }: { answer: MapAnswer; title: ComponentChildren }) {
+interface ShowMapProps {
+  answer: MapAnswer;
+  title: ComponentChildren;
+  /** Keep my location in view as it moves (the trip in progress). */
+  follow?: boolean;
+}
+
+export function ShowMap({ answer, title, follow = false }: ShowMapProps) {
   const [unsupported, setUnsupported] = useState(false);
-  const show = () => ((supported ??= mapSupported()) ? openMap(answer, title) : setUnsupported(true));
+  const show = () => (mapSupported() ? openMap(answer, title, follow) : setUnsupported(true));
 
   return (
     <>
