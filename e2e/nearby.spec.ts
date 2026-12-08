@@ -2,6 +2,7 @@ import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import {
   STATE_BANK_BUS_STAND,
   en,
+  fill,
   BENGALURU,
   cards,
   failGeolocation,
@@ -28,6 +29,9 @@ async function shot(page: Page, testInfo: TestInfo, name: string) {
 }
 
 const stopCards = (page: Page) => page.getByRole('main').getByRole('list', { name: prefix('nearby.routesAt') });
+const locateMe = (page: Page) => page.getByRole('button', { name: en['nearby.locate'] });
+const allBuses = (page: Page) =>
+  page.getByRole('main').getByRole('link', { name: new RegExp(`^${fill('nearby.allRoutes', { n: '\\d+' })}$`) });
 
 test.describe('near the service bus stand', () => {
   test.use({ geolocation: STATE_BANK_BUS_STAND, permissions: ['geolocation'] });
@@ -41,6 +45,7 @@ test.describe('near the service bus stand', () => {
         await expect(chips.getByRole('link').first()).toHaveAttribute('href', /^#\/route\/.+/);
       }
       await expect(page.getByText(en['locating'])).toHaveCount(0);
+      await expect(page.locator('.stop-card-meta').first(), 'the fix is on State Bank').toHaveText(en['nearby.atStop']);
       const maps = page.getByRole('main').getByRole('link', { name: new RegExp(`^(${en['maps.open']}|${en['maps.find']}): `) });
       await expect(maps).toHaveCount(3);
       await expect(maps.first()).toHaveAttribute(
@@ -55,6 +60,40 @@ test.describe('near the service bus stand', () => {
 
     await page.getByRole('main').getByRole('link').filter({ has: page.getByRole('heading', { level: 2 }) }).first().click();
     await expect(page).toHaveURL(/#\/plan\?to=stop:.+$/);
+  });
+
+  test('"All N buses" is a 48 px link to the stop, like the card itself (#134)', async ({ page }) => {
+    await page.goto('./');
+    const all = allBuses(page).first();
+    await expect(all).toBeVisible();
+    expect((await all.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+    const head = page.locator('.stop-card').filter({ has: all }).locator('.stop-card-link');
+    await expect(all).toHaveAttribute('href', (await head.getAttribute('href'))!);
+    await all.click();
+    await expect(page).toHaveURL(/#\/plan\?to=stop:.+$/);
+  });
+
+  test('the first two stop cards sit above the nav bar at 390×844 (#134)', async ({ page }, testInfo) => {
+    await page.addInitScript(() => localStorage.setItem('mb:v1:iosBanner', 'true'));
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('./');
+      await expect(stopCards(page)).toHaveCount(3);
+      const nav = (await page.getByRole('navigation').boundingBox())!;
+      const second = (await page.locator('.stop-card').nth(1).boundingBox())!;
+      expect(second.y + second.height).toBeLessThanOrEqual(nav.y);
+      await shot(page, testInfo, `nearby-390-${colorScheme}`);
+    }
+  });
+
+  test('the search hint stays on one line at 320 px (#134)', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto('./');
+    const hint = page.getByRole('button', { name: en['search.hint'] }).locator('span');
+    await expect(hint).toHaveCSS('white-space', 'nowrap');
+    const box = (await hint.boundingBox())!;
+    expect(box.height).toBeLessThanOrEqual(24);
   });
 
   test('pins a stop from its card', async ({ page }) => {
@@ -235,6 +274,7 @@ test.describe('location not allowed yet', () => {
       await expect(askCard(page)).toBeVisible();
       await expect(askCard(page)).toContainText(en['location.nearbyWhy']);
       await expect(page.getByRole('button', { name: en['search.hint'] })).toBeVisible();
+      await expect(locateMe(page), 'one location action at a time').toHaveCount(0);
       await shot(page, testInfo, `nearby-ask-${colorScheme}`);
       expect(await geoCalls(page)).toBe(0);
     }
@@ -367,7 +407,11 @@ test.describe('location denied', () => {
     const steps = testInfo.project.name === 'android-chromium' ? 'location.help.androidBrowser' : 'location.help.iphoneBrowser';
     await expect(card.getByText(en[steps])).toBeVisible();
     await expect(card.getByRole('button', { name: en['action.retry'] })).toBeVisible();
-    await shot(page, testInfo, 'nearby-denied-light');
+    await expect(locateMe(page), 'one location action at a time').toHaveCount(0);
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await shot(page, testInfo, `nearby-denied-${colorScheme}`);
+    }
     await card.getByRole('button', { name: en['nearby.search'] }).click();
     await expect(page.getByRole('searchbox', { name: en['search.hint'] })).toBeFocused();
   });

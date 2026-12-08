@@ -38,8 +38,9 @@ describe('RoutePlate', () => {
     expect(plate.props.children).toBe('37A');
   });
 
-  test('large size for trip cards', () => {
+  test('large size for trip cards, small inside a chip', () => {
     expect((RoutePlate({ number: '2', size: 'large' }) as Node).props.class).toBe('plate plate-large');
+    expect((RoutePlate({ number: '2', size: 'small' }) as Node).props.class).toBe('plate plate-small');
   });
 
   test('label follows the language, number stays as printed', () => {

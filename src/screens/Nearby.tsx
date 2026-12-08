@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
-import { minutes, stopDistance, walkMinutes } from '../format';
+import { atStop, distance, minutes, number, walkMinutes } from '../format';
 import { getLang, t } from '../i18n/t';
 import { nearby, routesAt, useLocation } from '../location';
 import { stopAnswer } from '../map/answer';
@@ -12,7 +12,7 @@ import type { LatLon } from '../routing/geo';
 import { busFilter, pinned, type Pinned } from '../storage';
 import type { Stop } from '../types';
 import { EmptyState } from '../ui/EmptyState';
-import { DirectionsWalk, MyLocation, PushPin } from '../ui/icons';
+import { ChevronRight, DirectionsWalk, MyLocation, PushPin } from '../ui/icons';
 import { LocationPrompt } from '../ui/LocationPrompt';
 import { MapsLink } from '../ui/MapsLink';
 import { useBusFilter } from '../ui/OperatorFilter';
@@ -67,7 +67,7 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
       <EmptyState
         message={t('state.noStopNearby', {
           name: stopName(near.nearest.stop, lang),
-          distance: stopDistance(near.nearest.stop, near.nearest.metres, lang),
+          distance: distance(near.nearest.metres, lang),
         })}
         action={t('nearby.search')}
         onAction={onSearch}
@@ -93,21 +93,26 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
           {near.stops.map(({ stop, metres }) => {
             const name = stopName(stop, lang);
             const routes = routesNear(stop.id);
-            const more = routes.length - ROUTE_PLATES;
+            const stopHref = wide ? href({ name: 'nearby', params: { stop: stop.id } }) : targetOf('stop', stop.id);
             return (
               <li class="card stop-card" key={stop.id}>
                 <div class="stop-card-head">
-                  <a
-                    class="stop-card-link card-link"
-                    href={wide ? href({ name: 'nearby', params: { stop: stop.id } }) : targetOf('stop', stop.id)}
-                    aria-current={stop.id === selected ? 'true' : undefined}
-                  >
-                    <h2 class="card-title">{name}</h2>
+                  <a class="stop-card-link card-link" href={stopHref} aria-current={stop.id === selected ? 'true' : undefined}>
+                    <h2 class="card-title">
+                      {name}
+                      <ChevronRight />
+                    </h2>
                     <p class="card-meta stop-card-meta">
-                      {stopDistance(stop, metres, lang)}
-                      <span aria-hidden="true"> · </span>
-                      <DirectionsWalk />
-                      {t('nearby.walk', { time: minutes(walkMinutes(metres), lang) })}
+                      {atStop(metres) ? (
+                        t('nearby.atStop')
+                      ) : (
+                        <>
+                          {distance(metres, lang)}
+                          <span aria-hidden="true"> · </span>
+                          <DirectionsWalk />
+                          {t('nearby.walk', { time: minutes(walkMinutes(metres), lang) })}
+                        </>
+                      )}
                     </p>
                   </a>
                   <button
@@ -129,7 +134,13 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
                         </a>
                       </li>
                     ))}
-                    {more > 0 && <li class="plate-more">{t('nearby.moreRoutes', { n: more })}</li>}
+                    {routes.length > ROUTE_PLATES && (
+                      <li>
+                        <a class="btn-text plate-more" href={stopHref}>
+                          {t('nearby.allRoutes', { n: number(routes.length, lang) })}
+                        </a>
+                      </li>
+                    )}
                   </ul>
                 )}
                 <MapsLink mode="place" stop={stop} name={name} />
@@ -153,9 +164,11 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
         </LocationPrompt>
       )}
       {body}
-      <button class="fab nearby-fab" type="button" aria-label={t('nearby.locate')} onClick={loc.request}>
-        <MyLocation />
-      </button>
+      {!idle && !off && (
+        <button class="fab nearby-fab" type="button" aria-label={t('nearby.locate')} onClick={loc.request}>
+          <MyLocation />
+        </button>
+      )}
     </div>
   );
   const picked = selected ? data.stopById.get(selected) : undefined;
