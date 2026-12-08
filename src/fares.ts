@@ -29,6 +29,6 @@ export function fareText(
   const num = new Intl.NumberFormat(getLang())
   const fare = t(q.exact ? 'fareExact' : 'fareFrom', { inr: num.format(q.inr) })
   return q.studentPct
-    ? { fare, student: t('studentOff', { pct: num.format(q.studentPct), note: q.studentNote }).trim() }
+    ? { fare, student: t(q.studentNote || 'studentOff', { pct: num.format(q.studentPct) }) }
     : { fare }
 }

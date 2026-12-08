@@ -14,16 +14,15 @@ interface HereReportProps {
 export function HereReport({ stop, route, version, online }: HereReportProps) {
   const { status, fix, request } = useLocation();
   if (status !== 'fresh' || !fix) {
+    const failed = status === 'off' || status === 'unavailable';
     return (
       <div class="here">
-        <p role="status">{t(status === 'off' ? 'here.off' : 'here.locating')}</p>
-        {status === 'off' && (
-          <>
-            <LocationHelp />
-            <button class="btn-text" type="button" onClick={request}>
-              {t('action.retry')}
-            </button>
-          </>
+        <p role="status">{t(failed ? 'here.off' : 'here.locating')}</p>
+        {status === 'off' && <LocationHelp />}
+        {failed && (
+          <button class="btn-text" type="button" onClick={request}>
+            {t('action.retry')}
+          </button>
         )}
       </div>
     );
