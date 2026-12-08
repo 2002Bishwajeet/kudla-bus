@@ -26,7 +26,7 @@ const stored = (page: Page) => page.evaluate(() => localStorage.getItem('mb:v1:o
 
 async function shot(page: Page, testInfo: TestInfo, name: string) {
   if (testInfo.project.name !== 'android-chromium') return;
-  await page.screenshot({ path: testInfo.outputPath(`${name}.png`), fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath(`${name}.png`), fullPage: true, animations: 'disabled' });
 }
 
 test('Routes: the filter narrows the list and "Show all buses" brings everything back', async ({ page }, testInfo) => {
