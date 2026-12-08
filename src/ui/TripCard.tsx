@@ -58,7 +58,6 @@ interface TripCardProps {
   option: TripOption;
   data: NetworkData;
   toName: string;
-  /** Wide screens: the card becomes a link that shows the trip in the detail pane, its head alone. */
   select?: { href: string; current: boolean };
   children?: ComponentChildren;
 }

@@ -15,7 +15,6 @@ export interface RailProps extends TopBar {
   wide: boolean;
 }
 
-/** The yellow top area and the nav bar: a top bar and a bottom bar on phones, one left rail on wide screens. */
 export function Rail({ tab, wide, children, ...top }: RailProps & { children?: ComponentChildren }) {
   return (
     <div class="rail">

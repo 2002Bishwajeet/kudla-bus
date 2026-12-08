@@ -1,7 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 
-/** True at the desktop breakpoint of components.css, where a detail opens beside its list instead of as a screen. */
 export function useWide(): boolean {
   const [query] = useState(() => matchMedia('(min-width: 1024px)'));
   const [wide, setWide] = useState(query.matches);
@@ -20,7 +19,6 @@ interface TwoPaneProps {
   empty: string;
 }
 
-/** List beside detail. Choosing an item moves focus to the detail heading; Escape returns to the item. */
 export function TwoPane({ list, detail, selected, empty }: TwoPaneProps) {
   const listPane = useRef<HTMLDivElement>(null);
   const detailPane = useRef<HTMLDivElement>(null);

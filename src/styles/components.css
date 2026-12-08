@@ -1317,7 +1317,6 @@ body[data-snackbar] .nearby-fab {
   }
 }
 
-/* Desktop (docs/DESIGN.md → Wide screens): left rail, list pane, detail pane. useWide() in src/ui/TwoPane.tsx matches it. */
 @media (min-width: 1024px) {
   #app {
     display: grid;
