@@ -54,7 +54,7 @@ export function renderReport(r: Report): string {
         ['… of which at a MangaluruBus bus stop', c.stopsOnMbus],
         ['Places out', c.placesOut],
         ['Routes out with a frequency', c.routesWithFrequency],
-        ["… had they taken it by Wikipedia's old number alone (before #141)", c.routesWithFrequencyByNumber],
+        ['… under the rule before #141', c.routesWithFrequencyByNumber],
         ['Wikipedia frequencies no route took', r.frequencies.unused.length],
       ],
       '',
@@ -86,17 +86,24 @@ export function renderReport(r: Report): string {
     table(['Wikipedia or CSV', 'MangaluruBus'], r.comparison.taken.map((t) => [t.other, t.mbus]), 'none'),
     '## Frequencies',
     '',
-    'A MangaluruBus route takes the frequency of a Wikipedia row that is it by its ends and stops, not by its number (#141). ' +
-      'A row is the route it fits best: the same ends first, then the most stops in order, the same old number only breaking ' +
-      'a tie. A row that fits several routes equally gives none. Of the rows that are a route, the best fit gives it its ' +
-      'frequency; rows that fit it equally do so only when they agree. Otherwise the route shows none. ' +
-      `${c.routesWithFrequency} routes out have a frequency; Wikipedia's old number alone would give ${c.routesWithFrequencyByNumber}.`,
+    "The buses carry the old numbers, so Wikipedia's old number is a match and its new number never is (#141). A MangaluruBus " +
+      "route takes the most frequent Wikipedia row with its old number whose ends both lie on it, either way round: a shorter " +
+      'trip of the same bus counts. Any other row goes by its ends and stops: a row is the route it fits best, the same ends ' +
+      'first, then the most stops in order, the same old number only breaking a tie. A row that fits several routes equally ' +
+      'gives none. A route with no row by old number takes the best fit of the rows that are it; rows that fit it equally do ' +
+      'so only when they agree. Otherwise the route shows none. ' +
+      `${c.routesWithFrequency} routes out have a frequency; the rule before #141 would give ${c.routesWithFrequencyByNumber}.`,
     '',
-    '### Not the same by number and by route',
+    '### Frequency from a shorter trip of the same bus',
     '',
-    'Where the Wikipedia row with the route\'s old number gives another frequency than the row that is the route. The app uses "By route".',
+    'Routes timed by a Wikipedia row with their old number that runs only part of the route.',
     '',
-    table(['Route', 'By number', 'By route'], r.frequencies.byNumber.map((x) => [x.route, x.byNumber, x.byRoute]), 'none'),
+    table(['Route', 'Wikipedia row', 'Frequency'], r.frequencies.shorterTrip.map((x) => [x.route, x.row, x.frequency]), 'none'),
+    '### Not the same as before #141',
+    '',
+    'Where the rule before #141 (the first Wikipedia row with the route\'s old number, among those merged into it) gives another frequency. The app uses "Now".',
+    '',
+    table(['Route', 'Before #141', 'Now'], r.frequencies.byNumber.map((x) => [x.route, x.byNumber, x.byRoute]), 'none'),
     '### Not used',
     '',
     'Wikipedia rows whose frequency no route took. Check them against the buses.',

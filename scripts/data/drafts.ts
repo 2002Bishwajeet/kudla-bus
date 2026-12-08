@@ -22,6 +22,8 @@ export interface Draft {
   searchNumbers: string[];
   /** The Wikipedia rows its frequency came from. */
   frequencyFrom?: string;
+  /** Its frequency is from a shorter trip of the same bus: a row with its old number and both ends on it (#141). */
+  shorterTrip?: boolean;
   /** The frequency Wikipedia's old number alone gave it, where that differs (the rule before #141). */
   byNumber?: Pick<Draft, 'headwayText' | 'headwayMin' | 'frequencyFrom'>;
 }
@@ -192,36 +194,54 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
     }
   }
 
-  const routesOf = (d: Draft) => best(fits.filter((f) => f.d === d)).map((f) => f.p);
+  const timed = secondary.filter((d) => d.headwayText !== UNKNOWN_HEADWAY);
+  const onRoute = (name: string, i: number) => primaryKeys[i].some((x) => sameKey(key(name), x));
+  const byFrequency = (a: Draft, b: Draft) => (a.headwayMin ?? Infinity) - (b.headwayMin ?? Infinity);
+  const ownRows = new Map<Draft, Draft[]>();
+  const ownRoute = new Map<Draft, Draft>();
+  primary.forEach((p, i) => {
+    const rows = timed.filter((d) => d.number === p.number && onRoute(d.names[0], i) && onRoute(last(d.names), i)).sort(byFrequency);
+    for (const d of rows) ownRoute.set(d, p);
+    if (rows.length) ownRows.set(p, rows.filter((d) => d.headwayText === rows[0].headwayText));
+  });
+
+  const byRoute = fits.filter((f) => !ownRoute.has(f.d));
+  const routesOf = (d: Draft) => best(byRoute.filter((f) => f.d === d)).map((f) => f.p);
   const onlyRoute = (d: Draft) => {
     const routes = routesOf(d);
     return routes.length === 1 ? routes[0] : undefined;
   };
-  const rowsOf = (p: Draft) => best(fits.filter((f) => f.p === p && onlyRoute(f.d) === p)).map((f) => f.d);
+  const rowsOf = (p: Draft) => best(byRoute.filter((f) => f.p === p && onlyRoute(f.d) === p)).map((f) => f.d);
   const lent = new Set<Draft>();
-  for (const p of primary) {
-    const rows = rowsOf(p);
+  primary.forEach((p, i) => {
+    const own = ownRows.get(p);
+    const rows = own ?? rowsOf(p);
     if (rows.length && rows.every((d) => d.headwayText === rows[0].headwayText)) {
       const [{ headwayText, headwayMin }] = rows;
       Object.assign(p, { headwayText, frequencyFrom: rows.map((d) => d.label).join(', ') }, headwayMin ? { headwayMin } : {});
+      if (own?.every((d) => !sameEnds(keys(d), primaryKeys[i], sameKey))) p.shorterTrip = true;
       for (const d of rows) lent.add(d);
     }
     const n = byNumber.get(p);
     if ((n?.headwayText ?? UNKNOWN_HEADWAY) !== p.headwayText)
       p.byNumber = n ? { headwayText: n.headwayText, ...(n.headwayMin ? { headwayMin: n.headwayMin } : {}), frequencyFrom: n.label } : { headwayText: UNKNOWN_HEADWAY };
-  }
+  });
   const route = (p: Draft) => `${p.number} (${ends(p)})`;
+  const byOldNumber = (p: Draft) => `${route(p)} takes ${p.frequencyFrom}, its most frequent row by old number`;
   const whyUnused = (d: Draft) => {
+    const mine = ownRoute.get(d);
+    if (mine) return byOldNumber(mine);
     const clash = takenBy.get(d);
     if (clash) return `left out: its number is MangaluruBus ${route(clash)}`;
     const p = onlyRoute(d);
     if (!p) return `matches ${routesOf(d).map(route).join(' and ')} equally`;
+    if (ownRows.has(p)) return byOldNumber(p);
     const rows = rowsOf(p);
     const labels = (xs: Draft[]) => xs.map((x) => x.label).join(', ');
     return rows.includes(d) ? `${route(p)} matches ${labels(rows.filter((x) => x !== d))} as well` : `${route(p)} matches ${labels(rows)} better`;
   };
-  const unusedFrequencies = secondary
-    .filter((d) => d.headwayText !== UNKNOWN_HEADWAY && !lent.has(d) && !kept.includes(d))
+  const unusedFrequencies = timed
+    .filter((d) => !lent.has(d) && !kept.includes(d))
     .map((d) => ({ row: `${d.label}: ${ends(d)}`, frequency: d.headwayText, why: whyUnused(d) }));
   comparison.mbusOnly = primary.filter((p) => !matched.has(p)).map((p) => `${p.number}: ${ends(p)}`);
 

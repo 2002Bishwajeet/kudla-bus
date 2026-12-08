@@ -119,6 +119,7 @@ describe('buildNetwork', () => {
     expect(report.frequencies).toEqual({
       byNumber: [{ route: '14 (14)', byNumber: UNKNOWN_HEADWAY, byRoute: 'Every hour (19 (Wikipedia 12, old 19))' }],
       unused: [{ row: '43A (Wikipedia 43A): State Bank → Bajpe Adyapadi', frequency: '9am 12pm 5pm', why: 'left out: its number is MangaluruBus 43A (Surathkal → Kaikamba)' }],
+      shorterTrip: [],
     });
     expect(report.counts).toMatchObject({ routesWithFrequency: 3, routesWithFrequencyByNumber: 2 });
   });

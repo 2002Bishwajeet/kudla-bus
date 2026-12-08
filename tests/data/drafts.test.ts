@@ -37,20 +37,20 @@ describe('pairing a Wikipedia or CSV route with the best MangaluruBus route', ()
     ]);
   });
 
-  test('pairs Wikipedia 49, old 43 (State Bank → Talapady) with MangaluruBus 42, which takes its frequency; 49 stays searchable on bus 43', () => {
+  test('pairs Wikipedia 49, old 43 (State Bank → Talapady) with MangaluruBus 42, but its frequency stays with bus 43, its old number', () => {
     const { drafts, comparison } = sourceDrafts([wiki49], [], snapshot([['42', mb42], ['43', mb43]]), key);
     expect(comparison.differ.map((x) => x.mbus)).toEqual(['42: State Bank → Talapady']);
     expect(drafts.map((x) => [x.number, x.headwayText, x.searchNumbers])).toEqual([
-      ['42', 'Every 15 mins', []],
-      ['43', 'Unknown', ['49']],
+      ['42', 'Unknown', []],
+      ['43', 'Every 15 mins', ['49']],
     ]);
   });
 
-  test('Wikipedia 49 stays searchable on bus 43 when 48 gives 42 its frequency', () => {
+  test('Wikipedia 48, old 42, gives bus 42 its frequency and 49, old 43, gives bus 43 its own', () => {
     const { drafts } = sourceDrafts([wiki48, wiki49], [], snapshot([['42', mb42], ['43', mb43]]), key);
     expect(drafts.map((x) => [x.number, x.headwayText, x.searchNumbers])).toEqual([
       ['42', 'Every 10 mins', ['48']],
-      ['43', 'Unknown', ['49']],
+      ['43', 'Every 15 mins', ['49']],
     ]);
   });
 
@@ -89,19 +89,13 @@ describe('a Wikipedia frequency goes to the route the row is, not the route with
     return { drafts: drafts.map((d) => [d.number, d.headwayText, d.byNumber?.headwayText]), unused: unusedFrequencies };
   };
 
-  test('Wikipedia 48 and 49 are both bus 42 by route: 42 takes 48’s, old number 42 breaking the tie, and 43 to Kinya none', () => {
+  test('Wikipedia 48, old 42, and 49, old 43, both run on bus 42, but each goes to the bus with its old number', () => {
     expect(frequencies([wiki48, wiki49], [['42', mb42], ['43', mb43]])).toEqual({
       drafts: [
         ['42', 'Every 10 mins', undefined],
-        ['43', 'Unknown', 'Every 15 mins'],
+        ['43', 'Every 15 mins', undefined],
       ],
-      unused: [
-        {
-          row: '43 (Wikipedia 49, old 43): State Bank → Talapady',
-          frequency: 'Every 15 mins',
-          why: '42 (State Bank → Talapady) matches 42 (Wikipedia 48, old 42) better',
-        },
-      ],
+      unused: [],
     });
   });
 
@@ -117,15 +111,23 @@ describe('a Wikipedia frequency goes to the route the row is, not the route with
     ...(headwayMin ? { headwayMin } : {}),
   });
 
-  test('two routes with the same ends take the frequency of the row with their stops, even when the old numbers say otherwise', () => {
-    const wiki = [toBajpe('22', viaKavoor.slice(1, -1), 'Every 30 mins', 30), toBajpe('47', viaVamanjoor.slice(1, -1), 'Irregular')];
+  test('two routes with the same ends take the frequency of the row with their stops when no old number is theirs', () => {
+    const wiki = [toBajpe('90', viaKavoor.slice(1, -1), 'Every 30 mins', 30), toBajpe('91', viaVamanjoor.slice(1, -1), 'Irregular')];
     expect(frequencies(wiki, [['47', viaKavoor], ['22', viaVamanjoor]])).toEqual({
       drafts: [
-        ['47', 'Every 30 mins', 'Irregular'],
-        ['22', 'Irregular', 'Every 30 mins'],
+        ['47', 'Every 30 mins', 'Unknown'],
+        ['22', 'Irregular', 'Unknown'],
       ],
       unused: [],
     });
+  });
+
+  test('a row with a route’s old number and both ends on it is that bus, whatever its stops', () => {
+    const wiki = [toBajpe('22', viaKavoor.slice(1, -1), 'Every 30 mins', 30), toBajpe('47', viaVamanjoor.slice(1, -1), 'Irregular')];
+    expect(frequencies(wiki, [['47', viaKavoor], ['22', viaVamanjoor]]).drafts).toEqual([
+      ['47', 'Irregular', undefined],
+      ['22', 'Every 30 mins', undefined],
+    ]);
   });
 
   test('with only the ends to go by and no number to break the tie, neither route takes either frequency, and both rows are reported', () => {
@@ -152,5 +154,43 @@ describe('a Wikipedia frequency goes to the route the row is, not the route with
     const twin = (number: string, headwayText: string): WikiRoute => ({ ...toTalapady, number, oldNumber: '42X', headwayText });
     expect(frequencies([twin('48', 'Every hour'), twin('48A', 'Every hour')], [['42', mb42]]).drafts).toEqual([['42', 'Every hour', 'Unknown']]);
     expect(frequencies([twin('48', 'Every hour'), twin('48A', 'Irregular')], [['42', mb42]]).drafts).toEqual([['42', 'Unknown', undefined]]);
+  });
+
+  const mb19 = ['State Bank', 'Hampankatta', 'Bejai', 'Bondel', 'Pacchanady'];
+  const old19 = (number: string, start: string, end: string, headwayText: string, headwayMin?: number): WikiRoute => ({
+    number,
+    oldNumber: '19',
+    start,
+    end,
+    via: [],
+    headwayText,
+    ...(headwayMin ? { headwayMin } : {}),
+  });
+
+  test('a shorter trip of the same bus counts, either way round, and the most frequent of its rows wins', () => {
+    const wiki = [old19('12A', 'State Bank', 'Pachanady', 'Every hour', 60), old19('12', 'Bondel', 'State Bank', 'Every 10 mins', 10), old19('12B', 'Bejai', 'Bondel', 'Irregular')];
+    const { drafts, unusedFrequencies } = sourceDrafts(wiki, [], snapshot([['19', mb19]]), key);
+    expect(drafts.map((d) => [d.number, d.headwayText, d.headwayMin, d.frequencyFrom, d.shorterTrip])).toEqual([['19', 'Every 10 mins', 10, '19 (Wikipedia 12, old 19)', true]]);
+    expect(unusedFrequencies.map((u) => u.why)).toEqual([
+      '19 (State Bank → Pacchanady) takes 19 (Wikipedia 12, old 19), its most frequent row by old number',
+      '19 (State Bank → Pacchanady) takes 19 (Wikipedia 12, old 19), its most frequent row by old number',
+    ]);
+  });
+
+  test('a row with the route’s old number but an end off the route is not that bus', () => {
+    const { drafts } = sourceDrafts([old19('12', 'State Bank', 'Kulai', 'Every 10 mins', 10)], [], snapshot([['19', mb19]]), key);
+    expect(drafts.map((d) => [d.number, d.headwayText])).toEqual([['19', 'Unknown']]);
+  });
+
+  test('rows by old number that are equally frequent all count, and none is reported unused', () => {
+    const wiki = [old19('12', 'State Bank', 'Bondel', 'Every 10 mins', 10), old19('12C', 'Bejai', 'Pachanady', 'Every 10 mins', 10)];
+    const { drafts, unusedFrequencies } = sourceDrafts(wiki, [], snapshot([['19', mb19]]), key);
+    expect(drafts.map((d) => [d.headwayText, d.frequencyFrom])).toEqual([['Every 10 mins', '19 (Wikipedia 12, old 19), 19 (Wikipedia 12C, old 19)']]);
+    expect(unusedFrequencies).toEqual([]);
+  });
+
+  test('a row with the route’s own ends is not a shorter trip', () => {
+    const { drafts } = sourceDrafts([old19('12A', 'Pachanady', 'State Bank', 'Every hour', 60)], [], snapshot([['19', mb19]]), key);
+    expect(drafts.map((d) => [d.headwayText, d.shorterTrip])).toEqual([['Every hour', undefined]]);
   });
 });

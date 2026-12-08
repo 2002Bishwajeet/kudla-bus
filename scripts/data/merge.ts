@@ -78,8 +78,12 @@ export interface Report {
   fuzzy: { name: string; routes: number; osm: string[] }[];
   unconfirmed: { wiki: string; csv: string }[];
   comparison: Comparison;
-  /** Frequencies no route took, and routes whose frequency differs from what Wikipedia's old number alone gives (#141). */
-  frequencies: { unused: Sources['unusedFrequencies']; byNumber: { route: string; byNumber: string; byRoute: string }[] };
+  /** Frequencies no route took, routes whose frequency differs from the rule before #141, and routes timed by a shorter trip of the same bus. */
+  frequencies: {
+    unused: Sources['unusedFrequencies'];
+    byNumber: { route: string; byNumber: string; byRoute: string }[];
+    shorterTrip: { route: string; row: string; frequency: string }[];
+  };
   wrongMatches: { route: string; stop: string; km: number }[];
   /** Stops moved onto a real bus stop, platform or bus station (#76). */
   snaps: { name: string; routes: number; from: string; to: string; metres: number; reason: string }[];
@@ -488,6 +492,10 @@ export function buildNetwork(
         const d = draftOf.get(r)!;
         const from = (f: Pick<Draft, 'headwayText' | 'frequencyFrom'>) => (f.frequencyFrom ? `${f.headwayText} (${f.frequencyFrom})` : f.headwayText);
         return d.byNumber ? [{ route: `${r.number} (${r.id})`, byNumber: from(d.byNumber), byRoute: from({ headwayText: r.headwayText, frequencyFrom: d.frequencyFrom }) }] : [];
+      }),
+      shorterTrip: routes.flatMap((r) => {
+        const d = draftOf.get(r)!;
+        return d.shorterTrip ? [{ route: `${r.number} (${r.id})`, row: d.frequencyFrom!, frequency: r.headwayText }] : [];
       }),
     },
     wrongMatches,

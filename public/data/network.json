@@ -1671,7 +1671,8 @@
     "urwa-store",
     "kodikal"
    ],
-   "headwayText": "Unknown",
+   "headwayMin": 15,
+   "headwayText": "Every 15 mins",
    "oneWay": false
   },
   {
@@ -2151,7 +2152,8 @@
     "nagori",
     "padil"
    ],
-   "headwayText": "Unknown",
+   "headwayMin": 20,
+   "headwayText": "Every 20 mins",
    "oneWay": false,
    "missing": [
     {
@@ -2532,7 +2534,8 @@
     "kavoor",
     "bondel"
    ],
-   "headwayText": "Unknown",
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
    "oneWay": false,
    "missing": [
     {
@@ -3037,8 +3040,8 @@
     "konchadi",
     "bondel"
    ],
-   "headwayMin": 60,
-   "headwayText": "Every hour",
+   "headwayMin": 10,
+   "headwayText": "Every 10 mins",
    "oneWay": false,
    "missing": [
     {
@@ -3292,7 +3295,8 @@
     "padil",
     "adyar"
    ],
-   "headwayText": "Unknown",
+   "headwayMin": 120,
+   "headwayText": "Every 2 hour",
    "oneWay": false,
    "missing": [
     {
@@ -3356,7 +3360,8 @@
     "urwa-market",
     "ashoknagar"
    ],
-   "headwayText": "Unknown",
+   "headwayMin": 20,
+   "headwayText": "Every 20 mins",
    "oneWay": false
   },
   {
@@ -3505,8 +3510,8 @@
     "talapady",
     "kinya"
    ],
-   "headwayMin": 60,
-   "headwayText": "Every hour",
+   "headwayMin": 10,
+   "headwayText": "Every 10 mins",
    "oneWay": false
   },
   {
@@ -3628,8 +3633,8 @@
     "krishnapur",
     "katipalla"
    ],
-   "headwayMin": 60,
-   "headwayText": "Every hour",
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
    "oneWay": false
   },
   {
@@ -3787,7 +3792,7 @@
     "mangalpete",
     "mrpl"
    ],
-   "headwayText": "Unknown",
+   "headwayText": "Irregular",
    "oneWay": false,
    "missing": [
     {
@@ -4341,7 +4346,8 @@
     "baikampady",
     "surathkal"
    ],
-   "headwayText": "Unknown",
+   "headwayMin": 60,
+   "headwayText": "Every hour",
    "oneWay": false
   },
   {
