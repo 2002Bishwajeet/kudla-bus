@@ -72,10 +72,7 @@ interface StandardSheetProps {
   children: ComponentChildren;
 }
 
-/**
- * Stays on screen beside the content behind it, with no scrim (M3 standard bottom sheet).
- * Pulled up, it opens on its current step (`aria-current="step"`), scrolled to the centre.
- */
+/** Stays on screen beside the content behind it, with no scrim (M3 standard bottom sheet). */
 export function StandardSheet({ labelledBy, peek, children }: StandardSheetProps) {
   const sheet = useRef<HTMLElement>(null);
   const [expanded, setExpanded] = useState(false);

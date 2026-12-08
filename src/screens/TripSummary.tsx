@@ -11,11 +11,9 @@ interface TripSummaryProps {
   trip: ActiveTrip;
   data: NetworkData;
   onEnd: () => void;
-  /** Location status under the lines that name the stops. */
   children: ComponentChildren;
 }
 
-/** Before boarding: where to board which bus. On board: stops left, the next stop and where to get off. */
 export function TripSummary({ trip, data, onEnd, children }: TripSummaryProps) {
   const lang = getLang();
   const ride = rides(trip.option)[trip.leg];
