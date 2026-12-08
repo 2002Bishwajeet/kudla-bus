@@ -4,7 +4,7 @@ export const meta = {
   whenToUse: 'Run via /implement; args = { issues: [{number,title,size,area?,model?,effort?,dependsOn?}], repoRoot }',
   phases: [
     { title: 'Implement', detail: 'one worktree per issue, 3 issues at a time; model/effort follow Size' },
-    { title: 'Simplify', detail: 'fresh agent trims over-engineering in the diff' },
+    { title: 'Simplify', detail: 'fresh agent trims over-engineering, duplication and comment noise' },
     { title: 'Check', detail: 'fresh reviewer (bugs, spec) and verifier (commands) in parallel; 2 fix rounds' },
     { title: 'Publish', detail: 'PR on pass, STOP comment + blocked label otherwise', model: 'haiku' },
     { title: 'Land', detail: 'wait for CI, check screenshots + diff, squash-merge, clean worktree; CI fix rounds' },
@@ -103,8 +103,8 @@ const SHOTS = `If the issue asks for screenshots, its e2e spec must take them it
 function skillsFor(issue) {
   const area = (issue.area || '').toLowerCase()
   const s = []
-  if (/ui|pwa/.test(area)) s.push('m3-expressive', 'design-taste-frontend', 'mobile-native', 'emil-design-eng')
-  if (/ui/.test(area)) s.push('accessibility')
+  if (/ui|pwa/.test(area)) s.push('m3-expressive', 'design-taste-frontend', 'mobile-native', 'emil-design-eng', 'vercel-react-best-practices', 'vercel-composition-patterns')
+  if (/ui/.test(area)) s.push('accessibility', 'web-design-guidelines')
   if (/e2e|ui|pwa/.test(area)) s.push('playwright-best-practices')
   if (!s.length) return ''
   return `This issue touches ${area}. Before writing UI or spec code, read these skills and follow them where they do not contradict docs/SPEC.md (the spec wins: no web fonts, no shadows, no gradients, budgets): ${s.map((n) => `\`~/.claude/skills/${n}/SKILL.md\``).join(', ')}, and \`frontend-design\` if listed in your skills. Skip any file that is missing; read only the parts relevant to what you build.`
@@ -129,7 +129,7 @@ Return the worktree path, branch, summary, changed files, and linesChanged.`
 function simplifyPrompt(issue, impl) {
   return `You are the simplifier for issue #${issue.number} of ${REPO}. The implementation is committed on branch ${impl.branch}. ${cdInto(impl)} and work only there. Do NOT invoke any skill and do NOT spawn subagents.
 
-Read \`git diff origin/main...HEAD\` and CLAUDE.md sections 2–3. Cut over-engineering in the lines this branch added: unrequested abstractions or options, single-use helpers, re-implemented stdlib, needless useState/useMemo/useCallback, defensive code for impossible cases, dead code, verbose comments, duplicated logic that an existing module already has, bytes in the shell that buy nothing. Keep behaviour, tests and anything the spec requires (storage try/catch, offline handling, a11y attributes).
+Read \`git diff origin/main...HEAD\`, CLAUDE.md sections 2–4 and \`.claude/agents/comment-sicko.md\`. First, apply comment-sicko's rules to every comment this branch added: delete all but its keep-list exceptions, and where a deleted comment explained our own code, fix the code (rename, extract, type) so it reads without it. Then search the repo (\`rg\`) for logic, components and styles the branch duplicates, and reuse or extract them. Then cut over-engineering in the lines this branch added: unrequested abstractions or options, single-use helpers, re-implemented stdlib, needless useState/useMemo/useCallback, defensive code for impossible cases, dead code, verbose comments, duplicated logic that an existing module already has, bytes in the shell that buy nothing. Keep behaviour, tests and anything the spec requires (storage try/catch, offline handling, a11y attributes).
 If you changed anything: ${HEAVY} Re-run typecheck, the related unit tests and (if src/ changed) build + size that way. If anything fails and you can't fix it quickly, \`git checkout -- .\` to drop your edits. Commit passing edits as \`refactor: simplify #${issue.number}\`. ${NO_ATTRIBUTION} Do not push.
 Return the same fields as the implementer (status "done"), with summary = what you removed (or "nothing to simplify").`
 }
@@ -140,9 +140,12 @@ function reviewPrompt(issue, impl) {
 Read the issue (\`gh issue view ${issue.number} -R ${REPO}\`), the docs/SPEC.md sections it names, and \`git diff origin/main...HEAD\` with enough surrounding code to judge it. Report only real problems, each with a concrete failure:
 - correctness bugs (wrong result for some input or state, crash, race, off-by-one, timezone, empty data, storage blocked, offline, permission denied);
 - spec violations (budgets, browser targets es2019/iOS 15, non-goals built, translated stop names, missing empty/error state the issue asks for, a11y: touch target < 48px, text < 14px, missing labels);
+- duplication: logic, components or styles that already exist elsewhere in the repo (search with \`rg\`), or near-copies inside the diff;
+- React/Preact practice: state synced with effects instead of derived, effects without cleanup, index keys on dynamic lists, business logic in JSX, components doing several jobs;
+- comments that narrate code (CLAUDE.md section 4) — as one should-fix finding listing them;
 - tests that don't test what they claim, or acceptance criteria with no test;
 - files changed outside the issue's Scope.
-Not findings: style preferences, naming, "could be cleaner" (a simplifier already ran). blocker = must fix before merge; should-fix = real but minor. Empty list if the diff is sound.
+Not findings: formatting or naming taste (a simplifier already ran). blocker = must fix before merge; should-fix = real but minor. Empty list if the diff is sound.
 Implementer summary: ${impl.summary}`
 }
 
@@ -199,11 +202,6 @@ Owner-only: ${JSON.stringify(verdict?.ownerOnly || [])}`
 }
 
 // Simplify unless the issue is S with a small, contained diff.
-const COMPLEX = /^(src\/routing\/|scripts\/build-data|src\/sw|vite\.config)/
-function needsSimplify(issue, impl) {
-  const files = impl.changedFiles || []
-  return issue.size !== 'S' || (impl.linesChanged || 0) > 150 || files.length > 4 || files.some((f) => COMPLEX.test(f))
-}
 
 const LAND_SCHEMA = {
   type: 'object',
@@ -264,7 +262,7 @@ async function runIssue(issue) {
   })
   if (!impl) return { issue: issue.number, result: 'stopped: implementer died' }
 
-  if (impl.status === 'done' && needsSimplify(issue, impl)) {
+  if (impl.status === 'done') {
     const simp = await agent(simplifyPrompt(issue, impl), {
       label: `simplify ${tag}`, phase: 'Simplify', schema: IMPL_SCHEMA, model: 'sonnet', effort: 'medium',
     })

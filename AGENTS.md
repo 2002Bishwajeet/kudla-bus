@@ -47,6 +47,9 @@ Skills to load for UI issues (installed in `~/.claude/skills/`; skip any that is
 | Work | Skills |
 |---|---|
 | Any screen, component or styling | `m3-expressive`, `design-taste-frontend`, `frontend-design` |
+| Any Preact component or hook | `vercel-react-best-practices`, `vercel-composition-patterns` (React rules apply to Preact; skip the Next.js/server parts) |
+| Review of any UI change | `web-design-guidelines` |
+| Comments in any diff | `.claude/agents/comment-sicko.md` (also `/pstack:no-comments` interactively) |
 | Phone layout, touch, PWA, safe areas | `mobile-native` |
 | Motion, sheets, transitions | `emil-design-eng` |
 | Accessibility pass | `accessibility`, `web-design-guidelines` |
@@ -70,10 +73,10 @@ E2E specs that the issue wants as evidence save screenshots with `page.screensho
 Work is tracked as GitHub issues in `2002Bishwajeet/kudla-bus`. `/implement <issue#…>` runs the `implement-epic` workflow (`.claude/workflows/implement-epic.js`):
 
 1. **Implement** — one git worktree per issue; model and effort follow the issue's `Size`/`Model`/`Effort` metadata (S → Sonnet medium, M → Opus high, L → Opus xhigh).
-2. **Simplify** — a fresh agent cuts over-engineering from the branch diff (skipped for small, simple S diffs).
+2. **Simplify** — a fresh agent cuts over-engineering, duplication and comment noise (comment-sicko rules) from the branch diff.
 3. **Review** — a fresh agent looks for correctness bugs and spec violations in the diff; high-effort for L issues.
 4. **Verify** — runs the issue's Verification commands (scoped), checks acceptance boxes; one fix round on failure.
-5. **Publish** — push, open the PR (label `agent-harness`), or record a STOP on the issue.
+5. **Publish** — push, open the PR (label `agent-harness`), or record a STOP on the issue. CI's `e2e-evidence` job pushes every screenshot the PR's specs took to the `agent-evidence` branch and keeps one gallery comment on the PR.
 6. **Land** — a fresh agent waits for CI, opens every e2e screenshot (UI issues), reads the diff against the Scope and the spec, squash-merges, and removes the worktree and branch. Failed CI or a rejected screenshot gets up to 2 fix rounds. Drafts, `hold` PRs and owner-only boxes that need a human are left open.
 
 Issues start as soon as the issues they depend on have merged (3 lanes), so a run covers a whole dependency graph. Heavy commands run through `scripts/harness/serial.sh` (one at a time on the machine).
