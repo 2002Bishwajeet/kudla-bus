@@ -44,6 +44,20 @@ test('State Bank to Katipalla Kaikamba shows a direct 45C first', async ({ page 
     await expect(page.getByRole('main')).toContainText(en['plan.estimates']);
     await shot(page, testInfo, `plan-${colorScheme}`);
   }
+
+  const [from, to] = [stopName(STATE_BANK), stopName(KAIKAMBA)];
+  const wrongBus = cards(page).first().getByRole('link', { name: en['report.wrongBus'] });
+  await expect(wrongBus).toHaveAttribute('target', '_blank');
+  const q = new URL((await wrongBus.getAttribute('href'))!).searchParams;
+  expect(q.get('template')).toBe('route-correction.yml');
+  expect(q.get('title')).toBe(`Wrong bus: 45C from ${from} to ${to}`);
+  expect(q.get('trip')).toBe(`${from} → ${to}`);
+  expect(q.get('shown')).toMatch(new RegExp(`^45C: ${from} → ${to}\nStops: ${from}, `));
+  expect(q.get('version')).toBe(net.version);
+
+  await expect(page.getByRole('main').getByText(en['notice.data'])).toBeVisible();
+  const fix = page.getByRole('main').getByRole('link', { name: en['notice.fix'] });
+  expect(new URL((await fix.getAttribute('href'))!).searchParams.get('template')).toBe('route-correction.yml');
 });
 
 test('a pair on different routes shows a one-change card naming the change stop', async ({ page }, testInfo) => {

@@ -2,7 +2,7 @@
 import { haversine, type LatLon } from '../../src/routing/geo';
 import { normalise } from '../../src/routing/normalise';
 import { buildSearchIndex, type SearchEntry } from '../../src/routing/search';
-import type { Departures, Fare, Network, Place, Route, Stop } from '../../src/types';
+import type { Departures, Fare, Network, Operator, Place, Route, Stop } from '../../src/types';
 import type { MbusSnapshot } from '../fetch-mangalurubus';
 import type { SlimElement } from '../fetch-raw';
 import { last, sourceDrafts, UNKNOWN_HEADWAY, type Comparison, type Draft } from './drafts';
@@ -14,6 +14,7 @@ import { snapStops } from './snap';
 /** Consecutive stops farther apart than this are a likely wrong match (spec → Testing → Data validation). */
 export const MAX_HOP_M = 5000;
 export const NEAR_STOP_M = 800;
+export const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export interface ManualRoute {
   /** The route number, or KSRTC's destination name when it has none; kept as written. */
@@ -30,12 +31,13 @@ export interface UnlocatedStop {
   name: string;
   comment?: string;
 }
-export interface Correction {
-  routeId: string;
-  source?: string;
-  drop?: boolean;
-  set?: Partial<Omit<Route, 'id' | 'from' | 'to'>>;
-}
+/** A rider's or a board's word on a route; see data/manual/README.md. */
+export type Correction = { source: string; date: string } & (
+  | { type: 'addRoute'; number: string; stopIds: string[]; operator?: Operator }
+  | { type: 'replaceStops'; routeId: string; stopIds: string[] }
+  | { type: 'renumber'; routeId: string; number: string }
+  | { type: 'discontinue'; routeId: string }
+);
 /** Stops a source leaves out between two stops it lists one after the other, more than MAX_HOP_M apart. */
 export interface Gap {
   between: [string, string];
@@ -293,21 +295,34 @@ export function buildNetwork(
   let history = record(manual.idHistory, [...stopMoves, ...routeSuccessors(previous.routes, routes, (id) => stopNow.get(id) ?? id)]);
   const moved = movedIds(history, { stop: new Set(allStops.map((s) => s.id)), place: new Set(), route: new Set(routes.map((r) => r.id)) });
   const now = (kind: 'stop' | 'route', id: string) => moved[kind][id] ?? id;
-  const routeFor = (id: string, file: string) => {
-    const r = routes.find((x) => x.id === now('route', id));
-    if (!r) throw new Error(`${file}: no route "${id}"`);
-    return r;
-  };
+  const routeById = (id: string) => routes.find((x) => x.id === now('route', id));
+  const stopIdsNow = (ids: string[]) => ids.map((id) => now('stop', id));
 
   for (const { routeId, ...dep } of manual.timings) {
-    (routeFor(routeId, 'timings.json').departures ??= []).push({ ...dep, fromStopId: now('stop', dep.fromStopId), times: [...dep.times].sort() });
+    const r = routeById(routeId);
+    if (!r) throw new Error(`timings.json: no route "${routeId}"`);
+    (r.departures ??= []).push({ ...dep, fromStopId: now('stop', dep.fromStopId), times: [...dep.times].sort() });
   }
   // Merge rule 6: corrections.json last.
   for (const c of manual.corrections) {
-    const r = routeFor(c.routeId, 'corrections.json');
-    const stopIds = (c.set?.stopIds ?? r.stopIds).map((id) => now('stop', id));
-    if (c.drop) routes = routes.filter((x) => x !== r);
-    else Object.assign(r, c.set, { stopIds, from: stopIds[0], to: last(stopIds) });
+    const what = `corrections.json: ${c.type} ${c.type === 'addRoute' ? c.number : c.routeId}`;
+    if (!c.source?.trim() || !ISO_DATE.test(c.date ?? '')) throw new Error(`${what} needs a source and a date (YYYY-MM-DD)`);
+    if (c.type === 'addRoute') {
+      const { number, operator = 'private' } = c;
+      const stopIds = stopIdsNow(c.stopIds);
+      const route: Route = { id: claim(takenRoutes, slug(number)), number, numberConfidence: 'current', operator, from: stopIds[0], to: last(stopIds), stopIds, headwayText: UNKNOWN_HEADWAY, oneWay: false };
+      routes.push(route);
+      draftOf.set(route, { label: `${number} (corrections.json)`, number, numberConfidence: 'current', operator, names: [], headwayText: UNKNOWN_HEADWAY, oneWay: false, searchNumbers: [] });
+      continue;
+    }
+    const r = routeById(c.routeId);
+    if (!r) throw new Error(`${what}: no such route`);
+    if (c.type === 'discontinue') routes = routes.filter((x) => x !== r);
+    else if (c.type === 'renumber') Object.assign(r, { number: c.number, numberConfidence: 'current' });
+    else if (c.type === 'replaceStops') {
+      const stopIds = stopIdsNow(c.stopIds);
+      Object.assign(r, { stopIds, from: stopIds[0], to: last(stopIds) });
+    } else throw new Error(`${what}: unknown type`);
   }
   for (const r of routes) {
     const gaps = unlocatedRuns(draftOf.get(r)!.names, r.stopIds);

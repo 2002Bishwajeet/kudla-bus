@@ -1,6 +1,6 @@
 import { getLang, t } from '../i18n/t';
 import { useLocation } from '../location';
-import { isRough, stopLocationHref, stopLocationMailto } from '../report';
+import { canEmail, isRough, stopLocationHref, stopLocationMailto } from '../report';
 import type { Route } from '../types';
 import { LocationHelp } from '../ui/LocationPrompt';
 
@@ -47,9 +47,11 @@ export function HereReport({ stop, route, version, online }: HereReportProps) {
       ) : (
         <p>{t('report.offline')}</p>
       )}
-      <a class="btn-text" href={stopLocationMailto(report)}>
-        {t('report.email')}
-      </a>
+      {canEmail && (
+        <a class="btn-text" href={stopLocationMailto(report)}>
+          {t('report.email')}
+        </a>
+      )}
     </div>
   );
 }

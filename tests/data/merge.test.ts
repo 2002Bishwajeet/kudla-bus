@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { UNKNOWN_HEADWAY } from '../../scripts/data/drafts';
-import { buildNetwork, longestChain, type ManualData, type RawData } from '../../scripts/data/merge';
+import { buildNetwork, longestChain, type Correction, type ManualData, type RawData } from '../../scripts/data/merge';
 import type { MbusRoute, MbusSnapshot } from '../../scripts/fetch-mangalurubus';
 import type { SlimElement } from '../../scripts/fetch-raw';
 import { search } from '../../src/routing/search';
@@ -65,7 +65,7 @@ const manual: ManualData = {
   stops: [],
   ksrtc: [{ number: 'Kaikamba', stops: ['Surathkal', 'Kaikamba'], headwayText: 'Every 30 mins', headwayMin: 30, source: 'test news' }],
   gaps: [],
-  corrections: [{ routeId: '7', set: { oneWay: true } }],
+  corrections: [],
   timings: [{ routeId: '45c', fromStopId: 'state-bank', times: ['10:40', '06:40'], days: 'daily', source: 'test board', checked: '2026-12-01' }],
   fares: [{ operator: 'private', minimumInr: 13, studentNote: '', source: 'test', checked: '2026-06-13' }],
   idHistory: [],
@@ -141,7 +141,7 @@ describe('buildNetwork', () => {
   test('places unlocated names against the corrected stops when a correction extends a route the build cut short', () => {
     const ksrtc = [...manual.ksrtc, { number: 'K1', stops: ['State Bank', 'Ladyhill', 'Kunjathbail', 'Inoli'], source: 'test' }];
     const correct = (stopIds: string[]) =>
-      buildNetwork(raw, { ...manual, ksrtc, corrections: [{ routeId: 'k1', set: { stopIds } }] }).network.routes.find((r) => r.id === 'k1')!.missing;
+      buildNetwork(raw, { ...manual, ksrtc, corrections: [{ type: 'replaceStops', routeId: 'k1', stopIds, source: 'test', date: '2026-12-08' }] }).network.routes.find((r) => r.id === 'k1')!.missing;
     expect(correct(['state-bank', 'ladyhill', 'kunjathbail'])).toEqual([{ after: 2, names: ['Inoli'] }]);
     expect(correct(['state-bank', 'ladyhill', 'urwa-store', 'kunjathbail'])).toEqual([{ after: 3, names: ['Inoli'] }]);
   });
@@ -156,11 +156,10 @@ describe('buildNetwork', () => {
     expect(report.partial).toContainEqual({ route: '1 (CSV row 1)', missing: ['Car Street', 'Mannagudda'] });
   });
 
-  test('adds KSRTC routes from ksrtc.json under their name as written, timings sorted with their source, and corrections last', () => {
+  test('adds KSRTC routes from ksrtc.json under their name as written, timings sorted with their source', () => {
     expect(route('kaikamba')).toMatchObject({ number: 'Kaikamba', operator: 'ksrtc', numberConfidence: 'current', headwayMin: 30, stopIds: ['surathkal', 'kaikamba'] });
     expect(report.counts).toMatchObject({ ksrtcRoutes: 1, ksrtcRoutesOut: 2 });
     expect(route('45c')!.departures).toEqual([{ fromStopId: 'state-bank', times: ['06:40', '10:40'], days: 'daily', source: 'test board', checked: '2026-12-01' }]);
-    expect(route('7')!.oneWay).toBe(true);
   });
 
   test('names stops by their commonest source spelling, keeps OSM spellings as aliases and kn/hi from OSM only', () => {
@@ -305,13 +304,13 @@ describe('stable ids and the id history', () => {
     expect(after.idHistory).toEqual([]);
   });
 
-  test('when a second route takes its number, every namesake carries its ends and the bare id leads to the one with the same ends', () => {
-    const corrections = [{ routeId: '45c', set: { headwayText: 'Every 20 mins' } }];
+  test('when a second route takes its number, every namesake carries its ends, and the bare id, its timings and corrections lead to the one with the same ends', () => {
+    const corrections: Correction[] = [{ type: 'replaceStops', routeId: '45c', stopIds: ['state-bank', 'surathkal', 'kaikamba'], source: 'test', date: '2026-12-08' }];
     const after = build({ routes: [mbusRoute('45C', ['p-bondel', 'p-kai'], { id: 'r-45c-2' })] }, { corrections });
     expect(after.network.routes.filter((r) => r.number === '45C').map((r) => r.id).sort()).toEqual(['45c-bondel-kaikamba', '45c-state-bank-kaikamba']);
     expect(after.network.moved.route).toEqual({ '45c': '45c-state-bank-kaikamba' });
     expect(after.network.routes.find((r) => r.id === '45c-state-bank-kaikamba')).toMatchObject({
-      headwayText: 'Every 20 mins',
+      stopIds: ['state-bank', 'surathkal', 'kaikamba'],
       departures: [expect.objectContaining({ fromStopId: 'state-bank', times: ['06:40', '10:40'] })],
     });
   });
@@ -338,6 +337,45 @@ describe('stable ids and the id history', () => {
     expect(after.idHistory).toEqual(idHistory);
     expect(after.network.moved).toEqual({ stop: { 'old-bank': 'state-bank' }, place: {}, route: { '37a': '45c' } });
     expect(after.network.routes.find((r) => r.id === '45c')!.departures).toEqual(network.routes.find((r) => r.id === '45c')!.departures);
+  });
+});
+
+describe('corrections.json', () => {
+  const cited = { source: 'test #81', date: '2026-12-08' };
+  const correct = (...corrections: Correction[]) => buildNetwork(raw, { ...manual, corrections }).network;
+  const along = ['state-bank', 'urwa-store', 'surathkal', 'kaikamba'];
+
+  test('addRoute adds a current route over located stops, searchable by its number', () => {
+    const n = correct({ type: 'addRoute', number: '41A', stopIds: along, ...cited });
+    expect(n.routes.find((r) => r.id === '41a')).toEqual({ id: '41a', number: '41A', numberConfidence: 'current', operator: 'private', from: 'state-bank', to: 'kaikamba', stopIds: along, headwayText: UNKNOWN_HEADWAY, oneWay: false });
+    expect(search(n.searchIndex, '41A')[0]).toMatchObject({ kind: 'route', id: '41a' });
+  });
+
+  test('replaceStops wins over the Wikipedia and CSV stops', () => {
+    const n = correct({ type: 'replaceStops', routeId: '7', stopIds: along, ...cited });
+    expect(n.routes.find((r) => r.id === '7')).toMatchObject({ number: '7', stopIds: along, from: 'state-bank', to: 'kaikamba' });
+  });
+
+  test('renumber gives a route the number on the bus and marks it current', () => {
+    const n = correct({ type: 'renumber', routeId: '1', number: '1B', ...cited });
+    expect(n.routes.find((r) => r.id === '1')).toMatchObject({ number: '1B', numberConfidence: 'current' });
+    expect(search(n.searchIndex, '1B')[0]).toMatchObject({ kind: 'route', id: '1' });
+  });
+
+  test('discontinue removes the route, and the stops only it used', () => {
+    const n = correct({ type: 'discontinue', routeId: '14', ...cited });
+    expect(n.routes.map((r) => r.id)).not.toContain('14');
+    expect(n.stops.map((s) => s.id)).not.toContain('bondel');
+  });
+
+  test('refuses a correction without a source or a date', () => {
+    expect(() => correct({ type: 'discontinue', routeId: '14', source: ' ', date: '2026-12-08' })).toThrow('discontinue 14 needs a source and a date');
+    expect(() => correct({ type: 'renumber', routeId: '1', number: '1B', source: 'test', date: '8 Dec' })).toThrow('renumber 1 needs a source and a date');
+    expect(() => correct({ type: 'addRoute', number: '41A', stopIds: along } as unknown as Correction)).toThrow('addRoute 41A needs a source and a date');
+  });
+
+  test('refuses a correction to a route the build does not have', () => {
+    expect(() => correct({ type: 'replaceStops', routeId: 'nope', stopIds: along, ...cited })).toThrow('replaceStops nope: no such route');
   });
 });
 
