@@ -112,5 +112,11 @@
   "trip.stopsLeft": "{n} stops to go",
   "trip.next": "next",
   "trip.passed": "passed",
-  "getOffSoon": "Get off at the next stop"
+  "getOffSoon": "Get off at the next stop",
+  "filter.label": "Buses to show",
+  "filter.all": "All buses",
+  "filter.showAll": "Show all buses",
+  "filter.noRoutes": "No {operator} bus matches.",
+  "filter.noTrip": "No {operator} bus connects these within 2 changes.",
+  "filter.noStops": "No {operator} bus stops near you."
 }

@@ -1,5 +1,5 @@
-// Web Worker: loads network.json once and answers { id, from, to } with { id, options } or { id, error }.
-import type { Network } from '../types';
+// Web Worker: loads network.json once and answers { id, from, to, operator } with { id, options } or { id, error }.
+import type { Network, Operator } from '../types';
 import { plan, type Endpoint } from './plan';
 
 let network: Promise<Network> | undefined;
@@ -10,10 +10,10 @@ const load = () =>
     return r.json() as Promise<Network>;
   }));
 
-self.onmessage = async (e: MessageEvent<{ id: number; from: Endpoint; to: Endpoint }>) => {
-  const { id, from, to } = e.data;
+self.onmessage = async (e: MessageEvent<{ id: number; from: Endpoint; to: Endpoint; operator?: Operator }>) => {
+  const { id, from, to, operator } = e.data;
   try {
-    postMessage({ id, options: plan(await load(), from, to) });
+    postMessage({ id, options: plan(await load(), from, to, operator) });
   } catch (err) {
     network = undefined; // let the next request retry the fetch
     postMessage({ id, error: String(err) });

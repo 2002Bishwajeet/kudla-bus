@@ -1,5 +1,5 @@
 // Trip planner (docs/SPEC.md → Routing). Pure functions, no DOM: runs in the worker and in Node.
-import type { Network, Route } from '../types';
+import type { Network, Operator, Route } from '../types';
 import { stopsWithin, walkMetres, type LatLon } from './geo';
 import { CHANGE_MIN, rideMin, scoreTrip, STOP_MIN, walkMin } from './score';
 
@@ -103,8 +103,11 @@ function endpointStops(network: Network, e: Endpoint, radii: number[]): Near[] {
   return [];
 }
 
-export function plan(network: Network, from: Endpoint, to: Endpoint): TripOption[] {
-  const { visits, nearby } = indexFor(network);
+/** With `operator`, only that operator's routes are searched, so transfers between them are still found. */
+export function plan(network: Network, from: Endpoint, to: Endpoint, operator?: Operator): TripOption[] {
+  const { visits: all, nearby } = indexFor(network);
+  const uses = (route: Route) => !operator || route.operator === operator;
+  const visits = (stopId: string) => (all.get(stopId) ?? []).filter((v) => uses(v.route));
   const origins = endpointStops(network, from, ORIGIN_RADII);
   const dests = endpointStops(network, to, DEST_RADII);
 
@@ -119,7 +122,7 @@ export function plan(network: Network, from: Endpoint, to: Endpoint): TripOption
   // First ride: alighting stop → route → best (walk from origin + ride).
   const heads: ByRoute<Part> = new Map();
   for (const o of origins)
-    for (const { route, idx } of visits.get(o.stopId) ?? [])
+    for (const { route, idx } of visits(o.stopId))
       eachLinked(route, idx, false, (k) =>
         keepBest(heads, route.stopIds[k], route.id, {
           walkBefore: o.metres,
@@ -131,7 +134,7 @@ export function plan(network: Network, from: Endpoint, to: Endpoint): TripOption
   // Last ride: stop you can be at (board stop, or a stop within a short walk of it) → route → best (walk + ride + walk on).
   const tails: ByRoute<Tail> = new Map();
   for (const d of dests)
-    for (const { route, idx } of visits.get(d.stopId) ?? [])
+    for (const { route, idx } of visits(d.stopId))
       eachLinked(route, idx, true, (k) => {
         const min = rideMin(Math.abs(idx - k), route.headwayMin) + walkMin(d.metres);
         const boardStop = route.stopIds[k];
@@ -185,7 +188,7 @@ export function plan(network: Network, from: Endpoint, to: Endpoint): TripOption
         }
       }
     };
-    for (const route of network.routes) {
+    for (const route of network.routes.filter(uses)) {
       const order = route.stopIds.map((_, k) => k);
       scan(route, order);
       if (!route.oneWay) scan(route, order.reverse());
