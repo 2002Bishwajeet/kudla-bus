@@ -1,7 +1,7 @@
 // Stop matching, name → coordinates (docs/SPEC.md → Data pipeline → Stop matching).
 import { haversine } from '../../src/routing/geo';
 import { normalise } from '../../src/routing/normalise';
-import { LANDMARK_AMENITIES, type SlimElement } from '../fetch-raw';
+import { busStopFilter, LANDMARK_AMENITIES, type SlimElement } from '../fetch-raw';
 import { jaroWinkler } from './jaro-winkler';
 
 export const FUZZY_MIN = 0.92;
@@ -34,9 +34,6 @@ export function makeKey(aliases: Aliases): (name: string) => string {
   };
 }
 
-/** Bus stops proper. A platform counts only with bus=yes: untagged ones here are railway platforms named after the town. */
-const isStop = (t: Record<string, string>) =>
-  t.highway === 'bus_stop' || t.amenity === 'bus_station' || (t.public_transport === 'platform' && t.bus === 'yes');
 const isPlace = (t: Record<string, string>) => !!t.place;
 /** Named landmarks: the non-stop features fetch-raw.ts asks Overpass for. */
 export const isLandmark = (t: Record<string, string>) =>
@@ -58,14 +55,17 @@ export interface Matcher {
 export function createMatcher(elements: SlimElement[], aliases: Aliases, manual: ManualStop[]): Matcher {
   const key = makeKey(aliases);
   const manualByKey = new Map(manual.map((m) => [key(m.name), m]));
-  const pool = (test: (t: Record<string, string>) => boolean): Candidate[] =>
+  /** Bus stops proper: bus stations, and fetch-raw's bus stops (bus platforms, never railway ones). */
+  const isBusStop = busStopFilter(elements);
+  const isStop = (el: SlimElement) => el.tags.amenity === 'bus_station' || isBusStop(el);
+  const pool = (test: (el: SlimElement) => boolean): Candidate[] =>
     elements
-      .filter((el) => el.lat !== undefined && el.lon !== undefined && test(el.tags))
+      .filter((el) => el.lat !== undefined && el.lon !== undefined && test(el))
       .map((el) => ({ el, keys: Array.from(new Set(osmNames(el.tags).map(key))) }))
       .filter((c) => c.keys.length);
   const stops = pool(isStop);
-  const places = pool((t) => !isStop(t) && isPlace(t));
-  const landmarks = pool((t) => !isStop(t) && !isPlace(t) && isLandmark(t));
+  const places = pool((el) => !isStop(el) && isPlace(el.tags));
+  const landmarks = pool((el) => !isStop(el) && !isPlace(el.tags) && isLandmark(el.tags));
 
   const exact = (cands: Candidate[], k: string) => cands.filter((c) => c.keys.includes(k)).map((c) => c.el);
   const fuzzy = (cands: Candidate[], k: string) => {

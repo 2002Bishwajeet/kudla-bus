@@ -13,9 +13,12 @@ const elements: SlimElement[] = [
   node(6, 12.8693, 74.8443, { name: 'Milagres Bus Stop', highway: 'bus_stop' }), // ~205 m away
   node(7, 12.8646, 74.86, { name: 'Kankanady', 'name:kn': 'ಕಂಕನಾಡಿ', place: 'suburb' }),
   node(8, 12.8891, 74.8562, { name: 'Kadri Park', leisure: 'park' }),
-  node(9, 12.7924, 74.855, { name: 'Ullal', public_transport: 'platform' }), // railway platform without a railway tag
+  node(9, 12.7924, 74.855, { name: 'Ullal', public_transport: 'platform', train: 'yes' }), // railway platform without a railway tag
   node(10, 12.8181, 74.8459, { name: 'Ullal', place: 'town' }),
   node(11, 12.8797, 74.8404, { name: 'Empire Mall', shop: 'mall' }),
+  node(12, 12.7923655, 74.8548862, { name: 'Ullal', railway: 'station' }),
+  node(13, 12.79245, 74.8552, { name: 'Ullal', public_transport: 'platform' }), // untagged, ~35 m from the station
+  node(14, 12.88, 74.86, { name: 'Bendoor', public_transport: 'platform' }), // untagged, no station near: a bus stop
 ];
 
 const matcher = createMatcher(elements, { kankanady: 'kankanadi', 'urva stores': 'urwa store' }, []);
@@ -69,8 +72,13 @@ describe('createMatcher', () => {
     expect(match('Kadri Market')).toEqual({ kind: 'unmatched' });
   });
 
-  test('ignores platforms without bus=yes (railway platforms named after the town)', () => {
+  test('ignores railway platforms named after the town: tagged train=yes, or untagged next to a railway=station', () => {
     expect(ids(match('Ullal'))).toEqual([10]);
+  });
+
+  test('an untagged platform away from any railway station is a bus stop', () => {
+    expect(match('Bendoor')).toMatchObject({ kind: 'matched', tier: 'exact stop' });
+    expect(ids(match('Bendoor'))).toEqual([14]);
   });
 
   test('data/manual/stops.json overrides every OSM match', () => {
