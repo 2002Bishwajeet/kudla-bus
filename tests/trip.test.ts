@@ -10,6 +10,7 @@ import {
   fromRoute,
   loadTrip,
   OFF_ROUTE_METRES,
+  passedStops,
   saveTrip,
   startTrip,
   usable,
@@ -274,6 +275,23 @@ describe('a trip started on the bus (direct a → b → c → d)', () => {
 
   it('does not count a fix on the first stretch, before the next stop', () => {
     expect(final(direct, [at('a', 0, 0.004)])).toEqual({ leg: 0, phase: 'toBoard', passed: -1, alerts: 0 });
+  });
+});
+
+describe('stops passed over the whole trip, folded into one row of the stop list (#137)', () => {
+  it('counts none before boarding the first bus', () => {
+    expect(passedStops(begin(direct))).toBe(0);
+  });
+
+  it('counts the boarding stop and every stop behind the bus', () => {
+    expect(passedStops({ ...begin(direct), phase: 'onBoard', boarded: 0, passed: 0 })).toBe(1);
+    expect(passedStops({ ...begin(direct), phase: 'onBoard', boarded: 0, passed: 2 })).toBe(3);
+  });
+
+  it("counts every stop of the earlier rides, then this ride's", () => {
+    const first = oneChange.legs.flatMap((l) => (l.kind === 'ride' ? [l.stopIds.length] : []))[0];
+    expect(passedStops({ ...begin(oneChange), leg: 1 })).toBe(first);
+    expect(passedStops({ ...begin(oneChange), leg: 1, phase: 'onBoard', boarded: 0, passed: 1 })).toBe(first + 2);
   });
 });
 

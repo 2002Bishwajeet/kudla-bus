@@ -69,6 +69,12 @@ test('route plates get an outline-variant edge in dark only', () => {
   expect(themes.dark['plate-edge']).toBe(themes.dark['outline-variant']);
 });
 
+test('the trip count has the M3 display-small emphasized type, the largest in the app (#137)', () => {
+  expect(fixed['display-small-em']).toBe('500 36px/44px var(--font)');
+  const sizes = Object.values(fixed).flatMap((v) => v.match(/ (\d+)px\//)?.[1] ?? []).map(Number);
+  expect(Math.max(...sizes)).toBe(36);
+});
+
 const onPairs = (colors: Record<string, string>) =>
   Object.keys(colors)
     .filter((k) => /^(inverse-)?on-/.test(k))

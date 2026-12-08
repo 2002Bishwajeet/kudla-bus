@@ -114,7 +114,13 @@ function progress(trip: ActiveTrip, fix: LatLon & { accuracy?: number }, stops: 
     : next('arrived', passed);
 }
 
-export const alertDue = (before: ActiveTrip, after: ActiveTrip): boolean =>
+/** Stop rows behind the bus over the whole trip: every stop of the earlier rides, then this ride's passed ones. */
+export const passedStops = (trip: ActiveTrip): number =>
+  rides(trip.option)
+    .slice(0, trip.leg)
+    .reduce((n, r) => n + r.stopIds.length, trip.passed + 1);
+
+export const alertDue =(before: ActiveTrip, after: ActiveTrip): boolean =>
   after.phase === 'nearGetOff' && (before.phase !== 'nearGetOff' || before.leg !== after.leg);
 
 let inMemory: ActiveTrip | undefined;

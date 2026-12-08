@@ -207,6 +207,10 @@ test.describe('evidence screenshots', () => {
       await themed('trip');
       await end.click();
       await expect(page).toHaveURL(/#\/plan\?/);
+      const ended = page.getByRole('status').getByText(en['trip.ended']);
+      await expect(ended).toBeVisible();
+      await page.reload();
+      await expect(ended).toHaveCount(0);
 
       await nav(page).getByRole('link', { name: en['nav.routes'] }).click();
       await expect(nav(page).getByRole('link', { name: en['nav.routes'] })).toHaveAttribute('aria-current', 'page');
