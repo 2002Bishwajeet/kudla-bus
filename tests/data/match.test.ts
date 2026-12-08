@@ -22,7 +22,7 @@ const elements: SlimElement[] = [
 ];
 
 const matcher = createMatcher(elements, { kankanady: 'kankanadi', 'urva stores': 'urwa store' }, []);
-const match = (name: string) => matcher.match(matcher.key(name));
+const match = (name: string) => matcher.match(matcher.key(name), [name]);
 const ids = (m: Match) => (m.kind === 'unmatched' ? [] : m.elements.map((e) => e.id));
 
 describe('makeKey', () => {
@@ -95,7 +95,7 @@ describe('createMatcher', () => {
 
   test('a manual pin also locates its name with Cross, Market or Bus Stand, approximately', () => {
     const manual = createMatcher(elements, {}, [{ name: 'Jeppu', lat: 12.85, lon: 74.85, source: 'osm way 1' }]);
-    const m = manual.match(manual.key('Jeppu Market'));
+    const m = manual.match(manual.key('Jeppu Market'), ['Jeppu Market']);
     expect(m).toMatchObject({ kind: 'matched', tier: 'manual', approx: true, lat: 12.85, lon: 74.85 });
     if (m.kind === 'matched') expect(m.manual?.name).toBe('Jeppu');
   });
@@ -136,7 +136,7 @@ describe('matching tiers', () => {
     {},
     [],
   );
-  const area = (name: string) => areas.match(areas.key(name));
+  const area = (name: string) => areas.match(areas.key(name), [name]);
 
   test('merges same-name places within 1.5 km into their centroid and flags them farther apart', () => {
     const bajal = area('Bajal');
@@ -145,12 +145,18 @@ describe('matching tiers', () => {
     expect(area('Konaje')).toMatchObject({ kind: 'ambiguous', tier: 'place' });
   });
 
-  test('drops Cross, Market or Bus Stand only when the full name finds nothing, and marks that approximate', () => {
-    expect(area('Kodikal Cross')).toMatchObject({ kind: 'matched', tier: 'place', approx: true });
-    expect(area('Kodikal Bus Stand')).toMatchObject({ kind: 'matched', tier: 'place', approx: true });
+  test('never matches a name ending in Market, Circle, Cross, Junction or Stand to a place or to a feature of its bare name', () => {
+    for (const name of ['Kodikal Cross', 'Kodikal Bus Stand', 'Kodikal Junction', 'Bajal Circle', 'Bajal Cross Market']) expect(area(name), name).toEqual({ kind: 'unmatched' });
+    expect(match('Padi Cross')).toEqual({ kind: 'unmatched' });
+  });
+
+  test('matches a name ending in a facility word to a feature that carries the whole name', () => {
     expect(area('Urwa Market')).toMatchObject({ kind: 'matched', tier: 'bus stop', approx: false });
     expect(ids(area('Urwa Market'))).toEqual([36]);
-    expect(area('Bajal Cross Market')).toMatchObject({ kind: 'matched', tier: 'place', approx: true });
+  });
+
+  test('matches a place when some spelling of the name has no facility word', () => {
+    expect(areas.match(areas.key('Bajal'), ['Bajal Circle', 'Bajal'])).toMatchObject({ kind: 'matched', tier: 'place' });
   });
 
   test('uses a railway station only when no place has the name', () => {

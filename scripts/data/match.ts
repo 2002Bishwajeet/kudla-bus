@@ -32,7 +32,10 @@ export type Match =
 
 /** "k s rao road" → "ks rao road", so "K.S. Rao Road" and "KS Rao Road" are one name. */
 const joinInitials = (s: string) => s.replace(/(?<=(?:^| )[a-z]) (?=[a-z](?: |$))/g, '');
-/** Words that name the spot next to a place rather than a different place: "Kodikal Cross", "Jeppu Market", "… Bus Stand". */
+/** A source spelling naming a facility at a place, not the place (#50): "Kadri Market" is not the Kadri suburb. */
+const FACILITY = /\b(market|circle|cross|junction|stand)\W*$/i;
+const PLACE_TIERS: readonly Tier[] = ['place', 'fuzzy place'];
+/** Facility words a key keeps ("… Bus Stand" keys as "… bus"); the name without them can still reach a manual pin. */
 const SUFFIX = /(^| )(cross|market|bus)(?= |$)/g;
 const bare = (key: string): string | undefined => {
   const b = key.replace(SUFFIX, ' ').replace(/\s+/g, ' ').trim();
@@ -68,7 +71,8 @@ interface Candidate {
 
 export interface Matcher {
   key: (name: string) => string;
-  match: (key: string) => Match;
+  /** Locate a key; `names` are its source spellings, and a place matches only if one of them names no facility. */
+  match: (key: string, names?: string[]) => Match;
 }
 
 export function createMatcher(elements: SlimElement[], aliases: Aliases, manual: ManualStop[]): Matcher {
@@ -117,7 +121,7 @@ export function createMatcher(elements: SlimElement[], aliases: Aliases, manual:
     ['fuzzy stop', stops],
     ['fuzzy place', places],
   ];
-  const locate = (k: string, tiers: [Tier, Candidate[]][], search: typeof exact, approx: boolean): Match | undefined => {
+  const locate = (k: string, tiers: [Tier, Candidate[]][], search: typeof exact): Match | undefined => {
     for (const [tier, cands] of tiers) {
       const found = search(cands, k);
       if (!found.length) continue;
@@ -127,7 +131,7 @@ export function createMatcher(elements: SlimElement[], aliases: Aliases, manual:
       if (spread > (area ? SAME_AREA_M : SAME_STOP_M)) return { kind: 'ambiguous', tier, elements: found };
       const lat = pts.reduce((s, p) => s + p.lat, 0) / pts.length;
       const lon = pts.reduce((s, p) => s + p.lon, 0) / pts.length;
-      return { kind: 'matched', tier, approx: approx || area, lat, lon, elements: found };
+      return { kind: 'matched', tier, approx: area, lat, lon, elements: found };
     }
   };
 
@@ -138,13 +142,15 @@ export function createMatcher(elements: SlimElement[], aliases: Aliases, manual:
 
   return {
     key,
-    match(k) {
+    match(k, names = [k]) {
+      const facility = names.every((n) => FACILITY.test(n));
+      const allowed = (tiers: [Tier, Candidate[]][]) => (facility ? tiers.filter(([tier]) => !PLACE_TIERS.includes(tier)) : tiers);
       const b = bare(k);
       return (
         pinned(k, false) ??
-        locate(k, exactTiers, exact, false) ??
-        (b ? pinned(b, true) ?? locate(b, exactTiers, exact, true) : undefined) ??
-        locate(k, fuzzyTiers, fuzzy, false) ?? { kind: 'unmatched' }
+        locate(k, allowed(exactTiers), exact) ??
+        (b ? pinned(b, true) : undefined) ??
+        locate(k, allowed(fuzzyTiers), fuzzy) ?? { kind: 'unmatched' }
       );
     },
   };

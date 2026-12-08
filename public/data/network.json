@@ -193,6 +193,16 @@
    "aliases": []
   },
   {
+   "id": "beeri",
+   "name": {
+    "en": "Beeri",
+    "kn": "ಬೀರಿ"
+   },
+   "lat": 12.78342,
+   "lon": 74.86029,
+   "aliases": []
+  },
+  {
    "id": "bejai",
    "name": {
     "en": "Bejai"
@@ -565,9 +575,7 @@
    },
    "lat": 12.88973,
    "lon": 74.85014,
-   "aliases": [
-    "Kadri Market"
-   ]
+   "aliases": []
   },
   {
    "id": "kadri-temple",
@@ -679,8 +687,7 @@
    "lat": 12.9072,
    "lon": 74.83063,
    "aliases": [
-    "Kodical",
-    "Kodikal Cross"
+    "Kodical"
    ]
   },
   {
@@ -855,6 +862,19 @@
    "aliases": []
   },
   {
+   "id": "madoor",
+   "name": {
+    "en": "Madoor",
+    "kn": "ಮಾಡೂರು"
+   },
+   "lat": 12.79464,
+   "lon": 74.87048,
+   "aliases": [
+    "Maddur",
+    "Maduru"
+   ]
+  },
+  {
    "id": "mallikatte",
    "name": {
     "en": "Mallikatte",
@@ -902,6 +922,17 @@
    ]
   },
   {
+   "id": "mangalore-university",
+   "name": {
+    "en": "Mangalore University",
+    "kn": "ಮಂಗಳೂರು ವಿಶ್ವವಿದ್ಯಾಲಯ",
+    "hi": "मंगलौर विश्वविद्यालय"
+   },
+   "lat": 12.8168,
+   "lon": 74.92423,
+   "aliases": []
+  },
+  {
    "id": "mangalpete",
    "name": {
     "en": "Mangalpete",
@@ -911,6 +942,18 @@
    "lon": 74.83899,
    "aliases": [
     "Mangalapete"
+   ]
+  },
+  {
+   "id": "manjanady",
+   "name": {
+    "en": "Manjanady",
+    "kn": "ಮಂಜನಾಡಿ"
+   },
+   "lat": 12.78644,
+   "lon": 74.90648,
+   "aliases": [
+    "Manjanadi"
    ]
   },
   {
@@ -3763,13 +3806,18 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "pumpwell",
+   "to": "konaje",
    "stopIds": [
     "state-bank",
     "balmatta",
     "jyothi",
     "kankanady",
-    "pumpwell"
+    "pumpwell",
+    "moger",
+    "thokkottu",
+    "deralakatte",
+    "mangalore-university",
+    "konaje"
    ],
    "headwayMin": 20,
    "headwayText": "Every 20 mins",
@@ -3782,13 +3830,18 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "pumpwell",
+   "to": "konaje",
    "stopIds": [
     "state-bank",
     "balmatta",
     "jyothi",
     "kankanady",
-    "pumpwell"
+    "pumpwell",
+    "moger",
+    "thokkottu",
+    "deralakatte",
+    "mangalore-university",
+    "konaje"
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
@@ -4026,13 +4079,19 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "pumpwell",
+   "to": "manjanady",
    "stopIds": [
     "state-bank",
     "balmatta",
     "jyothi",
     "kankanady",
-    "pumpwell"
+    "pumpwell",
+    "moger",
+    "thokkottu",
+    "beeri",
+    "madoor",
+    "natekal",
+    "manjanady"
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
@@ -4225,7 +4284,6 @@
     "bejai-church",
     "lalbagh",
     "ladyhill",
-    "kodikal",
     "kuloor",
     "kavoor",
     "bondel"
@@ -4250,7 +4308,6 @@
     "nandi-gudda",
     "kankanady",
     "mallikatte",
-    "kadri",
     "nanthoor",
     "akashavani",
     "kpt",
@@ -4407,7 +4464,6 @@
     "nandi-gudda",
     "kankanady",
     "mallikatte",
-    "kadri",
     "nanthoor",
     "akashavani",
     "bejai",
@@ -4437,7 +4493,6 @@
     "nandi-gudda",
     "kankanady",
     "mallikatte",
-    "kadri",
     "nanthoor",
     "akashavani",
     "bejai",
@@ -4468,7 +4523,6 @@
     "nandi-gudda",
     "kankanady",
     "mallikatte",
-    "kadri",
     "nanthoor",
     "akashavani",
     "bejai",
@@ -4542,7 +4596,6 @@
     "nandi-gudda",
     "kankanady",
     "mallikatte",
-    "kadri",
     "nanthoor",
     "akashavani",
     "bejai",
@@ -6292,6 +6345,7 @@
    "lat": 12.81686,
    "lon": 74.92293,
    "nearStopIds": [
+    "mangalore-university",
     "konaje"
    ]
   },
@@ -6858,7 +6912,8 @@
    "lat": 12.81866,
    "lon": 74.92679,
    "nearStopIds": [
-    "konaje"
+    "konaje",
+    "mangalore-university"
    ]
   },
   {
@@ -8579,6 +8634,14 @@
    ]
   },
   {
+   "name": "Nekkare",
+   "lat": 12.78888,
+   "lon": 74.91205,
+   "nearStopIds": [
+    "manjanady"
+   ]
+  },
+  {
    "name": "Netaji - A Yellappa Memorial Hospital",
    "lat": 12.81564,
    "lon": 74.85912,
@@ -10282,6 +10345,7 @@
    "lat": 12.81901,
    "lon": 74.92184,
    "nearStopIds": [
+    "mangalore-university",
     "konaje"
    ]
   },
@@ -10701,7 +10765,7 @@
   }
  ],
  "searchIndex": {
-  "k": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+  "k": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
   "ids": [
    "addoor",
    "adyapadi",
@@ -10720,6 +10784,7 @@
    "bajpe",
    "ballalbagh",
    "balmatta",
+   "beeri",
    "bejai",
    "bejai-church",
    "bendoorwell",
@@ -10783,11 +10848,14 @@
    "ladyhill",
    "lalbagh",
    "mrpl",
+   "madoor",
    "mallikatte",
    "mangala-jyothi",
    "mangaladevi",
    "mangalore-jn",
+   "mangalore-university",
    "mangalpete",
+   "manjanady",
    "mannagudda",
    "markada",
    "marnamikatta",
@@ -11312,6 +11380,7 @@
    "473",
    "474",
    "475",
+   "476",
    "1",
    "1a",
    "1b",
@@ -11543,6 +11612,7 @@
    "bajpe|ಬಜಪೆ",
    "ballalbagh",
    "balmatta",
+   "beeri|ಬೀರಿ",
    "bejai",
    "bejai church",
    "bendoorwell|ಬೆಂದೂರ್|bendoor",
@@ -11578,7 +11648,7 @@
    "kpt|k p t",
    "ksrtc bus|ksrtc",
    "kaana|kana",
-   "kadri|ಕದ್ರಿ|kadri market",
+   "kadri|ಕದ್ರಿ",
    "kadri temple",
    "kalavar",
    "kandathpalli",
@@ -11589,7 +11659,7 @@
    "kavoor|ಕಾವೂರು",
    "kenjar airport|ಮಂಗಳೂರು ಅಂತಾರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣ|mangalore international airport",
    "kenjaru|ಕೇಂಜರ|kenjar",
-   "kodikal|ಕೋಡಿಕಲ್|kodical|kodikal cross",
+   "kodikal|ಕೋಡಿಕಲ್|kodical",
    "konaje|ಕೋಣಾಜೆ",
    "konchadi|ಕೊಂಚಾಡಿ|konchady",
    "konimar|ಕೋಣಿಮಾರ್|neermarga konimar",
@@ -11606,11 +11676,14 @@
    "ladyhill",
    "lalbagh|lalbag",
    "mrpl",
+   "madoor|ಮಾಡೂರು|maddur|maduru",
    "mallikatte|ಮಲ್ಲಿಕಟ್ಟೆ|mallikatta",
    "mangala jyothi",
    "mangaladevi|mangaldevi|mangaldevi temple",
    "mangalore jn|ಮಂಗಳೂರು ಜಂಕ್ಷನ್|मंगलुरु जंक्शन|mangalore|mangaluru",
+   "mangalore university|ಮಂಗಳೂರು ವಿಶ್ವವಿದ್ಯಾಲಯ|मंगलौर विश्वविद्यालय",
    "mangalpete|ಮಂಗಲಪೇಟೆ|mangalapete",
+   "manjanady|ಮಂಜನಾಡಿ|manjanadi",
    "mannagudda|ಮಣ್ಣಗುಡ್ಡ|manna gudda",
    "markada",
    "marnamikatta|ಮಾರ್ನಮಿಕಟ್ಟೆ",
@@ -11940,6 +12013,7 @@
    "nalapad residency",
    "narayanaguru college|ನಾರಾಯಣಗುರು ಕಾಲೇಜು",
    "nayana nethralaya eye hospital",
+   "nekkare|ನೆಕ್ಕರೆ",
    "netaji a yellappa memorial hospital",
    "nethravati nagara|ನೇತ್ರಾವತಿ ನಗರ",
    "new city lodge",

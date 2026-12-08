@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { build, buildData, ROOT } from '../scripts/build-data';
 import type { ManualStop } from '../scripts/data/match';
-import type { ManualData } from '../scripts/data/merge';
+import type { Correction, ManualData } from '../scripts/data/merge';
 import type { SlimElement } from '../scripts/fetch-raw';
 import { haversine } from '../src/routing/geo';
 
@@ -45,6 +45,10 @@ describe('npm run data:build', () => {
       const el = snapshot.get(id!);
       if (el?.lat !== undefined && el.lon !== undefined) expect(haversine(s, { lat: el.lat, lon: el.lon }), `${s.name} → ${s.source}`).toBeLessThan(50);
     }
+  });
+
+  test('cites a source for every correction', () => {
+    for (const c of read('data/manual/corrections.json') as Correction[]) expect(c.source, c.routeId).toMatch(/\S/);
   });
 
   test('writes the same network.json and report.md on every run', () => {

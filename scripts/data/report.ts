@@ -50,7 +50,8 @@ export function renderReport(r: Report): string {
     '',
     'How each located stop name got its coordinates, in the order the matcher tries the tiers. Junction/landmark, place, ' +
       'railway-station and fuzzy-place matches are approximate: they put the stop at the area or landmark it is named after. ' +
-      'So is a name matched without its "Cross" or "Market" (Kodikal Cross at Kodikal).',
+      'So is a name matched by the manual pin of its name without "Cross" or "Market" (Jeppu Market at Jeppu). A name ' +
+      'ending in Market, Circle, Cross, Junction or Stand never matches a place: Kadri Market is not the Kadri suburb.',
     '',
     table(['Tier', 'Stop names', 'Route-stop references'], r.tiers.map((t) => [t.tier, t.names, t.routes]), 'none'),
     '## Needs a hand-collected location',

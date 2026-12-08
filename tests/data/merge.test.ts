@@ -90,6 +90,12 @@ describe('buildNetwork', () => {
     expect(network.stops.find((s) => s.id === 'ladyhill')!.name).toEqual({ en: 'Ladyhill', kn: 'ಲೇಡಿಹಿಲ್' });
   });
 
+  test('matches a name to a place unless every spelling of it ends in a facility word', () => {
+    const unmatched = (csv: string) => buildNetwork({ ...raw, csv }, manual).report.unmatched.map((u) => u.name).filter((n) => n.startsWith('Ladyhill'));
+    expect(unmatched(raw.csv.replace('Urwa Store;Ladyhill', 'Urwa Store;Ladyhill Circle'))).toEqual([]);
+    expect(unmatched(raw.csv.replaceAll('Ladyhill', 'Ladyhill Circle'))).toEqual(['Ladyhill Circle']);
+  });
+
   test('lists unmatched names by the number of routes using them', () => {
     expect(report.unmatched.slice(0, 2)).toEqual([
       { name: 'Car Street', spellings: ['Car Street'], routes: 2, ambiguous: false },

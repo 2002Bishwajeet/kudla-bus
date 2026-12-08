@@ -501,5 +501,13 @@
   {
     "name": "Inoli",
     "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Kadri Market",
+    "comment": "No OSM feature carries this name, and a market name never matches the Kadri suburb (#50). MCC Market (osm way 318725570), between Mallikatte and Nanthoor, is not confirmed to be it."
+  },
+  {
+    "name": "Kodikal Cross",
+    "comment": "No OSM feature carries this name, and a cross name never matches the Kodikal suburb (#50). The Kodikal Katte bus stop (osm node 1573917302) is not confirmed to be it."
   }
 ]

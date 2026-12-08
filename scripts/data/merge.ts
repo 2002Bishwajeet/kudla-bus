@@ -29,6 +29,8 @@ export interface UnlocatedStop {
 }
 export interface Correction {
   routeId: string;
+  /** Where the correction comes from. */
+  source?: string;
   drop?: boolean;
   set?: Partial<Omit<Route, 'id' | 'from' | 'to'>>;
 }
@@ -199,7 +201,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     for (const k of new Set(d.names.map(key))) routesUsing.set(k, (routesUsing.get(k) ?? 0) + 1);
   }
   const keys = Array.from(spellings.keys()).sort(byText);
-  const matches = new Map(keys.map((k) => [k, matcher.match(k)]));
+  const matches = new Map(keys.map((k) => [k, matcher.match(k, Array.from(spellings.get(k)!.keys()))]));
   const commonest = (ks: string[]) =>
     ks
       .flatMap((k) => Array.from(spellings.get(k)!))
