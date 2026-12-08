@@ -78,6 +78,7 @@
   "nearby.pin": "{name} ಪಿನ್ ಮಾಡಿ",
   "nearby.pinsFull": "ಗರಿಷ್ಠ 5 ಸ್ಥಳಗಳನ್ನು ಪಿನ್ ಮಾಡಬಹುದು. ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಒಂದನ್ನು ತೆಗೆದುಹಾಕಿ.",
   "nearby.allRoutes": "ಎಲ್ಲಾ {n} ಬಸ್‌ಗಳು",
+  "nearby.fewerRoutes": "ಕಡಿಮೆ ಬಸ್‌ಗಳು",
   "nearby.atStop": "ನೀವು ಈ ನಿಲ್ದಾಣದಲ್ಲೇ ಇದ್ದೀರಿ",
   "nearby.shortcuts": "ಪಿನ್ ಮಾಡಿದವು ಮತ್ತು ಇತ್ತೀಚಿನವು",
   "nearby.routesAt": "{name} ನಲ್ಲಿ ಬಸ್‌ಗಳು",

@@ -29,6 +29,7 @@ import { StandardSheet } from '../ui/BottomSheet';
 import { EmptyState } from '../ui/EmptyState';
 import { Notifications } from '../ui/icons';
 import { LocationPrompt } from '../ui/LocationPrompt';
+import { Phrase } from '../ui/Phrase';
 import { RideStop, RideStrip } from '../ui/RideStrip';
 import { RoutePlate } from '../ui/RoutePlate';
 import { RidePlates, routeNumber } from '../ui/TripCard';
@@ -100,7 +101,6 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
   const last = ride.stopIds.length - 1;
   const stop = (id: string) => stopLabel(data, id, lang);
   const exit = stop(ride.alightStopId);
-  const [goTo, andBoard] = t('trip.toBoard', { stop: stop(ride.boardStopId) }).split('{route}');
   const left = last - Math.max(passed, 0);
   const away = fix ? fromRoute(trip, fix, data.stopById) : 0;
   const far = away > OFF_ROUTE_METRES;
@@ -168,9 +168,9 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
       </h2>
       {phase === 'toBoard' && (
         <p class="card-title">
-          {goTo}
-          <RoutePlate number={routeNumber(data, ride)} />
-          {andBoard}
+          <Phrase text={t('trip.toBoard', { stop: stop(ride.boardStopId) })} slot="route">
+            <RoutePlate number={routeNumber(data, ride)} />
+          </Phrase>
         </p>
       )}
       {meta && <p class="card-meta">{meta}</p>}

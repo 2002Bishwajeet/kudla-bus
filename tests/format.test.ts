@@ -40,9 +40,12 @@ describe('format', () => {
     expect(minutes(5, 'en')).toBe('5 min')
   })
   it('atStop is under 30 m, where "0 m · 0 min walk" would read as nonsense (#134)', () => {
-    expect(atStop(0)).toBe(true)
-    expect(atStop(29)).toBe(true)
-    expect(atStop(30)).toBe(false)
+    expect(atStop({}, 0)).toBe(true)
+    expect(atStop({}, 29)).toBe(true)
+    expect(atStop({}, 30)).toBe(false)
+  })
+  it('atStop never claims an approximate stop, which sits on its landmark, not the boarding point (#134)', () => {
+    expect(atStop({ approx: true }, 10)).toBe(false)
   })
   it('stopDistance reads "about" only for an approximate stop (#101)', () => {
     setLang('en')

@@ -10,6 +10,7 @@ import {
   KAIKAMBA,
   net,
   planUrl,
+  plate,
   prefix,
   read,
   searchDialog,
@@ -30,8 +31,6 @@ async function shot(page: Page, testInfo: TestInfo, name: string) {
 
 const stopCards = (page: Page) => page.getByRole('main').getByRole('list', { name: prefix('nearby.routesAt') });
 const locateMe = (page: Page) => page.getByRole('button', { name: en['nearby.locate'] });
-const allBuses = (page: Page) =>
-  page.getByRole('main').getByRole('link', { name: new RegExp(`^${fill('nearby.allRoutes', { n: '\\d+' })}$`) });
 
 test.describe('near the service bus stand', () => {
   test.use({ geolocation: STATE_BANK_BUS_STAND, permissions: ['geolocation'] });
@@ -62,15 +61,53 @@ test.describe('near the service bus stand', () => {
     await expect(page).toHaveURL(/#\/plan\?to=stop:.+$/);
   });
 
-  test('"All N buses" is a 48 px link to the stop, like the card itself (#134)', async ({ page }) => {
+  test('"All N buses" shows every bus at the stop in place, 48 px tall, and folds back (#134)', async ({ page }, testInfo) => {
     await page.goto('./');
-    const all = allBuses(page).first();
-    await expect(all).toBeVisible();
-    expect((await all.boundingBox())!.height).toBeGreaterThanOrEqual(48);
-    const head = page.locator('.stop-card').filter({ has: all }).locator('.stop-card-link');
-    await expect(all).toHaveAttribute('href', (await head.getAttribute('href'))!);
-    await all.click();
-    await expect(page).toHaveURL(/#\/plan\?to=stop:.+$/);
+    await expect(stopCards(page)).toHaveCount(3);
+    const cardList = page.locator('.stop-card');
+    const card = cardList.nth(await cardList.evaluateAll((els) => els.findIndex((el) => el.querySelector('button.all-routes'))));
+    const toggle = card.locator('button.all-routes');
+    const plates = card.getByRole('list', { name: prefix('nearby.routesAt') }).getByRole('img');
+    await expect(toggle).toHaveText(new RegExp(`^${fill('nearby.allRoutes', { n: '\\d+' })}$`));
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect((await toggle.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+    const n = Number((await toggle.textContent())!.replace(/\D/g, ''));
+    await expect(plates).toHaveCount(8);
+
+    await toggle.click();
+    await expect(plates).toHaveCount(n);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle).toHaveText(en['nearby.fewerRoutes']);
+    await expect(page, 'phones have no stop screen, so the buses open here').not.toHaveURL(/#\/plan/);
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await shot(page, testInfo, `nearby-all-buses-${colorScheme}`);
+    }
+
+    await toggle.click();
+    await expect(plates).toHaveCount(8);
+  });
+
+  test('a route recent is a 36 px chip with a small plate, beside place recents (#134)', async ({ page }, testInfo) => {
+    const route = net.routes.find((r) => r.number === '45C')!;
+    await page.addInitScript(
+      (r) => localStorage.setItem('mb:v1:recents', JSON.stringify(r)),
+      [
+        { kind: 'route', id: route.id, label: route.number },
+        { kind: 'stop', id: STATE_BANK, label: 'State Bank' },
+      ],
+    );
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('./');
+      const chips = page.getByRole('list', { name: en['nearby.shortcuts'] }).locator('a.chip');
+      await expect(chips).toHaveCount(2);
+      const routeChip = chips.filter({ has: page.getByRole('img', { name: plate(route.number), exact: true }) });
+      await expect(routeChip).toHaveAttribute('href', `#/route/${encodeURIComponent(route.id)}`);
+      await expect(routeChip.locator('.plate-small')).toHaveCount(1);
+      expect((await routeChip.boundingBox())!.height).toBe((await chips.last().boundingBox())!.height);
+      await shot(page, testInfo, `nearby-recents-${colorScheme}`);
+    }
   });
 
   test('the first two stop cards sit above the nav bar at 390×844 (#134)', async ({ page }, testInfo) => {

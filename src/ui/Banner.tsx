@@ -3,24 +3,18 @@ import { useState } from 'preact/hooks';
 import { t } from '../i18n/t';
 import { dismissIosBanner, wantsIosBanner } from '../pwa';
 import { IosShare } from './icons';
-
-const withIcon = (text: string) => {
-  const [before, after] = text.split('{icon}');
-  return (
-    <>
-      {before}
-      <IosShare />
-      {after}
-    </>
-  );
-};
+import { Phrase } from './Phrase';
 
 export function IosBanner() {
   const [show, setShow] = useState(wantsIosBanner);
   if (!show) return null;
   return (
     <div class="banner">
-      <p>{withIcon(t('pwa.iosInstall'))}</p>
+      <p>
+        <Phrase text={t('pwa.iosInstall')} slot="icon">
+          <IosShare />
+        </Phrase>
+      </p>
       <button
         class="btn-text"
         type="button"
