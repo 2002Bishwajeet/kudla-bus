@@ -115,7 +115,7 @@ function implementPrompt(issue) {
   const branch = `agent/${issue.number}-${slug(issue.title)}`
   return `You are implementing GitHub issue #${issue.number} of ${REPO}: "${issue.title}".
 
-1. You are in a fresh git worktree. Run \`pwd\` and \`git fetch origin && git checkout -b ${branch} origin/main\`. If \`node_modules\` is missing, \`ln -s ${repoRoot}/node_modules node_modules\`. If the issue adds a dependency, \`rm node_modules\` first and run \`npm install <pkg>\` through serial.sh so the symlinked tree is not changed.
+1. You are in a fresh git worktree. Run \`pwd\` and \`git fetch origin && git checkout -b ${branch} origin/main\`. If \`node_modules\` is missing, \`ln -s ${repoRoot}/node_modules node_modules\`. If the issue adds a dependency, \`rm node_modules\` first and run \`npm install <pkg>\` through serial.sh so the symlinked tree is not changed. If a check fails on a missing module while your branch does not touch package.json, the branch is stale or the shared install is: \`git merge origin/main\` first; if it still fails, \`rm node_modules && bash scripts/harness/serial.sh npm ci\` in this worktree. Never stop on a missing module.
 2. Read the issue: \`gh issue view ${issue.number} -R ${REPO} --comments\`. Read the docs/SPEC.md sections it names (\`grep -n '^#' docs/SPEC.md\` first) and the relevant AGENTS.md sections. Follow the issue exactly, including its STOP conditions: if one applies, stop and return status "stopped" with the condition and details — do not improvise around it.
 3. ${skillsFor(issue)}
 4. Write the tests first where the issue asks for logic, then the code. ${HEAVY} ${SCOPE}
