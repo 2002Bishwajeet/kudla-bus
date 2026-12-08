@@ -108,3 +108,33 @@ describe('stop endpoints', () => {
     ]);
   });
 });
+
+const ksrtc = (r: Route): Route => ({ ...r, operator: 'ksrtc' });
+
+// Route 2 (c─e─f) run by KSRTC.
+const ksrtc2: Network = { ...toyNetwork, routes: toyNetwork.routes.map((r) => (r.id === 'r2' ? ksrtc(r) : r)) };
+// A KSRTC shortcut straight from a to i, beside the private 1 → 2 → 3 trip.
+const shortcut: Network = { ...toyNetwork, routes: [...toyNetwork.routes, ksrtc(route('k1', 'K1', ['a', 'i'], 10))] };
+
+describe('plan with an operator filter', () => {
+  test('a trip only possible via a KSRTC route disappears under Private', () => {
+    expect(plan(ksrtc2, s('a'), s('f')).map(routeIds)).toEqual([['r1', 'r2']]);
+    expect(plan(ksrtc2, s('a'), s('f'), 'private')).toEqual([]);
+    expect(plan(ksrtc2, s('e'), s('i'), 'private')).toEqual([]);
+  });
+
+  test('KSRTC uses only KSRTC routes', () => {
+    expect(plan(ksrtc2, s('c'), s('f'), 'ksrtc').map(routeIds)).toEqual([['r2']]);
+    expect(plan(ksrtc2, s('a'), s('d'), 'ksrtc')).toEqual([]);
+  });
+
+  test('the filter applies inside the search: a two-change Private trip is found behind a direct KSRTC one', () => {
+    expect(plan(shortcut, s('a'), s('i')).map(routeIds)).toEqual([['k1']]);
+    expect(plan(shortcut, s('a'), s('i'), 'private').map(routeIds)).toEqual([['r1', 'r2', 'r3']]);
+  });
+
+  test('no operator means every route', () => {
+    expect(plan(ksrtc2, s('a'), s('d')).map(routeIds)).toEqual([['r1'], ['r5']]);
+    expect(plan(ksrtc2, s('a'), s('d'), 'private').map(routeIds)).toEqual([['r1'], ['r5']]);
+  });
+});

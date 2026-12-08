@@ -1,4 +1,5 @@
-// Hash router: #/nearby (default), #/plan?to=<kind>:<id>&from=<kind>:<id>, #/routes, #/route/<id>, #/settings, #/trip.
+// Hash router: #/nearby?stop=<id> (default), #/plan?to=<kind>:<id>&from=<kind>:<id>&trip=<key>, #/routes,
+// #/route/<id>, #/settings, #/trip. stop and trip select the detail shown beside the list on wide screens.
 import { useEffect, useState } from 'preact/hooks'
 
 export interface Ref {
@@ -7,9 +8,10 @@ export interface Ref {
 }
 
 export type AppRoute =
-  | { name: 'nearby' | 'routes' | 'settings' | 'trip'; params: {} }
+  | { name: 'routes' | 'settings' | 'trip'; params: {} }
+  | { name: 'nearby'; params: { stop?: string } }
   | { name: 'route'; params: { id: string } }
-  | { name: 'plan'; params: { to?: Ref; from?: Ref } }
+  | { name: 'plan'; params: { to?: Ref; from?: Ref; trip?: string } }
 
 const HOME: AppRoute = { name: 'nearby', params: {} }
 
@@ -21,6 +23,7 @@ function ref(s: string | null): Ref | undefined {
 export function parseRoute(hash: string): AppRoute {
   const [path, query = ''] = hash.replace(/^#?\/?/, '').split('?')
   const [name, id] = path.split('/')
+  const q = new URLSearchParams(query)
   switch (name) {
     case 'routes':
     case 'settings':
@@ -33,10 +36,14 @@ export function parseRoute(hash: string): AppRoute {
         return HOME
       }
     case 'plan': {
-      const q = new URLSearchParams(query)
       const to = ref(q.get('to'))
       const from = ref(q.get('from'))
-      return { name, params: { ...(to && { to }), ...(from && { from }) } }
+      const trip = q.get('trip')
+      return { name, params: { ...(to && { to }), ...(from && { from }), ...(trip && { trip }) } }
+    }
+    case 'nearby': {
+      const stop = q.get('stop')
+      return stop ? { name, params: { stop } } : HOME
     }
     default:
       return HOME
@@ -47,10 +54,16 @@ const enc = (r: Ref) => `${r.kind}:${encodeURIComponent(r.id)}`
 
 export function href(r: AppRoute): string {
   if (r.name === 'route') return `#/route/${encodeURIComponent(r.params.id)}`
-  if (r.name !== 'plan') return `#/${r.name}`
-  const { to, from } = r.params
-  const q = [to && `to=${enc(to)}`, from && `from=${enc(from)}`].filter(Boolean).join('&')
-  return q ? `#/plan?${q}` : '#/plan'
+  const { stop, to, from, trip } = r.params as { stop?: string; to?: Ref; from?: Ref; trip?: string }
+  const q = [
+    stop && `stop=${encodeURIComponent(stop)}`,
+    to && `to=${enc(to)}`,
+    from && `from=${enc(from)}`,
+    trip && `trip=${encodeURIComponent(trip)}`,
+  ]
+    .filter(Boolean)
+    .join('&')
+  return q ? `#/${r.name}?${q}` : `#/${r.name}`
 }
 
 let depth = 0

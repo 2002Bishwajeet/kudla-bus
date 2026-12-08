@@ -21,6 +21,8 @@
     "data:build": "tsx scripts/build-data.ts"
   },
   "dependencies": {
+    "maplibre-gl": "^6.21.0",
+    "pmtiles": "^4.5.0",
     "preact": "^11.3.0"
   },
   "devDependencies": {

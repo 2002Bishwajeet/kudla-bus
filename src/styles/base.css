@@ -34,12 +34,10 @@ body {
   line-height: 24px;
 }
 
-/* One column, max 600 px, centred; side insets clear landscape notches. */
+/* Side insets clear landscape notches. */
 #app {
-  max-width: 600px;
   min-height: 100vh;
   min-height: 100dvh;
-  margin: 0 auto;
   padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
 }
 

@@ -1,0 +1,15 @@
+const metas = (): HTMLMetaElement[] => [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')];
+
+export function syncThemeColor(): () => void {
+  const root = document.documentElement;
+  const defaults = metas().map((m) => m.content);
+  const sync = () => {
+    const chosen = root.hasAttribute('data-theme');
+    const surface = getComputedStyle(root).getPropertyValue('--surface').trim();
+    metas().forEach((m, i) => (m.content = chosen && surface ? surface : defaults[i]));
+  };
+  sync();
+  const observer = new MutationObserver(sync);
+  observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  return () => observer.disconnect();
+}

@@ -1,11 +1,12 @@
 // Promise wrapper around the routing worker; the worker (and network.json) load on the first call.
+import type { Operator } from '../types';
 import type { Endpoint, TripOption } from './plan';
 
 let worker: Worker | undefined;
 let nextId = 0;
 const pending = new Map<number, { resolve: (o: TripOption[]) => void; reject: (e: Error) => void }>();
 
-export function planTrip(from: Endpoint, to: Endpoint): Promise<TripOption[]> {
+export function planTrip(from: Endpoint, to: Endpoint, operator?: Operator): Promise<TripOption[]> {
   if (!worker) {
     const w = (worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }));
     const fail = (message: string) => {
@@ -28,6 +29,6 @@ export function planTrip(from: Endpoint, to: Endpoint): Promise<TripOption[]> {
   const id = nextId++;
   return new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject });
-    worker!.postMessage({ id, from, to });
+    worker!.postMessage({ id, from, to, operator });
   });
 }

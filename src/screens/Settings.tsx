@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { NetworkState } from '../data';
 import { t, type Lang } from '../i18n/t';
-import { pinned, read, recents, write, type Recent } from '../storage';
+import { downloadOfflineMap, offlineMapStatus, removeOfflineMap, type OfflineMap } from '../map/offline';
+import { mapSupported } from '../map/support';
+import { pinned, read, recents, write, type Pinned } from '../storage';
 import { Close, History, PushPin } from '../ui/icons';
+import { showSnackbar } from '../ui/Snackbar';
+import { OperatorFilter, useBusFilter } from '../ui/OperatorFilter';
 
 type Theme = 'system' | 'light' | 'dark';
 // index.html reads the same key before first paint, so a saved theme never flashes.
@@ -35,16 +39,68 @@ function dataVersion(version: string | undefined, lang: Lang): string {
   return `${version} · ${date.format(d)}`;
 }
 
-export function Settings({ lang, onLang, net }: { lang: Lang; onLang: (l: Lang) => void; net: NetworkState }) {
-  const [theme, setTheme] = useState(readTheme);
-  const [pins, setPins] = useState(pinned.get);
-  const [cleared, setCleared] = useState<Recent[] | null>(null);
+function offlineMapNote(status: OfflineMap, lang: Lang): string {
+  const size = (bytes: number) =>
+    new Intl.NumberFormat(lang, { style: 'unit', unit: 'megabyte', unitDisplay: 'short', maximumFractionDigits: 1 }).format(bytes / 1e6);
+  if (status.state === 'none') return t('offlineMap.none', { size: size(status.bytes) });
+  if (status.state === 'ready') {
+    const date = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'long', day: 'numeric' }).format(status.date);
+    return t('offlineMap.ready', { size: size(status.bytes), date });
+  }
+  const percent = new Intl.NumberFormat(lang, { style: 'percent' }).format(status.total ? status.done / status.total : 0);
+  return t('offlineMap.downloading', { percent });
+}
+
+function OfflineMapSection({ lang }: { lang: Lang }) {
+  const [status, setStatus] = useState<OfflineMap>();
+  const refresh = () => offlineMapStatus().then(setStatus, () => setStatus(undefined));
+  const download = () =>
+    downloadOfflineMap((done, total) => setStatus({ state: 'downloading', done, total })).then(refresh, () => {
+      void refresh();
+      showSnackbar({ message: 'offlineMap.failed', actionLabel: 'action.retry', onAction: download });
+    });
 
   useEffect(() => {
-    if (!cleared) return;
-    const id = setTimeout(() => setCleared(null), 8000);
-    return () => clearTimeout(id);
-  }, [cleared]);
+    offlineMapStatus().then((s) => {
+      setStatus(s);
+      if (s.state === 'downloading') void download();
+    }, () => {});
+  }, []);
+
+  if (!status) return null;
+  const busy = status.state === 'downloading';
+  return (
+    <section>
+      <h2 class="list-header">{t('offlineMap.title')}</h2>
+      <p class="list-note" aria-live="polite">
+        {offlineMapNote(status, lang)}
+      </p>
+      <div class="list">
+        <button
+          class="list-item"
+          type="button"
+          aria-disabled={busy}
+          onClick={busy ? undefined : status.state === 'ready' ? () => removeOfflineMap().then(refresh) : download}
+        >
+          <span class="list-item-text">{t(status.state === 'ready' ? 'offlineMap.remove' : 'offlineMap.download')}</span>
+        </button>
+      </div>
+    </section>
+  );
+}
+
+interface SettingsProps {
+  lang: Lang;
+  onLang: (l: Lang) => void;
+  net: NetworkState;
+  pins: Pinned[];
+  onPins: (pins: Pinned[]) => void;
+}
+
+export function Settings({ lang, onLang, net, pins, onPins }: SettingsProps) {
+  const [theme, setTheme] = useState(readTheme);
+  const [filter, setFilter] = useBusFilter();
+  const [canMap] = useState(mapSupported);
 
   const pickTheme = (v: Theme) => {
     setTheme(v);
@@ -54,14 +110,13 @@ export function Settings({ lang, onLang, net }: { lang: Lang; onLang: (l: Lang) 
   };
 
   const clearRecents = () => {
-    setCleared(recents.get());
+    const cleared = recents.get();
     recents.clear();
-  };
-
-  const undo = () => {
-    // add() puts each item first, so replay oldest to newest to keep the order.
-    cleared?.slice().reverse().forEach(recents.add);
-    setCleared(null);
+    showSnackbar({
+      message: 'settings.recentsCleared',
+      actionLabel: 'action.undo',
+      onAction: () => [...cleared].reverse().forEach(recents.add),
+    });
   };
 
   return (
@@ -92,6 +147,8 @@ export function Settings({ lang, onLang, net }: { lang: Lang; onLang: (l: Lang) 
         </div>
       </fieldset>
 
+      <OperatorFilter value={filter} onChange={setFilter} showLabel />
+
       <section>
         <h2 class="list-header">{t('settings.pinned')}</h2>
         {pins.length ? (
@@ -106,7 +163,7 @@ export function Settings({ lang, onLang, net }: { lang: Lang; onLang: (l: Lang) 
                   aria-label={t('settings.unpin', { name: p.name })}
                   onClick={() => {
                     pinned.remove(p.name);
-                    setPins(pinned.get());
+                    onPins(pinned.get());
                   }}
                 >
                   <Close />
@@ -130,6 +187,8 @@ export function Settings({ lang, onLang, net }: { lang: Lang; onLang: (l: Lang) 
         <p class="list-note">{dataVersion(net.status === 'ready' ? net.data.network.version : undefined, lang)}</p>
       </section>
 
+      {canMap && <OfflineMapSection lang={lang} />}
+
       <section>
         <h2 class="list-header">{t('settings.attribution')}</h2>
         <p class="list-note">{t('attr.osm')}</p>
@@ -145,18 +204,6 @@ export function Settings({ lang, onLang, net }: { lang: Lang; onLang: (l: Lang) 
           </a>
         </div>
       </section>
-
-      <div class="visually-hidden" role="status">
-        {cleared ? t('settings.recentsCleared') : ''}
-      </div>
-      <div class="snackbar" hidden={!cleared}>
-        <span aria-hidden="true">{cleared ? t('settings.recentsCleared') : ''}</span>
-        {cleared && (
-          <button class="btn-text" type="button" onClick={undo}>
-            {t('action.undo')}
-          </button>
-        )}
-      </div>
     </div>
   );
 }

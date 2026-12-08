@@ -3,8 +3,10 @@ import type { NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
 import { href } from '../router';
 import { normalise } from '../routing/normalise';
+import { busFilter } from '../storage';
 import type { Operator, Route, Stop } from '../types';
 import { Close, Search } from '../ui/icons';
+import { OperatorFilter, useBusFilter } from '../ui/OperatorFilter';
 import { RoutePlate } from '../ui/RoutePlate';
 import { labelOf } from './SearchView';
 
@@ -36,11 +38,43 @@ export const OperatorBadge = ({ operator }: { operator: Operator }) => (
   <span class={`badge badge-${operator}`}>{t(`operator.${operator}`)}</span>
 );
 
-export function Routes({ data }: { data: NetworkData }) {
-  const [query, setQuery] = useState(lastQuery);
-  const input = useRef<HTMLInputElement>(null);
+interface RouteListProps {
+  routes: Route[];
+  data: NetworkData;
+  selected?: string;
+  label?: string;
+}
+
+export function RouteList({ routes, data, selected, label }: RouteListProps) {
   const lang = getLang();
-  const list = filterRoutes(data.network.routes, data.stopById, query);
+  const end = (stopId: string) => labelOf(data, 'stop', stopId, lang) || stopId;
+  return (
+    <ul class="list" aria-label={label}>
+      {routes.map((r) => (
+        <li key={r.id}>
+          <a
+            class="list-item"
+            href={href({ name: 'route', params: { id: r.id } })}
+            aria-current={r.id === selected ? 'true' : undefined}
+          >
+            <RoutePlate number={r.number} />
+            <span class="list-item-text">
+              {end(r.from)} → {end(r.to)}
+            </span>
+            <OperatorBadge operator={r.operator} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Routes({ data, selected }: { data: NetworkData; selected?: string }) {
+  const [query, setQuery] = useState(lastQuery);
+  const [filter, setFilter] = useBusFilter();
+  const input = useRef<HTMLInputElement>(null);
+  const matches = filterRoutes(data.network.routes, data.stopById, query);
+  const list = matches.filter((r) => busFilter.shows(filter, r.operator));
 
   const update = (q: string) => {
     lastQuery = q;
@@ -50,6 +84,16 @@ export function Routes({ data }: { data: NetworkData }) {
     update('');
     input.current?.focus();
   };
+  const empty = (line: string, action: string, onAction: () => void) => (
+    <div class="page">
+      <div class="card empty">
+        <p>{line}</p>
+        <button class="btn" type="button" onClick={onAction}>
+          {action}
+        </button>
+      </div>
+    </div>
+  );
 
   return (
     <>
@@ -71,29 +115,13 @@ export function Routes({ data }: { data: NetworkData }) {
           </button>
         )}
       </div>
+      <OperatorFilter value={filter} onChange={setFilter} />
       {list.length ? (
-        <ul class="list">
-          {list.map((r) => (
-            <li key={r.id}>
-              <a class="list-item" href={href({ name: 'route', params: { id: r.id } })}>
-                <RoutePlate number={r.number} />
-                <span class="list-item-text">
-                  {labelOf(data, 'stop', r.from, lang) || r.from} → {labelOf(data, 'stop', r.to, lang) || r.to}
-                </span>
-                <OperatorBadge operator={r.operator} />
-              </a>
-            </li>
-          ))}
-        </ul>
+        <RouteList routes={list} data={data} selected={selected} />
+      ) : matches.length ? (
+        empty(t('filter.noRoutes', { operator: t(`operator.${filter}`) }), t('filter.showAll'), () => setFilter('all'))
       ) : (
-        <div class="page">
-          <div class="card empty">
-            <p>{t('routes.none', { q: query })}</p>
-            <button class="btn" type="button" onClick={clear}>
-              {t('routes.clear')}
-            </button>
-          </div>
-        </div>
+        empty(t('routes.none', { q: query }), t('routes.clear'), clear)
       )}
     </>
   );
