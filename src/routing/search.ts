@@ -58,7 +58,7 @@ const foldSpellings = (term: string) =>
   term
     .replace(/oo/g, 'u')
     .replace(/([a-z])\1+/g, '$1')
-    .replace(/(?<=[a-z])y(?= |$)/g, 'i');
+    .replace(/([a-z])y(?= |$)/g, '$1i');
 
 interface Term {
   text: string;
