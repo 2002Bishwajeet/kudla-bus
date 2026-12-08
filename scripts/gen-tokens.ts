@@ -65,6 +65,7 @@ const CORNERS = {
 
 const TYPE = {
   font: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Kannada', 'Noto Sans Devanagari', sans-serif",
+  'display-small-em': '500 36px/44px var(--font)',
   'headline-medium-em': '500 28px/36px var(--font)',
   'headline-small-em': '500 24px/32px var(--font)',
   'title-large-em': '500 22px/28px var(--font)',

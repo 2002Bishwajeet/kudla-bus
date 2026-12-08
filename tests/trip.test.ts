@@ -10,6 +10,8 @@ import {
   fromRoute,
   loadTrip,
   OFF_ROUTE_METRES,
+  passedStops,
+  resumeTrip,
   saveTrip,
   startTrip,
   usable,
@@ -277,6 +279,23 @@ describe('a trip started on the bus (direct a → b → c → d)', () => {
   });
 });
 
+describe('stops passed over the whole trip, folded into one row of the stop list (#137)', () => {
+  it('counts none before boarding the first bus', () => {
+    expect(passedStops(begin(direct))).toBe(0);
+  });
+
+  it('counts the boarding stop and every stop behind the bus', () => {
+    expect(passedStops({ ...begin(direct), phase: 'onBoard', boarded: 0, passed: 0 })).toBe(1);
+    expect(passedStops({ ...begin(direct), phase: 'onBoard', boarded: 0, passed: 2 })).toBe(3);
+  });
+
+  it("counts every stop of the earlier rides, then this ride's", () => {
+    const first = oneChange.legs.flatMap((l) => (l.kind === 'ride' ? [l.stopIds.length] : []))[0];
+    expect(passedStops({ ...begin(oneChange), leg: 1 })).toBe(first);
+    expect(passedStops({ ...begin(oneChange), leg: 1, phase: 'onBoard', boarded: 0, passed: 1 })).toBe(first + 2);
+  });
+});
+
 describe('the saved trip', () => {
   const mem = () => {
     const m = new Map<string, string>();
@@ -300,6 +319,29 @@ describe('the saved trip', () => {
     endTrip();
     expect(localStorage.getItem('mb:v1:trip')).toBe('null');
     expect(loadTrip()).toBeUndefined();
+  });
+
+  it('undoes an ended trip, but not over a trip started since', () => {
+    expect(resumeTrip()).toBe(false);
+    const ended: ActiveTrip = { option: direct, leg: 0, phase: 'onBoard', boarded: 0, passed: 1 };
+    saveTrip(ended);
+    endTrip();
+    expect(resumeTrip()).toBe(true);
+    expect(loadTrip()).toEqual(ended);
+    endTrip();
+    saveTrip(begin(oneChange));
+    expect(resumeTrip()).toBe(false);
+    expect(loadTrip()).toEqual(begin(oneChange));
+  });
+
+  it('undoes the trip ended last, not one ended before it', () => {
+    saveTrip(begin(direct));
+    endTrip();
+    const last: ActiveTrip = { option: oneChange, leg: 0, phase: 'onBoard', boarded: 0, passed: 1 };
+    saveTrip(last);
+    endTrip();
+    expect(resumeTrip()).toBe(true);
+    expect(loadTrip()).toEqual(last);
   });
 
   it('drops a trip saved before progress phases or the boarding stop', () => {

@@ -1,8 +1,8 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { haversine } from '../src/routing/geo';
 import { plan } from '../src/routing/plan';
 import { advance, ALERT_METRES, rides, type ActiveTrip } from '../src/trip';
-import { evidence, cards, en, fill, KAIKAMBA, net, planUrl, serviceWorkerReady, settle, STATE_BANK, stillMap } from './helpers';
+import { evidence, cards, en, fill, KAIKAMBA, net, plate, planUrl, serviceWorkerReady, settle, STATE_BANK, stillMap } from './helpers';
 
 const stop = (id: string) => net.stops.find((s) => s.id === id)!;
 const coords = (id: string) => ({ latitude: stop(id).lat, longitude: stop(id).lon });
@@ -10,6 +10,9 @@ const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getIte
 const main = (page: Page) => page.getByRole('main');
 const handle = (page: Page) => page.getByRole('button', { name: en['sheet.handle'] });
 const stopList = (page: Page) => page.getByRole('region', { name: en['trip.progress'] });
+const toGo = (n: number) => `${n} ${en[n === 1 ? 'trip.stopToGo' : 'trip.stopsToGo']}`;
+const passedFold = (page: Page) => stopList(page).getByRole('button', { name: new RegExp(fill('trip.stopsPassed', { n: '\\d+' })) });
+const fontPx = (l: Locator) => l.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
 
 async function startTrip(page: Page) {
   await page.goto(planUrl(STATE_BANK, KAIKAMBA));
@@ -30,6 +33,10 @@ function quietStops(ids: string[]) {
 async function showStops(page: Page) {
   if (await handle(page).isVisible()) await handle(page).click();
   await expect(stopList(page)).toBeVisible();
+}
+
+async function hideStops(page: Page) {
+  if (await handle(page).isVisible()) await handle(page).click();
 }
 
 /** Screenshots the map-first trip in light and dark, each once the map is redrawn in that scheme and at rest. */
@@ -56,8 +63,12 @@ test('a trip started far from the route waits for boarding: nothing passed, no a
 
   await startTrip(page);
   const number = net.routes.find((r) => r.id === ride.routeId)!.number;
-  await expect(page.getByText(fill('trip.toBoard', { stop: stop(ride.boardStopId).name.en, route: number }))).toBeVisible();
+  const board = fill('trip.boardAt', { stop: stop(ride.boardStopId).name.en, route: plate(number) });
+  await expect(page.getByRole('heading', { level: 2, name: board })).toBeVisible();
+  await expect(page.getByText(fill('trip.thenGetOff', { stop: stop(ride.alightStopId).name.en }))).toBeVisible();
   await expect(page.getByText(new RegExp(fill('trip.fromRoute', { distance: '.+' })))).toBeVisible();
+  await expect(page.getByText(en['trip.keepOpen'])).toBeVisible();
+  await expect(page.getByText(en['trip.stopsToGo'], { exact: true })).toHaveCount(0);
   await settle(page);
 
   await expect(page.getByText(en['trip.passed'], { exact: true })).toHaveCount(0);
@@ -90,9 +101,19 @@ test('a trip started on the bus, past the next stop, tracks from the first fix (
 
   await startTrip(page);
 
-  await expect(page.getByText(fill('trip.stopsLeft', { n: last - seg! }), { exact: true })).toBeVisible();
+  const count = page.getByText(toGo(last - seg!), { exact: true });
+  await expect(count).toBeVisible();
   expect(await saved(page)).toMatchObject({ phase: 'onBoard', boarded: 0, passed: seg });
+  const exit = page.getByRole('heading', { level: 2, name: fill('plan.getOff', { stop: stop(ids[last]).name.en }) });
+  expect(await fontPx(count.getByText(String(last - seg!), { exact: true }))).toBeGreaterThan(await fontPx(exit));
+  await expect(page.getByText(fill('trip.nextStop', { stop: stop(ids[seg! + 1]).name.en }))).toBeVisible();
+
   await showStops(page);
+  await expect(passedFold(page)).toHaveAccessibleName(fill('trip.stopsPassed', { n: seg! + 1 }));
+  await expect(passedFold(page)).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByText(en['trip.passed'], { exact: true })).toHaveCount(0);
+  await expect(stopList(page).locator('[aria-current="step"]')).toContainText(stop(ids[seg! + 1]).name.en);
+  await passedFold(page).click();
   await expect(page.getByText(en['trip.passed'], { exact: true })).toHaveCount(seg! + 1);
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
@@ -127,12 +148,14 @@ test('the get-off alert fires one stop before the exit, and only once', async ({
   await expect(page).toHaveURL(/#\/trip$/);
   const exit = page.getByRole('heading', { level: 2, name: fill('plan.getOff', { stop: stop(KAIKAMBA).name.en }) });
   await expect(exit).toBeVisible();
+  await showStops(page);
   await expect(page.getByText(en['trip.keepOpen'])).toBeVisible();
+  await hideStops(page);
 
   for (const s of [quiet[0], quiet[quiet.length - 1]]) {
     await context.setGeolocation(coords(s.id));
     await expect.poll(() => saved(page)).toMatchObject({ phase: 'onBoard', passed: s.passed });
-    await expect(page.getByText(fill('trip.stopsLeft', { n: s.left }), { exact: true })).toBeVisible();
+    await expect(page.getByText(toGo(s.left), { exact: true })).toBeVisible();
     expect(await alerts()).toEqual([]);
     await expect(page.getByRole('alert')).toHaveCount(0);
   }
@@ -152,7 +175,7 @@ test('the get-off alert fires one stop before the exit, and only once', async ({
 
   await page.reload();
   await expect(exit).toBeVisible();
-  await expect(page.getByText(fill('trip.stopsLeft', { n: 0 }), { exact: true })).toBeVisible();
+  await expect(page.getByText(toGo(0), { exact: true })).toBeVisible();
   await settle(page);
   expect(await alerts()).toEqual([]);
   await expect(page.getByRole('alert')).toHaveCount(0);
@@ -160,6 +183,16 @@ test('the get-off alert fires one stop before the exit, and only once', async ({
   await page.getByRole('button', { name: en['trip.end'] }).click();
   await expect(page).toHaveURL(/#\/plan\?/);
   expect(await page.evaluate(() => localStorage.getItem('mb:v1:trip'))).toBe('null');
+  await expect(page.getByRole('status').getByText(en['trip.ended'])).toBeVisible();
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await evidence(page, testInfo, `trip-ended-${colorScheme}`);
+  }
+
+  await page.getByRole('status').getByRole('button', { name: en['action.undo'] }).click();
+  await expect(page).toHaveURL(/#\/trip$/);
+  await expect(exit).toBeVisible();
+  expect(await saved(page)).toMatchObject({ phase: 'arrived' });
 });
 
 test.describe('map first (#78)', () => {
@@ -249,7 +282,11 @@ test.describe('map first (#78)', () => {
         await evidence(page, testInfo, `trip-map-${name}-${colorScheme}`);
       }
       await showStops(page);
+      await expect(stopList(page).locator('[aria-current="step"]')).toBeInViewport();
       await evidence(page, testInfo, `trip-map-stops-${colorScheme}`);
+      await passedFold(page).click();
+      await expect(passedFold(page)).toHaveAttribute('aria-expanded', 'true');
+      await evidence(page, testInfo, `trip-map-passed-${colorScheme}`);
     }
   });
 });

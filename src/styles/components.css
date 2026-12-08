@@ -419,6 +419,12 @@ button.list-item:focus-visible::before {
   color: var(--on-surface-variant);
   font-variant-numeric: tabular-nums;
 }
+.ride-passed .ride-aside {
+  font: var(--body-medium);
+}
+.ride-stop .ride-fold {
+  margin: -12px 0 -12px -12px;
+}
 
 .alert {
   display: flex;
@@ -428,6 +434,7 @@ button.list-item:focus-visible::before {
   border-radius: var(--corner-large);
   background: var(--alert);
   color: var(--on-alert);
+  animation: pop var(--spring-fast-spatial);
 }
 .alert > svg {
   flex: none;
@@ -435,6 +442,10 @@ button.list-item:focus-visible::before {
   height: 32px;
 }
 .alert-title {
+  display: block;
+  font: var(--headline-medium-em);
+}
+.alert-stop {
   display: block;
   font: var(--title-large-em);
 }
@@ -1253,6 +1264,32 @@ body[data-snackbar] .nearby-fab {
   margin-top: 12px;
   font: var(--headline-medium-em);
 }
+.trip-head > .trip-exit {
+  flex: 1;
+  margin-top: 0;
+}
+.trip-end {
+  margin-left: auto;
+}
+.trip-count {
+  display: flex;
+  flex-direction: column;
+  color: var(--on-surface-variant);
+  font: var(--body-medium);
+}
+.trip-count-n {
+  color: var(--on-surface);
+  font: var(--display-small-em);
+  font-variant-numeric: tabular-nums;
+}
+.trip-count + .plate {
+  margin-top: 6px;
+}
+.trip-then,
+.trip-next {
+  margin-top: 4px;
+  font: var(--title-medium);
+}
 .trip-view {
   position: fixed;
   top: calc(64px + env(safe-area-inset-top, 0px));
@@ -1505,6 +1542,11 @@ p.map-float {
 @keyframes sheet-rise {
   from {
     transform: translateY(100%);
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(0.9);
   }
 }
 
