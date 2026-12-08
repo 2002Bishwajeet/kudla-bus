@@ -110,6 +110,28 @@ for (const viewport of [
       expect(column.x + column.width / 2, 'Settings is centred in the content area').toBeCloseTo((264 + vw) / 2, 0);
     });
 
+    test('long recent chips wrap and truncate inside the rail, each with a 48 px target', async ({ page }) => {
+      const longest = [...net.stops].sort((a, b) => b.name.en.length - a.name.en.length).slice(0, 4);
+      const recents = longest.map((s) => ({ kind: 'stop', id: s.id, label: s.name.en }));
+      await page.addInitScript((r) => localStorage.setItem('mb:v1:recents', JSON.stringify(r)), recents);
+      await page.goto('./');
+      const chips = rail(page).getByRole('list', { name: en['nearby.shortcuts'] }).getByRole('link');
+      await expect(chips).toHaveCount(recents.length);
+
+      const box = (await rail(page).boundingBox())!;
+      const edge = box.x + box.width;
+      for (const chip of await chips.all()) {
+        const b = (await chip.boundingBox())!;
+        expect(b.x + b.width, 'chip ends inside the rail').toBeLessThanOrEqual(edge);
+        expect(b.height + 12, 'chip with its tap area is 48 px').toBeGreaterThanOrEqual(48);
+      }
+      const rows = await chips.evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().top))).size);
+      expect(rows, 'chips wrap onto more than one row').toBeGreaterThan(1);
+      const railOverflow = await rail(page).evaluate((r) => r.scrollWidth - r.clientWidth);
+      expect(railOverflow).toBeLessThanOrEqual(0);
+      await expectNoSideScroll(page);
+    });
+
     test('the rail search waits for the data and does not open on its own later', async ({ page }) => {
       let release: (value: void) => void = () => {};
       const held = new Promise<void>((r) => (release = r));

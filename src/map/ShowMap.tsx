@@ -6,11 +6,12 @@ import { stopName } from '../screens/SearchView';
 import { BottomSheet } from '../ui/BottomSheet';
 import type { MapAnswer } from './answer';
 import type { MapView } from './index';
+import { loadMap } from './load';
 import { mapSupported } from './support';
 
 let supported: boolean | undefined;
 
-function MapStage({ answer }: { answer: MapAnswer }) {
+function MapStage({ answer, onStale }: { answer: MapAnswer; onStale: () => void }) {
   const el = useRef<HTMLDivElement>(null);
   const view = useRef<MapView | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
@@ -19,9 +20,10 @@ function MapStage({ answer }: { answer: MapAnswer }) {
 
   useEffect(() => {
     let live = true;
-    import('./index')
-      .then((m) => m.mapView(el.current!, answer, me, [t('attr.osm'), t('attr.map')]))
+    loadMap()
+      .then((m) => m?.mapView(el.current!, answer, me, [t('attr.osm'), t('attr.map')]))
       .then((v) => {
+        if (!v) return live && onStale();
         if (!live) return v.remove();
         view.current = v;
         return v.loaded;
@@ -62,7 +64,7 @@ function openMap(answer: MapAnswer, title: ComponentChildren) {
     host.remove();
   };
   render(
-    <BottomSheet title={title} behind={<MapStage answer={answer} />} onClose={close}>
+    <BottomSheet title={title} behind={<MapStage answer={answer} onStale={close} />} onClose={close}>
       <ol class="sheet-stops">
         {answer.stops.map((s, i) => (
           <li key={`${i}-${s.id}`}>{stopName(s, lang)}</li>

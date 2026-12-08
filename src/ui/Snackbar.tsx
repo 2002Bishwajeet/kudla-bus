@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '../i18n/t';
-import { tripActive } from '../pwa';
+import { applyUpdate, tripActive } from '../pwa';
 
 type Item = { id: number; message: string; actionLabel?: string; onAction?: () => void; sticky: boolean };
 
@@ -20,6 +20,9 @@ export const pickItem = (items: Item[], trip: boolean): Item | undefined =>
 export function showSnackbar(item: Omit<Item, 'id' | 'sticky'> & { sticky?: boolean }): void {
   setQueue([...queue, { sticky: false, ...item, id: nextId++ }]);
 }
+
+export const showUpdateSnackbar = (): void =>
+  showSnackbar({ message: 'pwa.updated', actionLabel: 'action.reload', onAction: applyUpdate, sticky: true })
 
 export const dismiss = (id: number) => setQueue(queue.filter((i) => i.id !== id));
 

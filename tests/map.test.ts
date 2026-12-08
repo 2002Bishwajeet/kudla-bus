@@ -4,9 +4,13 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { NetworkData } from '../src/data';
 import { routeAnswer, stopAnswer, tripAnswer } from '../src/map/answer';
 import { frame, meData, resolveStyle, withAnswer, type Style } from '../src/map/style';
+import { loadMap } from '../src/map/load';
 import { mapSupported } from '../src/map/support';
 import { plan } from '../src/routing/plan';
+import { dismiss, queued } from '../src/ui/Snackbar';
 import { toyNetwork } from './fixtures/toy-network';
+
+vi.mock('../src/pwa', () => ({ tripActive: () => false, applyUpdate: () => {} }));
 
 const data: NetworkData = {
   network: toyNetwork,
@@ -47,6 +51,22 @@ describe('mapSupported', () => {
       Object.defineProperty(owner, key, saved);
     }
     expect(getContext).not.toHaveBeenCalled();
+  });
+});
+
+describe('loadMap', () => {
+  afterEach(() => queued().forEach((i) => dismiss(i.id)));
+
+  test('a rejected import offers the update snackbar and resolves to nothing', async () => {
+    const load = vi.fn(() => Promise.reject(new TypeError('Failed to fetch dynamically imported module')));
+    await expect(loadMap(load)).resolves.toBeUndefined();
+    expect(queued()).toMatchObject([{ message: 'pwa.updated', actionLabel: 'action.reload', sticky: true }]);
+  });
+
+  test('a module that loads is returned and shows nothing', async () => {
+    const module = { mapView: vi.fn() } as unknown as typeof import('../src/map/index');
+    await expect(loadMap(() => Promise.resolve(module))).resolves.toBe(module);
+    expect(queued()).toEqual([]);
   });
 });
 
@@ -159,6 +179,6 @@ describe('the shell never loads the map module', () => {
   test('src/map/index.ts is reached only through import()', () => {
     const importers = files(srcDir).filter((f) => staticImports(f).some((s) => /(^|\/)map(\/index)?$|^\.\/index$/.test(s)));
     expect(importers).toEqual([]);
-    expect(readFileSync(join(srcDir, 'map/ShowMap.tsx'), 'utf8')).toContain("import('./index')");
+    expect(readFileSync(join(srcDir, 'map/load.ts'), 'utf8')).toContain("import('./index')");
   });
 });

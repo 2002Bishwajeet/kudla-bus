@@ -27,7 +27,7 @@ export function Shortcuts({ data, pins }: { data: NetworkData; pins: Pinned[] })
           ) : (
             <a class="chip" href={targetOf(s.kind, s.id)}>
               {s.pin ? <PushPin /> : <History />}
-              {s.label}
+              <span>{s.label}</span>
             </a>
           )}
         </li>

@@ -79,6 +79,17 @@ test.describe('with WebGL', () => {
     await expect(credits).toBeVisible();
   });
 
+  test('a map chunk that is gone after a deploy offers the update snackbar, not an error', async ({ page }) => {
+    await page.route(/\/assets\/map-[^/]+\.js$/, (r) => r.fulfill({ status: 404 }));
+    await page.goto(`./#/route/${route.id}`);
+    await showMap(page).click();
+
+    await expect(page.locator('.snackbar')).toContainText(en['pwa.updated']);
+    await expect(page.locator('.snackbar').getByRole('button', { name: en['action.reload'] })).toBeVisible();
+    await expect(sheet(page)).toHaveCount(0);
+    await expect(page.getByText(en['map.failed'])).toHaveCount(0);
+  });
+
   test.describe('my location', () => {
     // Not a stop: its coordinates appear in no other map data.
     const HERE = { latitude: 12.871234, longitude: 74.843217 };
