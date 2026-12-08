@@ -20,6 +20,10 @@ export interface Draft {
   oneWay: boolean;
   /** Wikipedia's new numbers for it: searchable where no route carries them as its number. */
   searchNumbers: string[];
+  /** The Wikipedia rows its frequency came from. */
+  frequencyFrom?: string;
+  /** The frequency Wikipedia's old number alone gave it, where that differs (the rule before #141). */
+  byNumber?: Pick<Draft, 'headwayText' | 'headwayMin' | 'frequencyFrom'>;
 }
 
 export interface Comparison {
@@ -38,9 +42,15 @@ export interface Sources {
   counts: Record<string, number>;
   unconfirmed: { wiki: string; csv: string }[];
   comparison: Comparison;
+  /** Wikipedia rows whose frequency no route took, and why. */
+  unusedFrequencies: { row: string; frequency: string; why: string }[];
 }
 
 export const last = <T>(a: T[]) => a[a.length - 1];
+/** A Wikipedia or CSV route `d` that is MangaluruBus route `p`: [the same ends, the share of its stops in order, the same old number]. */
+type Fit = { d: Draft; p: Draft; fit: number[] };
+const byFit = (a: Fit, b: Fit) => b.fit[0] - a.fit[0] || b.fit[1] - a.fit[1] || b.fit[2] - a.fit[2];
+const best = (fits: Fit[]) => fits.sort(byFit).filter((f, _, [top]) => byFit(f, top) === 0);
 const ends = (d: Draft) => `${d.names[0]} → ${last(d.names)}`;
 
 type Same<T> = (a: T, b: T) => boolean;
@@ -151,31 +161,71 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
   const comparison: Comparison = { mbusOnly: [], kept: [], differ: [], taken: [] };
   const matched = new Set<Draft>();
   const kept: Draft[] = [];
+  const fits: Fit[] = [];
+  const byNumber = new Map<Draft, Draft>();
+  const takenBy = new Map<Draft, Draft>();
   for (const d of secondary) {
     const k = keys(d);
-    const same = primary.flatMap((p, i) => {
+    const same = primary.flatMap((p, i): Fit[] => {
       const fit = [Number(sameEnds(k, primaryKeys[i], sameKey)), shareInOrder(k, primaryKeys[i], sameKey), Number(p.number === d.number)];
-      return fit[0] || fit[1] >= SAME_ROUTE_SHARE ? [{ p, fit }] : [];
+      return fit[0] || fit[1] >= SAME_ROUTE_SHARE ? [{ d, p, fit }] : [];
     });
-    const into = same.sort((a, b) => b.fit[0] - a.fit[0] || b.fit[1] - a.fit[1] || b.fit[2] - a.fit[2])[0]?.p;
+    const into = best(same)[0]?.p;
     if (into) {
       for (const { p } of same) matched.add(p);
-      const namesake = same.find(({ p }) => p.number === d.number)?.p;
-      if (namesake) {
-        if (namesake.headwayText === UNKNOWN_HEADWAY) Object.assign(namesake, { headwayText: d.headwayText }, d.headwayMin ? { headwayMin: d.headwayMin } : {});
-        namesake.searchNumbers.push(...d.searchNumbers.filter((n) => !namesake.searchNumbers.includes(n)));
+      if (d.headwayText !== UNKNOWN_HEADWAY) {
+        fits.push(...same);
+        const namesake = same.find(({ p }) => p.number === d.number)?.p;
+        if (namesake && !byNumber.has(namesake)) byNumber.set(namesake, d);
       }
       const differs = [into.number !== d.number && 'number', !sameEnds(k, keys(into), sameKey) && 'ends'].filter(Boolean).join(', ');
       if (differs) comparison.differ.push({ mbus: `${into.number}: ${ends(into)}`, other: `${d.label}: ${ends(d)}`, differs });
       continue;
     }
     const clash = primary.find((p) => p.number === d.number);
-    if (clash) comparison.taken.push({ other: `${d.label}: ${ends(d)}`, mbus: `${clash.number}: ${ends(clash)}` });
-    else {
+    if (clash) {
+      comparison.taken.push({ other: `${d.label}: ${ends(d)}`, mbus: `${clash.number}: ${ends(clash)}` });
+      takenBy.set(d, clash);
+    } else {
       kept.push(d);
       comparison.kept.push(`${d.label}: ${ends(d)}`);
     }
   }
+
+  const routesOf = (d: Draft) => best(fits.filter((f) => f.d === d)).map((f) => f.p);
+  const onlyRoute = (d: Draft) => {
+    const routes = routesOf(d);
+    return routes.length === 1 ? routes[0] : undefined;
+  };
+  const rowsOf = (p: Draft) => best(fits.filter((f) => f.p === p && onlyRoute(f.d) === p)).map((f) => f.d);
+  const lent = new Set<Draft>();
+  for (const p of primary) {
+    const rows = rowsOf(p);
+    if (rows.length && rows.every((d) => d.headwayText === rows[0].headwayText)) {
+      const [{ headwayText, headwayMin }] = rows;
+      Object.assign(p, { headwayText, frequencyFrom: rows.map((d) => d.label).join(', ') }, headwayMin ? { headwayMin } : {});
+      for (const d of rows) {
+        lent.add(d);
+        p.searchNumbers.push(...d.searchNumbers.filter((n) => !p.searchNumbers.includes(n)));
+      }
+    }
+    const n = byNumber.get(p);
+    if ((n?.headwayText ?? UNKNOWN_HEADWAY) !== p.headwayText)
+      p.byNumber = n ? { headwayText: n.headwayText, ...(n.headwayMin ? { headwayMin: n.headwayMin } : {}), frequencyFrom: n.label } : { headwayText: UNKNOWN_HEADWAY };
+  }
+  const route = (p: Draft) => `${p.number} (${ends(p)})`;
+  const whyUnused = (d: Draft) => {
+    const clash = takenBy.get(d);
+    if (clash) return `left out: its number is MangaluruBus ${route(clash)}`;
+    const p = onlyRoute(d);
+    if (!p) return `matches ${routesOf(d).map(route).join(' and ')} equally`;
+    const rows = rowsOf(p);
+    const labels = (xs: Draft[]) => xs.map((x) => x.label).join(', ');
+    return rows.includes(d) ? `${route(p)} matches ${labels(rows.filter((x) => x !== d))} as well` : `${route(p)} matches ${labels(rows)} better`;
+  };
+  const unusedFrequencies = secondary
+    .filter((d) => d.headwayText !== UNKNOWN_HEADWAY && !lent.has(d) && !kept.includes(d))
+    .map((d) => ({ row: `${d.label}: ${ends(d)}`, frequency: d.headwayText, why: whyUnused(d) }));
   comparison.mbusOnly = primary.filter((p) => !matched.has(p)).map((p) => `${p.number}: ${ends(p)}`);
 
   const csvUnused = csv.filter((c) => oldNumbers.has(c.busNumber) && !usedCsv.has(c));
@@ -198,5 +248,6 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
     },
     unconfirmed,
     comparison,
+    unusedFrequencies,
   };
 }

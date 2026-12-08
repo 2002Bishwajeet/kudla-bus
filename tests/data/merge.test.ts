@@ -79,7 +79,7 @@ const route = (id: string) => network.routes.find((r) => r.id === id);
 describe('buildNetwork', () => {
   test('takes MangaluruBus routes under their own numbers, with their stops in order', () => {
     expect(network.routes.map((r) => r.id)).toEqual(['14', '43a', '45c', '7', '1', 'kaikamba']);
-    expect(route('14')).toMatchObject({ number: '14', numberConfidence: 'current', operator: 'private', stopIds: ['state-bank', 'urwa-store', 'bondel'], headwayText: UNKNOWN_HEADWAY, oneWay: false });
+    expect(route('14')).toMatchObject({ number: '14', numberConfidence: 'current', operator: 'private', stopIds: ['state-bank', 'urwa-store', 'bondel'], oneWay: false });
     expect(route('45c')).toMatchObject({ number: '45C', numberConfidence: 'current', stopIds: ['state-bank', 'urwa-store', 'surathkal', 'kaikamba'] });
   });
 
@@ -112,6 +112,22 @@ describe('buildNetwork', () => {
       taken: [{ other: '43A (Wikipedia 43A): State Bank → Bajpe Adyapadi', mbus: '43A: Surathkal → Kaikamba' }],
     });
     expect(report.counts).toMatchObject({ mbusRoutes: 3, mbusFromSearch: 1, mbusPlaces: 5, mbusBusStops: 1, joined: 2, mergedIntoMbus: 2, numberTaken: 1, secondaryKept: 3 });
+  });
+
+  test('gives a MangaluruBus route the frequency of the Wikipedia row it is, whatever its number, and reports the rest (#141)', () => {
+    expect(route('14')).toMatchObject({ headwayText: 'Every hour', headwayMin: 60 });
+    expect(report.frequencies).toEqual({
+      byNumber: [{ route: '14 (14)', byNumber: UNKNOWN_HEADWAY, byRoute: 'Every hour (19 (Wikipedia 12, old 19))' }],
+      unused: [{ row: '43A (Wikipedia 43A): State Bank → Bajpe Adyapadi', frequency: '9am 12pm 5pm', why: 'left out: its number is MangaluruBus 43A (Surathkal → Kaikamba)' }],
+    });
+    expect(report.counts).toMatchObject({ routesWithFrequency: 3, routesWithFrequencyByNumber: 2 });
+  });
+
+  test('reports the frequency of a route it drops', () => {
+    const routes = [...mbus.routes.filter((r) => r.name !== '14'), mbusRoute('14', ['p-bank', 'p-bondel'])];
+    const noBondel = { elements: raw.overpass.elements.filter((e) => e.tags.name !== 'Bondel') };
+    const { unused } = buildNetwork({ ...raw, overpass: noBondel, mangalurubus: { ...mbus, routes } }, manual).report.frequencies;
+    expect(unused).toContainEqual({ row: '19 (Wikipedia 12, old 19)', frequency: 'Every hour', why: '14 (MangaluruBus) dropped: fewer than 2 located stops' });
   });
 
   test('reports an unconfirmed join', () => {

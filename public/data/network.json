@@ -1626,8 +1626,7 @@
     "kavoor",
     "kunjathbail"
    ],
-   "headwayMin": 60,
-   "headwayText": "Every hour",
+   "headwayText": "Unknown",
    "oneWay": false,
    "missing": [
     {
@@ -1672,8 +1671,7 @@
     "urwa-store",
     "kodikal"
    ],
-   "headwayMin": 15,
-   "headwayText": "Every 15 mins",
+   "headwayText": "Unknown",
    "oneWay": false
   },
   {
@@ -1929,8 +1927,7 @@
     "vamanjoor",
     "moodushedde"
    ],
-   "headwayMin": 15,
-   "headwayText": "Every 15 mins",
+   "headwayText": "Unknown",
    "oneWay": false
   },
   {
@@ -2154,8 +2151,7 @@
     "nagori",
     "padil"
    ],
-   "headwayMin": 20,
-   "headwayText": "Every 20 mins",
+   "headwayText": "Unknown",
    "oneWay": false,
    "missing": [
     {
@@ -2416,8 +2412,7 @@
     "addoor",
     "polali"
    ],
-   "headwayMin": 30,
-   "headwayText": "Half an hour",
+   "headwayText": "Unknown",
    "oneWay": false
   },
   {
@@ -2537,8 +2532,7 @@
     "kavoor",
     "bondel"
    ],
-   "headwayMin": 120,
-   "headwayText": "Every 2 hour",
+   "headwayText": "Unknown",
    "oneWay": false,
    "missing": [
     {
@@ -2576,7 +2570,8 @@
     "kavoor",
     "bondel"
    ],
-   "headwayText": "Unknown",
+   "headwayMin": 30,
+   "headwayText": "Every 30 mins",
    "oneWay": false,
    "missing": [
     {
@@ -2642,7 +2637,8 @@
     "konchadi",
     "bondel"
    ],
-   "headwayText": "Unknown",
+   "headwayMin": 15,
+   "headwayText": "Every 15 mins",
    "oneWay": false,
    "missing": [
     {
@@ -3041,8 +3037,8 @@
     "konchadi",
     "bondel"
    ],
-   "headwayMin": 10,
-   "headwayText": "Every 10 mins",
+   "headwayMin": 60,
+   "headwayText": "Every hour",
    "oneWay": false,
    "missing": [
     {
@@ -3296,8 +3292,7 @@
     "padil",
     "adyar"
    ],
-   "headwayMin": 120,
-   "headwayText": "Every 2 hour",
+   "headwayText": "Unknown",
    "oneWay": false,
    "missing": [
     {
@@ -3510,8 +3505,8 @@
     "talapady",
     "kinya"
    ],
-   "headwayMin": 10,
-   "headwayText": "Every 10 mins",
+   "headwayMin": 60,
+   "headwayText": "Every hour",
    "oneWay": false
   },
   {
@@ -3633,8 +3628,8 @@
     "krishnapur",
     "katipalla"
    ],
-   "headwayMin": 30,
-   "headwayText": "Every 30 mins",
+   "headwayMin": 60,
+   "headwayText": "Every hour",
    "oneWay": false
   },
   {
@@ -3692,8 +3687,7 @@
     "katipalla",
     "chokkabettu"
    ],
-   "headwayMin": 30,
-   "headwayText": "Every 30 mins",
+   "headwayText": "Unknown",
    "oneWay": false
   },
   {
@@ -3793,7 +3787,7 @@
     "mangalpete",
     "mrpl"
    ],
-   "headwayText": "Irregular",
+   "headwayText": "Unknown",
    "oneWay": false,
    "missing": [
     {
@@ -3894,7 +3888,7 @@
     "katipalla",
     "madhya-padavu"
    ],
-   "headwayText": "Irregular",
+   "headwayText": "Unknown",
    "oneWay": false
   },
   {
@@ -4433,7 +4427,8 @@
     "kavoor",
     "kuloor"
    ],
-   "headwayText": "Unknown",
+   "headwayMin": 60,
+   "headwayText": "Every hour",
    "oneWay": false
   },
   {
@@ -13117,7 +13112,7 @@
    "6b",
    "6c|16b",
    "7",
-   "9|26",
+   "9",
    "9a|32a",
    "9b|26a",
    "10a|24a",
@@ -13130,8 +13125,8 @@
    "13",
    "13a",
    "13c|8a",
-   "13d|8b",
-   "13e",
+   "13d",
+   "13e|8c",
    "14a",
    "14b",
    "14c",
@@ -13144,7 +13139,7 @@
    "17a",
    "17b",
    "18",
-   "19|12",
+   "19",
    "21",
    "22",
    "22a",
@@ -13154,7 +13149,7 @@
    "29|32",
    "30",
    "30a|21a",
-   "30b|21b",
+   "30b",
    "31",
    "31a",
    "31b",
@@ -13162,20 +13157,20 @@
    "37",
    "41a",
    "42",
-   "43|49",
+   "43",
    "44a|46a",
    "44b|52",
    "44c|46c",
    "44d|46b",
-   "45",
+   "45|37m",
    "45a",
-   "45b|37b",
+   "45b",
    "45c|37a",
    "45d|37c",
-   "45e|37e",
+   "45e",
    "45f",
    "45g",
-   "45h|37d",
+   "45h",
    "47",
    "47a|42a",
    "47b",
@@ -13192,7 +13187,7 @@
    "59",
    "60",
    "61|56",
-   "62a",
+   "62a|8e",
    "19a",
    "4b",
    "10k|24m",

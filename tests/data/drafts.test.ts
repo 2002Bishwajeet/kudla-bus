@@ -17,6 +17,9 @@ const mb42 = talapady;
 const mb43 = [...talapady, 'Kinya'];
 const mb1 = ['Car Street', 'Mannagudda', 'Ladyhill', 'Chilimbi', 'Urwa Store', 'Kavoor', 'MCF colony', 'Kunjathbail'];
 const mb17 = ['State Bank', 'K.S. Rao Road', 'PVS', 'Lalbagh', 'KSRTC Bus Stand', 'Kuntikana', 'Konchadi', 'Kavoor', 'Maravoor', 'Kunjathbail'];
+const toTalapady = { start: 'State Bank', end: 'Talapady', via: ['Kankanadi', 'Thokkottu'] };
+const wiki48: WikiRoute = { number: '48', oldNumber: '42', ...toTalapady, headwayText: 'Every 10 mins', headwayMin: 10 };
+const wiki49: WikiRoute = { number: '49', oldNumber: '43', ...toTalapady, headwayText: 'Every 15 mins', headwayMin: 15 };
 
 describe('pairing a Wikipedia or CSV route with the best MangaluruBus route', () => {
   test('43B pairs with MangaluruBus 43, which shares its ends, not 42, which only shares its stops', () => {
@@ -34,13 +37,12 @@ describe('pairing a Wikipedia or CSV route with the best MangaluruBus route', ()
     ]);
   });
 
-  test('pairs Wikipedia 43 (State Bank → Talapady) with MangaluruBus 42, but its frequency stays with bus 43', () => {
-    const wiki: WikiRoute = { number: '49', oldNumber: '43', start: 'State Bank', end: 'Talapady', via: ['Kankanadi', 'Thokkottu'], headwayText: 'Every 15 mins', headwayMin: 15 };
-    const { drafts, comparison } = sourceDrafts([wiki], [], snapshot([['42', mb42], ['43', mb43]]), key);
+  test('pairs Wikipedia 49, old 43 (State Bank → Talapady) with MangaluruBus 42, which takes its frequency, not bus 43', () => {
+    const { drafts, comparison } = sourceDrafts([wiki49], [], snapshot([['42', mb42], ['43', mb43]]), key);
     expect(comparison.differ.map((x) => x.mbus)).toEqual(['42: State Bank → Talapady']);
     expect(drafts.map((x) => [x.number, x.headwayText, x.searchNumbers])).toEqual([
-      ['42', 'Unknown', []],
-      ['43', 'Every 15 mins', ['49']],
+      ['42', 'Every 15 mins', ['49']],
+      ['43', 'Unknown', []],
     ]);
   });
 
@@ -70,5 +72,77 @@ describe('a route with 70% of its stops in a MangaluruBus route’s order is tha
   test('the same stops out of order: kept apart', () => {
     const scrambled = ['Kodialbail', ...talapady.slice(5), ...talapady.slice(0, 5), 'Kinya Cross'];
     expect(kept([...talapady, 'Kinya Cross'], scrambled)).toEqual(['9X (CSV row 9): State Bank → Kinya Cross']);
+  });
+});
+
+describe('a Wikipedia frequency goes to the route the row is, not the route with its number (#141)', () => {
+  const frequencies = (wiki: WikiRoute[], routes: [string, string[]][]) => {
+    const { drafts, unusedFrequencies } = sourceDrafts(wiki, [], snapshot(routes), key);
+    return { drafts: drafts.map((d) => [d.number, d.headwayText, d.byNumber?.headwayText]), unused: unusedFrequencies };
+  };
+
+  test('Wikipedia 48 and 49 are both bus 42 by route: 42 takes 48’s, old number 42 breaking the tie, and 43 to Kinya none', () => {
+    expect(frequencies([wiki48, wiki49], [['42', mb42], ['43', mb43]])).toEqual({
+      drafts: [
+        ['42', 'Every 10 mins', undefined],
+        ['43', 'Unknown', 'Every 15 mins'],
+      ],
+      unused: [
+        {
+          row: '43 (Wikipedia 49, old 43): State Bank → Talapady',
+          frequency: 'Every 15 mins',
+          why: '42 (State Bank → Talapady) matches 42 (Wikipedia 48, old 42) better',
+        },
+      ],
+    });
+  });
+
+  const viaKavoor = ['State Bank', 'Konchady', 'Kavoor', 'Airport', 'Bajpe'];
+  const viaVamanjoor = ['State Bank', 'Kudupu', 'Vamanjoor', 'Kaikamba', 'Bajpe'];
+  const toBajpe = (oldNumber: string, via: string[], headwayText: string, headwayMin?: number): WikiRoute => ({
+    number: `W${oldNumber}`,
+    oldNumber,
+    start: 'State Bank',
+    end: 'Bajpe',
+    via,
+    headwayText,
+    ...(headwayMin ? { headwayMin } : {}),
+  });
+
+  test('two routes with the same ends take the frequency of the row with their stops, even when the old numbers say otherwise', () => {
+    const wiki = [toBajpe('22', viaKavoor.slice(1, -1), 'Every 30 mins', 30), toBajpe('47', viaVamanjoor.slice(1, -1), 'Irregular')];
+    expect(frequencies(wiki, [['47', viaKavoor], ['22', viaVamanjoor]])).toEqual({
+      drafts: [
+        ['47', 'Every 30 mins', 'Irregular'],
+        ['22', 'Irregular', 'Every 30 mins'],
+      ],
+      unused: [],
+    });
+  });
+
+  test('with only the ends to go by and no number to break the tie, neither route takes either frequency, and both rows are reported', () => {
+    const wiki = [toBajpe('9X', [], 'Every 30 mins', 30), toBajpe('9Y', [], 'Every hour', 60)];
+    const { drafts, unused } = frequencies(wiki, [['47', viaKavoor], ['22', viaVamanjoor]]);
+    expect(drafts).toEqual([
+      ['47', 'Unknown', undefined],
+      ['22', 'Unknown', undefined],
+    ]);
+    expect(unused.map((u) => u.why)).toEqual([
+      'matches 47 (State Bank → Bajpe) and 22 (State Bank → Bajpe) equally',
+      'matches 47 (State Bank → Bajpe) and 22 (State Bank → Bajpe) equally',
+    ]);
+  });
+
+  test('a row that is no route, under the number of another, is reported', () => {
+    const wiki: WikiRoute = { number: '60', oldNumber: '42', start: 'Gorigudda', end: 'Akashbhavana', via: [], headwayText: 'Every hour', headwayMin: 60 };
+    expect(frequencies([wiki], [['42', mb42]]).unused).toEqual([
+      { row: '42 (Wikipedia 60, old 42): Gorigudda → Akashbhavana', frequency: 'Every hour', why: 'left out: its number is MangaluruBus 42 (State Bank → Talapady)' },
+    ]);
+  });
+
+  test('rows that tie for a route give it a frequency only when they agree', () => {
+    const twin = (number: string, headwayText: string): WikiRoute => ({ ...toTalapady, number, oldNumber: '42X', headwayText });
+    expect(frequencies([twin('48', 'Every hour'), twin('48A', 'Every hour')], [['42', mb42]]).drafts).toEqual([['42', 'Every hour', 'Unknown']]);
+    expect(frequencies([twin('48', 'Every hour'), twin('48A', 'Irregular')], [['42', mb42]]).drafts).toEqual([['42', 'Unknown', undefined]]);
   });
 });

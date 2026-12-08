@@ -5,7 +5,7 @@ import { buildSearchIndex, type SearchEntry } from '../../src/routing/search';
 import type { Departures, Fare, Network, Operator, Place, Route, Stop } from '../../src/types';
 import type { MbusSnapshot } from '../fetch-mangalurubus';
 import type { SlimElement } from '../fetch-raw';
-import { last, sourceDrafts, UNKNOWN_HEADWAY, type Comparison, type Draft } from './drafts';
+import { last, sourceDrafts, UNKNOWN_HEADWAY, type Comparison, type Draft, type Sources } from './drafts';
 import { keptIds, keptRouteIds, movedIds, record, routeSuccessors, successors, type IdChange } from './ids';
 import { createMatcher, isLandmark, SAME_STOP_M, TIERS, type Aliases, type ManualStop, type Match, type Tier } from './match';
 import { parseCsv, parseWikipedia } from './parse';
@@ -78,6 +78,8 @@ export interface Report {
   fuzzy: { name: string; routes: number; osm: string[] }[];
   unconfirmed: { wiki: string; csv: string }[];
   comparison: Comparison;
+  /** Frequencies no route took, and routes whose frequency differs from what Wikipedia's old number alone gives (#141). */
+  frequencies: { unused: Sources['unusedFrequencies']; byNumber: { route: string; byNumber: string; byRoute: string }[] };
   wrongMatches: { route: string; stop: string; km: number }[];
   /** Stops moved onto a real bus stop, platform or bus station (#76). */
   snaps: { name: string; routes: number; from: string; to: string; metres: number; reason: string }[];
@@ -205,6 +207,7 @@ export function buildNetwork(
   const partial: Report['partial'] = [];
   const dedupe = <T>(xs: T[]) => xs.filter((x, i) => x !== xs[i - 1]);
   const chains: { d: Draft; stops: Group[] }[] = [];
+  const unusedFrequencies = [...sources.unusedFrequencies];
   for (const d of unique) {
     const matched = dedupe(d.names.flatMap((n) => groupByKey.get(key(n)) ?? []));
     const chain = longestChain(matched);
@@ -216,6 +219,7 @@ export function buildNetwork(
     const stops = dedupe(chain.map((i) => matched[i]));
     if (stops.length < 2) {
       dropped.push({ route: d.label, matched: stops.length, total: d.names.length });
+      if (d.headwayText !== UNKNOWN_HEADWAY) unusedFrequencies.push({ row: d.frequencyFrom ?? d.label, frequency: d.headwayText, why: `${d.label} dropped: fewer than 2 located stops` });
       continue;
     }
     const missing = Array.from(new Set(d.names.filter((n) => !groupByKey.has(key(n)))));
@@ -455,6 +459,8 @@ export function buildNetwork(
       stopsOnStop: stops.filter((s) => !s.approx).length,
       stopsOnMbus: stops.filter((s) => tierOf(s.id) === 'MangaluruBus').length,
       placesOut: places.length,
+      routesWithFrequency: routes.filter((r) => r.headwayMin).length,
+      routesWithFrequencyByNumber: routes.filter((r) => (draftOf.get(r)!.byNumber ?? r).headwayMin).length,
     },
     tiers: TIERS.map((tier) => {
       const ks = located.filter((k) => matchedBy(k).tier === tier);
@@ -476,6 +482,14 @@ export function buildNetwork(
     ),
     unconfirmed: sources.unconfirmed,
     comparison: sources.comparison,
+    frequencies: {
+      unused: unusedFrequencies,
+      byNumber: routes.flatMap((r) => {
+        const d = draftOf.get(r)!;
+        const from = (f: Pick<Draft, 'headwayText' | 'frequencyFrom'>) => (f.frequencyFrom ? `${f.headwayText} (${f.frequencyFrom})` : f.headwayText);
+        return d.byNumber ? [{ route: `${r.number} (${r.id})`, byNumber: from(d.byNumber), byRoute: from({ headwayText: r.headwayText, frequencyFrom: d.frequencyFrom }) }] : [];
+      }),
+    },
     wrongMatches,
     dropped,
     partial,
