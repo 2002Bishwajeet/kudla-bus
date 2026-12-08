@@ -166,7 +166,7 @@
   "here.rough": "ನಿಖರತೆ {m} ಮೀ ಮಾತ್ರ. ತೆರೆದ ಜಾಗಕ್ಕೆ ಹೋಗಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಹಾಗೆಯೇ ಕಳುಹಿಸಿ.",
   "here.send": "GitHub ನಲ್ಲಿ ಕಳುಹಿಸಿ",
   "here.sendAnyway": "ಹಾಗೆಯೇ ಕಳುಹಿಸಿ",
-  "report.wrongBus": "Wrong bus?",
-  "notice.data": "Bus numbers come from community sources and may be out of date. Check the board on the bus.",
-  "notice.fix": "Help fix it"
+  "report.wrongBus": "ತಪ್ಪು ಬಸ್?",
+  "notice.data": "ಬಸ್ ಸಂಖ್ಯೆಗಳು ಸಮುದಾಯ ಮೂಲಗಳಿಂದ ಬಂದಿವೆ, ಹಳೆಯದಾಗಿರಬಹುದು. ಬಸ್ಸಿನ ಮೇಲಿನ ಫಲಕ ನೋಡಿ.",
+  "notice.fix": "ಸರಿಪಡಿಸಲು ಸಹಾಯ ಮಾಡಿ"
 }

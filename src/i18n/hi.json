@@ -166,7 +166,7 @@
   "here.rough": "सिर्फ़ {m} मी तक सटीक। खुली जगह में जाकर फिर कोशिश करें, या ऐसे ही भेजें।",
   "here.send": "GitHub पर भेजें",
   "here.sendAnyway": "ऐसे ही भेजें",
-  "report.wrongBus": "Wrong bus?",
-  "notice.data": "Bus numbers come from community sources and may be out of date. Check the board on the bus.",
-  "notice.fix": "Help fix it"
+  "report.wrongBus": "गलत बस?",
+  "notice.data": "बस नंबर सामुदायिक स्रोतों से लिए गए हैं और पुराने हो सकते हैं। बस पर लगा बोर्ड देखें।",
+  "notice.fix": "ठीक करने में मदद करें"
 }
