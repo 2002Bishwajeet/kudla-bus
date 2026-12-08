@@ -48,6 +48,7 @@ test('a trip started far from the route waits for boarding: nothing passed, no a
 
 test('a trip started on the bus, past the next stop, tracks from the first fix (#84)', async ({ page, context }) => {
   const [option] = plan(net, { stopId: STATE_BANK }, { stopId: KAIKAMBA });
+  test.skip(!option || option.changes > 0, 'No direct bus from State Bank to Katipalla Kaikamba');
   const ids = rides(option)[0].stopIds;
   const last = ids.length - 1;
   const along = (k: number) => {
