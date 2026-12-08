@@ -13,7 +13,6 @@ interface Ink {
   surface: string;
 }
 
-/** public/map/style-*.json use URLs relative to themselves; MapLibre needs absolute ones. */
 export function resolveStyle(style: Style, dir: string): Style {
   const { url } = style.sources.protomaps as { url: string };
   return {
@@ -80,7 +79,6 @@ export function withAnswer(style: Style, answer: MapAnswer, me: LatLon | undefin
   };
 }
 
-/** South-west and north-east corners of the answer, and of me too when I am near one of its stops. */
 export function frame(answer: MapAnswer, me?: LatLon): [[number, number], [number, number]] {
   const near = me && answer.stops.some((s) => walkMetres(me, s) <= NEARBY_RADIUS);
   const points: LatLon[] = [...answer.lines.flat(), ...answer.stops, ...(near ? [me] : [])];

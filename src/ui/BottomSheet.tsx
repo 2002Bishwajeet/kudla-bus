@@ -1,10 +1,8 @@
-// Modal bottom sheet over a full-screen stage (docs/SPEC.md → Screens and design: Map, Motion).
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n/t';
 import { Close } from './icons';
 
-/** --motion in base.css. */
 const MOTION_MS = 200;
 const TAP_PX = 10;
 const DRAG_PX = 48;
@@ -12,10 +10,8 @@ const FLICK_PX_PER_MS = 0.11;
 
 interface BottomSheetProps {
   title: ComponentChildren;
-  /** Fills the screen behind the sheet. */
   behind: ComponentChildren;
   onClose: () => void;
-  /** Shown when the sheet is expanded with its drag handle. */
   children: ComponentChildren;
 }
 
@@ -71,7 +67,6 @@ export function BottomSheet({ title, behind, onClose, children }: BottomSheetPro
     else if (expanded) setExpanded(false);
     else close();
   };
-  // Keyboard-activated clicks have detail 0; the click that ends a drag must not toggle as well.
   const onHandleClick = (e: MouseEvent) => {
     if (e.detail === 0 || Math.abs(drag.current.dy) < TAP_PX) setExpanded(!expanded);
   };
