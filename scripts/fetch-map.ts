@@ -1,5 +1,3 @@
-// Build the self-hosted offline map into public/map/: pmtiles extract, styles, sprites, Latin glyphs.
-// Run: npm run map:fetch   (see docs/SPEC.md -> "Stack, offline caching and repo layout")
 import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, rm, stat, writeFile, copyFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -43,7 +41,6 @@ export function cliAsset(platform: string, arch: string): string {
   throw new Error(`no pmtiles CLI for platform ${platform}`);
 }
 
-/** Style URLs are relative to the style file; the map module resolves them against the style's own URL. */
 export function buildStyle(flavour: Flavour) {
   return {
     version: 8,
@@ -93,7 +90,6 @@ async function installCli(dir: string): Promise<string> {
   return path.join(dir, process.platform === 'win32' ? 'pmtiles.exe' : 'pmtiles');
 }
 
-/** Highest maxzoom whose extract fits the budget; throws with every size tried. */
 async function extract(cli: string, tmp: string): Promise<{ zoom: number; bytes: number }> {
   const bbox = `${BBOX.west},${BBOX.south},${BBOX.east},${BBOX.north}`;
   const sizes: string[] = [];
