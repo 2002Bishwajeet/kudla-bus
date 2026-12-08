@@ -67,7 +67,6 @@ export async function startTrip(option: TripOption): Promise<void> {
 
 export function alertGetOff(title: string, body: string): void {
   navigator.vibrate?.([200, 100, 200]);
-  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
   // `renotify` is missing from TypeScript's NotificationOptions.
   const options = { body, tag: 'get-off', renotify: true } as NotificationOptions;
   navigator.serviceWorker?.ready.then((reg) => reg.showNotification(title, options)).catch(() => {});
