@@ -14,7 +14,6 @@ function setQueue(next: Item[]) {
   listeners.forEach((l) => l());
 }
 
-/** Timed items first; sticky ones only outside a trip. */
 export const pickItem = (items: Item[], trip: boolean): Item | undefined =>
   items.find((i) => !i.sticky) ?? (trip ? undefined : items[0]);
 
@@ -43,11 +42,7 @@ export function SnackbarHost() {
   useEffect(() => {
     const l = () => rerender((n) => n + 1);
     listeners.add(l);
-    addEventListener('storage', l);
-    return () => {
-      listeners.delete(l);
-      removeEventListener('storage', l);
-    };
+    return () => void listeners.delete(l);
   }, []);
 
   const item = pickItem(queue, tripActive());
