@@ -125,6 +125,25 @@ describe('buildNetwork', () => {
     expect(report.counts.stopRefsLocated).toBe(12);
   });
 
+  test('marks the stops left at an area approximate, and only those', () => {
+    expect(network.stops.filter((s) => s.approx).map((s) => s.id)).toEqual(['bondel', 'ladyhill']);
+    expect(report.approx).toEqual([
+      { name: 'Ladyhill', routes: 2, from: 'place: node 2 "Ladyhill" (12.8700, 74.8400)' },
+      { name: 'Bondel', routes: 1, from: 'place: node 5 "Bondel" (12.9000, 74.8500)' },
+    ]);
+    expect(report.counts).toMatchObject({ stopRefsOnStopByName: 9, stopRefsOnStopBefore: 9, stopRefsOnStop: 9 });
+  });
+
+  test('snaps an area stop to the unnamed bus stop on its route and reports the move', () => {
+    const stopOnRoad = node(10, 12.8702, 74.8402, { highway: 'bus_stop' });
+    const snapped = buildNetwork({ ...raw, overpass: { elements: [...raw.overpass.elements, stopOnRoad] } }, manual);
+    expect(snapped.network.stops.find((s) => s.id === 'ladyhill')).toEqual({ id: 'ladyhill', name: { en: 'Ladyhill', kn: 'ಲೇಡಿಹಿಲ್' }, lat: 12.8702, lon: 74.8402, aliases: [] });
+    expect(snapped.report.snaps).toEqual([
+      { name: 'Ladyhill', routes: 2, from: 'place: node 2 "Ladyhill" (12.8700, 74.8400)', to: 'node 10 (12.8702, 74.8402)', metres: 31, reason: 'nearest on its routes, 22 m off the line' },
+    ]);
+    expect(snapped.report.counts).toMatchObject({ stopRefsOnStopBefore: 9, stopRefsOnStop: 11 });
+  });
+
   test('keeps places within 800 m of a stop, with their nearby stops', () => {
     expect(network.places).toEqual([{ name: 'Town Hall', lat: 12.861, lon: 74.841, nearStopIds: ['state-bank'] }]);
   });

@@ -4,6 +4,7 @@
     "lat": 12.8631698,
     "lon": 74.8373538,
     "source": "osm way 258778496",
+    "exact": true,
     "comment": "Service bus stand: OSM way 258778496, amenity=bus_station \"State Bank Bus Stand\" (name:kn ಖಾಸಗಿ ಬಸ್ ನಿಲ್ದಾಣ, private bus stand). City buses start here since April 2023 (spec, merge rule 8)."
   },
   {
@@ -11,6 +12,7 @@
     "lat": 12.9939439,
     "lon": 74.8348033,
     "source": "osm node 3357164088",
+    "exact": true,
     "comment": "OSM node 3357164088 \"Kaikamba Bus stop\" beside Mangalapete: Wikipedia's 37A ends at Katipalla Kaikamba, its CSV sequence (old 45C) at Katipalla;Mangalpete;Kaikamba. aliases.json maps both names to this stop."
   },
   {
@@ -46,6 +48,7 @@
     "lat": 12.8852444,
     "lon": 74.8416769,
     "source": "osm way 159454799",
+    "exact": true,
     "comment": "amenity=bus_station \"KSRTC Mangalore Bus Stand\" at Bejai, between Bejai/Bharat Mall and Lalbagh in the CSV sequences. aliases.json maps KSRTC here."
   },
   {
@@ -88,6 +91,7 @@
     "lat": 12.8676905,
     "lon": 74.8434236,
     "source": "osm node 4687117791",
+    "exact": true,
     "comment": "highway=bus_stop \"Milagres Bus stop\", the one nearer Milagres Church (way 26564565). The other, node 4687120191 \"Milagres Bus Stop\", is 190 m north, too far apart to merge."
   },
   {
@@ -109,6 +113,7 @@
     "lat": 12.8793823,
     "lon": 74.924508,
     "source": "osm node 12993137178",
+    "exact": true,
     "comment": "highway=bus_stop \"Adyarpadav Bustop\", 0.5 km from Merlapadav Bustop as in the CSV sequence Kullikola > Adyar Padav > Merlapadav."
   },
   {
@@ -116,6 +121,7 @@
     "lat": 12.8788274,
     "lon": 74.9294333,
     "source": "osm node 12993137181",
+    "exact": true,
     "comment": "highway=bus_stop \"Merlapadav Bustop\". A second stop, node 12993137172 \"Merlapadav Bustop 2\", is 520 m north-east."
   },
   {
@@ -123,6 +129,7 @@
     "lat": 12.8937984,
     "lon": 74.9095125,
     "source": "osm node 12993137182",
+    "exact": true,
     "comment": "amenity=bus_station \"Neermarga Junction Bustop\" on the Mangaluru–Solapur highway."
   },
   {

@@ -16,6 +16,8 @@ export interface ManualStop {
   lon: number;
   source: string;
   comment?: string;
+  /** The pin is a verified bus stop or bus station, so the build never moves it (#76). */
+  exact?: true;
 }
 
 export const TIERS = ['manual', 'bus stop', 'platform', 'junction/landmark', 'place', 'railway station', 'fuzzy stop', 'fuzzy place'] as const;
@@ -54,7 +56,7 @@ const isRailwayStation = (t: Record<string, string>) => t.railway === 'station';
 export const isLandmark = (t: Record<string, string>) =>
   !!(t.tourism || t.shop || t.aeroway || t.leisure || t.historic) || isRailwayStation(t) || LANDMARK_AMENITIES.includes(t.amenity);
 
-const osmNames = (t: Record<string, string>) =>
+export const osmNames = (t: Record<string, string>) =>
   [t.name, t['name:en'], ...(t.alt_name ?? '').split(';')].map((n) => n?.trim()).filter((n): n is string => !!n);
 
 interface Candidate {

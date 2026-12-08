@@ -25,6 +25,21 @@ describe('mapsLink', () => {
     expect(mapsLink(named, 'directions')).not.toContain('State');
   });
 
+  it('searches Google for the stop by name when it is only approximately located', () => {
+    const approx = { ...stop, name: { en: 'Kadri Temple', kn: 'ಕದ್ರಿ' }, approx: true as const };
+    expect(mapsLink(approx, 'place')).toBe('https://www.google.com/maps/search/?api=1&query=Kadri+Temple+bus+stop+Mangaluru');
+    expect(mapsLink(approx, 'directions')).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=Kadri+Temple+bus+stop+Mangaluru&travelmode=walking',
+    );
+  });
+
+  it('URL-encodes the English name in the search', () => {
+    const approx = { ...stop, name: { en: 'K.S. Rao Road & Co/Hampankatta' }, approx: true as const };
+    expect(mapsLink(approx, 'place')).toBe(
+      'https://www.google.com/maps/search/?api=1&query=K.S.+Rao+Road+%26+Co%2FHampankatta+bus+stop+Mangaluru',
+    );
+  });
+
   it('is null for a stop without coordinates', () => {
     expect(mapsLink(undefined, 'directions')).toBeNull();
     expect(mapsLink({ lat: NaN, lon: 74.8 }, 'place')).toBeNull();
