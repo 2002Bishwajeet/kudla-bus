@@ -1,7 +1,7 @@
 // Snapshot every external data source once into data/raw/ so build-data.ts reads files only.
 // Run: npm run data:fetch   (see docs/SPEC.md -> "Data pipeline")
 //
-// Deliberately NOT fetched: KSRTC timetables, kempubus.in (unclear terms), mangaloretaxi.com (no scraping).
+// Deliberately NOT fetched: kempubus.in (unclear terms), mangaloretaxi.com (no scraping). KSRTC's timetable: scripts/fetch-ksrtc.ts, once permitted.
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';

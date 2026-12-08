@@ -5,8 +5,9 @@ import { buildSearchIndex, type SearchEntry } from '../../src/routing/search';
 import type { Departures, Fare, Network, Operator, Place, Route, Stop } from '../../src/types';
 import type { MbusSnapshot } from '../fetch-mangalurubus';
 import type { SlimElement } from '../fetch-raw';
-import { last, sourceDrafts, UNKNOWN_HEADWAY, type Comparison, type Draft } from './drafts';
+import { last, sourceDrafts, UNKNOWN_HEADWAY, type Comparison, type Draft, type Sources } from './drafts';
 import { keptIds, keptRouteIds, movedIds, record, routeSuccessors, successors, type IdChange } from './ids';
+import { matchTimetable, newerTimings, parseTimetable, type TimetableReport } from './ksrtc-timetable';
 import { createMatcher, isLandmark, SAME_STOP_M, TIERS, type Aliases, type ManualStop, type Match, type Tier } from './match';
 import { parseCsv, parseWikipedia } from './parse';
 import { snapStops } from './snap';
@@ -63,6 +64,7 @@ export interface RawData {
   overpass: { elements: SlimElement[] };
   mangalurubus: MbusSnapshot;
   manifest: { sources: Network['sources'] };
+  ksrtcTimetable?: string;
 }
 
 export interface Report {
@@ -78,12 +80,19 @@ export interface Report {
   fuzzy: { name: string; routes: number; osm: string[] }[];
   unconfirmed: { wiki: string; csv: string }[];
   comparison: Comparison;
+  /** Frequencies no route took, routes whose frequency differs from the rule before #141, and routes timed by a shorter trip of the same bus. */
+  frequencies: {
+    unused: Sources['unusedFrequencies'];
+    byNumber: { route: string; byNumber: string; byRoute: string }[];
+    shorterTrip: { route: string; row: string; frequency: string }[];
+  };
   wrongMatches: { route: string; stop: string; km: number }[];
   /** Stops moved onto a real bus stop, platform or bus station (#76). */
   snaps: { name: string; routes: number; from: string; to: string; metres: number; reason: string }[];
   approx: { name: string; routes: number; from: string }[];
   dropped: { route: string; matched: number; total: number }[];
   partial: { route: string; missing: string[] }[];
+  timetable?: TimetableReport;
 }
 
 const round5 = (x: number) => Math.round(x * 1e5) / 1e5;
@@ -205,6 +214,7 @@ export function buildNetwork(
   const partial: Report['partial'] = [];
   const dedupe = <T>(xs: T[]) => xs.filter((x, i) => x !== xs[i - 1]);
   const chains: { d: Draft; stops: Group[] }[] = [];
+  const unusedFrequencies = [...sources.unusedFrequencies];
   for (const d of unique) {
     const matched = dedupe(d.names.flatMap((n) => groupByKey.get(key(n)) ?? []));
     const chain = longestChain(matched);
@@ -216,6 +226,7 @@ export function buildNetwork(
     const stops = dedupe(chain.map((i) => matched[i]));
     if (stops.length < 2) {
       dropped.push({ route: d.label, matched: stops.length, total: d.names.length });
+      if (d.headwayText !== UNKNOWN_HEADWAY) unusedFrequencies.push({ row: d.frequencyFrom ?? d.label, frequency: d.headwayText, why: `${d.label} dropped: fewer than 2 located stops` });
       continue;
     }
     const missing = Array.from(new Set(d.names.filter((n) => !groupByKey.has(key(n)))));
@@ -332,11 +343,14 @@ export function buildNetwork(
     correct(c);
     nameRoutes();
   }
-  for (const { routeId, ...dep } of manual.timings) {
-    const r = routeById(routeId);
-    if (!r) throw new Error(`timings.json: no route "${routeId}"`);
-    (r.departures ??= []).push({ ...dep, fromStopId: stopNow(dep.fromStopId), times: [...dep.times].sort() });
-  }
+  const handTimed = manual.timings.map(({ routeId, ...dep }) => {
+    const route = routeById(routeId);
+    if (!route) throw new Error(`timings.json: no route "${routeId}"`);
+    return { route, departures: { ...dep, fromStopId: stopNow(dep.fromStopId), times: [...dep.times].sort() } };
+  });
+  const timetable = raw.ksrtcTimetable === undefined ? undefined : matchTimetable(parseTimetable(raw.ksrtcTimetable), routes, (n) => stopIdByKey.get(key(n)));
+  const timings = newerTimings(handTimed, timetable?.timed ?? []);
+  for (const { route, departures } of timings.kept) (route.departures ??= []).push(departures);
   for (const r of routes) {
     const gaps = unlocatedRuns(draftOf.get(r)!.names, r.stopIds);
     if (gaps.length) r.missing = gaps;
@@ -455,6 +469,8 @@ export function buildNetwork(
       stopsOnStop: stops.filter((s) => !s.approx).length,
       stopsOnMbus: stops.filter((s) => tierOf(s.id) === 'MangaluruBus').length,
       placesOut: places.length,
+      routesWithFrequency: routes.filter((r) => r.headwayMin).length,
+      routesWithFrequencyByNumber: routes.filter((r) => (draftOf.get(r)!.byNumber ?? r).headwayMin).length,
     },
     tiers: TIERS.map((tier) => {
       const ks = located.filter((k) => matchedBy(k).tier === tier);
@@ -476,6 +492,18 @@ export function buildNetwork(
     ),
     unconfirmed: sources.unconfirmed,
     comparison: sources.comparison,
+    frequencies: {
+      unused: unusedFrequencies,
+      byNumber: routes.flatMap((r) => {
+        const d = draftOf.get(r)!;
+        const from = (f: Pick<Draft, 'headwayText' | 'frequencyFrom'>) => (f.frequencyFrom ? `${f.headwayText} (${f.frequencyFrom})` : f.headwayText);
+        return d.byNumber ? [{ route: `${r.number} (${r.id})`, byNumber: from(d.byNumber), byRoute: from({ headwayText: r.headwayText, frequencyFrom: d.frequencyFrom }) }] : [];
+      }),
+      shorterTrip: routes.flatMap((r) => {
+        const d = draftOf.get(r)!;
+        return d.shorterTrip ? [{ route: `${r.number} (${r.id})`, row: d.frequencyFrom!, frequency: r.headwayText }] : [];
+      }),
+    },
     wrongMatches,
     dropped,
     partial,
@@ -488,6 +516,7 @@ export function buildNetwork(
       }),
     ),
     approx: byImpact(stops.filter((s) => s.approx).map((s) => ({ name: s.name.en, routes: routesAt(s.id), from: origin(s.id) }))),
+    ...(timetable && { timetable: { rows: timetable.rows, matched: timetable.matched, unmatched: timetable.unmatched, conflicts: timings.conflicts } }),
   };
   return { network, report, idHistory: history };
 }
