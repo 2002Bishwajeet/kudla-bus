@@ -218,7 +218,7 @@ Stop counts and straight lines between stops are a stand-in for ride time becaus
 - **PMTiles gotcha:** MapLibre reads .pmtiles with HTTP Range requests. Cache the full file once and serve ranges from it with Workbox's RangeRequestsPlugin (workbox-range-requests). Test this in airplane mode; it is the most likely thing to break.
 - Make the map file with the pmtiles CLI: pmtiles extract https://build.protomaps.com/<YYYYMMDD>.pmtiles public/map/mangalore.pmtiles --bbox=74.78,12.78,75.00,13.10 --maxzoom=15, using a current build date from maps.protomaps.com/builds. Lower maxzoom to 14 if the file exceeds 10 MB.
 - Self-host the Protomaps style, sprites and only the Latin glyph ranges from protomaps/basemaps-assets. Map labels stay English; the app's lists carry the localised names.
-- New data or app version: the service worker updates in the background and shows a snackbar "Updated, tap to reload". Never reload on its own while someone is mid-trip.
+- New data or app version: check for one when the app opens and when it comes back to the foreground (at most every 30 minutes). With no trip active, apply it without asking at the next safe moment: right away if the app was just opened or brought back (no input in the first 3 s, no text field focused or filled), otherwise the next time the page is hidden. The reload keeps the current screen. During a trip, never reload on its own: show a snackbar "Updated, tap to reload", and apply it once the trip has ended and the page is hidden.
 - iOS Safari may clear a site's storage after about a week without a visit unless the app is on the home screen. Show a one-time M3 banner on iOS: "Add to Home Screen to keep it offline."
 - Call navigator.storage.persist() after the first successful plan.
 
