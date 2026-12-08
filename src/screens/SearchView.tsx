@@ -42,17 +42,7 @@ const GROUPS: [SearchKind, string][] = [
 ];
 const ICONS = { stop: DirectionsBus, place: NearMe, route: RouteIcon };
 
-export function SearchView({
-  data,
-  near,
-  onClose,
-  onPick,
-}: {
-  data: NetworkData;
-  near?: LatLon;
-  onClose: () => void;
-  onPick?: (item: Item) => void;
-}) {
+export function SearchView({ data, near, onClose }: { data: NetworkData; near?: LatLon; onClose: () => void }) {
   const lang = getLang();
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
@@ -95,7 +85,6 @@ export function SearchView({
     input.current?.focus();
   };
   const pick = ({ kind, id }: Item) => {
-    if (onPick) return onPick({ kind, id });
     recents.add({ kind, id, label: labelOf(data, kind, id, lang) || id });
     location.replace(targetOf(kind, id));
   };

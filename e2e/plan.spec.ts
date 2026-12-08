@@ -123,4 +123,18 @@ test.describe('from my location', () => {
     await expect(page).toHaveURL(new RegExp(`#/plan\\?to=stop:${KAIKAMBA}$`));
     await expect(cards(page).first()).toBeVisible();
   });
+
+  test('a stop picked in search for From keeps the destination', async ({ page }) => {
+    await page.goto(`./#/plan?to=stop:${KAIKAMBA}`);
+    const fromField = page.getByRole('button', { name: new RegExp(`^${en['plan.from']}`) });
+    await fromField.click();
+    await page.getByRole('searchbox', { name: en['search.hint'] }).fill(stopName(STATE_BANK));
+    const stops = page.getByRole('region', { name: en['search.stops'] });
+    await stops.getByRole('button').filter({ hasText: stopName(STATE_BANK) }).first().click();
+    await expect(page).toHaveURL(new RegExp(`#/plan\\?to=stop:${KAIKAMBA}&from=stop:${STATE_BANK}$`));
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(fromField).toContainText(stopName(STATE_BANK));
+    await expect(page.getByRole('button', { name: new RegExp(`^${en['plan.to']}`) })).toContainText(stopName(KAIKAMBA));
+    await expect(cards(page).first()).toBeVisible();
+  });
 });

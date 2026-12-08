@@ -2,15 +2,14 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { useNetwork, type NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
 import { useLocation } from '../location';
-import { href, useRoute, type Ref } from '../router';
+import { href, parseRoute, useRoute, type Ref } from '../router';
 import { planTrip } from '../routing/client';
 import type { Endpoint, TripOption } from '../routing/plan';
-import type { SearchKind } from '../routing/search';
 import { pinned, recents } from '../storage';
 import { PushPin, SwapVert } from '../ui/icons';
 import { Loading } from '../ui/Loading';
 import { TripCard } from '../ui/TripCard';
-import { labelOf, SearchView, targetOf } from './SearchView';
+import { labelOf, SearchView } from './SearchView';
 
 interface Ends {
   from?: Ref;
@@ -89,14 +88,15 @@ function PlanScreen({ data }: { data: NetworkData }) {
   };
 
   const closeSearch = () => {
+    if (!searching) return;
+    // A pick in SearchView navigates to #/plan?to=<pick>. Its popstate runs this before the hashchange
+    // reaches the router, so the URL can still be rewritten to set the end being searched.
+    const picked = parseRoute(location.hash);
+    if (picked.name === 'plan' && href(picked) !== href(route)) {
+      history.replaceState(history.state, '', planHref({ ...ends, [searching]: picked.params.to }));
+    }
     setSearching(undefined);
-    if (searching) fields[searching].current?.focus();
-  };
-  const choose = ({ kind, id }: { kind: SearchKind; id: string }) => {
-    const next = kind === 'route' ? targetOf(kind, id) : planHref({ ...ends, [searching!]: { kind, id } });
-    if (next === location.hash) history.back();
-    else location.replace(next);
-    closeSearch();
+    fields[searching].current?.focus();
   };
   const swap = () => location.replace(planHref({ from: dest, to: ends.from }));
   const retry = () => {
@@ -186,7 +186,7 @@ function PlanScreen({ data }: { data: NetworkData }) {
         {options?.length ? t('plan.count', { n: options.length }) : ''}
       </p>
       {body}
-      {searching && <SearchView data={data} near={fix} onClose={closeSearch} onPick={choose} />}
+      {searching && <SearchView data={data} near={fix} onClose={closeSearch} />}
     </div>
   );
 }
