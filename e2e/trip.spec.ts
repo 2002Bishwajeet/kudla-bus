@@ -279,6 +279,7 @@ test.describe('map first (#78)', () => {
         await context.setGeolocation({ latitude: at.lat, longitude: at.lon });
         await expect.poll(async () => (await saved(page)).phase).toBe(phase);
         await stillMap(main(page));
+        await expect(main(page).getByText(en['attr.osm'])).toBeHidden({ timeout: 10_000 });
         await evidence(page, testInfo, `trip-map-${name}-${colorScheme}`);
       }
       await showStops(page);
@@ -308,7 +309,8 @@ test('without WebGL the trip keeps its list layout and never loads the map (#78)
     await startTrip(page);
     await expect(stopList(page)).toBeVisible();
     await expect(handle(page)).toHaveCount(0);
-    await expect(main(page).getByRole('button', { name: en['map.show'] })).toBeVisible();
+    await expect(main(page).getByRole('button', { name: en['map.show'] })).toHaveCount(0);
+    await expect(main(page).getByText(en['map.unsupported'])).toBeVisible();
     if (testInfo.project.name === 'android-chromium') {
       await evidence(page, testInfo, `trip-list-${colorScheme}`);
     }

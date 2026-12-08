@@ -11,6 +11,7 @@ interface Ink {
   text: string;
   brand: string;
   surface: string;
+  alert: string;
 }
 
 /** The extract ends west of the coast, so what lies beyond its tiles is drawn as sea, not as a grey strip. */
@@ -43,6 +44,7 @@ const METRES_PER_DEGREE = 111_195;
 const CIRCLE_STEPS = 64;
 export const AREA_METRES = 250;
 const AREA_OPACITY = 0.12;
+const AREA_OPACITY_DARK = 0.18;
 
 export const approximate = (me?: Fix): boolean => (me?.accuracy ?? 0) > HALO_MAX_METRES;
 
@@ -83,23 +85,35 @@ export const nextData = (next?: Stop) => ({
   features: next ? stopFeatures([next]) : [],
 });
 
+export const exitData = (exit?: Stop, soon?: boolean) => ({
+  type: 'FeatureCollection' as const,
+  features: exit ? [point(exit, { id: exit.id, name: exit.name.en, ...(exit.approx && { approx: true }), ...(soon && { soon: true }) })] : [],
+});
+
 export const BEAM = 'beam';
 export const AREA_LAYERS = ['answer-areas', 'next-area'];
-export const TAP_LAYERS = [...AREA_LAYERS, 'answer-along', 'answer-stops', 'next-stop', 'answer-names', 'next-name'];
+export const TAP_LAYERS = [...AREA_LAYERS, 'answer-along', 'answer-stops', 'next-stop', 'exit-stop', 'answer-names', 'next-name', 'exit-name'];
 
 /** The approximate stop a tap opens: the topmost stop drawn under it, unless that is an exact stop's pin or name. */
 export const tappedStopId = (hits: { properties: { id?: string; approx?: boolean } }[]): string | undefined =>
   hits[0]?.properties.approx ? hits[0].properties.id : undefined;
 const POLYGON: FilterSpecification = ['==', ['geometry-type'], 'Polygon'];
 const PIN: FilterSpecification = ['!', ['has', 'approx']];
+const APPROX_PIN: FilterSpecification = ['all', ['has', 'approx'], ['==', ['geometry-type'], 'Point']];
 
-export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined, ink: Ink): Style {
+export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined, ink: Ink, dark = false): Style {
   const round = { 'line-cap': 'round', 'line-join': 'round' } as const;
-  const names = (id: string, source: string): Layer => ({
+  const names = (id: string, source: string, size = 14): Layer => ({
     id,
     type: 'symbol',
     source,
-    layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Medium'], 'text-size': 14, 'text-anchor': 'top', 'text-offset': [0, 0.8] },
+    layout: {
+      'text-field': ['get', 'name'],
+      'text-font': ['Noto Sans Medium'],
+      'text-size': size,
+      'text-variable-anchor': ['top', 'bottom', 'left', 'right'],
+      'text-radial-offset': 0.9,
+    },
     paint: { 'text-color': ink.text, 'text-halo-color': ink.surface, 'text-halo-width': 2 },
   });
   const area = (id: string, source: string): Layer => ({
@@ -107,11 +121,27 @@ export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined,
     type: 'fill',
     source,
     filter: POLYGON,
-    paint: { 'fill-color': ink.text, 'fill-opacity': AREA_OPACITY },
+    paint: { 'fill-color': ink.text, 'fill-opacity': dark ? AREA_OPACITY_DARK : AREA_OPACITY },
+  });
+  const edge = (id: string, source: string): Layer => ({
+    id,
+    type: 'line',
+    source,
+    filter: POLYGON,
+    paint: { 'line-color': ink.text, 'line-width': 2, 'line-dasharray': [2, 2], 'line-opacity': 0.6 },
+  });
+  const ring = (id: string, source: string): Layer => ({
+    id,
+    type: 'circle',
+    source,
+    filter: APPROX_PIN,
+    paint: { 'circle-radius': 6, 'circle-opacity': 0, 'circle-stroke-color': ink.text, 'circle-stroke-width': 2 },
   });
   const layers: Layer[] = [
     area('answer-areas', 'answer-stops'),
     area('next-area', 'next'),
+    edge('answer-edges', 'answer-stops'),
+    edge('next-edge', 'next'),
     { id: 'answer-casing', type: 'line', source: 'answer-lines', layout: round, paint: { 'line-color': ink.text, 'line-width': 8 } },
     { id: 'answer-line', type: 'line', source: 'answer-lines', layout: round, paint: { 'line-color': ink.brand, 'line-width': 4 } },
     {
@@ -142,8 +172,25 @@ export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined,
       filter: PIN,
       paint: { 'circle-radius': 6, 'circle-color': ink.text, 'circle-stroke-color': ink.surface, 'circle-stroke-width': 2 },
     },
+    ring('answer-rings', 'answer-stops'),
+    ring('next-ring', 'next'),
+    {
+      id: 'exit-ring',
+      type: 'circle',
+      source: 'exit',
+      filter: ['has', 'soon'],
+      paint: { 'circle-radius': 14, 'circle-opacity': 0, 'circle-stroke-color': ink.alert, 'circle-stroke-width': 3 },
+    },
+    {
+      id: 'exit-stop',
+      type: 'circle',
+      source: 'exit',
+      filter: PIN,
+      paint: { 'circle-radius': 9, 'circle-color': ink.text, 'circle-stroke-color': ink.brand, 'circle-stroke-width': 4 },
+    },
     names('answer-names', 'answer-stops'),
     names('next-name', 'next'),
+    names('exit-name', 'exit', 16),
     {
       id: 'me-halo',
       type: 'fill',
@@ -189,6 +236,7 @@ export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined,
       },
       'answer-stops': { type: 'geojson', data: { type: 'FeatureCollection', features: stopFeatures(answer.stops) } },
       next: { type: 'geojson', data: nextData() },
+      exit: { type: 'geojson', data: exitData() },
       me: { type: 'geojson', data: meData(me) },
     },
     layers: [...style.layers, ...layers],

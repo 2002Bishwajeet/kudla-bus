@@ -73,20 +73,11 @@ interface ShowMapProps {
 }
 
 export function ShowMap({ answer, title, follow = false }: ShowMapProps) {
-  const [unsupported, setUnsupported] = useState(false);
-  const show = () => (mapSupported() ? openMap(answer, title, follow) : setUnsupported(true));
-
+  if (!mapSupported()) return <p class="map-note">{t('map.unsupported')}</p>;
   return (
-    <>
-      <button class="btn-text map-toggle" type="button" aria-haspopup="dialog" onClick={show}>
-        <MapIcon />
-        {t('map.show')}
-      </button>
-      {unsupported && (
-        <p class="map-note" role="status">
-          {t('map.noWebgl')}
-        </p>
-      )}
-    </>
+    <button class="btn-text map-toggle" type="button" aria-haspopup="dialog" onClick={() => openMap(answer, title, follow)}>
+      <MapIcon />
+      {t('map.show')}
+    </button>
   );
 }

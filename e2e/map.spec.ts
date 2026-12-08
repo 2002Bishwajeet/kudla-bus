@@ -56,13 +56,12 @@ test.describe('with WebGL', () => {
     await expect(main(page).getByRole('list', { name: en['route.stops'] }).getByRole('listitem')).toHaveCount(route.stopIds.length);
   });
 
-  test('once the attribution collapses, a tap anywhere on its 48 px target brings it back', async ({ page }) => {
+  test('the attribution collapses by itself after 4 s; a tap anywhere on its 48 px target brings it back (#138)', async ({ page }) => {
     await openRouteMap(page);
     const toggle = sheet(page).locator('.maplibregl-ctrl-attrib-button');
     const credits = sheet(page).getByText(en['attr.osm']);
     await expect(credits).toBeVisible();
-    await toggle.click();
-    await expect(credits).toBeHidden();
+    await expect(credits).toBeHidden({ timeout: 10_000 });
 
     const box = (await toggle.boundingBox())!;
     await page.touchscreen.tap(box.x + box.width / 2 + 20, box.y + box.height / 2 + 20);
@@ -194,7 +193,7 @@ test.describe('with WebGL', () => {
     const nearest = (a: Stop) => Math.min(...net.stops.filter((b) => b !== a).map((b) => haversine(a, b)));
     const [lonely] = net.stops.filter((s) => s.approx).sort((a, b) => nearest(b) - nearest(a));
     const onRoute = net.routes.find((r) => r.stopIds.some((id) => !!net.stops.find((s) => s.id === id)!.approx))!;
-    const EDGES = { top: 48, right: 80, bottom: 112, left: 48 };
+    const EDGES = { top: 48, right: 96, bottom: 112, left: 96 };
     const near = (north: number) => ({ latitude: lonely.lat + north, longitude: lonely.lon });
     test.use({ geolocation: near(0.001), permissions: ['geolocation'] });
 
@@ -287,10 +286,11 @@ test.describe('with WebGL', () => {
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });
       await openRouteMap(page);
-      // Not fullPage: Playwright grows the viewport to the page height, which stretches the full-screen map.
-      await page.screenshot({ path: testInfo.outputPath(`map-sheet-${colorScheme}.png`) });
+      await evidence(page, testInfo, `map-sheet-${colorScheme}`);
+      await expect(sheet(page).getByText(en['attr.osm'])).toBeHidden({ timeout: 10_000 });
+      await evidence(page, testInfo, `map-sheet-credits-collapsed-${colorScheme}`);
       await sheet(page).getByRole('button', { name: en['sheet.handle'] }).click();
-      await page.screenshot({ path: testInfo.outputPath(`map-sheet-expanded-${colorScheme}.png`) });
+      await evidence(page, testInfo, `map-sheet-expanded-${colorScheme}`);
       await page.keyboard.press('Escape');
       await expect(sheet(page)).toHaveCount(0);
     }
@@ -307,7 +307,7 @@ test.describe('without WebGL', () => {
     });
   });
 
-  test('the toggle explains, the list stays, and the map chunk never loads', async ({ page, context }, testInfo) => {
+  test('a note replaces the Show map button, the list stays, and the map chunk never loads (#138)', async ({ page, context }, testInfo) => {
     const mapRequests: string[] = [];
     // Service-worker requests (the precache) are reported on the context, not the page.
     context.on('request', (r) => {
@@ -317,9 +317,8 @@ test.describe('without WebGL', () => {
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });
       await page.goto(`./#/route/${route.id}`);
-      await showMap(page).click();
-      await expect(main(page).getByRole('status')).toHaveText(en['map.noWebgl']);
-      await expect(showMap(page)).toBeVisible();
+      await expect(main(page).getByText(en['map.unsupported'])).toBeVisible();
+      await expect(showMap(page)).toHaveCount(0);
       await expect(sheet(page)).toHaveCount(0);
       await expect(main(page).getByRole('list', { name: en['route.stops'] }).getByRole('listitem')).toHaveCount(route.stopIds.length);
       if (testInfo.project.name === 'android-chromium') {

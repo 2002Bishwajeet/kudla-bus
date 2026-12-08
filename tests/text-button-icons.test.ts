@@ -4,6 +4,7 @@ import { ShowMap } from '../src/map/ShowMap';
 import { Flag, MapIcon } from '../src/ui/icons';
 import { WrongBus } from '../src/ui/Report';
 
+vi.mock('../src/map/support', () => ({ mapSupported: () => true }));
 vi.mock('preact/hooks', async (actual) => ({
   ...(await actual<typeof import('preact/hooks')>()),
   useState: <T>(init: T | (() => T)) => [typeof init === 'function' ? (init as () => T)() : init, () => {}],
@@ -27,7 +28,7 @@ test.each([true, false])('the wrong-bus report leads with the flag icon, online 
 });
 
 test('Show map leads with the map icon (#133)', () => {
-  const [button] = children(ShowMap({ answer: { lines: [], stops: [] }, title: 'Route 2' }) as Node);
+  const button = ShowMap({ answer: { lines: [], stops: [] }, title: 'Route 2' }) as Node;
   expect(button.props.class).toBe('btn-text map-toggle');
   expect(leadIcon(button)).toBe(MapIcon);
 });

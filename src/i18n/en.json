@@ -137,7 +137,7 @@
   "maps.find": "Find it in Google Maps",
   "action.close": "Close",
   "map.show": "Show map",
-  "map.noWebgl": "Map needs WebGL; the list has everything.",
+  "map.unsupported": "This phone can't show the map; the list has every stop.",
   "map.failed": "The map did not load. The list has everything.",
   "map.centre": "Centre on me",
   "map.showDirection": "Show direction",

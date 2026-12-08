@@ -1,10 +1,12 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { VNode } from 'preact';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import en from '../src/i18n/en.json';
 import { indexNetwork } from '../src/data';
 import { routeAnswer, stopAnswer, tripAnswer, tripFocus } from '../src/map/answer';
 import { compassHeading } from '../src/map/compass';
-import { AREA_LAYERS, AREA_METRES, approximate, TAP_LAYERS, tappedStopId, frame, meData, nextData, resolveStyle, withAnswer, type Style } from '../src/map/style';
+import { AREA_LAYERS, AREA_METRES, approximate, TAP_LAYERS, tappedStopId, exitData, frame, meData, nextData, resolveStyle, withAnswer, type Style } from '../src/map/style';
 import { haversine } from '../src/routing/geo';
 import { loadMap } from '../src/map/load';
 import { plan } from '../src/routing/plan';
@@ -64,6 +66,17 @@ describe('mapSupported', () => {
     }
     expect(getContext).not.toHaveBeenCalled();
   });
+
+  test('without it, Show map is a note that the list has every stop, not a dead button (#138)', async () => {
+    withCanvas(null);
+    vi.resetModules();
+    const { ShowMap } = await import('../src/map/ShowMap');
+    const note = ShowMap({ answer: { lines: [], stops: [] }, title: 'Route 2' }) as VNode<{ class: string; children: unknown }>;
+    expect(note.type).toBe('p');
+    expect(note.props.class).toBe('map-note');
+    expect(note.props.children).toBe(en['map.unsupported']);
+    expect(en['map.unsupported']).not.toMatch(/webgl/i);
+  });
 });
 
 describe('loadMap', () => {
@@ -114,22 +127,22 @@ describe('trip focus (#78)', () => {
   const [option] = plan(toyNetwork, { stopId: 'a' }, { stopId: 'f' });
   const on = (leg: number, phase: ActiveTrip['phase'], passed: number) => tripFocus(data, { option, leg, phase, boarded: 0, passed });
 
-  test('on the way to the bus: frames me with the boarding stop and draws the walk to it', () => {
-    expect(on(0, 'toBoard', -1)).toEqual({ next: stop('a'), target: stop('a'), walkTo: stop('a') });
+  test('on the way to the bus: frames me with the boarding stop, draws the walk to it and marks the exit', () => {
+    expect(on(0, 'toBoard', -1)).toEqual({ next: stop('a'), target: stop('a'), walkTo: stop('a'), exit: stop('c') });
   });
 
-  test('on the bus: follows me alone and names the next stop', () => {
-    expect(on(0, 'onBoard', 0)).toEqual({ next: stop('b') });
+  test('on the bus: frames me with the next stop, so the camera stays at street level (#138)', () => {
+    expect(on(0, 'onBoard', 0)).toEqual({ next: stop('b'), target: stop('b'), exit: stop('c') });
   });
 
-  test('near the exit: frames me with the stop to get off at', () => {
-    expect(on(0, 'nearGetOff', 1)).toEqual({ next: stop('c'), target: stop('c') });
+  test('near the exit: frames me with the stop to get off at and rings it', () => {
+    expect(on(0, 'nearGetOff', 1)).toEqual({ next: stop('c'), target: stop('c'), exit: stop('c'), getOffSoon: true });
   });
 
   test('after a change: walks to the next bus, then follows it to the end', () => {
-    expect(on(1, 'toBoard', -1)).toEqual({ next: stop('c'), target: stop('c'), walkTo: stop('c') });
-    expect(on(1, 'nearGetOff', 1)).toEqual({ next: stop('f'), target: stop('f') });
-    expect(on(1, 'arrived', 2)).toEqual({});
+    expect(on(1, 'toBoard', -1)).toEqual({ next: stop('c'), target: stop('c'), walkTo: stop('c'), exit: stop('f') });
+    expect(on(1, 'nearGetOff', 1)).toEqual({ next: stop('f'), target: stop('f'), exit: stop('f'), getOffSoon: true });
+    expect(on(1, 'arrived', 2)).toEqual({ exit: stop('f') });
   });
 });
 
@@ -137,7 +150,9 @@ describe('map style', () => {
   const DIR = 'https://example.org/kudla-bus/map/';
   const style = JSON.parse(readFileSync(join(__dirname, '../public/map/style-light.json'), 'utf8')) as Style;
   const resolved = resolveStyle(style, DIR);
-  const ink = { text: '#0b0b0b', brand: '#ffc928', surface: '#ffffff' };
+  const ink = { text: '#0b0b0b', brand: '#ffc928', surface: '#ffffff', alert: '#ba1a1a' };
+  type Drawn = Record<string, unknown> & { paint: object; layout: object };
+  const layerOf = (out: Style, id: string) => out.layers.find((l) => l.id === id) as unknown as Drawn;
 
   test('resolves the relative style URLs against the map folder, keeping URL templates intact', () => {
     expect(resolved.glyphs).toBe(`${DIR}glyphs/{fontstack}/{range}.pbf`);
@@ -158,14 +173,21 @@ describe('map style', () => {
     expect(out.layers.slice(style.layers.length).map((l) => l.id)).toEqual([
       'answer-areas',
       'next-area',
+      'answer-edges',
+      'next-edge',
       'answer-casing',
       'answer-line',
       'me-walk',
       'answer-along',
       'answer-stops',
       'next-stop',
+      'answer-rings',
+      'next-ring',
+      'exit-ring',
+      'exit-stop',
       'answer-names',
       'next-name',
+      'exit-name',
       'me-halo',
       'me-beam',
       'me',
@@ -179,6 +201,55 @@ describe('map style', () => {
     });
     expect(out.sources.me).toEqual({ type: 'geojson', data: meData(undefined) });
     expect(out.sources.next).toEqual({ type: 'geojson', data: nextData(undefined) });
+    expect(out.sources.exit).toEqual({ type: 'geojson', data: exitData(undefined) });
+  });
+
+  test('stop names move to whichever side has room, so the edge or my dot does not cut them (#138)', () => {
+    const out = withAnswer(resolved, stopAnswer(stop('a')), undefined, ink);
+    for (const id of ['answer-names', 'next-name', 'exit-name']) {
+      expect(layerOf(out, id).layout, id).toMatchObject({ 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.9 });
+      expect(layerOf(out, id).layout, id).not.toHaveProperty('text-anchor');
+    }
+  });
+
+  describe('the exit stop (#138)', () => {
+    const out = withAnswer(resolved, stopAnswer(stop('a')), undefined, ink);
+
+    test('is one named point, flagged only when it is time to get off', () => {
+      expect(exitData(stop('c'))).toEqual({
+        type: 'FeatureCollection',
+        features: [
+          { type: 'Feature', geometry: { type: 'Point', coordinates: [stop('c').lon, stop('c').lat] }, properties: { id: 'c', name: 'Stop C' } },
+        ],
+      });
+      expect(exitData(stop('c'), true).features.map((f) => f.properties)).toEqual([{ id: 'c', name: 'Stop C', soon: true }]);
+      expect(exitData(undefined)).toEqual({ type: 'FeatureCollection', features: [] });
+    });
+
+    test('is a bigger ink dot ringed in the brand yellow, with a bigger name, unlike any other stop', () => {
+      expect(layerOf(out, 'exit-stop')).toMatchObject({
+        type: 'circle',
+        source: 'exit',
+        filter: ['!', ['has', 'approx']],
+        paint: { 'circle-radius': 9, 'circle-color': ink.text, 'circle-stroke-color': ink.brand, 'circle-stroke-width': 4 },
+      });
+      expect(layerOf(out, 'exit-name')).toMatchObject({ type: 'symbol', source: 'exit', layout: { 'text-size': 16 } });
+      expect(layerOf(out, 'answer-names').layout).toMatchObject({ 'text-size': 14 });
+      for (const id of ['answer-stops', 'next-stop']) expect(layerOf(out, id).paint, id).not.toMatchObject({ 'circle-stroke-color': ink.brand });
+    });
+
+    test('gets a hollow ring in the alert colour while the get-off alert is due', () => {
+      expect(layerOf(out, 'exit-ring')).toMatchObject({
+        type: 'circle',
+        source: 'exit',
+        filter: ['has', 'soon'],
+        paint: { 'circle-radius': 14, 'circle-opacity': 0, 'circle-stroke-color': ink.alert },
+      });
+    });
+
+    test("is tappable like any drawn stop, so a tap on it never opens a neighbour's area", () => {
+      expect(TAP_LAYERS).toEqual(expect.arrayContaining(['exit-stop', 'exit-name']));
+    });
   });
 
   test('a trip draws every stop along its rides as small dots', () => {
@@ -239,6 +310,34 @@ describe('map style', () => {
       }
       expect(layer('answer-areas').source).toBe('answer-stops');
       expect(layer('next-area').source).toBe('next');
+    });
+
+    test('on the dark map an area is a stronger fill with a dashed edge, and its stop a hollow ring (#138)', () => {
+      const dark = withAnswer(resolved, { lines: [line], stops: line }, undefined, ink, true);
+      const opacity = (s: Style, id: string) => (layerOf(s, id).paint as Record<string, number>)['fill-opacity'];
+      for (const id of AREA_LAYERS) expect([opacity(out, id), opacity(dark, id)]).toEqual([0.12, 0.18]);
+      for (const [id, source] of [
+        ['answer-edges', 'answer-stops'],
+        ['next-edge', 'next'],
+      ]) {
+        expect(layer(id)).toMatchObject({
+          type: 'line',
+          source,
+          filter: ['==', ['geometry-type'], 'Polygon'],
+          paint: { 'line-color': ink.text, 'line-width': 2, 'line-dasharray': [2, 2], 'line-opacity': 0.6 },
+        });
+      }
+      for (const [id, source] of [
+        ['answer-rings', 'answer-stops'],
+        ['next-ring', 'next'],
+      ]) {
+        expect(layer(id)).toMatchObject({
+          type: 'circle',
+          source,
+          filter: ['all', ['has', 'approx'], ['==', ['geometry-type'], 'Point']],
+          paint: { 'circle-radius': 6, 'circle-opacity': 0, 'circle-stroke-color': ink.text },
+        });
+      }
     });
 
     test('a tap opens an area only when nothing exact is drawn over it, so an exact pin inside a neighbour\'s area stays itself', () => {
