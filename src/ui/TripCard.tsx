@@ -112,6 +112,7 @@ export function TripCard({ option, data, fromName, toName, select, children }: T
   const tripRides = rides(option);
   const meta = [t(`plan.changes.${option.changes}`)];
   if (option.walkMetres > 0) meta.push(t('plan.walking', { distance: distance(option.walkMetres, lang) }));
+  meta.push(t('plan.estimate'));
 
   const row = (s: Step) => {
     if (s.kind === 'walk') {
@@ -141,6 +142,10 @@ export function TripCard({ option, data, fromName, toName, select, children }: T
     const label = tripRides.length > 1 ? <RoutePlate number={route.number} /> : <strong>{t('route.fare')}</strong>;
     return fare ? [{ key: rideKey(r), label, ...fare }] : [];
   });
+  const studentTexts = [...new Set(fares.map((f) => f.student))];
+  const students = studentTexts.flatMap((student) =>
+    student ? [{ student, covers: studentTexts.length > 1 ? fares.filter((f) => f.student === student) : [] }] : [],
+  );
 
   const about = aboutText(option, lang);
   const head = (
@@ -168,34 +173,46 @@ export function TripCard({ option, data, fromName, toName, select, children }: T
         })}
       </RideStrip>
       {fares.length > 0 && (
-        <ul class="trip-fares">
-          {fares.map((f) => (
-            <li key={f.key}>
-              {f.label} {f.fare}
-              {f.student && <span class="card-meta trip-student">{f.student}</span>}
-            </li>
-          ))}
-        </ul>
-      )}
-      <ShowMap
-        answer={tripAnswer(data, option)}
-        title={
-          <>
-            {tripRides.map((r) => (
-              <RoutePlate key={rideKey(r)} number={routeNumber(data, r)} />
+        <div class="trip-fares">
+          <p>
+            {fares.map((f, i) => (
+              <Fragment key={f.key}>
+                {i > 0 && ' · '}
+                {f.label} {f.fare}
+              </Fragment>
             ))}
-            → {toName}
-          </>
-        }
-      />
+          </p>
+          {students.map(({ student, covers }) => (
+            <p key={student} class="card-meta">
+              {covers.map((f) => (
+                <Fragment key={f.key}>{f.label} </Fragment>
+              ))}
+              {student}
+            </p>
+          ))}
+        </div>
+      )}
       {children}
-      <WrongBus
-        report={{
-          shown: tripRides.map((r) => shownRide(data, routeOf(r.routeId).number, r.stopIds)),
-          trip: { from: fromName, to: toName },
-          version: data.network.version,
-        }}
-      />
+      <div class="trip-actions">
+        <ShowMap
+          answer={tripAnswer(data, option)}
+          title={
+            <>
+              {tripRides.map((r) => (
+                <RoutePlate key={rideKey(r)} number={routeNumber(data, r)} />
+              ))}
+              → {toName}
+            </>
+          }
+        />
+        <WrongBus
+          report={{
+            shown: tripRides.map((r) => shownRide(data, routeOf(r.routeId).number, r.stopIds)),
+            trip: { from: fromName, to: toName },
+            version: data.network.version,
+          }}
+        />
+      </div>
     </article>
   );
 }
@@ -232,8 +249,10 @@ export function WalkCard({ metres, from, to, select, children }: WalkCardProps) 
       <RideStrip>
         <RideStop kind="walk">{withBoldParts('plan.walkTo', { stop: name })}</RideStop>
       </RideStrip>
-      <ShowMap answer={{ lines: [], stops: from ? [from, to] : [to] }} title={t('plan.walkTo', { stop: name })} />
       {children}
+      <div class="trip-actions">
+        <ShowMap answer={{ lines: [], stops: from ? [from, to] : [to] }} title={t('plan.walkTo', { stop: name })} />
+      </div>
     </article>
   );
 }

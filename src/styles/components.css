@@ -158,7 +158,7 @@ button.list-item:focus-visible::before {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 8px max(var(--margin), calc(50% - 360px + var(--margin))) 16px;
+  padding: 4px max(var(--margin), calc(50% - 360px + var(--margin))) 12px;
 }
 .top-field .chip {
   border-color: transparent;
@@ -185,6 +185,12 @@ button.list-item:focus-visible::before {
   padding: 9px 11px;
   font-size: 22px;
   line-height: 22px;
+}
+.plate-small {
+  min-width: 0;
+  padding: 3px 6px;
+  font-size: 14px;
+  line-height: 14px;
 }
 
 .brand-mark {
@@ -302,6 +308,14 @@ button.list-item:focus-visible::before {
 }
 .search-bar > svg {
   flex: none;
+}
+.search-bar > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
 }
 .search-bar input {
   -webkit-appearance: none;
@@ -446,9 +460,27 @@ button.list-item:focus-visible::before {
   color: var(--on-surface-variant);
   font: var(--body-medium);
 }
-.location-prompt summary {
-  padding: 12px 0;
+.location-help summary {
+  list-style: none;
+  display: flex;
+  gap: 8px;
+  min-height: 48px;
+  align-items: center;
   cursor: pointer;
+}
+.location-help summary::-webkit-details-marker {
+  display: none;
+}
+.location-help summary svg {
+  flex: none;
+  transition: transform var(--spring-fast-spatial);
+}
+.location-help[open] summary svg {
+  transform: rotate(90deg);
+}
+.location-help p {
+  color: var(--on-surface);
+  font: var(--body-large);
 }
 
 .page {
@@ -863,14 +895,21 @@ label.list-item {
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  padding: 16px 16px 8px;
+  margin: 16px var(--margin) 0;
+  padding: 12px 8px 12px 16px;
   border-radius: var(--corner-large);
   background: var(--surface-container-high);
   color: var(--on-surface);
   font: var(--body-medium);
 }
 .banner > p {
-  flex: 1 1 100%;
+  flex: 1 1 200px;
+}
+.banner > p svg {
+  width: 18px;
+  height: 18px;
+  margin: 0 2px;
+  vertical-align: -3px;
 }
 
 #app {
@@ -941,6 +980,7 @@ button.search-bar:focus-visible {
 }
 
 .nearby {
+  padding-top: 16px;
   padding-bottom: 88px;
   scroll-padding-bottom: 88px;
 }
@@ -986,6 +1026,13 @@ button.search-bar:focus-visible {
   flex: 1;
   min-width: 0;
   padding-top: 12px;
+}
+.stop-card-link .card-title svg {
+  width: 20px;
+  height: 20px;
+  margin-left: 4px;
+  vertical-align: -4px;
+  color: var(--on-surface-variant);
 }
 .card-link {
   border-radius: var(--corner-large);
@@ -1050,6 +1097,10 @@ button.search-bar:focus-visible {
   padding: 0 4px;
   color: var(--on-surface-variant);
   font: var(--body-medium);
+  font-variant-numeric: tabular-nums;
+}
+.all-routes {
+  margin: -8px 0;
   font-variant-numeric: tabular-nums;
 }
 .nearby-fab {
@@ -1131,7 +1182,7 @@ body[data-snackbar] .nearby-fab {
   display: flex;
   flex-direction: column;
   gap: var(--gap);
-  margin: 12px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -1149,8 +1200,7 @@ body[data-snackbar] .nearby-fab {
   gap: 8px;
 }
 .trip-time {
-  margin-left: auto;
-  text-align: end;
+  flex-basis: 100%;
 }
 .trip-time .card-title {
   font: var(--title-large-em);
@@ -1158,31 +1208,42 @@ body[data-snackbar] .nearby-fab {
 }
 .trip-cards .ride-stop {
   flex-wrap: wrap;
+  row-gap: 0;
 }
 .trip-cards .ride-aside {
-  flex: 0 1 auto;
-  margin-left: auto;
+  flex: 0 0 100%;
+  font: var(--body-medium);
 }
 
 .trip-fares {
-  display: grid;
-  gap: 4px;
   margin: 12px 0 0;
   padding: 12px 0 0;
   border-top: 1px solid var(--outline-variant);
-  list-style: none;
   font-variant-numeric: tabular-nums;
-}
-.trip-student {
-  display: block;
 }
 .trip-start {
   width: 100%;
   margin-top: 16px;
 }
-.card > .report {
-  margin-left: -12px;
-  padding: 8px 0 0;
+.trip-start + .plan-note {
+  margin-top: 8px;
+}
+.trip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 8px -12px 0;
+}
+.trip-actions .map-toggle {
+  margin: 0;
+}
+.trip-actions .report {
+  padding: 0;
+}
+.trip-actions .map-note {
+  flex-basis: 100%;
+  order: 1;
+  margin: 0 12px;
 }
 .trip-cards + .plan-note {
   margin-top: var(--gap);
@@ -1505,7 +1566,6 @@ p.map-float {
     overflow-y: auto;
     background: var(--surface-container);
   }
-  .rail .search-bar span,
   .rail .chip span {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1590,6 +1650,7 @@ p.map-float {
     color: var(--on-surface-variant);
   }
   .nearby {
+    padding-top: 24px;
     padding-bottom: 0;
     scroll-padding-bottom: 96px;
   }
@@ -1598,6 +1659,7 @@ p.map-float {
     right: auto;
     bottom: 24px;
     align-self: flex-end;
+    margin-top: 16px;
   }
   body[data-snackbar] .nearby-fab {
     bottom: 24px;

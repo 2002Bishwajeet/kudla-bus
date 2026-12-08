@@ -4,6 +4,7 @@ import { number } from '../format';
 import { getLang, t } from '../i18n/t';
 import { stopLabel } from '../names';
 import { rides, type ActiveTrip } from '../trip';
+import { Phrase } from '../ui/Phrase';
 import { RoutePlate } from '../ui/RoutePlate';
 import { routeNumber } from '../ui/TripCard';
 
@@ -25,14 +26,13 @@ export function TripSummary({ trip, data, onEnd, children }: TripSummaryProps) {
   );
 
   if (trip.phase === 'toBoard') {
-    const [before, after] = t('trip.boardAt', { stop: stop(ride.boardStopId) }).split('{route}');
     return (
       <>
         <div class="trip-head">
           <h2 id="trip-exit" class="trip-exit">
-            {before}
-            <RoutePlate number={routeNumber(data, ride)} size="large" />
-            {after}
+            <Phrase text={t('trip.boardAt', { stop: stop(ride.boardStopId) })} slot="route">
+              <RoutePlate number={routeNumber(data, ride)} size="large" />
+            </Phrase>
           </h2>
           {end}
         </div>

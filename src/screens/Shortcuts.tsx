@@ -19,16 +19,10 @@ export function Shortcuts({ data, pins }: { data: NetworkData; pins: Pinned[] })
     <ul class="chip-row" aria-label={t('nearby.shortcuts')}>
       {shortcuts.map((s) => (
         <li key={s.kind + s.id}>
-          {s.kind === 'route' ? (
-            <a class="plate-link" href={targetOf(s.kind, s.id)}>
-              <RoutePlate number={s.label} />
-            </a>
-          ) : (
-            <a class="chip" href={targetOf(s.kind, s.id)}>
-              {s.pin ? <PushPin /> : <History />}
-              <span>{s.label}</span>
-            </a>
-          )}
+          <a class="chip" href={targetOf(s.kind, s.id)}>
+            {s.pin ? <PushPin /> : <History />}
+            {s.kind === 'route' ? <RoutePlate number={s.label} size="small" /> : <span>{s.label}</span>}
+          </a>
         </li>
       ))}
     </ul>

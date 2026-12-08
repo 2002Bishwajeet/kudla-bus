@@ -77,7 +77,9 @@ test('Plan: the planner searches only the chosen buses', async ({ page }, testIn
     await expect(cards(page)).toHaveCount(count('ksrtc'));
     return;
   }
-  await expect(main(page)).toContainText(fill('filter.noTrip', { operator: en['operator.ksrtc'] }));
+  const others = count('private');
+  const key = others === 0 ? 'filter.noTrip' : others === 1 ? 'filter.otherTrip' : 'filter.otherTrips';
+  await expect(main(page)).toContainText(fill(key, { operator: en['operator.ksrtc'], other: en['operator.private'], n: others }));
   await expect(cards(page)).toHaveCount(0);
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
