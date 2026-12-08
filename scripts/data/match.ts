@@ -1,4 +1,4 @@
-// Stop matching, name → coordinates (docs/SPEC.md → Data pipeline → Stop matching; tiers from #50).
+// Stop matching, name → coordinates (docs/SPEC.md → Data pipeline → Stop matching).
 import { haversine } from '../../src/routing/geo';
 import { normalise } from '../../src/routing/normalise';
 import { busStopFilter, LANDMARK_AMENITIES, type SlimElement } from '../fetch-raw';

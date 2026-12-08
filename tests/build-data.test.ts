@@ -1,4 +1,3 @@
-// The data build on the committed snapshots: coverage, manual coordinates and determinism (#50).
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';

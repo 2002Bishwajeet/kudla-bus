@@ -95,7 +95,6 @@ describe('createMatcher', () => {
 });
 
 describe('matching tiers', () => {
-  // One name mapped as every kind of feature, ~50 m apart: each tier wins once the tiers above it are gone.
   const ladyhill = [
     node(21, 12.888, 74.835, { name: 'Ladyhill', highway: 'bus_stop' }),
     node(22, 12.8884, 74.835, { name: 'Ladyhill', public_transport: 'platform', bus: 'yes' }),
@@ -117,9 +116,9 @@ describe('matching tiers', () => {
   const areas = createMatcher(
     [
       node(31, 12.9, 74.83, { name: 'Bajal', place: 'suburb' }),
-      node(32, 12.905, 74.83, { name: 'Bajal', place: 'neighbourhood' }), // ~550 m away
+      node(32, 12.905, 74.83, { name: 'Bajal', place: 'neighbourhood' }),
       node(33, 12.88, 74.86, { name: 'Konaje', place: 'village' }),
-      node(34, 12.9, 74.86, { name: 'Konaje', place: 'hamlet' }), // ~2.2 km away
+      node(34, 12.9, 74.86, { name: 'Konaje', place: 'hamlet' }),
       node(35, 12.86, 74.85, { name: 'Kodikal', place: 'suburb' }),
       node(36, 12.89, 74.82, { name: 'Urwa Market Bus Stop', highway: 'bus_stop' }),
       node(37, 12.892, 74.82, { name: 'Urwa', place: 'suburb' }),
