@@ -67,6 +67,7 @@ export const toyNetwork: Network = {
   ],
   fares: [],
   places: [],
+  moved: { stop: {}, place: {}, route: {} },
   searchIndex: buildSearchIndex([]),
 };
 

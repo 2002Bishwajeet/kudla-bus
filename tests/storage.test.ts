@@ -68,6 +68,13 @@ describe('storage', () => {
     expect(pinned.toggle({ name: 'P3', kind: 'place', id: '3', lat: 0, lon: 0 })).toBe(true)
     expect(pinned.get()).toHaveLength(4)
   })
+  it('pinned.toggle unpins a pin stored under an id that moved, found among the shown pins', () => {
+    const old = { name: 'Kadri Park', kind: 'place', id: '0', lat: 1, lon: 2 } as const
+    pinned.add(old)
+    const shown = [{ ...old, id: 'kadri-park' }]
+    expect(pinned.toggle({ ...old, id: 'kadri-park' }, shown)).toBe(true)
+    expect(pinned.get()).toEqual([])
+  })
   it('bus filter: defaults to all, keeps a valid choice, ignores junk', () => {
     expect(busFilter.get()).toBe('all')
     busFilter.set('ksrtc')

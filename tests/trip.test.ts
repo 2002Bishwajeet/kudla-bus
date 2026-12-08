@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { NetworkData } from '../src/data';
+import { indexNetwork } from '../src/data';
 import { haversine, type LatLon } from '../src/routing/geo';
 import { plan, type TripOption } from '../src/routing/plan';
 import {
@@ -321,15 +321,26 @@ describe('the saved trip', () => {
   });
 
   describe('against a newer network', () => {
-    const without = ({ stop, route }: { stop?: string; route?: string }): NetworkData => ({
-      network: toyNetwork,
-      stopById: new Map(toyNetwork.stops.filter((s) => s.id !== stop).map((s) => [s.id, s])),
-      routeById: new Map(toyNetwork.routes.filter((r) => r.id !== route).map((r) => [r.id, r])),
-    });
+    const without = ({ stop, route }: { stop?: string; route?: string }) =>
+      indexNetwork({ ...toyNetwork, stops: toyNetwork.stops.filter((s) => s.id !== stop), routes: toyNetwork.routes.filter((r) => r.id !== route) });
 
     it('keeps a trip whose routes and stops are all still there', () => {
       saveTrip(begin(oneChange));
       expect(loadTrip(without({}))).toEqual(begin(oneChange));
+    });
+
+    it('keeps a trip whose route and stop ids moved, and follows it under the new ids', () => {
+      const renamed = indexNetwork({
+        ...toyNetwork,
+        stops: toyNetwork.stops.map((s) => (s.id === 'a' ? { ...s, id: 'a-new' } : s)),
+        routes: toyNetwork.routes.map((r) => (r.id === 'r1' ? { ...r, id: 'r1-new', from: 'a-new', stopIds: ['a-new', 'b', 'c', 'd'] } : r)),
+        moved: { stop: { a: 'a-new' }, place: {}, route: { r1: 'r1-new' } },
+      });
+      saveTrip(begin(direct));
+      const trip = loadTrip(renamed)!;
+      expect(trip).toEqual(begin(direct));
+      expect(advance(trip, at('a'), renamed.stopById)).toMatchObject({ phase: 'onBoard', boarded: 0 });
+      expect(renamed.routeById.get('r1')!.number).toBe('1');
     });
 
     it.each([

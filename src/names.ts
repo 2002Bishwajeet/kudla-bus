@@ -12,7 +12,7 @@ export function labelOf(data: NetworkData, kind: SearchKind, id: string, lang: L
     const s = data.stopById.get(id);
     return s && stopName(s, lang);
   }
-  if (kind === 'place') return data.network.places[+id]?.name;
+  if (kind === 'place') return data.placeById.get(id)?.name;
   return data.routeById.get(id)?.number;
 }
 
@@ -23,5 +23,5 @@ export const targetOf = (kind: SearchKind, id: string, from?: Ref): string =>
   kind === 'route' ? href({ name: 'route', params: { id } }) : href({ name: 'plan', params: { to: { kind, id }, from } });
 
 export function coordsOf(data: NetworkData, kind: SearchKind, id: string): LatLon | undefined {
-  return kind === 'stop' ? data.stopById.get(id) : kind === 'place' ? data.network.places[+id] : undefined;
+  return kind === 'stop' ? data.stopById.get(id) : kind === 'place' ? data.placeById.get(id) : undefined;
 }

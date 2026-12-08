@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import type { NetworkData } from '../src/data';
+import { indexNetwork } from '../src/data';
 import { routeAnswer, stopAnswer, tripAnswer, tripFocus } from '../src/map/answer';
 import { compassHeading } from '../src/map/compass';
 import { approximate, frame, meData, nextData, resolveStyle, withAnswer, type Style } from '../src/map/style';
@@ -14,11 +14,7 @@ import { toyNetwork } from './fixtures/toy-network';
 
 vi.mock('../src/pwa', () => ({ tripActive: () => false, applyUpdate: () => {} }));
 
-const data: NetworkData = {
-  network: toyNetwork,
-  stopById: new Map(toyNetwork.stops.map((s) => [s.id, s])),
-  routeById: new Map(toyNetwork.routes.map((r) => [r.id, r])),
-};
+const data = indexNetwork(toyNetwork);
 const stop = (id: string) => data.stopById.get(id)!;
 const ids = (stops: { id: string }[]) => stops.map((s) => s.id);
 

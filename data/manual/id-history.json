@@ -1,0 +1,2377 @@
+[
+ {
+  "kind": "place",
+  "from": "0",
+  "to": "a-j-ladies-hostel"
+ },
+ {
+  "kind": "place",
+  "from": "1",
+  "to": "a-j-mens-hostel"
+ },
+ {
+  "kind": "place",
+  "from": "2",
+  "to": "a-j-hospital-and-research-centre"
+ },
+ {
+  "kind": "place",
+  "from": "3",
+  "to": "a-j-dental-college"
+ },
+ {
+  "kind": "place",
+  "from": "4",
+  "to": "a-j-institute-of-medical-sciences-and-research-centre"
+ },
+ {
+  "kind": "place",
+  "from": "5",
+  "to": "a-j-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "6",
+  "to": "aj-grand-elite"
+ },
+ {
+  "kind": "place",
+  "from": "7",
+  "to": "aj-grand-hotel"
+ },
+ {
+  "kind": "place",
+  "from": "8",
+  "to": "abhiman-residency"
+ },
+ {
+  "kind": "place",
+  "from": "9",
+  "to": "abish-mall"
+ },
+ {
+  "kind": "place",
+  "from": "10",
+  "to": "adarsh-lodge"
+ },
+ {
+  "kind": "place",
+  "from": "11",
+  "to": "adimar"
+ },
+ {
+  "kind": "place",
+  "from": "12",
+  "to": "adimayee-temple"
+ },
+ {
+  "kind": "place",
+  "from": "13",
+  "to": "adyapadi"
+ },
+ {
+  "kind": "place",
+  "from": "14",
+  "to": "adyar-plaza"
+ },
+ {
+  "kind": "place",
+  "from": "15",
+  "to": "air-india-memorial-park"
+ },
+ {
+  "kind": "place",
+  "from": "16",
+  "to": "ak-international-lodge"
+ },
+ {
+  "kind": "place",
+  "from": "17",
+  "to": "al-badriya-educational-institute"
+ },
+ {
+  "kind": "place",
+  "from": "18",
+  "to": "al-badriya-jumma-masjid"
+ },
+ {
+  "kind": "place",
+  "from": "19",
+  "to": "al-vana"
+ },
+ {
+  "kind": "place",
+  "from": "20",
+  "to": "aloysius-girls-hostel"
+ },
+ {
+  "kind": "place",
+  "from": "21",
+  "to": "amantran"
+ },
+ {
+  "kind": "place",
+  "from": "22",
+  "to": "amruthandamayi-vidyanilayam"
+ },
+ {
+  "kind": "place",
+  "from": "23",
+  "to": "arise-awake-park"
+ },
+ {
+  "kind": "place",
+  "from": "24",
+  "to": "asthal-jamia-masjid"
+ },
+ {
+  "kind": "place",
+  "from": "25",
+  "to": "athena-healthcare-pvt-ltd"
+ },
+ {
+  "kind": "place",
+  "from": "26",
+  "to": "attavara-katte-park"
+ },
+ {
+  "kind": "place",
+  "from": "27",
+  "to": "ayush-international-hotel"
+ },
+ {
+  "kind": "place",
+  "from": "28",
+  "to": "b-e-m-college-ground"
+ },
+ {
+  "kind": "place",
+  "from": "29",
+  "to": "bcm-hostel"
+ },
+ {
+  "kind": "place",
+  "from": "30",
+  "to": "benaka-5-star-hotel"
+ },
+ {
+  "kind": "place",
+  "from": "31",
+  "to": "bgs-school"
+ },
+ {
+  "kind": "place",
+  "from": "32",
+  "to": "baba-fakrudding-juma-masjid-polali-baba-fakruddin-kadeem-maqbara"
+ },
+ {
+  "kind": "place",
+  "from": "33",
+  "to": "badria-first-grade-college"
+ },
+ {
+  "kind": "place",
+  "from": "34",
+  "to": "bagawan-hanuman-mandir"
+ },
+ {
+  "kind": "place",
+  "from": "35",
+  "to": "benkinatheshwara-temple"
+ },
+ {
+  "kind": "place",
+  "from": "36",
+  "to": "besant-primary-school"
+ },
+ {
+  "kind": "place",
+  "from": "37",
+  "to": "besant-vidya-kendra"
+ },
+ {
+  "kind": "place",
+  "from": "38",
+  "to": "besant-women-s-college"
+ },
+ {
+  "kind": "place",
+  "from": "39",
+  "to": "bethany-provincialate-vamanjoor"
+ },
+ {
+  "kind": "place",
+  "from": "40",
+  "to": "bhattr-hotel"
+ },
+ {
+  "kind": "place",
+  "from": "41",
+  "to": "bhremer-sana"
+ },
+ {
+  "kind": "place",
+  "from": "42",
+  "to": "bindass-boys-katte"
+ },
+ {
+  "kind": "place",
+  "from": "43",
+  "to": "bokkapatna-church"
+ },
+ {
+  "kind": "place",
+  "from": "44",
+  "to": "bolar-mosque"
+ },
+ {
+  "kind": "place",
+  "from": "45",
+  "to": "bolpugudde"
+ },
+ {
+  "kind": "place",
+  "from": "46",
+  "to": "bon-view-towers"
+ },
+ {
+  "kind": "place",
+  "from": "47",
+  "to": "braille-map-of-mangaluru-junction-railway-station"
+ },
+ {
+  "kind": "place",
+  "from": "48",
+  "to": "brilliant-pre-university-college"
+ },
+ {
+  "kind": "place",
+  "from": "49",
+  "to": "bunder"
+ },
+ {
+  "kind": "place",
+  "from": "50",
+  "to": "c-s-i-shanthi-cathedral"
+ },
+ {
+  "kind": "place",
+  "from": "51",
+  "to": "csi-church"
+ },
+ {
+  "kind": "place",
+  "from": "52",
+  "to": "csi-kanti-church"
+ },
+ {
+  "kind": "place",
+  "from": "53",
+  "to": "cambridge-school"
+ },
+ {
+  "kind": "place",
+  "from": "54",
+  "to": "canara-girls-high-school"
+ },
+ {
+  "kind": "place",
+  "from": "55",
+  "to": "canara-high-school-main-boys"
+ },
+ {
+  "kind": "place",
+  "from": "56",
+  "to": "canara-pre-university-college"
+ },
+ {
+  "kind": "place",
+  "from": "57",
+  "to": "canara-urwa-school"
+ },
+ {
+  "kind": "place",
+  "from": "58",
+  "to": "capitanio-school"
+ },
+ {
+  "kind": "place",
+  "from": "59",
+  "to": "carmel-english-school"
+ },
+ {
+  "kind": "place",
+  "from": "60",
+  "to": "cascia-group-of-institutions"
+ },
+ {
+  "kind": "place",
+  "from": "61",
+  "to": "cashew-plant-achal-industries"
+ },
+ {
+  "kind": "place",
+  "from": "62",
+  "to": "central-market"
+ },
+ {
+  "kind": "place",
+  "from": "63",
+  "to": "central-talkies"
+ },
+ {
+  "kind": "place",
+  "from": "64",
+  "to": "chakrapani-temple"
+ },
+ {
+  "kind": "place",
+  "from": "65",
+  "to": "chamundeshwari-temple"
+ },
+ {
+  "kind": "place",
+  "from": "66",
+  "to": "chembailu"
+ },
+ {
+  "kind": "place",
+  "from": "67",
+  "to": "chemistry-department"
+ },
+ {
+  "kind": "place",
+  "from": "68",
+  "to": "children-s-park"
+ },
+ {
+  "kind": "place",
+  "from": "69",
+  "to": "chokabettu-govt-school-grounds"
+ },
+ {
+  "kind": "place",
+  "from": "70",
+  "to": "church-of-st-lawrence"
+ },
+ {
+  "kind": "place",
+  "from": "71",
+  "to": "cine-galaxy"
+ },
+ {
+  "kind": "place",
+  "from": "72",
+  "to": "cinepolis"
+ },
+ {
+  "kind": "place",
+  "from": "73",
+  "to": "city-centre-mall"
+ },
+ {
+  "kind": "place",
+  "from": "74",
+  "to": "city-college-of-nursing"
+ },
+ {
+  "kind": "place",
+  "from": "75",
+  "to": "city-hospital-research-and-diagnostic-center"
+ },
+ {
+  "kind": "place",
+  "from": "76",
+  "to": "city-lodge"
+ },
+ {
+  "kind": "place",
+  "from": "77",
+  "to": "classic-comfort-lodge"
+ },
+ {
+  "kind": "place",
+  "from": "78",
+  "to": "colaco-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "79",
+  "to": "college-of-fisheries"
+ },
+ {
+  "kind": "place",
+  "from": "80",
+  "to": "college-of-fisheries-mangalore"
+ },
+ {
+  "kind": "place",
+  "from": "81",
+  "to": "college-of-fisheries-yekkur-campus"
+ },
+ {
+  "kind": "place",
+  "from": "82",
+  "to": "corporation-bank-public-park"
+ },
+ {
+  "kind": "place",
+  "from": "83",
+  "to": "covelone-beach-hotel-india-limited"
+ },
+ {
+  "kind": "place",
+  "from": "84",
+  "to": "darbar-hill"
+ },
+ {
+  "kind": "place",
+  "from": "85",
+  "to": "deepa-comforts"
+ },
+ {
+  "kind": "place",
+  "from": "86",
+  "to": "deriks-chess-school"
+ },
+ {
+  "kind": "place",
+  "from": "87",
+  "to": "dharma-dhaiva-guliga-bana"
+ },
+ {
+  "kind": "place",
+  "from": "88",
+  "to": "diddy-s-hospital-ambedkar-circle"
+ },
+ {
+  "kind": "place",
+  "from": "89",
+  "to": "dongerkeri"
+ },
+ {
+  "kind": "place",
+  "from": "90",
+  "to": "doomavathi-temple"
+ },
+ {
+  "kind": "place",
+  "from": "91",
+  "to": "dr-m-v-shettys-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "92",
+  "to": "dubai-market"
+ },
+ {
+  "kind": "place",
+  "from": "93",
+  "to": "dwara-temple"
+ },
+ {
+  "kind": "place",
+  "from": "94",
+  "to": "echs-polyclinic-mangalore"
+ },
+ {
+  "kind": "place",
+  "from": "95",
+  "to": "esi-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "96",
+  "to": "echs-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "97",
+  "to": "eidgah-jumma-masjid"
+ },
+ {
+  "kind": "place",
+  "from": "98",
+  "to": "exservice-mens-hospital-service-e-c-h-s"
+ },
+ {
+  "kind": "place",
+  "from": "99",
+  "to": "father-muller-chapel"
+ },
+ {
+  "kind": "place",
+  "from": "100",
+  "to": "father-muller-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "101",
+  "to": "father-muller-medical-college"
+ },
+ {
+  "kind": "place",
+  "from": "102",
+  "to": "father-muller-stadium"
+ },
+ {
+  "kind": "place",
+  "from": "103",
+  "to": "father-muller-s-homeopathic-medical-college"
+ },
+ {
+  "kind": "place",
+  "from": "104",
+  "to": "fatima-church"
+ },
+ {
+  "kind": "place",
+  "from": "105",
+  "to": "fish-market"
+ },
+ {
+  "kind": "place",
+  "from": "106",
+  "to": "fisheries-ground"
+ },
+ {
+  "kind": "place",
+  "from": "107",
+  "to": "fiza-by-nexus"
+ },
+ {
+  "kind": "place",
+  "from": "108",
+  "to": "flower-market"
+ },
+ {
+  "kind": "place",
+  "from": "109",
+  "to": "fr-mullers-salvadore-monteiro-rural-health-training-centre"
+ },
+ {
+  "kind": "place",
+  "from": "110",
+  "to": "ganapathy-high-school"
+ },
+ {
+  "kind": "place",
+  "from": "111",
+  "to": "gandhi-park"
+ },
+ {
+  "kind": "place",
+  "from": "112",
+  "to": "gandhinagar"
+ },
+ {
+  "kind": "place",
+  "from": "113",
+  "to": "gandhinagar-2"
+ },
+ {
+  "kind": "place",
+  "from": "114",
+  "to": "gandhinagar-school"
+ },
+ {
+  "kind": "place",
+  "from": "115",
+  "to": "ganeshpura-temple"
+ },
+ {
+  "kind": "place",
+  "from": "116",
+  "to": "gateway"
+ },
+ {
+  "kind": "place",
+  "from": "117",
+  "to": "ginger-hotel"
+ },
+ {
+  "kind": "place",
+  "from": "118",
+  "to": "girls-hostel"
+ },
+ {
+  "kind": "place",
+  "from": "119",
+  "to": "girls-hostel-2"
+ },
+ {
+  "kind": "place",
+  "from": "120",
+  "to": "government-b-ed-college"
+ },
+ {
+  "kind": "place",
+  "from": "121",
+  "to": "government-first-grade-college"
+ },
+ {
+  "kind": "place",
+  "from": "122",
+  "to": "government-pre-university-college"
+ },
+ {
+  "kind": "place",
+  "from": "123",
+  "to": "government-pre-university-college-for-women-balmatta"
+ },
+ {
+  "kind": "place",
+  "from": "124",
+  "to": "government-school-kottara"
+ },
+ {
+  "kind": "place",
+  "from": "125",
+  "to": "government-wenlock-hospital-mangalore"
+ },
+ {
+  "kind": "place",
+  "from": "126",
+  "to": "government-womens-pre-university-college"
+ },
+ {
+  "kind": "place",
+  "from": "127",
+  "to": "govinda-dasa-college"
+ },
+ {
+  "kind": "place",
+  "from": "128",
+  "to": "ground-at-khb"
+ },
+ {
+  "kind": "place",
+  "from": "129",
+  "to": "guardian-angel-church-angelore-nagori"
+ },
+ {
+  "kind": "place",
+  "from": "130",
+  "to": "guardian-angels-school"
+ },
+ {
+  "kind": "place",
+  "from": "131",
+  "to": "gudde-guthu-house"
+ },
+ {
+  "kind": "place",
+  "from": "132",
+  "to": "gujjar-kere"
+ },
+ {
+  "kind": "place",
+  "from": "133",
+  "to": "hotel-vasanth-mahal"
+ },
+ {
+  "kind": "place",
+  "from": "134",
+  "to": "hampanakatte"
+ },
+ {
+  "kind": "place",
+  "from": "135",
+  "to": "hayatul-islam-badriya-masjid-kattapuni"
+ },
+ {
+  "kind": "place",
+  "from": "136",
+  "to": "highland-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "137",
+  "to": "hira-arabic-school"
+ },
+ {
+  "kind": "place",
+  "from": "138",
+  "to": "hira-womens-college"
+ },
+ {
+  "kind": "place",
+  "from": "139",
+  "to": "holy-family-school-ground"
+ },
+ {
+  "kind": "place",
+  "from": "140",
+  "to": "holy-spirit-church"
+ },
+ {
+  "kind": "place",
+  "from": "141",
+  "to": "horticulture-park"
+ },
+ {
+  "kind": "place",
+  "from": "142",
+  "to": "hotel-ayodhya"
+ },
+ {
+  "kind": "place",
+  "from": "143",
+  "to": "hotel-cauvery-international"
+ },
+ {
+  "kind": "place",
+  "from": "144",
+  "to": "hotel-gauthami"
+ },
+ {
+  "kind": "place",
+  "from": "145",
+  "to": "hotel-jaladurga"
+ },
+ {
+  "kind": "place",
+  "from": "146",
+  "to": "hotel-janatha-deluxue"
+ },
+ {
+  "kind": "place",
+  "from": "147",
+  "to": "hotel-kairali"
+ },
+ {
+  "kind": "place",
+  "from": "148",
+  "to": "hotel-karthik"
+ },
+ {
+  "kind": "place",
+  "from": "149",
+  "to": "hotel-karuna-residency"
+ },
+ {
+  "kind": "place",
+  "from": "150",
+  "to": "hotel-kumar-international"
+ },
+ {
+  "kind": "place",
+  "from": "151",
+  "to": "hotel-lalit-international"
+ },
+ {
+  "kind": "place",
+  "from": "152",
+  "to": "hotel-laxmi-mahal"
+ },
+ {
+  "kind": "place",
+  "from": "153",
+  "to": "hotel-maharaja"
+ },
+ {
+  "kind": "place",
+  "from": "154",
+  "to": "hotel-mangalore-international"
+ },
+ {
+  "kind": "place",
+  "from": "155",
+  "to": "hotel-manglore-international"
+ },
+ {
+  "kind": "place",
+  "from": "156",
+  "to": "hotel-manorama"
+ },
+ {
+  "kind": "place",
+  "from": "157",
+  "to": "hotel-megha-residency"
+ },
+ {
+  "kind": "place",
+  "from": "158",
+  "to": "hotel-mehfil"
+ },
+ {
+  "kind": "place",
+  "from": "159",
+  "to": "hotel-namdev"
+ },
+ {
+  "kind": "place",
+  "from": "160",
+  "to": "hotel-narayana-guru"
+ },
+ {
+  "kind": "place",
+  "from": "161",
+  "to": "hotel-navarathna"
+ },
+ {
+  "kind": "place",
+  "from": "162",
+  "to": "hotel-panch-mahal"
+ },
+ {
+  "kind": "place",
+  "from": "163",
+  "to": "hotel-prestige"
+ },
+ {
+  "kind": "place",
+  "from": "164",
+  "to": "hotel-prince-dine"
+ },
+ {
+  "kind": "place",
+  "from": "165",
+  "to": "hotel-prithvi-regency"
+ },
+ {
+  "kind": "place",
+  "from": "166",
+  "to": "hotel-sadanand"
+ },
+ {
+  "kind": "place",
+  "from": "167",
+  "to": "hotel-sai-palace"
+ },
+ {
+  "kind": "place",
+  "from": "168",
+  "to": "hotel-salva"
+ },
+ {
+  "kind": "place",
+  "from": "169",
+  "to": "hotel-sama-delux"
+ },
+ {
+  "kind": "place",
+  "from": "170",
+  "to": "hotel-saroj"
+ },
+ {
+  "kind": "place",
+  "from": "171",
+  "to": "hotel-shree-dwara"
+ },
+ {
+  "kind": "place",
+  "from": "172",
+  "to": "hotel-srinivas"
+ },
+ {
+  "kind": "place",
+  "from": "173",
+  "to": "hotel-surya"
+ },
+ {
+  "kind": "place",
+  "from": "174",
+  "to": "hotel-vishwa-sagara"
+ },
+ {
+  "kind": "place",
+  "from": "175",
+  "to": "idgah-mosque"
+ },
+ {
+  "kind": "place",
+  "from": "176",
+  "to": "idya-mahalingeshwara-temple"
+ },
+ {
+  "kind": "place",
+  "from": "177",
+  "to": "immaculate-conception-church"
+ },
+ {
+  "kind": "place",
+  "from": "178",
+  "to": "indiana-hospital-and-heart-institute-ltd-mangalore"
+ },
+ {
+  "kind": "place",
+  "from": "179",
+  "to": "indira-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "180",
+  "to": "infant-jesus"
+ },
+ {
+  "kind": "place",
+  "from": "181",
+  "to": "infant-mary-church"
+ },
+ {
+  "kind": "place",
+  "from": "182",
+  "to": "jamma-masjid"
+ },
+ {
+  "kind": "place",
+  "from": "183",
+  "to": "jayashreegate"
+ },
+ {
+  "kind": "place",
+  "from": "184",
+  "to": "jeppu-park"
+ },
+ {
+  "kind": "place",
+  "from": "185",
+  "to": "juma-masjid"
+ },
+ {
+  "kind": "place",
+  "from": "186",
+  "to": "jumma-masjid"
+ },
+ {
+  "kind": "place",
+  "from": "187",
+  "to": "junior-college-campus-ground"
+ },
+ {
+  "kind": "place",
+  "from": "188",
+  "to": "jyothi-talkies"
+ },
+ {
+  "kind": "place",
+  "from": "189",
+  "to": "k-m-c-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "190",
+  "to": "kvk-ground"
+ },
+ {
+  "kind": "place",
+  "from": "191",
+  "to": "kadri-government-school"
+ },
+ {
+  "kind": "place",
+  "from": "192",
+  "to": "kadri-hills"
+ },
+ {
+  "kind": "place",
+  "from": "193",
+  "to": "kadri-manjunatha-temple"
+ },
+ {
+  "kind": "place",
+  "from": "194",
+  "to": "kadri-park"
+ },
+ {
+  "kind": "place",
+  "from": "195",
+  "to": "kadri-police-station"
+ },
+ {
+  "kind": "place",
+  "from": "196",
+  "to": "kalikamba-temple"
+ },
+ {
+  "kind": "place",
+  "from": "197",
+  "to": "kallurti-dhaivashthana"
+ },
+ {
+  "kind": "place",
+  "from": "198",
+  "to": "kana"
+ },
+ {
+  "kind": "place",
+  "from": "199",
+  "to": "kanachur-academy-of-general-education"
+ },
+ {
+  "kind": "place",
+  "from": "200",
+  "to": "kanachur-urban-health-centre"
+ },
+ {
+  "kind": "place",
+  "from": "201",
+  "to": "kandath-palli-jumma-masjid"
+ },
+ {
+  "kind": "place",
+  "from": "202",
+  "to": "kankanady"
+ },
+ {
+  "kind": "place",
+  "from": "203",
+  "to": "karangalpady-market"
+ },
+ {
+  "kind": "place",
+  "from": "204",
+  "to": "karavali-college-of-nursing"
+ },
+ {
+  "kind": "place",
+  "from": "205",
+  "to": "karmbistana"
+ },
+ {
+  "kind": "place",
+  "from": "206",
+  "to": "karnakaka-ayurveda-medical-college-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "207",
+  "to": "karnataka-polytechnic-college"
+ },
+ {
+  "kind": "place",
+  "from": "208",
+  "to": "karnataka-polytechnic-college-kpt"
+ },
+ {
+  "kind": "place",
+  "from": "209",
+  "to": "kasturba-medical-college"
+ },
+ {
+  "kind": "place",
+  "from": "210",
+  "to": "katipalla-colony-park"
+ },
+ {
+  "kind": "place",
+  "from": "211",
+  "to": "katipalla-government-college"
+ },
+ {
+  "kind": "place",
+  "from": "212",
+  "to": "kavitha-residency"
+ },
+ {
+  "kind": "place",
+  "from": "213",
+  "to": "kavoor-jumma-masjid"
+ },
+ {
+  "kind": "place",
+  "from": "214",
+  "to": "kendriya-vidyalaya-no-2-mangalore-college"
+ },
+ {
+  "kind": "place",
+  "from": "215",
+  "to": "kerekodi"
+ },
+ {
+  "kind": "place",
+  "from": "216",
+  "to": "kod-dabbu-temple"
+ },
+ {
+  "kind": "place",
+  "from": "217",
+  "to": "kodakal"
+ },
+ {
+  "kind": "place",
+  "from": "218",
+  "to": "kodikal-government-school"
+ },
+ {
+  "kind": "place",
+  "from": "219",
+  "to": "koteda-babbu-temple"
+ },
+ {
+  "kind": "place",
+  "from": "220",
+  "to": "krishna-bajana-mandira"
+ },
+ {
+  "kind": "place",
+  "from": "221",
+  "to": "krishnapura-public-park"
+ },
+ {
+  "kind": "place",
+  "from": "222",
+  "to": "kudla-rasa-prakash"
+ },
+ {
+  "kind": "place",
+  "from": "223",
+  "to": "kudroli-temple-complex"
+ },
+ {
+  "kind": "place",
+  "from": "224",
+  "to": "kudroli-temple-entrance-arch"
+ },
+ {
+  "kind": "place",
+  "from": "225",
+  "to": "kudupu-ananthapadmanabha-temple"
+ },
+ {
+  "kind": "place",
+  "from": "226",
+  "to": "kulur"
+ },
+ {
+  "kind": "place",
+  "from": "227",
+  "to": "kunjathbail"
+ },
+ {
+  "kind": "place",
+  "from": "228",
+  "to": "kuntikan"
+ },
+ {
+  "kind": "place",
+  "from": "229",
+  "to": "kuruamba-temple-kodikal"
+ },
+ {
+  "kind": "place",
+  "from": "230",
+  "to": "lady-goshan-hospital-mangalore"
+ },
+ {
+  "kind": "place",
+  "from": "231",
+  "to": "ladyhill"
+ },
+ {
+  "kind": "place",
+  "from": "232",
+  "to": "ladyhill-victoria-girls-high-school"
+ },
+ {
+  "kind": "place",
+  "from": "233",
+  "to": "leisure-park-in-mrpl"
+ },
+ {
+  "kind": "place",
+  "from": "234",
+  "to": "m-v-shetty-college-of-speech-and-hearing"
+ },
+ {
+  "kind": "place",
+  "from": "235",
+  "to": "m-v-shetty-speech-and-hearing-institute"
+ },
+ {
+  "kind": "place",
+  "from": "236",
+  "to": "mcc-market"
+ },
+ {
+  "kind": "place",
+  "from": "237",
+  "to": "mio-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "238",
+  "to": "mj-masjid"
+ },
+ {
+  "kind": "place",
+  "from": "239",
+  "to": "madeena-jumma-masjid-kalai"
+ },
+ {
+  "kind": "place",
+  "from": "240",
+  "to": "mahalingeshwara-high-school"
+ },
+ {
+  "kind": "place",
+  "from": "241",
+  "to": "mahatma-gandhi-statue"
+ },
+ {
+  "kind": "place",
+  "from": "242",
+  "to": "mahesh-pre-university-college"
+ },
+ {
+  "kind": "place",
+  "from": "243",
+  "to": "mangala-kidney-foundation"
+ },
+ {
+  "kind": "place",
+  "from": "244",
+  "to": "mangalore-clock-tower"
+ },
+ {
+  "kind": "place",
+  "from": "245",
+  "to": "mangalore-club"
+ },
+ {
+  "kind": "place",
+  "from": "246",
+  "to": "mangalore-urban-development-authority-muda"
+ },
+ {
+  "kind": "place",
+  "from": "247",
+  "to": "mangaluru"
+ },
+ {
+  "kind": "place",
+  "from": "248",
+  "to": "mangaluru-central"
+ },
+ {
+  "kind": "place",
+  "from": "249",
+  "to": "manipal-college-of-dental-sciences-2"
+ },
+ {
+  "kind": "place",
+  "from": "250",
+  "to": "manipal-college-of-dental-sciences"
+ },
+ {
+  "kind": "place",
+  "from": "251",
+  "to": "marakada-government-school"
+ },
+ {
+  "kind": "place",
+  "from": "252",
+  "to": "maria-sadan-guest-house"
+ },
+ {
+  "kind": "place",
+  "from": "253",
+  "to": "marikamba-temple"
+ },
+ {
+  "kind": "place",
+  "from": "254",
+  "to": "maryhill-convent"
+ },
+ {
+  "kind": "place",
+  "from": "255",
+  "to": "masjid-al-amin"
+ },
+ {
+  "kind": "place",
+  "from": "256",
+  "to": "masjid-al-hidaya-juma"
+ },
+ {
+  "kind": "place",
+  "from": "257",
+  "to": "mata-amritanandamayi-math"
+ },
+ {
+  "kind": "place",
+  "from": "258",
+  "to": "medicity-polyclinic"
+ },
+ {
+  "kind": "place",
+  "from": "259",
+  "to": "metro-plaza-hotel"
+ },
+ {
+  "kind": "place",
+  "from": "260",
+  "to": "milagres-church"
+ },
+ {
+  "kind": "place",
+  "from": "261",
+  "to": "milagres-pre-university-college"
+ },
+ {
+  "kind": "place",
+  "from": "262",
+  "to": "misquith-and-rao-s-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "263",
+  "to": "mohiyuddin-juma-masjid"
+ },
+ {
+  "kind": "place",
+  "from": "264",
+  "to": "mooshik-shrine"
+ },
+ {
+  "kind": "place",
+  "from": "265",
+  "to": "mother-theresa-peace-park"
+ },
+ {
+  "kind": "place",
+  "from": "266",
+  "to": "moti-mahal"
+ },
+ {
+  "kind": "place",
+  "from": "267",
+  "to": "muhiyuddin-jumma-masjid"
+ },
+ {
+  "kind": "place",
+  "from": "268",
+  "to": "muhyuddin-juma-masjid"
+ },
+ {
+  "kind": "place",
+  "from": "269",
+  "to": "mukka"
+ },
+ {
+  "kind": "place",
+  "from": "270",
+  "to": "muller-park"
+ },
+ {
+  "kind": "place",
+  "from": "271",
+  "to": "nitk-english-school-ground"
+ },
+ {
+  "kind": "place",
+  "from": "272",
+  "to": "nmpt-guest-house"
+ },
+ {
+  "kind": "place",
+  "from": "273",
+  "to": "nadupalli-jumma-masjid"
+ },
+ {
+  "kind": "place",
+  "from": "274",
+  "to": "naga-bramha-sannidhi"
+ },
+ {
+  "kind": "place",
+  "from": "275",
+  "to": "nagabana-temple"
+ },
+ {
+  "kind": "place",
+  "from": "276",
+  "to": "nalapad-residency"
+ },
+ {
+  "kind": "place",
+  "from": "277",
+  "to": "narayanaguru-college"
+ },
+ {
+  "kind": "place",
+  "from": "278",
+  "to": "nayana-nethralaya-eye-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "279",
+  "to": "nekkare"
+ },
+ {
+  "kind": "place",
+  "from": "280",
+  "to": "netaji-a-yellappa-memorial-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "281",
+  "to": "nethravati-nagara"
+ },
+ {
+  "kind": "place",
+  "from": "282",
+  "to": "new-city-lodge"
+ },
+ {
+  "kind": "place",
+  "from": "283",
+  "to": "new-juma-masjid-pudiyo-palli"
+ },
+ {
+  "kind": "place",
+  "from": "284",
+  "to": "nirmal-lodge"
+ },
+ {
+  "kind": "place",
+  "from": "285",
+  "to": "nithyananda-bhajana-mandira"
+ },
+ {
+  "kind": "place",
+  "from": "286",
+  "to": "oyo-17214-sama-deluxe"
+ },
+ {
+  "kind": "place",
+  "from": "287",
+  "to": "oyo-18976-mascot-inn"
+ },
+ {
+  "kind": "place",
+  "from": "288",
+  "to": "old-music-and-konkani-institute"
+ },
+ {
+  "kind": "place",
+  "from": "289",
+  "to": "padil"
+ },
+ {
+  "kind": "place",
+  "from": "290",
+  "to": "padil-2"
+ },
+ {
+  "kind": "place",
+  "from": "291",
+  "to": "padmavathi-hospital-dakshina-kannada"
+ },
+ {
+  "kind": "place",
+  "from": "292",
+  "to": "padua-high-school"
+ },
+ {
+  "kind": "place",
+  "from": "293",
+  "to": "panambur-sunni-masjid"
+ },
+ {
+  "kind": "place",
+  "from": "294",
+  "to": "pandeshwar-temple"
+ },
+ {
+  "kind": "place",
+  "from": "295",
+  "to": "pandeshwara-police-station"
+ },
+ {
+  "kind": "place",
+  "from": "296",
+  "to": "parijma-institute-of-neuro-sciences-pins"
+ },
+ {
+  "kind": "place",
+  "from": "297",
+  "to": "pererira-aquarium"
+ },
+ {
+  "kind": "place",
+  "from": "298",
+  "to": "pio-mall"
+ },
+ {
+  "kind": "place",
+  "from": "299",
+  "to": "poonja-arcade"
+ },
+ {
+  "kind": "place",
+  "from": "300",
+  "to": "port-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "301",
+  "to": "port-town-market"
+ },
+ {
+  "kind": "place",
+  "from": "302",
+  "to": "prasad-netralaya-2"
+ },
+ {
+  "kind": "place",
+  "from": "303",
+  "to": "prathiba-eye-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "304",
+  "to": "presidency-avenue-park"
+ },
+ {
+  "kind": "place",
+  "from": "305",
+  "to": "prestige-international-school"
+ },
+ {
+  "kind": "place",
+  "from": "306",
+  "to": "prestige-international-school-pre-university-college"
+ },
+ {
+  "kind": "place",
+  "from": "307",
+  "to": "rk-hostel"
+ },
+ {
+  "kind": "place",
+  "from": "308",
+  "to": "rahman-masjid-padil-alape"
+ },
+ {
+  "kind": "place",
+  "from": "309",
+  "to": "rama-sakti-mission-charitable-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "310",
+  "to": "rama-shakti-mission"
+ },
+ {
+  "kind": "place",
+  "from": "311",
+  "to": "red-rock-residency-beach-resort"
+ },
+ {
+  "kind": "place",
+  "from": "312",
+  "to": "retiring-rooms"
+ },
+ {
+  "kind": "place",
+  "from": "313",
+  "to": "roopavani"
+ },
+ {
+  "kind": "place",
+  "from": "314",
+  "to": "rosa-mystica-high-school-kinnikambla"
+ },
+ {
+  "kind": "place",
+  "from": "315",
+  "to": "rosario-cathedral"
+ },
+ {
+  "kind": "place",
+  "from": "316",
+  "to": "royal-plaza-suites"
+ },
+ {
+  "kind": "place",
+  "from": "317",
+  "to": "rozario-high-school"
+ },
+ {
+  "kind": "place",
+  "from": "318",
+  "to": "scs-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "319",
+  "to": "sdm-bbm-college"
+ },
+ {
+  "kind": "place",
+  "from": "320",
+  "to": "sdm-mangala-jyothi-integrated-school"
+ },
+ {
+  "kind": "place",
+  "from": "321",
+  "to": "sdm-college-grounds"
+ },
+ {
+  "kind": "place",
+  "from": "322",
+  "to": "sl-mathias-park"
+ },
+ {
+  "kind": "place",
+  "from": "323",
+  "to": "srb-bhavan"
+ },
+ {
+  "kind": "place",
+  "from": "324",
+  "to": "sri-narayana-guru-mandira"
+ },
+ {
+  "kind": "place",
+  "from": "325",
+  "to": "sacred-heart-church"
+ },
+ {
+  "kind": "place",
+  "from": "326",
+  "to": "sacred-hearts-school"
+ },
+ {
+  "kind": "place",
+  "from": "327",
+  "to": "sahara-hospital-dakshina-kannada"
+ },
+ {
+  "kind": "place",
+  "from": "328",
+  "to": "sahyadri-institute-of-technology"
+ },
+ {
+  "kind": "place",
+  "from": "329",
+  "to": "sai-baba-temple"
+ },
+ {
+  "kind": "place",
+  "from": "330",
+  "to": "saigrandeur-apartments"
+ },
+ {
+  "kind": "place",
+  "from": "331",
+  "to": "saint-agnes-special-school"
+ },
+ {
+  "kind": "place",
+  "from": "332",
+  "to": "saint-joseph-worker-church"
+ },
+ {
+  "kind": "place",
+  "from": "333",
+  "to": "saint-joseph-s-engineering-college"
+ },
+ {
+  "kind": "place",
+  "from": "334",
+  "to": "saint-pio-chapel"
+ },
+ {
+  "kind": "place",
+  "from": "335",
+  "to": "saint-raymond-s-high-school-and-pre-university-college"
+ },
+ {
+  "kind": "place",
+  "from": "336",
+  "to": "saint-theresa-s-school"
+ },
+ {
+  "kind": "place",
+  "from": "337",
+  "to": "salafi-masjid"
+ },
+ {
+  "kind": "place",
+  "from": "338",
+  "to": "samrat"
+ },
+ {
+  "kind": "place",
+  "from": "339",
+  "to": "sanil-complex"
+ },
+ {
+  "kind": "place",
+  "from": "340",
+  "to": "sanjeevini-day-care"
+ },
+ {
+  "kind": "place",
+  "from": "341",
+  "to": "sarojini-madhusudan-kushe-school"
+ },
+ {
+  "kind": "place",
+  "from": "342",
+  "to": "scs-college-of-nursing-sciences"
+ },
+ {
+  "kind": "place",
+  "from": "343",
+  "to": "shalom-apartments"
+ },
+ {
+  "kind": "place",
+  "from": "344",
+  "to": "shamoon-palace"
+ },
+ {
+  "kind": "place",
+  "from": "345",
+  "to": "sharada-vidyalaya"
+ },
+ {
+  "kind": "place",
+  "from": "346",
+  "to": "sharadha-pu-college"
+ },
+ {
+  "kind": "place",
+  "from": "347",
+  "to": "sharavu-temple"
+ },
+ {
+  "kind": "place",
+  "from": "348",
+  "to": "shirdi-sai-baba-mandir"
+ },
+ {
+  "kind": "place",
+  "from": "349",
+  "to": "shivani-enclave"
+ },
+ {
+  "kind": "place",
+  "from": "350",
+  "to": "shree-devi-college-shalini-enclave-building"
+ },
+ {
+  "kind": "place",
+  "from": "351",
+  "to": "shree-gokarnanatha-kshetra"
+ },
+ {
+  "kind": "place",
+  "from": "352",
+  "to": "shree-krishna-bhajana-mandira"
+ },
+ {
+  "kind": "place",
+  "from": "353",
+  "to": "shree-krishna-mutt"
+ },
+ {
+  "kind": "place",
+  "from": "354",
+  "to": "shree-sathyadharma-devi-temple"
+ },
+ {
+  "kind": "place",
+  "from": "355",
+  "to": "shri-jarandaya-temple"
+ },
+ {
+  "kind": "place",
+  "from": "356",
+  "to": "shri-krishna-mandir"
+ },
+ {
+  "kind": "place",
+  "from": "357",
+  "to": "shri-lakshminarasimha-temple"
+ },
+ {
+  "kind": "place",
+  "from": "358",
+  "to": "shri-maha-ganapathi-temple"
+ },
+ {
+  "kind": "place",
+  "from": "359",
+  "to": "shri-mahaganapathi-temple-urwa-kottara"
+ },
+ {
+  "kind": "place",
+  "from": "360",
+  "to": "shri-mangaladevi-temple"
+ },
+ {
+  "kind": "place",
+  "from": "361",
+  "to": "shri-ramashrama-high-school-and-p-u-college"
+ },
+ {
+  "kind": "place",
+  "from": "362",
+  "to": "shri-satya-devata-temple"
+ },
+ {
+  "kind": "place",
+  "from": "363",
+  "to": "shri-venkata-ramana-temple"
+ },
+ {
+  "kind": "place",
+  "from": "364",
+  "to": "shri-venkataramana-temple"
+ },
+ {
+  "kind": "place",
+  "from": "365",
+  "to": "shri-yogishwara-mutt"
+ },
+ {
+  "kind": "place",
+  "from": "366",
+  "to": "soorinje-mjm-masjid"
+ },
+ {
+  "kind": "place",
+  "from": "367",
+  "to": "spandana-hospital-and-institute-of-neuro-sciences"
+ },
+ {
+  "kind": "place",
+  "from": "368",
+  "to": "sri-bhagavathi-kshetra"
+ },
+ {
+  "kind": "place",
+  "from": "369",
+  "to": "sri-cheerumbha-bhagavathi-temple"
+ },
+ {
+  "kind": "place",
+  "from": "370",
+  "to": "sri-daivaraja-kordabbu-dhaivasthana"
+ },
+ {
+  "kind": "place",
+  "from": "371",
+  "to": "sri-devi-institute-of-technology"
+ },
+ {
+  "kind": "place",
+  "from": "372",
+  "to": "sri-dharmasthala-manjunatheshwara-eye-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "373",
+  "to": "sri-gokarnatheshwara-temple"
+ },
+ {
+  "kind": "place",
+  "from": "374",
+  "to": "sri-guru-vaidyanath-temple"
+ },
+ {
+  "kind": "place",
+  "from": "375",
+  "to": "sri-krishna-bhajana-mandir"
+ },
+ {
+  "kind": "place",
+  "from": "376",
+  "to": "sri-mahamaya-temple"
+ },
+ {
+  "kind": "place",
+  "from": "377",
+  "to": "sri-ramakrishna-degree-college"
+ },
+ {
+  "kind": "place",
+  "from": "378",
+  "to": "sri-ramakrishna-degree-college-2"
+ },
+ {
+  "kind": "place",
+  "from": "379",
+  "to": "sri-vishnu-vitoba-bajana-mandir-andachtsstatte"
+ },
+ {
+  "kind": "place",
+  "from": "380",
+  "to": "sri-vishnumurthy-temple-panambur"
+ },
+ {
+  "kind": "place",
+  "from": "381",
+  "to": "srinivas-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "382",
+  "to": "srinivas-integrated-campus"
+ },
+ {
+  "kind": "place",
+  "from": "383",
+  "to": "srinivas-port-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "384",
+  "to": "srinivas-school-of-engineering"
+ },
+ {
+  "kind": "place",
+  "from": "385",
+  "to": "srinivasa-talkies"
+ },
+ {
+  "kind": "place",
+  "from": "386",
+  "to": "st-agnes-educational-institution"
+ },
+ {
+  "kind": "place",
+  "from": "387",
+  "to": "st-annes-comp-pu-college"
+ },
+ {
+  "kind": "place",
+  "from": "388",
+  "to": "st-antony-kulur-school"
+ },
+ {
+  "kind": "place",
+  "from": "389",
+  "to": "st-joseph-the-worker-church-neermarga"
+ },
+ {
+  "kind": "place",
+  "from": "390",
+  "to": "st-sebastian-school-ground"
+ },
+ {
+  "kind": "place",
+  "from": "391",
+  "to": "st-agnes-centre-for-post-graduate-studies-and-research"
+ },
+ {
+  "kind": "place",
+  "from": "392",
+  "to": "st-aloysius-chapel"
+ },
+ {
+  "kind": "place",
+  "from": "393",
+  "to": "st-aloysius-english-medium-school"
+ },
+ {
+  "kind": "place",
+  "from": "394",
+  "to": "st-aloysius-primary-school-ground"
+ },
+ {
+  "kind": "place",
+  "from": "395",
+  "to": "st-aloysius-school"
+ },
+ {
+  "kind": "place",
+  "from": "396",
+  "to": "st-aloysius-university"
+ },
+ {
+  "kind": "place",
+  "from": "397",
+  "to": "st-anne-s-school"
+ },
+ {
+  "kind": "place",
+  "from": "398",
+  "to": "st-anns-p-u-college"
+ },
+ {
+  "kind": "place",
+  "from": "399",
+  "to": "st-dominic-church"
+ },
+ {
+  "kind": "place",
+  "from": "400",
+  "to": "st-gerosa-girls-school"
+ },
+ {
+  "kind": "place",
+  "from": "401",
+  "to": "st-gregorius-orthodox-syrian-church"
+ },
+ {
+  "kind": "place",
+  "from": "402",
+  "to": "st-lawrence-school"
+ },
+ {
+  "kind": "place",
+  "from": "403",
+  "to": "st-paul-s-church"
+ },
+ {
+  "kind": "place",
+  "from": "404",
+  "to": "st-sebastian-church"
+ },
+ {
+  "kind": "place",
+  "from": "405",
+  "to": "st-aloysius-college-ladies-hostel"
+ },
+ {
+  "kind": "place",
+  "from": "406",
+  "to": "suchitra-talkies"
+ },
+ {
+  "kind": "place",
+  "from": "407",
+  "to": "sultan-battery"
+ },
+ {
+  "kind": "place",
+  "from": "408",
+  "to": "surathkal"
+ },
+ {
+  "kind": "place",
+  "from": "409",
+  "to": "surathkal-2"
+ },
+ {
+  "kind": "place",
+  "from": "410",
+  "to": "surathkal-government-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "411",
+  "to": "surathkal-market"
+ },
+ {
+  "kind": "place",
+  "from": "412",
+  "to": "surathkal-old-market"
+ },
+ {
+  "kind": "place",
+  "from": "413",
+  "to": "surathkal-police-station"
+ },
+ {
+  "kind": "place",
+  "from": "414",
+  "to": "swami-koragajja-sannidhi"
+ },
+ {
+  "kind": "place",
+  "from": "415",
+  "to": "swami-kripa-veeranjaneya-vyayama-shale-talapady"
+ },
+ {
+  "kind": "place",
+  "from": "416",
+  "to": "sy-aloysius-high-school"
+ },
+ {
+  "kind": "place",
+  "from": "417",
+  "to": "tagore-park"
+ },
+ {
+  "kind": "place",
+  "from": "418",
+  "to": "taj-mahal"
+ },
+ {
+  "kind": "place",
+  "from": "419",
+  "to": "tanniru-bavi"
+ },
+ {
+  "kind": "place",
+  "from": "420",
+  "to": "tara-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "421",
+  "to": "tejaswini-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "422",
+  "to": "temple"
+ },
+ {
+  "kind": "place",
+  "from": "423",
+  "to": "temple-square"
+ },
+ {
+  "kind": "place",
+  "from": "424",
+  "to": "the-ocean-pearl"
+ },
+ {
+  "kind": "place",
+  "from": "425",
+  "to": "the-pentecostal-mission-church"
+ },
+ {
+  "kind": "place",
+  "from": "426",
+  "to": "the-yenepoya-school-p-u-college"
+ },
+ {
+  "kind": "place",
+  "from": "427",
+  "to": "thimmappa"
+ },
+ {
+  "kind": "place",
+  "from": "428",
+  "to": "thochila"
+ },
+ {
+  "kind": "place",
+  "from": "429",
+  "to": "thwaiba-masjid"
+ },
+ {
+  "kind": "place",
+  "from": "430",
+  "to": "town-hall"
+ },
+ {
+  "kind": "place",
+  "from": "431",
+  "to": "traders-hotel"
+ },
+ {
+  "kind": "place",
+  "from": "432",
+  "to": "uchila"
+ },
+ {
+  "kind": "place",
+  "from": "433",
+  "to": "ullal"
+ },
+ {
+  "kind": "place",
+  "from": "434",
+  "to": "umamaheshwari-temple"
+ },
+ {
+  "kind": "place",
+  "from": "435",
+  "to": "unity-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "436",
+  "to": "university-college-mangalore"
+ },
+ {
+  "kind": "place",
+  "from": "437",
+  "to": "university-guest-house"
+ },
+ {
+  "kind": "place",
+  "from": "438",
+  "to": "university-medical-center-kmc"
+ },
+ {
+  "kind": "place",
+  "from": "439",
+  "to": "urban-health-centre"
+ },
+ {
+  "kind": "place",
+  "from": "440",
+  "to": "urva"
+ },
+ {
+  "kind": "place",
+  "from": "441",
+  "to": "urva-store-market"
+ },
+ {
+  "kind": "place",
+  "from": "442",
+  "to": "urwa-marigudi"
+ },
+ {
+  "kind": "place",
+  "from": "443",
+  "to": "urwa-market"
+ },
+ {
+  "kind": "place",
+  "from": "444",
+  "to": "urwa-police-station"
+ },
+ {
+  "kind": "place",
+  "from": "445",
+  "to": "vas-residency"
+ },
+ {
+  "kind": "place",
+  "from": "446",
+  "to": "venkatesh-lodging"
+ },
+ {
+  "kind": "place",
+  "from": "447",
+  "to": "valencia-park"
+ },
+ {
+  "kind": "place",
+  "from": "448",
+  "to": "valencia-church"
+ },
+ {
+  "kind": "place",
+  "from": "449",
+  "to": "valmiki-residential-school"
+ },
+ {
+  "kind": "place",
+  "from": "450",
+  "to": "veeranarayana-temple"
+ },
+ {
+  "kind": "place",
+  "from": "451",
+  "to": "venus-hospital-dakshina-kannada"
+ },
+ {
+  "kind": "place",
+  "from": "452",
+  "to": "vidyadayinee-school"
+ },
+ {
+  "kind": "place",
+  "from": "453",
+  "to": "vijaya-clinic-general-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "454",
+  "to": "vijaya-vihar"
+ },
+ {
+  "kind": "place",
+  "from": "455",
+  "to": "vikas-pu-college"
+ },
+ {
+  "kind": "place",
+  "from": "456",
+  "to": "vinaya-nursing-home"
+ },
+ {
+  "kind": "place",
+  "from": "457",
+  "to": "vishal-children-and-maternity-hospital"
+ },
+ {
+  "kind": "place",
+  "from": "458",
+  "to": "vivekananda-park"
+ },
+ {
+  "kind": "place",
+  "from": "459",
+  "to": "western-institute-of-technology"
+ },
+ {
+  "kind": "place",
+  "from": "460",
+  "to": "women-s-polytechnic-college"
+ },
+ {
+  "kind": "place",
+  "from": "461",
+  "to": "woodlands"
+ },
+ {
+  "kind": "place",
+  "from": "462",
+  "to": "yekkur-khb-pakkaladka-park"
+ },
+ {
+  "kind": "place",
+  "from": "463",
+  "to": "yenepoya-pre-university-college"
+ },
+ {
+  "kind": "place",
+  "from": "464",
+  "to": "yogachethana-college-of-yoga-and-research"
+ },
+ {
+  "kind": "place",
+  "from": "465",
+  "to": "zilla-panchayat-office"
+ },
+ {
+  "kind": "place",
+  "from": "466",
+  "to": "hotel-bhagavathi"
+ },
+ {
+  "kind": "place",
+  "from": "467",
+  "to": "kmc-falnir-pg-intern-ladis-hostel"
+ },
+ {
+  "kind": "place",
+  "from": "468",
+  "to": "kmc-mens-hostel"
+ },
+ {
+  "kind": "place",
+  "from": "469",
+  "to": "malabar-guest-house"
+ },
+ {
+  "kind": "place",
+  "from": "470",
+  "to": "mar-thoma-syrian-church"
+ },
+ {
+  "kind": "place",
+  "from": "471",
+  "to": "prasad-netralaya"
+ },
+ {
+  "kind": "place",
+  "from": "472",
+  "to": "roopa-hotel"
+ },
+ {
+  "kind": "place",
+  "from": "473",
+  "to": "st-mary-compsite-pre-university"
+ },
+ {
+  "kind": "place",
+  "from": "474",
+  "to": "st-marys-preparatory-school"
+ }
+]

@@ -5756,6 +5756,7 @@
  ],
  "places": [
   {
+   "id": "a-j-ladies-hostel",
    "name": "A J Ladies' Hostel",
    "lat": 12.90125,
    "lon": 74.84618,
@@ -5765,6 +5766,7 @@
    ]
   },
   {
+   "id": "a-j-mens-hostel",
    "name": "A J Mens' Hostel",
    "lat": 12.90107,
    "lon": 74.84728,
@@ -5774,6 +5776,7 @@
    ]
   },
   {
+   "id": "a-j-hospital-and-research-centre",
    "name": "A. J. Hospital and Research Centre",
    "lat": 12.89939,
    "lon": 74.84572,
@@ -5783,6 +5786,7 @@
    ]
   },
   {
+   "id": "a-j-dental-college",
    "name": "A.J. Dental College",
    "lat": 12.8996,
    "lon": 74.8464,
@@ -5792,6 +5796,7 @@
    ]
   },
   {
+   "id": "a-j-institute-of-medical-sciences-and-research-centre",
    "name": "A.J. Institute of Medical Sciences and Research Centre",
    "lat": 12.89971,
    "lon": 74.84875,
@@ -5801,6 +5806,7 @@
    ]
   },
   {
+   "id": "a-j-hospital",
    "name": "A.J.Hospital",
    "lat": 12.89853,
    "lon": 74.84628,
@@ -5810,6 +5816,7 @@
    ]
   },
   {
+   "id": "aj-grand-elite",
    "name": "AJ Grand Elite",
    "lat": 12.8498,
    "lon": 74.86837,
@@ -5818,6 +5825,7 @@
    ]
   },
   {
+   "id": "aj-grand-hotel",
    "name": "AJ Grand Hotel",
    "lat": 12.87576,
    "lon": 74.8461,
@@ -5833,6 +5841,7 @@
    ]
   },
   {
+   "id": "abhiman-residency",
    "name": "Abhiman Residency",
    "lat": 12.87664,
    "lon": 74.8486,
@@ -5844,6 +5853,7 @@
    ]
   },
   {
+   "id": "abish-mall",
    "name": "Abish Mall",
    "lat": 12.9915,
    "lon": 74.79889,
@@ -5852,6 +5862,7 @@
    ]
   },
   {
+   "id": "adarsh-lodge",
    "name": "Adarsh Lodge",
    "lat": 12.86768,
    "lon": 74.84152,
@@ -5863,6 +5874,7 @@
    ]
   },
   {
+   "id": "adimar",
    "name": "Adimar",
    "lat": 13.01938,
    "lon": 74.84419,
@@ -5871,6 +5883,7 @@
    ]
   },
   {
+   "id": "adimayee-temple",
    "name": "Adimayee Temple",
    "lat": 12.8489,
    "lon": 74.86984,
@@ -5879,6 +5892,7 @@
    ]
   },
   {
+   "id": "adyapadi",
    "name": "Adyapadi",
    "lat": 12.94902,
    "lon": 74.88416,
@@ -5887,6 +5901,7 @@
    ]
   },
   {
+   "id": "adyar-plaza",
    "name": "Adyar Plaza",
    "lat": 12.87104,
    "lon": 74.89578,
@@ -5896,6 +5911,7 @@
    ]
   },
   {
+   "id": "air-india-memorial-park",
    "name": "Air India Memorial Park",
    "lat": 12.92598,
    "lon": 74.82556,
@@ -5904,6 +5920,7 @@
    ]
   },
   {
+   "id": "ak-international-lodge",
    "name": "Ak International Lodge",
    "lat": 12.81716,
    "lon": 74.85851,
@@ -5912,6 +5929,7 @@
    ]
   },
   {
+   "id": "al-badriya-educational-institute",
    "name": "Al Badriya Educational Institute",
    "lat": 12.99674,
    "lon": 74.81835,
@@ -5920,6 +5938,7 @@
    ]
   },
   {
+   "id": "al-badriya-jumma-masjid",
    "name": "Al Badriya Jumma Masjid",
    "lat": 12.99672,
    "lon": 74.81803,
@@ -5928,6 +5947,7 @@
    ]
   },
   {
+   "id": "al-vana",
    "name": "Al-vana",
    "lat": 12.87506,
    "lon": 74.84445,
@@ -5943,6 +5963,7 @@
    ]
   },
   {
+   "id": "aloysius-girls-hostel",
    "name": "Aloysius Girls Hostel",
    "lat": 12.87528,
    "lon": 74.84519,
@@ -5958,6 +5979,7 @@
    ]
   },
   {
+   "id": "amantran",
    "name": "Amantran",
    "lat": 12.86486,
    "lon": 74.84586,
@@ -5968,6 +5990,7 @@
    ]
   },
   {
+   "id": "amruthandamayi-vidyanilayam",
    "name": "Amruthandamayi Vidyanilayam",
    "lat": 12.88663,
    "lon": 74.82301,
@@ -5978,6 +6001,7 @@
    ]
   },
   {
+   "id": "arise-awake-park",
    "name": "Arise Awake Park",
    "lat": 12.8786,
    "lon": 74.84603,
@@ -5993,6 +6017,7 @@
    ]
   },
   {
+   "id": "asthal-jamia-masjid",
    "name": "Asthal Jamia masjid",
    "lat": 12.99825,
    "lon": 74.81514,
@@ -6002,6 +6027,7 @@
    ]
   },
   {
+   "id": "athena-healthcare-pvt-ltd",
    "name": "Athena Healthcare Pvt. Ltd.",
    "lat": 12.86802,
    "lon": 74.84818,
@@ -6013,6 +6039,7 @@
    ]
   },
   {
+   "id": "attavara-katte-park",
    "name": "Attavara Katte Park",
    "lat": 12.86403,
    "lon": 74.84646,
@@ -6023,6 +6050,7 @@
    ]
   },
   {
+   "id": "ayush-international-hotel",
    "name": "Ayush International Hotel",
    "lat": 12.90571,
    "lon": 74.83569,
@@ -6035,6 +6063,7 @@
    ]
   },
   {
+   "id": "b-e-m-college-ground",
    "name": "B.E.M College Ground",
    "lat": 12.87155,
    "lon": 74.83556,
@@ -6049,6 +6078,7 @@
    ]
   },
   {
+   "id": "bcm-hostel",
    "name": "BCM Hostel",
    "lat": 12.98394,
    "lon": 74.80286,
@@ -6057,6 +6087,7 @@
    ]
   },
   {
+   "id": "benaka-5-star-hotel",
    "name": "BENAKA 5 STAR HOTEL",
    "lat": 12.9117,
    "lon": 74.89729,
@@ -6066,6 +6097,7 @@
    ]
   },
   {
+   "id": "bgs-school",
    "name": "BGS School",
    "lat": 12.9259,
    "lon": 74.85416,
@@ -6074,6 +6106,7 @@
    ]
   },
   {
+   "id": "baba-fakrudding-juma-masjid-polali-baba-fakruddin-kadeem-maqbara",
    "name": "Baba Fakrudding Juma Masjid Polali & Baba Fakruddin Kadeem Maqbara",
    "lat": 12.93158,
    "lon": 74.95325,
@@ -6082,6 +6115,7 @@
    ]
   },
   {
+   "id": "badria-first-grade-college",
    "name": "Badria First Grade College",
    "lat": 12.86123,
    "lon": 74.83412,
@@ -6093,6 +6127,7 @@
    ]
   },
   {
+   "id": "bagawan-hanuman-mandir",
    "name": "Bagawan Hanuman Mandir",
    "lat": 12.8762,
    "lon": 74.83186,
@@ -6107,6 +6142,7 @@
    ]
   },
   {
+   "id": "benkinatheshwara-temple",
    "name": "Benkinatheshwara Temple",
    "lat": 12.98075,
    "lon": 74.85016,
@@ -6115,6 +6151,7 @@
    ]
   },
   {
+   "id": "besant-primary-school",
    "name": "Besant Primary School",
    "lat": 12.87812,
    "lon": 74.84085,
@@ -6130,6 +6167,7 @@
    ]
   },
   {
+   "id": "besant-vidya-kendra",
    "name": "Besant Vidya Kendra",
    "lat": 12.92457,
    "lon": 74.86987,
@@ -6138,6 +6176,7 @@
    ]
   },
   {
+   "id": "besant-women-s-college",
    "name": "Besant Women's College",
    "lat": 12.87767,
    "lon": 74.84113,
@@ -6152,6 +6191,7 @@
    ]
   },
   {
+   "id": "bethany-provincialate-vamanjoor",
    "name": "Bethany Provincialate, Vamanjoor",
    "lat": 12.90967,
    "lon": 74.89737,
@@ -6161,6 +6201,7 @@
    ]
   },
   {
+   "id": "bhattr-hotel",
    "name": "Bhattr Hotel",
    "lat": 12.85462,
    "lon": 74.85367,
@@ -6171,6 +6212,7 @@
    ]
   },
   {
+   "id": "bhremer-sana",
    "name": "Bhremer Sana",
    "lat": 12.85283,
    "lon": 74.87158,
@@ -6182,6 +6224,7 @@
    ]
   },
   {
+   "id": "bindass-boys-katte",
    "name": "Bindass Boys katte",
    "lat": 12.99905,
    "lon": 74.83111,
@@ -6191,6 +6234,7 @@
    ]
   },
   {
+   "id": "bokkapatna-church",
    "name": "Bokkapatna Church",
    "lat": 12.87896,
    "lon": 74.82874,
@@ -6202,6 +6246,7 @@
    ]
   },
   {
+   "id": "bolar-mosque",
    "name": "Bolar Mosque",
    "lat": 12.84762,
    "lon": 74.84033,
@@ -6213,6 +6258,7 @@
    ]
   },
   {
+   "id": "bolpugudde",
    "name": "Bolpugudde",
    "lat": 12.9126,
    "lon": 74.86253,
@@ -6222,6 +6268,7 @@
    ]
   },
   {
+   "id": "bon-view-towers",
    "name": "Bon View Towers",
    "lat": 12.88134,
    "lon": 74.85769,
@@ -6233,6 +6280,7 @@
    ]
   },
   {
+   "id": "braille-map-of-mangaluru-junction-railway-station",
    "name": "Braille Map of Mangaluru Junction Railway Station",
    "lat": 12.86658,
    "lon": 74.87919,
@@ -6242,6 +6290,7 @@
    ]
   },
   {
+   "id": "brilliant-pre-university-college",
    "name": "Brilliant Pre-university College",
    "lat": 12.87616,
    "lon": 74.84308,
@@ -6258,6 +6307,7 @@
    ]
   },
   {
+   "id": "bunder",
    "name": "Bunder",
    "lat": 12.86174,
    "lon": 74.83281,
@@ -6268,6 +6318,7 @@
    ]
   },
   {
+   "id": "c-s-i-shanthi-cathedral",
    "name": "C.S.I Shanthi Cathedral",
    "lat": 12.86932,
    "lon": 74.84921,
@@ -6280,6 +6331,7 @@
    ]
   },
   {
+   "id": "csi-church",
    "name": "CSI Church",
    "lat": 12.90685,
    "lon": 74.8295,
@@ -6288,6 +6340,7 @@
    ]
   },
   {
+   "id": "csi-kanti-church",
    "name": "CSI Kanti Church",
    "lat": 12.84925,
    "lon": 74.84682,
@@ -6302,6 +6355,7 @@
    ]
   },
   {
+   "id": "cambridge-school",
    "name": "Cambridge School",
    "lat": 12.89302,
    "lon": 74.89368,
@@ -6310,6 +6364,7 @@
    ]
   },
   {
+   "id": "canara-girls-high-school",
    "name": "Canara Girls' High School",
    "lat": 12.87531,
    "lon": 74.83857,
@@ -6326,6 +6381,7 @@
    ]
   },
   {
+   "id": "canara-high-school-main-boys",
    "name": "Canara High School Main (Boys)",
    "lat": 12.87409,
    "lon": 74.83893,
@@ -6341,6 +6397,7 @@
    ]
   },
   {
+   "id": "canara-pre-university-college",
    "name": "Canara Pre University College",
    "lat": 12.87917,
    "lon": 74.84238,
@@ -6356,6 +6413,7 @@
    ]
   },
   {
+   "id": "canara-urwa-school",
    "name": "Canara Urwa School",
    "lat": 12.88439,
    "lon": 74.83522,
@@ -6371,6 +6429,7 @@
    ]
   },
   {
+   "id": "capitanio-school",
    "name": "Capitanio School",
    "lat": 12.86782,
    "lon": 74.86879,
@@ -6380,6 +6439,7 @@
    ]
   },
   {
+   "id": "carmel-english-school",
    "name": "Carmel English School",
    "lat": 12.85708,
    "lon": 74.83593,
@@ -6390,6 +6450,7 @@
    ]
   },
   {
+   "id": "cascia-group-of-institutions",
    "name": "Cascia Group of Institutions",
    "lat": 12.85045,
    "lon": 74.85018,
@@ -6403,6 +6464,7 @@
    ]
   },
   {
+   "id": "cashew-plant-achal-industries",
    "name": "Cashew Plant - Achal Industries",
    "lat": 12.95288,
    "lon": 74.82093,
@@ -6411,6 +6473,7 @@
    ]
   },
   {
+   "id": "central-market",
    "name": "Central Market",
    "lat": 12.86655,
    "lon": 74.83891,
@@ -6423,6 +6486,7 @@
    ]
   },
   {
+   "id": "central-talkies",
    "name": "Central Talkies",
    "lat": 12.86549,
    "lon": 74.8381,
@@ -6435,6 +6499,7 @@
    ]
   },
   {
+   "id": "chakrapani-temple",
    "name": "Chakrapani Temple",
    "lat": 12.86033,
    "lon": 74.84797,
@@ -6444,6 +6509,7 @@
    ]
   },
   {
+   "id": "chamundeshwari-temple",
    "name": "Chamundeshwari Temple",
    "lat": 12.85699,
    "lon": 74.86787,
@@ -6453,6 +6519,7 @@
    ]
   },
   {
+   "id": "chembailu",
    "name": "Chembailu",
    "lat": 12.84293,
    "lon": 74.92915,
@@ -6461,6 +6528,7 @@
    ]
   },
   {
+   "id": "chemistry-department",
    "name": "Chemistry Department",
    "lat": 12.81686,
    "lon": 74.92293,
@@ -6470,6 +6538,7 @@
    ]
   },
   {
+   "id": "children-s-park",
    "name": "Children's Park",
    "lat": 12.86101,
    "lon": 74.84016,
@@ -6480,6 +6549,7 @@
    ]
   },
   {
+   "id": "chokabettu-govt-school-grounds",
    "name": "Chokabettu Govt. School Grounds",
    "lat": 12.99654,
    "lon": 74.80671,
@@ -6489,6 +6559,7 @@
    ]
   },
   {
+   "id": "church-of-st-lawrence",
    "name": "Church of St. Lawrence",
    "lat": 12.91713,
    "lon": 74.86907,
@@ -6497,6 +6568,7 @@
    ]
   },
   {
+   "id": "cine-galaxy",
    "name": "Cine Galaxy",
    "lat": 12.99173,
    "lon": 74.7988,
@@ -6505,6 +6577,7 @@
    ]
   },
   {
+   "id": "cinepolis",
    "name": "Cinepolis",
    "lat": 12.87111,
    "lon": 74.84292,
@@ -6516,6 +6589,7 @@
    ]
   },
   {
+   "id": "city-centre-mall",
    "name": "City Centre Mall",
    "lat": 12.87128,
    "lon": 74.84279,
@@ -6528,6 +6602,7 @@
    ]
   },
   {
+   "id": "city-college-of-nursing",
    "name": "City College of Nursing",
    "lat": 12.90325,
    "lon": 74.87361,
@@ -6536,6 +6611,7 @@
    ]
   },
   {
+   "id": "city-hospital-research-and-diagnostic-center",
    "name": "City Hospital Research and Diagnostic Center",
    "lat": 12.87961,
    "lon": 74.85318,
@@ -6547,6 +6623,7 @@
    ]
   },
   {
+   "id": "city-lodge",
    "name": "City Lodge",
    "lat": 12.86769,
    "lon": 74.84202,
@@ -6558,6 +6635,7 @@
    ]
   },
   {
+   "id": "classic-comfort-lodge",
    "name": "Classic Comfort Lodge",
    "lat": 12.85968,
    "lon": 74.83417,
@@ -6569,6 +6647,7 @@
    ]
   },
   {
+   "id": "colaco-hospital",
    "name": "Colaco Hospital",
    "lat": 12.87268,
    "lon": 74.85651,
@@ -6581,6 +6660,7 @@
    ]
   },
   {
+   "id": "college-of-fisheries",
    "name": "College Of Fisheries",
    "lat": 12.85818,
    "lon": 74.86691,
@@ -6589,6 +6669,7 @@
    ]
   },
   {
+   "id": "college-of-fisheries-mangalore",
    "name": "College of Fisheries, Mangalore",
    "lat": 12.84736,
    "lon": 74.83859,
@@ -6599,6 +6680,7 @@
    ]
   },
   {
+   "id": "college-of-fisheries-yekkur-campus",
    "name": "College of Fisheries, Yekkur Campus",
    "lat": 12.8554,
    "lon": 74.86503,
@@ -6608,6 +6690,7 @@
    ]
   },
   {
+   "id": "corporation-bank-public-park",
    "name": "Corporation Bank Public Park",
    "lat": 12.86291,
    "lon": 74.83808,
@@ -6619,6 +6702,7 @@
    ]
   },
   {
+   "id": "covelone-beach-hotel-india-limited",
    "name": "Covelone Beach Hotel ( India ) Limited",
    "lat": 12.84903,
    "lon": 74.83719,
@@ -6628,6 +6712,7 @@
    ]
   },
   {
+   "id": "darbar-hill",
    "name": "Darbar Hill",
    "lat": 12.86735,
    "lon": 74.88623,
@@ -6637,6 +6722,7 @@
    ]
   },
   {
+   "id": "deepa-comforts",
    "name": "Deepa Comforts",
    "lat": 12.87785,
    "lon": 74.84183,
@@ -6650,6 +6736,7 @@
    ]
   },
   {
+   "id": "deriks-chess-school",
    "name": "Deriks Chess School",
    "lat": 12.87915,
    "lon": 74.84079,
@@ -6664,6 +6751,7 @@
    ]
   },
   {
+   "id": "dharma-dhaiva-guliga-bana",
    "name": "Dharma Dhaiva Guliga Bana",
    "lat": 12.87388,
    "lon": 74.86687,
@@ -6673,6 +6761,7 @@
    ]
   },
   {
+   "id": "diddy-s-hospital-ambedkar-circle",
    "name": "Diddy's Hospital, Ambedkar Circle",
    "lat": 12.85861,
    "lon": 74.84785,
@@ -6683,6 +6772,7 @@
    ]
   },
   {
+   "id": "dongerkeri",
    "name": "Dongerkeri",
    "lat": 12.87368,
    "lon": 74.83741,
@@ -6699,6 +6789,7 @@
    ]
   },
   {
+   "id": "doomavathi-temple",
    "name": "Doomavathi Temple",
    "lat": 12.99331,
    "lon": 74.81362,
@@ -6708,6 +6799,7 @@
    ]
   },
   {
+   "id": "dr-m-v-shettys-hospital",
    "name": "Dr. M. V. Shettys Hospital",
    "lat": 12.86094,
    "lon": 74.83955,
@@ -6718,6 +6810,7 @@
    ]
   },
   {
+   "id": "dubai-market",
    "name": "Dubai Market",
    "lat": 12.86204,
    "lon": 74.84602,
@@ -6727,6 +6820,7 @@
    ]
   },
   {
+   "id": "dwara-temple",
    "name": "Dwara Temple",
    "lat": 12.99609,
    "lon": 74.82082,
@@ -6735,6 +6829,7 @@
    ]
   },
   {
+   "id": "echs-polyclinic-mangalore",
    "name": "ECHS Polyclinic Mangalore",
    "lat": 12.9031,
    "lon": 74.8379,
@@ -6747,6 +6842,7 @@
    ]
   },
   {
+   "id": "esi-hospital",
    "name": "ESI Hospital",
    "lat": 12.87417,
    "lon": 74.86112,
@@ -6759,6 +6855,7 @@
    ]
   },
   {
+   "id": "echs-hospital",
    "name": "Echs Hospital",
    "lat": 12.90356,
    "lon": 74.83807,
@@ -6771,6 +6868,7 @@
    ]
   },
   {
+   "id": "eidgah-jumma-masjid",
    "name": "Eidgah Jumma Masjid",
    "lat": 12.99211,
    "lon": 74.8136,
@@ -6780,6 +6878,7 @@
    ]
   },
   {
+   "id": "exservice-mens-hospital-service-e-c-h-s",
    "name": "Exservice Mens Hospital Service .. E C H S",
    "lat": 12.90192,
    "lon": 74.83797,
@@ -6791,6 +6890,7 @@
    ]
   },
   {
+   "id": "father-muller-chapel",
    "name": "Father Muller Chapel",
    "lat": 12.86708,
    "lon": 74.8616,
@@ -6802,6 +6902,7 @@
    ]
   },
   {
+   "id": "father-muller-hospital",
    "name": "Father Muller Hospital",
    "lat": 12.86622,
    "lon": 74.85959,
@@ -6813,6 +6914,7 @@
    ]
   },
   {
+   "id": "father-muller-medical-college",
    "name": "Father Muller Medical College",
    "lat": 12.86721,
    "lon": 74.86075,
@@ -6825,6 +6927,7 @@
    ]
   },
   {
+   "id": "father-muller-stadium",
    "name": "Father Muller Stadium",
    "lat": 12.86739,
    "lon": 74.86239,
@@ -6836,6 +6939,7 @@
    ]
   },
   {
+   "id": "father-muller-s-homeopathic-medical-college",
    "name": "Father Muller's Homeopathic Medical College",
    "lat": 12.80866,
    "lon": 74.89114,
@@ -6844,6 +6948,7 @@
    ]
   },
   {
+   "id": "fatima-church",
    "name": "Fatima Church",
    "lat": 12.88642,
    "lon": 74.81725,
@@ -6854,6 +6959,7 @@
    ]
   },
   {
+   "id": "fish-market",
    "name": "Fish Market",
    "lat": 12.86303,
    "lon": 74.83686,
@@ -6865,6 +6971,7 @@
    ]
   },
   {
+   "id": "fisheries-ground",
    "name": "Fisheries Ground",
    "lat": 12.85611,
    "lon": 74.86666,
@@ -6874,6 +6981,7 @@
    ]
   },
   {
+   "id": "fiza-by-nexus",
    "name": "Fiza by Nexus",
    "lat": 12.85763,
    "lon": 74.83833,
@@ -6884,6 +6992,7 @@
    ]
   },
   {
+   "id": "flower-market",
    "name": "Flower Market",
    "lat": 12.86993,
    "lon": 74.83641,
@@ -6899,6 +7008,7 @@
    ]
   },
   {
+   "id": "fr-mullers-salvadore-monteiro-rural-health-training-centre",
    "name": "Fr Mullers Salvadore Monteiro Rural Health Training Centre",
    "lat": 12.97804,
    "lon": 74.88199,
@@ -6907,6 +7017,7 @@
    ]
   },
   {
+   "id": "ganapathy-high-school",
    "name": "Ganapathy High School",
    "lat": 12.86851,
    "lon": 74.84084,
@@ -6918,6 +7029,7 @@
    ]
   },
   {
+   "id": "gandhi-park",
    "name": "Gandhi Park",
    "lat": 12.86488,
    "lon": 74.83973,
@@ -6931,6 +7043,7 @@
    ]
   },
   {
+   "id": "gandhinagar",
    "name": "Gandhinagar",
    "lat": 12.88751,
    "lon": 74.83292,
@@ -6942,6 +7055,7 @@
    ]
   },
   {
+   "id": "gandhinagar-2",
    "name": "Gandhinagar",
    "lat": 12.92451,
    "lon": 74.85301,
@@ -6950,6 +7064,7 @@
    ]
   },
   {
+   "id": "gandhinagar-school",
    "name": "Gandhinagar School",
    "lat": 12.8886,
    "lon": 74.83101,
@@ -6960,6 +7075,7 @@
    ]
   },
   {
+   "id": "ganeshpura-temple",
    "name": "Ganeshpura Temple",
    "lat": 13.00146,
    "lon": 74.83462,
@@ -6968,6 +7084,7 @@
    ]
   },
   {
+   "id": "gateway",
    "name": "Gateway",
    "lat": 12.8619,
    "lon": 74.83533,
@@ -6979,6 +7096,7 @@
    ]
   },
   {
+   "id": "ginger-hotel",
    "name": "Ginger Hotel",
    "lat": 12.9091,
    "lon": 74.83581,
@@ -6990,6 +7108,7 @@
    ]
   },
   {
+   "id": "girls-hostel",
    "name": "Girls' Hostel",
    "lat": 12.81866,
    "lon": 74.92679,
@@ -6999,6 +7118,7 @@
    ]
   },
   {
+   "id": "girls-hostel-2",
    "name": "Girls' Hostel",
    "lat": 13.02309,
    "lon": 74.79439,
@@ -7007,6 +7127,7 @@
    ]
   },
   {
+   "id": "government-b-ed-college",
    "name": "Government B. Ed. College",
    "lat": 12.86393,
    "lon": 74.84039,
@@ -7018,6 +7139,7 @@
    ]
   },
   {
+   "id": "government-first-grade-college",
    "name": "Government First Grade College",
    "lat": 12.9222,
    "lon": 74.85362,
@@ -7026,6 +7148,7 @@
    ]
   },
   {
+   "id": "government-pre-university-college",
    "name": "Government Pre University College",
    "lat": 12.99614,
    "lon": 74.81435,
@@ -7035,6 +7158,7 @@
    ]
   },
   {
+   "id": "government-pre-university-college-for-women-balmatta",
    "name": "Government Pre University College For Women, Balmatta,",
    "lat": 12.87335,
    "lon": 74.84924,
@@ -7048,6 +7172,7 @@
    ]
   },
   {
+   "id": "government-school-kottara",
    "name": "Government School, Kottara",
    "lat": 12.90541,
    "lon": 74.8365,
@@ -7060,6 +7185,7 @@
    ]
   },
   {
+   "id": "government-wenlock-hospital-mangalore",
    "name": "Government Wenlock Hospital , Mangalore",
    "lat": 12.86694,
    "lon": 74.84293,
@@ -7070,6 +7196,7 @@
    ]
   },
   {
+   "id": "government-womens-pre-university-college",
    "name": "Government Womens' Pre University College",
    "lat": 12.87006,
    "lon": 74.83553,
@@ -7085,6 +7212,7 @@
    ]
   },
   {
+   "id": "govinda-dasa-college",
    "name": "Govinda Dasa College",
    "lat": 12.98494,
    "lon": 74.803,
@@ -7093,6 +7221,7 @@
    ]
   },
   {
+   "id": "ground-at-khb",
    "name": "Ground at KHB",
    "lat": 12.85741,
    "lon": 74.87537,
@@ -7102,6 +7231,7 @@
    ]
   },
   {
+   "id": "guardian-angel-church-angelore-nagori",
    "name": "Guardian Angel Church, Angelore Nagori",
    "lat": 12.8716,
    "lon": 74.87385,
@@ -7110,6 +7240,7 @@
    ]
   },
   {
+   "id": "guardian-angels-school",
    "name": "Guardian Angels School",
    "lat": 12.87147,
    "lon": 74.87546,
@@ -7119,6 +7250,7 @@
    ]
   },
   {
+   "id": "gudde-guthu-house",
    "name": "Gudde Guthu house",
    "lat": 12.8523,
    "lon": 74.86334,
@@ -7128,6 +7260,7 @@
    ]
   },
   {
+   "id": "gujjar-kere",
    "name": "Gujjar Kere",
    "lat": 12.8467,
    "lon": 74.85027,
@@ -7141,6 +7274,7 @@
    ]
   },
   {
+   "id": "hotel-vasanth-mahal",
    "name": "HOTEL VASANTH MAHAL",
    "lat": 12.87083,
    "lon": 74.84164,
@@ -7151,6 +7285,7 @@
    ]
   },
   {
+   "id": "hampanakatte",
    "name": "Hampanakatte",
    "lat": 12.86709,
    "lon": 74.84124,
@@ -7162,6 +7297,7 @@
    ]
   },
   {
+   "id": "hayatul-islam-badriya-masjid-kattapuni",
    "name": "Hayatul Islam Badriya Masjid Kattapuni",
    "lat": 12.91297,
    "lon": 74.90016,
@@ -7171,6 +7307,7 @@
    ]
   },
   {
+   "id": "highland-hospital",
    "name": "Highland Hospital",
    "lat": 12.8664,
    "lon": 74.85466,
@@ -7182,6 +7319,7 @@
    ]
   },
   {
+   "id": "hira-arabic-school",
    "name": "Hira Arabic School",
    "lat": 12.99846,
    "lon": 74.81508,
@@ -7191,6 +7329,7 @@
    ]
   },
   {
+   "id": "hira-womens-college",
    "name": "Hira Womens College",
    "lat": 12.82003,
    "lon": 74.86642,
@@ -7199,6 +7338,7 @@
    ]
   },
   {
+   "id": "holy-family-school-ground",
    "name": "Holy Family School Ground",
    "lat": 12.98596,
    "lon": 74.80348,
@@ -7207,6 +7347,7 @@
    ]
   },
   {
+   "id": "holy-spirit-church",
    "name": "Holy Spirit Church",
    "lat": 13.0179,
    "lon": 74.79028,
@@ -7215,6 +7356,7 @@
    ]
   },
   {
+   "id": "horticulture-park",
    "name": "Horticulture Park",
    "lat": 12.87238,
    "lon": 74.88532,
@@ -7224,6 +7366,7 @@
    ]
   },
   {
+   "id": "hotel-ayodhya",
    "name": "Hotel Ayodhya",
    "lat": 12.87565,
    "lon": 74.84129,
@@ -7238,6 +7381,7 @@
    ]
   },
   {
+   "id": "hotel-cauvery-international",
    "name": "Hotel Cauvery International",
    "lat": 12.92413,
    "lon": 74.82887,
@@ -7246,6 +7390,7 @@
    ]
   },
   {
+   "id": "hotel-gauthami",
    "name": "Hotel Gauthami",
    "lat": 12.85993,
    "lon": 74.84769,
@@ -7255,6 +7400,7 @@
    ]
   },
   {
+   "id": "hotel-jaladurga",
    "name": "Hotel Jaladurga",
    "lat": 12.84907,
    "lon": 74.8494,
@@ -7268,6 +7414,7 @@
    ]
   },
   {
+   "id": "hotel-janatha-deluxue",
    "name": "Hotel Janatha Deluxue",
    "lat": 12.87247,
    "lon": 74.84252,
@@ -7282,6 +7429,7 @@
    ]
   },
   {
+   "id": "hotel-kairali",
    "name": "Hotel Kairali",
    "lat": 12.86514,
    "lon": 74.84458,
@@ -7293,6 +7441,7 @@
    ]
   },
   {
+   "id": "hotel-karthik",
    "name": "Hotel Karthik",
    "lat": 12.90313,
    "lon": 74.83512,
@@ -7303,6 +7452,7 @@
    ]
   },
   {
+   "id": "hotel-karuna-residency",
    "name": "Hotel Karuna Residency",
    "lat": 12.86968,
    "lon": 74.84211,
@@ -7313,6 +7463,7 @@
    ]
   },
   {
+   "id": "hotel-kumar-international",
    "name": "Hotel Kumar International",
    "lat": 12.87329,
    "lon": 74.8558,
@@ -7327,6 +7478,7 @@
    ]
   },
   {
+   "id": "hotel-lalit-international",
    "name": "Hotel Lalit International",
    "lat": 12.98803,
    "lon": 74.80479,
@@ -7335,6 +7487,7 @@
    ]
   },
   {
+   "id": "hotel-laxmi-mahal",
    "name": "Hotel Laxmi Mahal",
    "lat": 12.86051,
    "lon": 74.87303,
@@ -7345,6 +7498,7 @@
    ]
   },
   {
+   "id": "hotel-maharaja",
    "name": "Hotel Maharaja",
    "lat": 12.98964,
    "lon": 74.80102,
@@ -7353,6 +7507,7 @@
    ]
   },
   {
+   "id": "hotel-mangalore-international",
    "name": "Hotel Mangalore International",
    "lat": 12.8705,
    "lon": 74.84176,
@@ -7363,6 +7518,7 @@
    ]
   },
   {
+   "id": "hotel-manglore-international",
    "name": "Hotel Manglore International",
    "lat": 12.87055,
    "lon": 74.84166,
@@ -7373,6 +7529,7 @@
    ]
   },
   {
+   "id": "hotel-manorama",
    "name": "Hotel Manorama",
    "lat": 12.87227,
    "lon": 74.84244,
@@ -7388,6 +7545,7 @@
    ]
   },
   {
+   "id": "hotel-megha-residency",
    "name": "Hotel Megha Residency",
    "lat": 12.86869,
    "lon": 74.84321,
@@ -7397,6 +7555,7 @@
    ]
   },
   {
+   "id": "hotel-mehfil",
    "name": "Hotel Mehfil",
    "lat": 12.80954,
    "lon": 74.8931,
@@ -7405,6 +7564,7 @@
    ]
   },
   {
+   "id": "hotel-namdev",
    "name": "Hotel Namdev",
    "lat": 12.84592,
    "lon": 74.84211,
@@ -7416,6 +7576,7 @@
    ]
   },
   {
+   "id": "hotel-narayana-guru",
    "name": "Hotel Narayana Guru",
    "lat": 12.89983,
    "lon": 74.8259,
@@ -7425,6 +7586,7 @@
    ]
   },
   {
+   "id": "hotel-navarathna",
    "name": "Hotel Navarathna",
    "lat": 12.87136,
    "lon": 74.84183,
@@ -7437,6 +7599,7 @@
    ]
   },
   {
+   "id": "hotel-panch-mahal",
    "name": "Hotel Panch Mahal",
    "lat": 12.87547,
    "lon": 74.84081,
@@ -7452,6 +7615,7 @@
    ]
   },
   {
+   "id": "hotel-prestige",
    "name": "Hotel Prestige",
    "lat": 12.87385,
    "lon": 74.85274,
@@ -7465,6 +7629,7 @@
    ]
   },
   {
+   "id": "hotel-prince-dine",
    "name": "Hotel Prince Dine",
    "lat": 13.00322,
    "lon": 74.83073,
@@ -7473,6 +7638,7 @@
    ]
   },
   {
+   "id": "hotel-prithvi-regency",
    "name": "Hotel Prithvi Regency",
    "lat": 12.90403,
    "lon": 74.83519,
@@ -7484,6 +7650,7 @@
    ]
   },
   {
+   "id": "hotel-sadanand",
    "name": "Hotel Sadanand",
    "lat": 12.98967,
    "lon": 74.79983,
@@ -7492,6 +7659,7 @@
    ]
   },
   {
+   "id": "hotel-sai-palace",
    "name": "Hotel Sai Palace",
    "lat": 12.87167,
    "lon": 74.84179,
@@ -7504,6 +7672,7 @@
    ]
   },
   {
+   "id": "hotel-salva",
    "name": "Hotel Salva",
    "lat": 12.86914,
    "lon": 74.84263,
@@ -7514,6 +7683,7 @@
    ]
   },
   {
+   "id": "hotel-sama-delux",
    "name": "Hotel Sama Delux",
    "lat": 12.86563,
    "lon": 74.84356,
@@ -7525,6 +7695,7 @@
    ]
   },
   {
+   "id": "hotel-saroj",
    "name": "Hotel Saroj",
    "lat": 12.99392,
    "lon": 74.83618,
@@ -7534,6 +7705,7 @@
    ]
   },
   {
+   "id": "hotel-shree-dwara",
    "name": "Hotel Shree Dwara",
    "lat": 12.95839,
    "lon": 74.80759,
@@ -7543,6 +7715,7 @@
    ]
   },
   {
+   "id": "hotel-srinivas",
    "name": "Hotel Srinivas",
    "lat": 12.86885,
    "lon": 74.84048,
@@ -7554,6 +7727,7 @@
    ]
   },
   {
+   "id": "hotel-surya",
    "name": "Hotel Surya",
    "lat": 12.86944,
    "lon": 74.84535,
@@ -7566,6 +7740,7 @@
    ]
   },
   {
+   "id": "hotel-vishwa-sagara",
    "name": "Hotel Vishwa Sagara",
    "lat": 12.95699,
    "lon": 74.80767,
@@ -7575,6 +7750,7 @@
    ]
   },
   {
+   "id": "idgah-mosque",
    "name": "Idgah Mosque",
    "lat": 12.87185,
    "lon": 74.84514,
@@ -7588,6 +7764,7 @@
    ]
   },
   {
+   "id": "idya-mahalingeshwara-temple",
    "name": "Idya Mahalingeshwara Temple",
    "lat": 12.98476,
    "lon": 74.80111,
@@ -7596,6 +7773,7 @@
    ]
   },
   {
+   "id": "immaculate-conception-church",
    "name": "Immaculate Conception Church",
    "lat": 12.88995,
    "lon": 74.83404,
@@ -7608,6 +7786,7 @@
    ]
   },
   {
+   "id": "indiana-hospital-and-heart-institute-ltd-mangalore",
    "name": "Indiana Hospital and Heart Institute Ltd. - Mangalore",
    "lat": 12.86768,
    "lon": 74.86642,
@@ -7618,6 +7797,7 @@
    ]
   },
   {
+   "id": "indira-hospital",
    "name": "Indira Hospital",
    "lat": 12.86806,
    "lon": 74.85007,
@@ -7630,6 +7810,7 @@
    ]
   },
   {
+   "id": "infant-jesus",
    "name": "Infant Jesus",
    "lat": 12.88234,
    "lon": 74.86903,
@@ -7639,6 +7820,7 @@
    ]
   },
   {
+   "id": "infant-mary-church",
    "name": "Infant Mary Church",
    "lat": 12.88174,
    "lon": 74.86747,
@@ -7648,6 +7830,7 @@
    ]
   },
   {
+   "id": "jamma-masjid",
    "name": "Jamma Masjid",
    "lat": 12.87773,
    "lon": 74.82933,
@@ -7660,6 +7843,7 @@
    ]
   },
   {
+   "id": "jayashreegate",
    "name": "Jayashreegate",
    "lat": 12.88339,
    "lon": 74.87084,
@@ -7669,6 +7853,7 @@
    ]
   },
   {
+   "id": "jeppu-park",
    "name": "Jeppu Park",
    "lat": 12.84876,
    "lon": 74.84894,
@@ -7682,6 +7867,7 @@
    ]
   },
   {
+   "id": "juma-masjid",
    "name": "Juma Masjid",
    "lat": 12.77135,
    "lon": 74.86755,
@@ -7690,6 +7876,7 @@
    ]
   },
   {
+   "id": "jumma-masjid",
    "name": "Jumma Masjid",
    "lat": 12.94321,
    "lon": 74.93205,
@@ -7699,6 +7886,7 @@
    ]
   },
   {
+   "id": "junior-college-campus-ground",
    "name": "Junior college campus ground",
    "lat": 12.99548,
    "lon": 74.81537,
@@ -7708,6 +7896,7 @@
    ]
   },
   {
+   "id": "jyothi-talkies",
    "name": "Jyothi Talkies",
    "lat": 12.87272,
    "lon": 74.84824,
@@ -7722,6 +7911,7 @@
    ]
   },
   {
+   "id": "k-m-c-hospital",
    "name": "K. M. C. Hospital",
    "lat": 12.87172,
    "lon": 74.84848,
@@ -7736,6 +7926,7 @@
    ]
   },
   {
+   "id": "kvk-ground",
    "name": "KVK Ground",
    "lat": 12.85718,
    "lon": 74.87354,
@@ -7746,6 +7937,7 @@
    ]
   },
   {
+   "id": "kadri-government-school",
    "name": "Kadri Government School",
    "lat": 12.88053,
    "lon": 74.85436,
@@ -7756,6 +7948,7 @@
    ]
   },
   {
+   "id": "kadri-hills",
    "name": "Kadri Hills",
    "lat": 12.8936,
    "lon": 74.86015,
@@ -7766,6 +7959,7 @@
    ]
   },
   {
+   "id": "kadri-manjunatha-temple",
    "name": "Kadri Manjunatha Temple",
    "lat": 12.88589,
    "lon": 74.85537,
@@ -7777,6 +7971,7 @@
    ]
   },
   {
+   "id": "kadri-park",
    "name": "Kadri Park",
    "lat": 12.88913,
    "lon": 74.85619,
@@ -7788,6 +7983,7 @@
    ]
   },
   {
+   "id": "kadri-police-station",
    "name": "Kadri Police Station",
    "lat": 12.89028,
    "lon": 74.85267,
@@ -7799,6 +7995,7 @@
    ]
   },
   {
+   "id": "kalikamba-temple",
    "name": "Kalikamba Temple",
    "lat": 12.87014,
    "lon": 74.83482,
@@ -7813,6 +8010,7 @@
    ]
   },
   {
+   "id": "kallurti-dhaivashthana",
    "name": "Kallurti Dhaivashthana",
    "lat": 12.86977,
    "lon": 74.862,
@@ -7825,6 +8023,7 @@
    ]
   },
   {
+   "id": "kana",
    "name": "Kana",
    "lat": 12.98065,
    "lon": 74.81696,
@@ -7833,6 +8032,7 @@
    ]
   },
   {
+   "id": "kanachur-academy-of-general-education",
    "name": "Kanachur Academy of General Education",
    "lat": 12.80381,
    "lon": 74.898,
@@ -7841,6 +8041,7 @@
    ]
   },
   {
+   "id": "kanachur-urban-health-centre",
    "name": "Kanachur Urban Health Centre",
    "lat": 12.88347,
    "lon": 74.87015,
@@ -7850,6 +8051,7 @@
    ]
   },
   {
+   "id": "kandath-palli-jumma-masjid",
    "name": "Kandath Palli Jumma Masjid",
    "lat": 12.87042,
    "lon": 74.83191,
@@ -7864,6 +8066,7 @@
    ]
   },
   {
+   "id": "kankanady",
    "name": "Kankanady",
    "lat": 12.86465,
    "lon": 74.86,
@@ -7874,6 +8077,7 @@
    ]
   },
   {
+   "id": "karangalpady-market",
    "name": "Karangalpady Market",
    "lat": 12.87645,
    "lon": 74.84698,
@@ -7886,6 +8090,7 @@
    ]
   },
   {
+   "id": "karavali-college-of-nursing",
    "name": "Karavali College of Nursing",
    "lat": 12.90843,
    "lon": 74.89668,
@@ -7895,6 +8100,7 @@
    ]
   },
   {
+   "id": "karmbistana",
    "name": "Karmbistana",
    "lat": 12.85361,
    "lon": 74.87113,
@@ -7906,6 +8112,7 @@
    ]
   },
   {
+   "id": "karnakaka-ayurveda-medical-college-hospital",
    "name": "Karnakaka Ayurveda Medical College Hospital",
    "lat": 12.89485,
    "lon": 74.82996,
@@ -7915,6 +8122,7 @@
    ]
   },
   {
+   "id": "karnataka-polytechnic-college",
    "name": "Karnataka Polytechnic College",
    "lat": 12.89224,
    "lon": 74.85677,
@@ -7926,6 +8134,7 @@
    ]
   },
   {
+   "id": "karnataka-polytechnic-college-kpt",
    "name": "Karnataka Polytechnic College, KPT",
    "lat": 12.89179,
    "lon": 74.85409,
@@ -7937,6 +8146,7 @@
    ]
   },
   {
+   "id": "kasturba-medical-college",
    "name": "Kasturba Medical College",
    "lat": 12.87031,
    "lon": 74.84422,
@@ -7950,6 +8160,7 @@
    ]
   },
   {
+   "id": "katipalla-colony-park",
    "name": "Katipalla Colony Park",
    "lat": 13.00061,
    "lon": 74.83337,
@@ -7959,6 +8170,7 @@
    ]
   },
   {
+   "id": "katipalla-government-college",
    "name": "Katipalla Government College",
    "lat": 13.0005,
    "lon": 74.83104,
@@ -7967,6 +8179,7 @@
    ]
   },
   {
+   "id": "kavitha-residency",
    "name": "Kavitha Residency",
    "lat": 12.9008,
    "lon": 74.83529,
@@ -7977,6 +8190,7 @@
    ]
   },
   {
+   "id": "kavoor-jumma-masjid",
    "name": "Kavoor Jumma Masjid",
    "lat": 12.92658,
    "lon": 74.85855,
@@ -7985,6 +8199,7 @@
    ]
   },
   {
+   "id": "kendriya-vidyalaya-no-2-mangalore-college",
    "name": "Kendriya Vidyalaya No.2 Mangalore College",
    "lat": 12.85856,
    "lon": 74.86865,
@@ -7994,6 +8209,7 @@
    ]
   },
   {
+   "id": "kerekodi",
    "name": "Kerekodi",
    "lat": 12.91026,
    "lon": 74.91376,
@@ -8002,6 +8218,7 @@
    ]
   },
   {
+   "id": "kod-dabbu-temple",
    "name": "Kod'dabbu Temple",
    "lat": 12.99684,
    "lon": 74.81633,
@@ -8011,6 +8228,7 @@
    ]
   },
   {
+   "id": "kodakal",
    "name": "Kodakal",
    "lat": 12.8713,
    "lon": 74.89824,
@@ -8020,6 +8238,7 @@
    ]
   },
   {
+   "id": "kodikal-government-school",
    "name": "Kodikal Government School",
    "lat": 12.90576,
    "lon": 74.83031,
@@ -8029,6 +8248,7 @@
    ]
   },
   {
+   "id": "koteda-babbu-temple",
    "name": "Koteda Babbu Temple",
    "lat": 12.88057,
    "lon": 74.85464,
@@ -8039,6 +8259,7 @@
    ]
   },
   {
+   "id": "krishna-bajana-mandira",
    "name": "Krishna Bajana Mandira",
    "lat": 12.95663,
    "lon": 74.80192,
@@ -8048,6 +8269,7 @@
    ]
   },
   {
+   "id": "krishnapura-public-park",
    "name": "Krishnapura Public Park",
    "lat": 12.99567,
    "lon": 74.81621,
@@ -8057,6 +8279,7 @@
    ]
   },
   {
+   "id": "kudla-rasa-prakash",
    "name": "Kudla Rasa Prakash",
    "lat": 12.88605,
    "lon": 74.8425,
@@ -8072,6 +8295,7 @@
    ]
   },
   {
+   "id": "kudroli-temple-complex",
    "name": "Kudroli Temple Complex",
    "lat": 12.87588,
    "lon": 74.8314,
@@ -8086,6 +8310,7 @@
    ]
   },
   {
+   "id": "kudroli-temple-entrance-arch",
    "name": "Kudroli Temple Entrance arch",
    "lat": 12.87661,
    "lon": 74.83327,
@@ -8100,6 +8325,7 @@
    ]
   },
   {
+   "id": "kudupu-ananthapadmanabha-temple",
    "name": "Kudupu Ananthapadmanabha Temple",
    "lat": 12.90393,
    "lon": 74.89376,
@@ -8109,6 +8335,7 @@
    ]
   },
   {
+   "id": "kulur",
    "name": "Kulur",
    "lat": 12.923,
    "lon": 74.8313,
@@ -8117,6 +8344,7 @@
    ]
   },
   {
+   "id": "kunjathbail",
    "name": "Kunjathbail",
    "lat": 12.94043,
    "lon": 74.85165,
@@ -8126,6 +8354,7 @@
    ]
   },
   {
+   "id": "kuntikan",
    "name": "Kuntikan",
    "lat": 12.89771,
    "lon": 74.84371,
@@ -8136,6 +8365,7 @@
    ]
   },
   {
+   "id": "kuruamba-temple-kodikal",
    "name": "Kuruamba Temple, Kodikal",
    "lat": 12.90943,
    "lon": 74.8318,
@@ -8145,6 +8375,7 @@
    ]
   },
   {
+   "id": "lady-goshan-hospital-mangalore",
    "name": "Lady Goshan Hospital Mangalore",
    "lat": 12.86505,
    "lon": 74.83797,
@@ -8158,6 +8389,7 @@
    ]
   },
   {
+   "id": "ladyhill",
    "name": "Ladyhill",
    "lat": 12.88837,
    "lon": 74.83737,
@@ -8174,6 +8406,7 @@
    ]
   },
   {
+   "id": "ladyhill-victoria-girls-high-school",
    "name": "Ladyhill Victoria Girls High School",
    "lat": 12.88898,
    "lon": 74.83565,
@@ -8189,6 +8422,7 @@
    ]
   },
   {
+   "id": "leisure-park-in-mrpl",
    "name": "Leisure Park in Mrpl",
    "lat": 12.99136,
    "lon": 74.84303,
@@ -8198,6 +8432,7 @@
    ]
   },
   {
+   "id": "m-v-shetty-college-of-speech-and-hearing",
    "name": "M V Shetty College of Speech and Hearing",
    "lat": 12.91872,
    "lon": 74.8455,
@@ -8206,6 +8441,7 @@
    ]
   },
   {
+   "id": "m-v-shetty-speech-and-hearing-institute",
    "name": "M V Shetty Speech and Hearing Institute",
    "lat": 12.86089,
    "lon": 74.83958,
@@ -8216,6 +8452,7 @@
    ]
   },
   {
+   "id": "mcc-market",
    "name": "MCC Market",
    "lat": 12.87974,
    "lon": 74.85835,
@@ -8228,6 +8465,7 @@
    ]
   },
   {
+   "id": "mio-hospital",
    "name": "MIO Hospital",
    "lat": 12.87969,
    "lon": 74.84718,
@@ -8242,6 +8480,7 @@
    ]
   },
   {
+   "id": "mj-masjid",
    "name": "MJ Masjid",
    "lat": 12.99286,
    "lon": 74.83832,
@@ -8251,6 +8490,7 @@
    ]
   },
   {
+   "id": "madeena-jumma-masjid-kalai",
    "name": "Madeena Jumma Masjid Kalai",
    "lat": 12.91105,
    "lon": 74.96723,
@@ -8259,6 +8499,7 @@
    ]
   },
   {
+   "id": "mahalingeshwara-high-school",
    "name": "Mahalingeshwara High School",
    "lat": 12.98486,
    "lon": 74.79939,
@@ -8267,6 +8508,7 @@
    ]
   },
   {
+   "id": "mahatma-gandhi-statue",
    "name": "Mahatma Gandhi Statue",
    "lat": 12.8867,
    "lon": 74.83264,
@@ -8278,6 +8520,7 @@
    ]
   },
   {
+   "id": "mahesh-pre-university-college",
    "name": "Mahesh Pre-University College",
    "lat": 12.91361,
    "lon": 74.83639,
@@ -8286,6 +8529,7 @@
    ]
   },
   {
+   "id": "mangala-kidney-foundation",
    "name": "Mangala Kidney Foundation",
    "lat": 12.87762,
    "lon": 74.85253,
@@ -8299,6 +8543,7 @@
    ]
   },
   {
+   "id": "mangalore-clock-tower",
    "name": "Mangalore Clock Tower",
    "lat": 12.86536,
    "lon": 74.84022,
@@ -8312,6 +8557,7 @@
    ]
   },
   {
+   "id": "mangalore-club",
    "name": "Mangalore Club",
    "lat": 12.84323,
    "lon": 74.85339,
@@ -8321,6 +8567,7 @@
    ]
   },
   {
+   "id": "mangalore-urban-development-authority-muda",
    "name": "Mangalore Urban Development Authority/ MUDA",
    "lat": 12.90114,
    "lon": 74.83598,
@@ -8332,6 +8579,7 @@
    ]
   },
   {
+   "id": "mangaluru",
    "name": "Mangaluru",
    "lat": 12.86982,
    "lon": 74.84301,
@@ -8343,6 +8591,7 @@
    ]
   },
   {
+   "id": "mangaluru-central",
    "name": "Mangaluru Central",
    "lat": 12.8634,
    "lon": 74.84324,
@@ -8354,6 +8603,7 @@
    ]
   },
   {
+   "id": "manipal-college-of-dental-sciences-2",
    "name": "Manipal College Of Dental Sciences",
    "lat": 12.86962,
    "lon": 74.84432,
@@ -8366,6 +8616,7 @@
    ]
   },
   {
+   "id": "manipal-college-of-dental-sciences",
    "name": "Manipal College of Dental Sciences",
    "lat": 12.8582,
    "lon": 74.8476,
@@ -8376,6 +8627,7 @@
    ]
   },
   {
+   "id": "marakada-government-school",
    "name": "Marakada Government School",
    "lat": 12.93762,
    "lon": 74.85605,
@@ -8385,6 +8637,7 @@
    ]
   },
   {
+   "id": "maria-sadan-guest-house",
    "name": "Maria Sadan Guest House",
    "lat": 12.98554,
    "lon": 74.80598,
@@ -8393,6 +8646,7 @@
    ]
   },
   {
+   "id": "marikamba-temple",
    "name": "Marikamba Temple",
    "lat": 12.87916,
    "lon": 74.86916,
@@ -8402,6 +8656,7 @@
    ]
   },
   {
+   "id": "maryhill-convent",
    "name": "Maryhill Convent",
    "lat": 12.90755,
    "lon": 74.86317,
@@ -8411,6 +8666,7 @@
    ]
   },
   {
+   "id": "masjid-al-amin",
    "name": "Masjid Al Amin",
    "lat": 12.90446,
    "lon": 74.83422,
@@ -8422,6 +8678,7 @@
    ]
   },
   {
+   "id": "masjid-al-hidaya-juma",
    "name": "Masjid Al Hidaya Juma",
    "lat": 12.82093,
    "lon": 74.85895,
@@ -8430,6 +8687,7 @@
    ]
   },
   {
+   "id": "mata-amritanandamayi-math",
    "name": "Mata Amritanandamayi Math",
    "lat": 12.88674,
    "lon": 74.82241,
@@ -8440,6 +8698,7 @@
    ]
   },
   {
+   "id": "medicity-polyclinic",
    "name": "Medicity Polyclinic",
    "lat": 12.86771,
    "lon": 74.85344,
@@ -8451,6 +8710,7 @@
    ]
   },
   {
+   "id": "metro-plaza-hotel",
    "name": "Metro Plaza Hotel",
    "lat": 12.86462,
    "lon": 74.84498,
@@ -8461,6 +8721,7 @@
    ]
   },
   {
+   "id": "milagres-church",
    "name": "Milagres Church",
    "lat": 12.8674,
    "lon": 74.84431,
@@ -8471,6 +8732,7 @@
    ]
   },
   {
+   "id": "milagres-pre-university-college",
    "name": "Milagres Pre University College",
    "lat": 12.86868,
    "lon": 74.84377,
@@ -8483,6 +8745,7 @@
    ]
   },
   {
+   "id": "misquith-and-rao-s-hospital",
    "name": "Misquith and Rao's Hospital",
    "lat": 12.98367,
    "lon": 74.81251,
@@ -8491,6 +8754,7 @@
    ]
   },
   {
+   "id": "mohiyuddin-juma-masjid",
    "name": "Mohiyuddin Juma Masjid",
    "lat": 12.98971,
    "lon": 74.7972,
@@ -8499,6 +8763,7 @@
    ]
   },
   {
+   "id": "mooshik-shrine",
    "name": "Mooshik Shrine",
    "lat": 12.99416,
    "lon": 74.83493,
@@ -8508,6 +8773,7 @@
    ]
   },
   {
+   "id": "mother-theresa-peace-park",
    "name": "Mother Theresa Peace Park",
    "lat": 12.87265,
    "lon": 74.84571,
@@ -8523,6 +8789,7 @@
    ]
   },
   {
+   "id": "moti-mahal",
    "name": "Moti Mahal",
    "lat": 12.86727,
    "lon": 74.84588,
@@ -8536,6 +8803,7 @@
    ]
   },
   {
+   "id": "muhiyuddin-jumma-masjid",
    "name": "Muhiyuddin Jumma Masjid",
    "lat": 13.0026,
    "lon": 74.83091,
@@ -8544,6 +8812,7 @@
    ]
   },
   {
+   "id": "muhyuddin-juma-masjid",
    "name": "Muhyuddin Juma Masjid",
    "lat": 12.87355,
    "lon": 74.83067,
@@ -8558,6 +8827,7 @@
    ]
   },
   {
+   "id": "mukka",
    "name": "Mukka",
    "lat": 13.02244,
    "lon": 74.79,
@@ -8566,6 +8836,7 @@
    ]
   },
   {
+   "id": "muller-park",
    "name": "Muller park",
    "lat": 12.866,
    "lon": 74.86358,
@@ -8576,6 +8847,7 @@
    ]
   },
   {
+   "id": "nitk-english-school-ground",
    "name": "NITK English School Ground",
    "lat": 13.01575,
    "lon": 74.79371,
@@ -8584,6 +8856,7 @@
    ]
   },
   {
+   "id": "nmpt-guest-house",
    "name": "NMPT Guest House",
    "lat": 12.94343,
    "lon": 74.81564,
@@ -8592,6 +8865,7 @@
    ]
   },
   {
+   "id": "nadupalli-jumma-masjid",
    "name": "Nadupalli Jumma Masjid",
    "lat": 12.87617,
    "lon": 74.82969,
@@ -8605,6 +8879,7 @@
    ]
   },
   {
+   "id": "naga-bramha-sannidhi",
    "name": "Naga Bramha Sannidhi",
    "lat": 12.91263,
    "lon": 74.82587,
@@ -8613,6 +8888,7 @@
    ]
   },
   {
+   "id": "nagabana-temple",
    "name": "Nagabana Temple",
    "lat": 12.999,
    "lon": 74.82966,
@@ -8622,6 +8898,7 @@
    ]
   },
   {
+   "id": "nalapad-residency",
    "name": "Nalapad Residency",
    "lat": 12.87027,
    "lon": 74.84369,
@@ -8633,6 +8910,7 @@
    ]
   },
   {
+   "id": "narayanaguru-college",
    "name": "Narayanaguru College",
    "lat": 12.87706,
    "lon": 74.83157,
@@ -8646,6 +8924,7 @@
    ]
   },
   {
+   "id": "nayana-nethralaya-eye-hospital",
    "name": "Nayana Nethralaya Eye Hospital",
    "lat": 12.87607,
    "lon": 74.84519,
@@ -8661,6 +8940,7 @@
    ]
   },
   {
+   "id": "nekkare",
    "name": "Nekkare",
    "lat": 12.78888,
    "lon": 74.91205,
@@ -8669,6 +8949,7 @@
    ]
   },
   {
+   "id": "netaji-a-yellappa-memorial-hospital",
    "name": "Netaji - A Yellappa Memorial Hospital",
    "lat": 12.81564,
    "lon": 74.85912,
@@ -8677,6 +8958,7 @@
    ]
   },
   {
+   "id": "nethravati-nagara",
    "name": "Nethravati Nagara",
    "lat": 12.86866,
    "lon": 74.87059,
@@ -8686,6 +8968,7 @@
    ]
   },
   {
+   "id": "new-city-lodge",
    "name": "New City Lodge",
    "lat": 12.86768,
    "lon": 74.84205,
@@ -8697,6 +8980,7 @@
    ]
   },
   {
+   "id": "new-juma-masjid-pudiyo-palli",
    "name": "New Juma Masjid, Pudiyo Palli",
    "lat": 12.96239,
    "lon": 74.84476,
@@ -8705,6 +8989,7 @@
    ]
   },
   {
+   "id": "nirmal-lodge",
    "name": "Nirmal lodge",
    "lat": 12.86758,
    "lon": 74.84033,
@@ -8717,6 +9002,7 @@
    ]
   },
   {
+   "id": "nithyananda-bhajana-mandira",
    "name": "Nithyananda Bhajana Mandira",
    "lat": 12.99735,
    "lon": 74.83475,
@@ -8727,6 +9013,7 @@
    ]
   },
   {
+   "id": "oyo-17214-sama-deluxe",
    "name": "OYO 17214 Sama Deluxe",
    "lat": 12.86467,
    "lon": 74.84466,
@@ -8737,6 +9024,7 @@
    ]
   },
   {
+   "id": "oyo-18976-mascot-inn",
    "name": "OYO 18976 Mascot Inn",
    "lat": 12.87224,
    "lon": 74.8487,
@@ -8750,6 +9038,7 @@
    ]
   },
   {
+   "id": "old-music-and-konkani-institute",
    "name": "Old Music and Konkani Institute",
    "lat": 12.8748,
    "lon": 74.84442,
@@ -8765,6 +9054,7 @@
    ]
   },
   {
+   "id": "padil",
    "name": "Padil",
    "lat": 12.87216,
    "lon": 74.88676,
@@ -8774,6 +9064,7 @@
    ]
   },
   {
+   "id": "padil-2",
    "name": "Padil",
    "lat": 12.8753,
    "lon": 74.89436,
@@ -8783,6 +9074,7 @@
    ]
   },
   {
+   "id": "padmavathi-hospital-dakshina-kannada",
    "name": "Padmavathi Hospital, Dakshina Kannada",
    "lat": 12.99165,
    "lon": 74.80046,
@@ -8791,6 +9083,7 @@
    ]
   },
   {
+   "id": "padua-high-school",
    "name": "Padua High School",
    "lat": 12.88847,
    "lon": 74.86103,
@@ -8802,6 +9095,7 @@
    ]
   },
   {
+   "id": "panambur-sunni-masjid",
    "name": "Panambur Sunni Masjid",
    "lat": 12.99592,
    "lon": 74.80714,
@@ -8811,6 +9105,7 @@
    ]
   },
   {
+   "id": "pandeshwar-temple",
    "name": "Pandeshwar Temple",
    "lat": 12.85618,
    "lon": 74.83693,
@@ -8821,6 +9116,7 @@
    ]
   },
   {
+   "id": "pandeshwara-police-station",
    "name": "Pandeshwara Police Station",
    "lat": 12.85609,
    "lon": 74.83931,
@@ -8831,6 +9127,7 @@
    ]
   },
   {
+   "id": "parijma-institute-of-neuro-sciences-pins",
    "name": "Parijma Institute of Neuro Sciences (PINS)",
    "lat": 12.86787,
    "lon": 74.85288,
@@ -8842,6 +9139,7 @@
    ]
   },
   {
+   "id": "pererira-aquarium",
    "name": "Pererira Aquarium",
    "lat": 12.98474,
    "lon": 74.80157,
@@ -8850,6 +9148,7 @@
    ]
   },
   {
+   "id": "pio-mall",
    "name": "Pio Mall",
    "lat": 12.88014,
    "lon": 74.84503,
@@ -8864,6 +9163,7 @@
    ]
   },
   {
+   "id": "poonja-arcade",
    "name": "Poonja Arcade",
    "lat": 12.869,
    "lon": 74.84171,
@@ -8874,6 +9174,7 @@
    ]
   },
   {
+   "id": "port-hospital",
    "name": "Port Hospital",
    "lat": 12.9433,
    "lon": 74.81476,
@@ -8882,6 +9183,7 @@
    ]
   },
   {
+   "id": "port-town-market",
    "name": "Port Town Market",
    "lat": 12.94386,
    "lon": 74.81614,
@@ -8890,6 +9192,7 @@
    ]
   },
   {
+   "id": "prasad-netralaya-2",
    "name": "Prasad Netralaya",
    "lat": 12.88633,
    "lon": 74.83822,
@@ -8905,6 +9208,7 @@
    ]
   },
   {
+   "id": "prathiba-eye-hospital",
    "name": "Prathiba Eye Hospital",
    "lat": 12.87904,
    "lon": 74.85199,
@@ -8917,6 +9221,7 @@
    ]
   },
   {
+   "id": "presidency-avenue-park",
    "name": "Presidency Avenue Park",
    "lat": 12.87417,
    "lon": 74.85123,
@@ -8930,6 +9235,7 @@
    ]
   },
   {
+   "id": "prestige-international-school",
    "name": "Prestige International School",
    "lat": 12.84808,
    "lon": 74.86336,
@@ -8938,6 +9244,7 @@
    ]
   },
   {
+   "id": "prestige-international-school-pre-university-college",
    "name": "Prestige International School & Pre - University College",
    "lat": 12.84771,
    "lon": 74.86335,
@@ -8946,6 +9253,7 @@
    ]
   },
   {
+   "id": "rk-hostel",
    "name": "RK Hostel",
    "lat": 12.88196,
    "lon": 74.8408,
@@ -8962,6 +9270,7 @@
    ]
   },
   {
+   "id": "rahman-masjid-padil-alape",
    "name": "Rahman Masjid Padil Alape",
    "lat": 12.87133,
    "lon": 74.8868,
@@ -8971,6 +9280,7 @@
    ]
   },
   {
+   "id": "rama-sakti-mission-charitable-hospital",
    "name": "Rama Sakti Mission Charitable Hospital",
    "lat": 12.89593,
    "lon": 74.87368,
@@ -8979,6 +9289,7 @@
    ]
   },
   {
+   "id": "rama-shakti-mission",
    "name": "Rama Shakti Mission",
    "lat": 12.89524,
    "lon": 74.87419,
@@ -8987,6 +9298,7 @@
    ]
   },
   {
+   "id": "red-rock-residency-beach-resort",
    "name": "Red Rock Residency Beach Resort",
    "lat": 13.01681,
    "lon": 74.78974,
@@ -8995,6 +9307,7 @@
    ]
   },
   {
+   "id": "retiring-rooms",
    "name": "Retiring Rooms",
    "lat": 12.86661,
    "lon": 74.87897,
@@ -9004,6 +9317,7 @@
    ]
   },
   {
+   "id": "roopavani",
    "name": "Roopavani",
    "lat": 12.86723,
    "lon": 74.83872,
@@ -9016,6 +9330,7 @@
    ]
   },
   {
+   "id": "rosa-mystica-high-school-kinnikambla",
    "name": "Rosa Mystica High School Kinnikambla",
    "lat": 12.9476,
    "lon": 74.93309,
@@ -9024,6 +9339,7 @@
    ]
   },
   {
+   "id": "rosario-cathedral",
    "name": "Rosario Cathedral",
    "lat": 12.85591,
    "lon": 74.83647,
@@ -9033,6 +9349,7 @@
    ]
   },
   {
+   "id": "royal-plaza-suites",
    "name": "Royal Plaza Suites",
    "lat": 12.8654,
    "lon": 74.84524,
@@ -9044,6 +9361,7 @@
    ]
   },
   {
+   "id": "rozario-high-school",
    "name": "Rozario High School",
    "lat": 12.85723,
    "lon": 74.83631,
@@ -9054,6 +9372,7 @@
    ]
   },
   {
+   "id": "scs-hospital",
    "name": "SCS Hospital",
    "lat": 12.87448,
    "lon": 74.85509,
@@ -9067,6 +9386,7 @@
    ]
   },
   {
+   "id": "sdm-bbm-college",
    "name": "SDM BBM College",
    "lat": 12.87937,
    "lon": 74.84145,
@@ -9084,6 +9404,7 @@
    ]
   },
   {
+   "id": "sdm-mangala-jyothi-integrated-school",
    "name": "SDM Mangala Jyothi Integrated School",
    "lat": 12.90981,
    "lon": 74.89447,
@@ -9093,6 +9414,7 @@
    ]
   },
   {
+   "id": "sdm-college-grounds",
    "name": "SDM college grounds",
    "lat": 12.87936,
    "lon": 74.84107,
@@ -9109,6 +9431,7 @@
    ]
   },
   {
+   "id": "sl-mathias-park",
    "name": "SL Mathias Park",
    "lat": 12.86391,
    "lon": 74.85024,
@@ -9118,6 +9441,7 @@
    ]
   },
   {
+   "id": "srb-bhavan",
    "name": "SRB Bhavan",
    "lat": 12.8862,
    "lon": 74.83952,
@@ -9133,6 +9457,7 @@
    ]
   },
   {
+   "id": "sri-narayana-guru-mandira",
    "name": "SRI NARAYANA GURU MANDIRA",
    "lat": 12.85322,
    "lon": 74.87178,
@@ -9144,6 +9469,7 @@
    ]
   },
   {
+   "id": "sacred-heart-church",
    "name": "Sacred Heart Church",
    "lat": 12.98629,
    "lon": 74.80479,
@@ -9152,6 +9478,7 @@
    ]
   },
   {
+   "id": "sacred-hearts-school",
    "name": "Sacred Hearts School",
    "lat": 12.88622,
    "lon": 74.88365,
@@ -9160,6 +9487,7 @@
    ]
   },
   {
+   "id": "sahara-hospital-dakshina-kannada",
    "name": "Sahara Hospital, Dakshina Kannada",
    "lat": 12.81935,
    "lon": 74.85946,
@@ -9168,6 +9496,7 @@
    ]
   },
   {
+   "id": "sahyadri-institute-of-technology",
    "name": "Sahyadri Institute of Technology",
    "lat": 12.86676,
    "lon": 74.92571,
@@ -9176,6 +9505,7 @@
    ]
   },
   {
+   "id": "sai-baba-temple",
    "name": "Sai Baba Temple",
    "lat": 12.8911,
    "lon": 74.83474,
@@ -9188,6 +9518,7 @@
    ]
   },
   {
+   "id": "saigrandeur-apartments",
    "name": "Saigrandeur Apartments",
    "lat": 12.8796,
    "lon": 74.84586,
@@ -9203,6 +9534,7 @@
    ]
   },
   {
+   "id": "saint-agnes-special-school",
    "name": "Saint Agnes Special School",
    "lat": 12.87648,
    "lon": 74.85632,
@@ -9214,6 +9546,7 @@
    ]
   },
   {
+   "id": "saint-joseph-worker-church",
    "name": "Saint Joseph Worker Church",
    "lat": 12.913,
    "lon": 74.89929,
@@ -9223,6 +9556,7 @@
    ]
   },
   {
+   "id": "saint-joseph-s-engineering-college",
    "name": "Saint Joseph's Engineering College",
    "lat": 12.9112,
    "lon": 74.90002,
@@ -9232,6 +9566,7 @@
    ]
   },
   {
+   "id": "saint-pio-chapel",
    "name": "Saint Pio Chapel",
    "lat": 12.91108,
    "lon": 74.89913,
@@ -9241,6 +9576,7 @@
    ]
   },
   {
+   "id": "saint-raymond-s-high-school-and-pre-university-college",
    "name": "Saint Raymond's High School and Pre University College",
    "lat": 12.90904,
    "lon": 74.89758,
@@ -9250,6 +9586,7 @@
    ]
   },
   {
+   "id": "saint-theresa-s-school",
    "name": "Saint Theresa's School",
    "lat": 12.87494,
    "lon": 74.85666,
@@ -9261,6 +9598,7 @@
    ]
   },
   {
+   "id": "salafi-masjid",
    "name": "Salafi Masjid",
    "lat": 12.9971,
    "lon": 74.8129,
@@ -9270,6 +9608,7 @@
    ]
   },
   {
+   "id": "samrat",
    "name": "Samrat",
    "lat": 12.99124,
    "lon": 74.80849,
@@ -9280,6 +9619,7 @@
    ]
   },
   {
+   "id": "sanil-complex",
    "name": "Sanil Complex",
    "lat": 12.95549,
    "lon": 74.8074,
@@ -9289,6 +9629,7 @@
    ]
   },
   {
+   "id": "sanjeevini-day-care",
    "name": "Sanjeevini Day Care",
    "lat": 12.86766,
    "lon": 74.85191,
@@ -9300,6 +9641,7 @@
    ]
   },
   {
+   "id": "sarojini-madhusudan-kushe-school",
    "name": "Sarojini Madhusudan Kushe School",
    "lat": 12.86229,
    "lon": 74.84578,
@@ -9309,6 +9651,7 @@
    ]
   },
   {
+   "id": "scs-college-of-nursing-sciences",
    "name": "Scs College of Nursing Sciences",
    "lat": 12.89475,
    "lon": 74.83013,
@@ -9318,6 +9661,7 @@
    ]
   },
   {
+   "id": "shalom-apartments",
    "name": "Shalom Apartments",
    "lat": 12.86226,
    "lon": 74.85613,
@@ -9327,6 +9671,7 @@
    ]
   },
   {
+   "id": "shamoon-palace",
    "name": "Shamoon Palace",
    "lat": 12.8651,
    "lon": 74.84481,
@@ -9338,6 +9683,7 @@
    ]
   },
   {
+   "id": "sharada-vidyalaya",
    "name": "Sharada Vidyalaya",
    "lat": 12.87667,
    "lon": 74.83952,
@@ -9352,6 +9698,7 @@
    ]
   },
   {
+   "id": "sharadha-pu-college",
    "name": "Sharadha PU college",
    "lat": 12.87666,
    "lon": 74.83938,
@@ -9366,6 +9713,7 @@
    ]
   },
   {
+   "id": "sharavu-temple",
    "name": "Sharavu Temple",
    "lat": 12.87029,
    "lon": 74.84021,
@@ -9377,6 +9725,7 @@
    ]
   },
   {
+   "id": "shirdi-sai-baba-mandir",
    "name": "Shirdi Sai Baba Mandir",
    "lat": 12.87615,
    "lon": 74.83175,
@@ -9391,6 +9740,7 @@
    ]
   },
   {
+   "id": "shivani-enclave",
    "name": "Shivani Enclave",
    "lat": 12.99133,
    "lon": 74.80807,
@@ -9400,6 +9750,7 @@
    ]
   },
   {
+   "id": "shree-devi-college-shalini-enclave-building",
    "name": "Shree Devi College;Shalini enclave building",
    "lat": 12.88174,
    "lon": 74.83997,
@@ -9416,6 +9767,7 @@
    ]
   },
   {
+   "id": "shree-gokarnanatha-kshetra",
    "name": "Shree Gokarnanatha Kshetra",
    "lat": 12.87593,
    "lon": 74.83181,
@@ -9430,6 +9782,7 @@
    ]
   },
   {
+   "id": "shree-krishna-bhajana-mandira",
    "name": "Shree Krishna Bhajana Mandira",
    "lat": 12.99569,
    "lon": 74.8116,
@@ -9439,6 +9792,7 @@
    ]
   },
   {
+   "id": "shree-krishna-mutt",
    "name": "Shree Krishna Mutt",
    "lat": 12.87942,
    "lon": 74.83352,
@@ -9453,6 +9807,7 @@
    ]
   },
   {
+   "id": "shree-sathyadharma-devi-temple",
    "name": "Shree Sathyadharma Devi Temple",
    "lat": 13.02046,
    "lon": 74.79113,
@@ -9461,6 +9816,7 @@
    ]
   },
   {
+   "id": "shri-jarandaya-temple",
    "name": "Shri Jarandaya Temple",
    "lat": 12.88785,
    "lon": 74.824,
@@ -9471,6 +9827,7 @@
    ]
   },
   {
+   "id": "shri-krishna-mandir",
    "name": "Shri Krishna Mandir",
    "lat": 12.87576,
    "lon": 74.8313,
@@ -9485,6 +9842,7 @@
    ]
   },
   {
+   "id": "shri-lakshminarasimha-temple",
    "name": "Shri Lakshminarasimha Temple",
    "lat": 12.82498,
    "lon": 74.83913,
@@ -9493,6 +9851,7 @@
    ]
   },
   {
+   "id": "shri-maha-ganapathi-temple",
    "name": "Shri Maha Ganapathi Temple",
    "lat": 12.99418,
    "lon": 74.83458,
@@ -9502,6 +9861,7 @@
    ]
   },
   {
+   "id": "shri-mahaganapathi-temple-urwa-kottara",
    "name": "Shri Mahaganapathi Temple, Urwa/Kottara",
    "lat": 12.90203,
    "lon": 74.83685,
@@ -9512,6 +9872,7 @@
    ]
   },
   {
+   "id": "shri-mangaladevi-temple",
    "name": "Shri Mangaladevi Temple",
    "lat": 12.84922,
    "lon": 74.84529,
@@ -9525,6 +9886,7 @@
    ]
   },
   {
+   "id": "shri-ramashrama-high-school-and-p-u-college",
    "name": "Shri Ramashrama High School and P U College",
    "lat": 12.90178,
    "lon": 74.85894,
@@ -9535,6 +9897,7 @@
    ]
   },
   {
+   "id": "shri-satya-devata-temple",
    "name": "Shri Satya Devata Temple",
    "lat": 12.93915,
    "lon": 74.92826,
@@ -9543,6 +9906,7 @@
    ]
   },
   {
+   "id": "shri-venkata-ramana-temple",
    "name": "Shri Venkata Ramana Temple",
    "lat": 12.93877,
    "lon": 74.92804,
@@ -9551,6 +9915,7 @@
    ]
   },
   {
+   "id": "shri-venkataramana-temple",
    "name": "Shri Venkataramana Temple",
    "lat": 12.87015,
    "lon": 74.83877,
@@ -9565,6 +9930,7 @@
    ]
   },
   {
+   "id": "shri-yogishwara-mutt",
    "name": "Shri Yogishwara Mutt",
    "lat": 12.88689,
    "lon": 74.85721,
@@ -9575,6 +9941,7 @@
    ]
   },
   {
+   "id": "soorinje-mjm-masjid",
    "name": "Soorinje Mjm Masjid",
    "lat": 13.02432,
    "lon": 74.83921,
@@ -9583,6 +9950,7 @@
    ]
   },
   {
+   "id": "spandana-hospital-and-institute-of-neuro-sciences",
    "name": "Spandana Hospital And Institute Of Neuro Sciences",
    "lat": 12.87959,
    "lon": 74.82982,
@@ -9595,6 +9963,7 @@
    ]
   },
   {
+   "id": "sri-bhagavathi-kshetra",
    "name": "Sri Bhagavathi Kshetra",
    "lat": 13.05312,
    "lon": 74.78186,
@@ -9603,6 +9972,7 @@
    ]
   },
   {
+   "id": "sri-cheerumbha-bhagavathi-temple",
    "name": "Sri Cheerumbha Bhagavathi Temple",
    "lat": 12.82013,
    "lon": 74.84317,
@@ -9611,6 +9981,7 @@
    ]
   },
   {
+   "id": "sri-daivaraja-kordabbu-dhaivasthana",
    "name": "Sri Daivaraja Kordabbu Dhaivasthana",
    "lat": 12.87235,
    "lon": 74.8631,
@@ -9620,6 +9991,7 @@
    ]
   },
   {
+   "id": "sri-devi-institute-of-technology",
    "name": "Sri Devi Institute of Technology",
    "lat": 12.95292,
    "lon": 74.87157,
@@ -9628,6 +10000,7 @@
    ]
   },
   {
+   "id": "sri-dharmasthala-manjunatheshwara-eye-hospital",
    "name": "Sri Dharmasthala Manjunatheshwara Eye Hospital",
    "lat": 12.88311,
    "lon": 74.83885,
@@ -9644,6 +10017,7 @@
    ]
   },
   {
+   "id": "sri-gokarnatheshwara-temple",
    "name": "Sri Gokarnatheshwara Temple",
    "lat": 12.87588,
    "lon": 74.83138,
@@ -9658,6 +10032,7 @@
    ]
   },
   {
+   "id": "sri-guru-vaidyanath-temple",
    "name": "Sri Guru Vaidyanath Temple",
    "lat": 12.9275,
    "lon": 74.8572,
@@ -9666,6 +10041,7 @@
    ]
   },
   {
+   "id": "sri-krishna-bhajana-mandir",
    "name": "Sri Krishna Bhajana Mandir",
    "lat": 12.9077,
    "lon": 74.83658,
@@ -9677,6 +10053,7 @@
    ]
   },
   {
+   "id": "sri-mahamaya-temple",
    "name": "Sri Mahamaya Temple",
    "lat": 12.87098,
    "lon": 74.83853,
@@ -9690,6 +10067,7 @@
    ]
   },
   {
+   "id": "sri-ramakrishna-degree-college",
    "name": "Sri Ramakrishna Degree College",
    "lat": 12.8771,
    "lon": 74.84585,
@@ -9704,6 +10082,7 @@
    ]
   },
   {
+   "id": "sri-ramakrishna-degree-college-2",
    "name": "Sri Ramakrishna Degree College",
    "lat": 12.87822,
    "lon": 74.84825,
@@ -9717,6 +10096,7 @@
    ]
   },
   {
+   "id": "sri-vishnu-vitoba-bajana-mandir-andachtsstatte",
    "name": "Sri Vishnu Vitoba Bajana Mandir (Andachtsstätte)",
    "lat": 12.88162,
    "lon": 74.81808,
@@ -9725,6 +10105,7 @@
    ]
   },
   {
+   "id": "sri-vishnumurthy-temple-panambur",
    "name": "Sri Vishnumurthy Temple, Panambur",
    "lat": 12.93908,
    "lon": 74.8115,
@@ -9733,6 +10114,7 @@
    ]
   },
   {
+   "id": "srinivas-hospital",
    "name": "Srinivas Hospital",
    "lat": 13.02151,
    "lon": 74.79194,
@@ -9741,6 +10123,7 @@
    ]
   },
   {
+   "id": "srinivas-integrated-campus",
    "name": "Srinivas Integrated Campus",
    "lat": 13.02211,
    "lon": 74.79333,
@@ -9749,6 +10132,7 @@
    ]
   },
   {
+   "id": "srinivas-port-hospital",
    "name": "Srinivas Port Hospital",
    "lat": 12.94383,
    "lon": 74.81267,
@@ -9757,6 +10141,7 @@
    ]
   },
   {
+   "id": "srinivas-school-of-engineering",
    "name": "Srinivas School of Engineering",
    "lat": 13.02671,
    "lon": 74.79342,
@@ -9765,6 +10150,7 @@
    ]
   },
   {
+   "id": "srinivasa-talkies",
    "name": "Srinivasa Talkies",
    "lat": 12.87074,
    "lon": 74.8349,
@@ -9779,6 +10165,7 @@
    ]
   },
   {
+   "id": "st-agnes-educational-institution",
    "name": "St Agnes Educational Institution",
    "lat": 12.8761,
    "lon": 74.85923,
@@ -9790,6 +10177,7 @@
    ]
   },
   {
+   "id": "st-annes-comp-pu-college",
    "name": "St Annes Comp Pu College",
    "lat": 12.8563,
    "lon": 74.83609,
@@ -9800,6 +10188,7 @@
    ]
   },
   {
+   "id": "st-antony-kulur-school",
    "name": "St Antony Kulur School",
    "lat": 12.92572,
    "lon": 74.82912,
@@ -9808,6 +10197,7 @@
    ]
   },
   {
+   "id": "st-joseph-the-worker-church-neermarga",
    "name": "St Joseph The Worker Church Neermarga",
    "lat": 12.8798,
    "lon": 74.92584,
@@ -9816,6 +10206,7 @@
    ]
   },
   {
+   "id": "st-sebastian-school-ground",
    "name": "St' Sebastian School Ground",
    "lat": 12.8189,
    "lon": 74.85599,
@@ -9824,6 +10215,7 @@
    ]
   },
   {
+   "id": "st-agnes-centre-for-post-graduate-studies-and-research",
    "name": "St. Agnes Centre for Post Graduate Studies And Research",
    "lat": 12.87783,
    "lon": 74.85903,
@@ -9836,6 +10228,7 @@
    ]
   },
   {
+   "id": "st-aloysius-chapel",
    "name": "St. Aloysius Chapel",
    "lat": 12.8738,
    "lon": 74.84536,
@@ -9850,6 +10243,7 @@
    ]
   },
   {
+   "id": "st-aloysius-english-medium-school",
    "name": "St. Aloysius English Medium School",
    "lat": 12.88931,
    "lon": 74.83482,
@@ -9864,6 +10258,7 @@
    ]
   },
   {
+   "id": "st-aloysius-primary-school-ground",
    "name": "St. Aloysius Primary School Ground",
    "lat": 12.87509,
    "lon": 74.84592,
@@ -9879,6 +10274,7 @@
    ]
   },
   {
+   "id": "st-aloysius-school",
    "name": "St. Aloysius School",
    "lat": 12.87435,
    "lon": 74.84539,
@@ -9893,6 +10289,7 @@
    ]
   },
   {
+   "id": "st-aloysius-university",
    "name": "St. Aloysius University",
    "lat": 12.8737,
    "lon": 74.84497,
@@ -9907,6 +10304,7 @@
    ]
   },
   {
+   "id": "st-anne-s-school",
    "name": "St. Anne's School",
    "lat": 12.85893,
    "lon": 74.83602,
@@ -9917,6 +10315,7 @@
    ]
   },
   {
+   "id": "st-anns-p-u-college",
    "name": "St. Anns P.U College",
    "lat": 12.85937,
    "lon": 74.83668,
@@ -9927,6 +10326,7 @@
    ]
   },
   {
+   "id": "st-dominic-church",
    "name": "St. Dominic Church",
    "lat": 12.89984,
    "lon": 74.83175,
@@ -9937,6 +10337,7 @@
    ]
   },
   {
+   "id": "st-gerosa-girls-school",
    "name": "St. Gerosa Girls' School",
    "lat": 12.86096,
    "lon": 74.85598,
@@ -9947,6 +10348,7 @@
    ]
   },
   {
+   "id": "st-gregorius-orthodox-syrian-church",
    "name": "St. Gregorius Orthodox Syrian Church",
    "lat": 12.91171,
    "lon": 74.83419,
@@ -9956,6 +10358,7 @@
    ]
   },
   {
+   "id": "st-lawrence-school",
    "name": "St. Lawrence School",
    "lat": 12.91666,
    "lon": 74.86909,
@@ -9964,6 +10367,7 @@
    ]
   },
   {
+   "id": "st-paul-s-church",
    "name": "St. Paul's Church",
    "lat": 12.86167,
    "lon": 74.83737,
@@ -9975,6 +10379,7 @@
    ]
   },
   {
+   "id": "st-sebastian-church",
    "name": "St. Sebastian Church",
    "lat": 12.87646,
    "lon": 74.85771,
@@ -9986,6 +10391,7 @@
    ]
   },
   {
+   "id": "st-aloysius-college-ladies-hostel",
    "name": "St.Aloysius College Ladies' Hostel",
    "lat": 12.8748,
    "lon": 74.84525,
@@ -10001,6 +10407,7 @@
    ]
   },
   {
+   "id": "suchitra-talkies",
    "name": "Suchitra Talkies",
    "lat": 12.87229,
    "lon": 74.84155,
@@ -10014,6 +10421,7 @@
    ]
   },
   {
+   "id": "sultan-battery",
    "name": "Sultan Battery",
    "lat": 12.88957,
    "lon": 74.82125,
@@ -10024,6 +10432,7 @@
    ]
   },
   {
+   "id": "surathkal",
    "name": "Surathkal",
    "lat": 12.98935,
    "lon": 74.80021,
@@ -10032,6 +10441,7 @@
    ]
   },
   {
+   "id": "surathkal-2",
    "name": "Surathkal",
    "lat": 12.99024,
    "lon": 74.80535,
@@ -10041,6 +10451,7 @@
    ]
   },
   {
+   "id": "surathkal-government-hospital",
    "name": "Surathkal Government Hospital",
    "lat": 12.98731,
    "lon": 74.80354,
@@ -10049,6 +10460,7 @@
    ]
   },
   {
+   "id": "surathkal-market",
    "name": "Surathkal Market",
    "lat": 12.98834,
    "lon": 74.80221,
@@ -10057,6 +10469,7 @@
    ]
   },
   {
+   "id": "surathkal-old-market",
    "name": "Surathkal Old Market",
    "lat": 12.98902,
    "lon": 74.80102,
@@ -10065,6 +10478,7 @@
    ]
   },
   {
+   "id": "surathkal-police-station",
    "name": "Surathkal Police Station",
    "lat": 12.98424,
    "lon": 74.80232,
@@ -10073,6 +10487,7 @@
    ]
   },
   {
+   "id": "swami-koragajja-sannidhi",
    "name": "Swami Koragajja Sannidhi",
    "lat": 12.99708,
    "lon": 74.8163,
@@ -10082,6 +10497,7 @@
    ]
   },
   {
+   "id": "swami-kripa-veeranjaneya-vyayama-shale-talapady",
    "name": "Swami Kripa Veeranjaneya Vyayama Shale Talapady",
    "lat": 12.76525,
    "lon": 74.87103,
@@ -10090,6 +10506,7 @@
    ]
   },
   {
+   "id": "sy-aloysius-high-school",
    "name": "Sy. Aloysius High School",
    "lat": 12.87439,
    "lon": 74.84514,
@@ -10105,6 +10522,7 @@
    ]
   },
   {
+   "id": "tagore-park",
    "name": "Tagore Park",
    "lat": 12.87157,
    "lon": 74.8441,
@@ -10117,6 +10535,7 @@
    ]
   },
   {
+   "id": "taj-mahal",
    "name": "Taj Mahal",
    "lat": 12.86793,
    "lon": 74.8429,
@@ -10126,6 +10545,7 @@
    ]
   },
   {
+   "id": "tanniru-bavi",
    "name": "Tanniru Bavi",
    "lat": 12.88799,
    "lon": 74.81638,
@@ -10135,6 +10555,7 @@
    ]
   },
   {
+   "id": "tara-hospital",
    "name": "Tara Hospital",
    "lat": 12.86963,
    "lon": 74.8399,
@@ -10147,6 +10568,7 @@
    ]
   },
   {
+   "id": "tejaswini-hospital",
    "name": "Tejaswini Hospital",
    "lat": 12.88006,
    "lon": 74.85346,
@@ -10158,6 +10580,7 @@
    ]
   },
   {
+   "id": "temple",
    "name": "Temple",
    "lat": 12.99724,
    "lon": 74.83525,
@@ -10168,6 +10591,7 @@
    ]
   },
   {
+   "id": "temple-square",
    "name": "Temple Square",
    "lat": 12.86991,
    "lon": 74.83822,
@@ -10182,6 +10606,7 @@
    ]
   },
   {
+   "id": "the-ocean-pearl",
    "name": "The Ocean Pearl",
    "lat": 12.87523,
    "lon": 74.84045,
@@ -10198,6 +10623,7 @@
    ]
   },
   {
+   "id": "the-pentecostal-mission-church",
    "name": "The Pentecostal Mission Church",
    "lat": 12.85361,
    "lon": 74.85378,
@@ -10208,6 +10634,7 @@
    ]
   },
   {
+   "id": "the-yenepoya-school-p-u-college",
    "name": "The Yenepoya School & P.U College",
    "lat": 12.85175,
    "lon": 74.86516,
@@ -10217,6 +10644,7 @@
    ]
   },
   {
+   "id": "thimmappa",
    "name": "Thimmappa",
    "lat": 12.88516,
    "lon": 74.8404,
@@ -10235,6 +10663,7 @@
    ]
   },
   {
+   "id": "thochila",
    "name": "Thochila",
    "lat": 12.85471,
    "lon": 74.8727,
@@ -10246,6 +10675,7 @@
    ]
   },
   {
+   "id": "thwaiba-masjid",
    "name": "Thwaiba Masjid",
    "lat": 12.99846,
    "lon": 74.81432,
@@ -10255,6 +10685,7 @@
    ]
   },
   {
+   "id": "town-hall",
    "name": "Town Hall",
    "lat": 12.86431,
    "lon": 74.83935,
@@ -10268,6 +10699,7 @@
    ]
   },
   {
+   "id": "traders-hotel",
    "name": "Traders Hotel",
    "lat": 12.86952,
    "lon": 74.85871,
@@ -10280,6 +10712,7 @@
    ]
   },
   {
+   "id": "uchila",
    "name": "Uchila",
    "lat": 12.77828,
    "lon": 74.86525,
@@ -10288,6 +10721,7 @@
    ]
   },
   {
+   "id": "ullal",
    "name": "Ullal",
    "lat": 12.79237,
    "lon": 74.85489,
@@ -10296,6 +10730,7 @@
    ]
   },
   {
+   "id": "umamaheshwari-temple",
    "name": "Umamaheshwari temple",
    "lat": 12.85892,
    "lon": 74.84861,
@@ -10306,6 +10741,7 @@
    ]
   },
   {
+   "id": "unity-hospital",
    "name": "Unity Hospital",
    "lat": 12.86763,
    "lon": 74.85421,
@@ -10317,6 +10753,7 @@
    ]
   },
   {
+   "id": "university-college-mangalore",
    "name": "University College Mangalore",
    "lat": 12.86547,
    "lon": 74.84164,
@@ -10327,6 +10764,7 @@
    ]
   },
   {
+   "id": "university-guest-house",
    "name": "University Guest House",
    "lat": 12.81901,
    "lon": 74.92184,
@@ -10336,6 +10774,7 @@
    ]
   },
   {
+   "id": "university-medical-center-kmc",
    "name": "University Medical Center (KMC)",
    "lat": 12.87199,
    "lon": 74.84884,
@@ -10349,6 +10788,7 @@
    ]
   },
   {
+   "id": "urban-health-centre",
    "name": "Urban Health Centre",
    "lat": 12.85822,
    "lon": 74.84953,
@@ -10359,6 +10799,7 @@
    ]
   },
   {
+   "id": "urva",
    "name": "Urva",
    "lat": 12.89827,
    "lon": 74.83552,
@@ -10371,6 +10812,7 @@
    ]
   },
   {
+   "id": "urva-store-market",
    "name": "Urva Store Market",
    "lat": 12.90049,
    "lon": 74.83605,
@@ -10383,6 +10825,7 @@
    ]
   },
   {
+   "id": "urwa-marigudi",
    "name": "Urwa Marigudi",
    "lat": 12.89101,
    "lon": 74.83108,
@@ -10394,6 +10837,7 @@
    ]
   },
   {
+   "id": "urwa-market",
    "name": "Urwa Market",
    "lat": 12.88905,
    "lon": 74.82984,
@@ -10404,6 +10848,7 @@
    ]
   },
   {
+   "id": "urwa-police-station",
    "name": "Urwa Police Station",
    "lat": 12.90224,
    "lon": 74.83582,
@@ -10414,6 +10859,7 @@
    ]
   },
   {
+   "id": "vas-residency",
    "name": "VAS Residency",
    "lat": 12.88103,
    "lon": 74.83851,
@@ -10430,6 +10876,7 @@
    ]
   },
   {
+   "id": "venkatesh-lodging",
    "name": "VENKATESH LODGING",
    "lat": 12.87065,
    "lon": 74.84203,
@@ -10441,6 +10888,7 @@
    ]
   },
   {
+   "id": "valencia-park",
    "name": "Valencia Park",
    "lat": 12.86442,
    "lon": 74.85832,
@@ -10451,6 +10899,7 @@
    ]
   },
   {
+   "id": "valencia-church",
    "name": "Valencia church",
    "lat": 12.8638,
    "lon": 74.86066,
@@ -10461,6 +10910,7 @@
    ]
   },
   {
+   "id": "valmiki-residential-school",
    "name": "Valmiki Residential School",
    "lat": 12.8882,
    "lon": 74.85974,
@@ -10472,6 +10922,7 @@
    ]
   },
   {
+   "id": "veeranarayana-temple",
    "name": "Veeranarayana Temple",
    "lat": 12.88738,
    "lon": 74.88485,
@@ -10480,6 +10931,7 @@
    ]
   },
   {
+   "id": "venus-hospital-dakshina-kannada",
    "name": "Venus Hospital, Dakshina Kannada",
    "lat": 12.98807,
    "lon": 74.80163,
@@ -10488,6 +10940,7 @@
    ]
   },
   {
+   "id": "vidyadayinee-school",
    "name": "Vidyadayinee School",
    "lat": 12.9832,
    "lon": 74.80292,
@@ -10496,6 +10949,7 @@
    ]
   },
   {
+   "id": "vijaya-clinic-general-hospital",
    "name": "Vijaya Clinic General Hospital",
    "lat": 12.87601,
    "lon": 74.84805,
@@ -10508,6 +10962,7 @@
    ]
   },
   {
+   "id": "vijaya-vihar",
    "name": "Vijaya Vihar",
    "lat": 12.86439,
    "lon": 74.84595,
@@ -10518,6 +10973,7 @@
    ]
   },
   {
+   "id": "vikas-pu-college",
    "name": "Vikas PU College",
    "lat": 12.90832,
    "lon": 74.86611,
@@ -10527,6 +10983,7 @@
    ]
   },
   {
+   "id": "vinaya-nursing-home",
    "name": "Vinaya nursing home",
    "lat": 12.87911,
    "lon": 74.84652,
@@ -10541,6 +10998,7 @@
    ]
   },
   {
+   "id": "vishal-children-and-maternity-hospital",
    "name": "Vishal Children and Maternity Hospital",
    "lat": 12.8794,
    "lon": 74.83611,
@@ -10558,6 +11016,7 @@
    ]
   },
   {
+   "id": "vivekananda-park",
    "name": "Vivekananda Park",
    "lat": 12.88356,
    "lon": 74.84516,
@@ -10574,6 +11033,7 @@
    ]
   },
   {
+   "id": "western-institute-of-technology",
    "name": "Western Institute of Technology",
    "lat": 12.89786,
    "lon": 74.85992,
@@ -10582,6 +11042,7 @@
    ]
   },
   {
+   "id": "women-s-polytechnic-college",
    "name": "Women's Polytechnic College",
    "lat": 12.9255,
    "lon": 74.86738,
@@ -10590,6 +11051,7 @@
    ]
   },
   {
+   "id": "woodlands",
    "name": "Woodlands",
    "lat": 12.87468,
    "lon": 74.8484,
@@ -10601,6 +11063,7 @@
    ]
   },
   {
+   "id": "yekkur-khb-pakkaladka-park",
    "name": "Yekkur KHB Pakkaladka Park",
    "lat": 12.85647,
    "lon": 74.87543,
@@ -10610,6 +11073,7 @@
    ]
   },
   {
+   "id": "yenepoya-pre-university-college",
    "name": "Yenepoya Pre University College",
    "lat": 12.85228,
    "lon": 74.8655,
@@ -10619,6 +11083,7 @@
    ]
   },
   {
+   "id": "yogachethana-college-of-yoga-and-research",
    "name": "Yogachethana - College of Yoga and Research",
    "lat": 12.89829,
    "lon": 74.83002,
@@ -10629,6 +11094,7 @@
    ]
   },
   {
+   "id": "zilla-panchayat-office",
    "name": "Zilla Panchayat Office",
    "lat": 12.90349,
    "lon": 74.83671,
@@ -10639,6 +11105,7 @@
    ]
   },
   {
+   "id": "hotel-bhagavathi",
    "name": "hotel Bhagavathi",
    "lat": 12.87785,
    "lon": 74.8397,
@@ -10654,6 +11121,7 @@
    ]
   },
   {
+   "id": "kmc-falnir-pg-intern-ladis-hostel",
    "name": "kmc falnir pg & intern ladis hostel",
    "lat": 12.86555,
    "lon": 74.85021,
@@ -10663,6 +11131,7 @@
    ]
   },
   {
+   "id": "kmc-mens-hostel",
    "name": "kmc mens hostel",
    "lat": 12.86299,
    "lon": 74.84871,
@@ -10673,6 +11142,7 @@
    ]
   },
   {
+   "id": "malabar-guest-house",
    "name": "malabar guest house",
    "lat": 12.86799,
    "lon": 74.84771,
@@ -10685,6 +11155,7 @@
    ]
   },
   {
+   "id": "mar-thoma-syrian-church",
    "name": "mar thoma syrian church",
    "lat": 12.86877,
    "lon": 74.84853,
@@ -10696,6 +11167,7 @@
    ]
   },
   {
+   "id": "prasad-netralaya",
    "name": "prasad netralaya",
    "lat": 12.86392,
    "lon": 74.86593,
@@ -10707,6 +11179,7 @@
    ]
   },
   {
+   "id": "roopa-hotel",
    "name": "roopa hotel",
    "lat": 12.86977,
    "lon": 74.84567,
@@ -10720,6 +11193,7 @@
    ]
   },
   {
+   "id": "st-mary-compsite-pre-university",
    "name": "st mary compsite pre university",
    "lat": 12.86736,
    "lon": 74.85033,
@@ -10733,6 +11207,7 @@
    ]
   },
   {
+   "id": "st-marys-preparatory-school",
    "name": "st marys preparatory school",
    "lat": 12.86602,
    "lon": 74.85069,
@@ -10743,6 +11218,487 @@
    ]
   }
  ],
+ "moved": {
+  "stop": {},
+  "place": {
+   "0": "a-j-ladies-hostel",
+   "1": "a-j-mens-hostel",
+   "2": "a-j-hospital-and-research-centre",
+   "3": "a-j-dental-college",
+   "4": "a-j-institute-of-medical-sciences-and-research-centre",
+   "5": "a-j-hospital",
+   "6": "aj-grand-elite",
+   "7": "aj-grand-hotel",
+   "8": "abhiman-residency",
+   "9": "abish-mall",
+   "10": "adarsh-lodge",
+   "11": "adimar",
+   "12": "adimayee-temple",
+   "13": "adyapadi",
+   "14": "adyar-plaza",
+   "15": "air-india-memorial-park",
+   "16": "ak-international-lodge",
+   "17": "al-badriya-educational-institute",
+   "18": "al-badriya-jumma-masjid",
+   "19": "al-vana",
+   "20": "aloysius-girls-hostel",
+   "21": "amantran",
+   "22": "amruthandamayi-vidyanilayam",
+   "23": "arise-awake-park",
+   "24": "asthal-jamia-masjid",
+   "25": "athena-healthcare-pvt-ltd",
+   "26": "attavara-katte-park",
+   "27": "ayush-international-hotel",
+   "28": "b-e-m-college-ground",
+   "29": "bcm-hostel",
+   "30": "benaka-5-star-hotel",
+   "31": "bgs-school",
+   "32": "baba-fakrudding-juma-masjid-polali-baba-fakruddin-kadeem-maqbara",
+   "33": "badria-first-grade-college",
+   "34": "bagawan-hanuman-mandir",
+   "35": "benkinatheshwara-temple",
+   "36": "besant-primary-school",
+   "37": "besant-vidya-kendra",
+   "38": "besant-women-s-college",
+   "39": "bethany-provincialate-vamanjoor",
+   "40": "bhattr-hotel",
+   "41": "bhremer-sana",
+   "42": "bindass-boys-katte",
+   "43": "bokkapatna-church",
+   "44": "bolar-mosque",
+   "45": "bolpugudde",
+   "46": "bon-view-towers",
+   "47": "braille-map-of-mangaluru-junction-railway-station",
+   "48": "brilliant-pre-university-college",
+   "49": "bunder",
+   "50": "c-s-i-shanthi-cathedral",
+   "51": "csi-church",
+   "52": "csi-kanti-church",
+   "53": "cambridge-school",
+   "54": "canara-girls-high-school",
+   "55": "canara-high-school-main-boys",
+   "56": "canara-pre-university-college",
+   "57": "canara-urwa-school",
+   "58": "capitanio-school",
+   "59": "carmel-english-school",
+   "60": "cascia-group-of-institutions",
+   "61": "cashew-plant-achal-industries",
+   "62": "central-market",
+   "63": "central-talkies",
+   "64": "chakrapani-temple",
+   "65": "chamundeshwari-temple",
+   "66": "chembailu",
+   "67": "chemistry-department",
+   "68": "children-s-park",
+   "69": "chokabettu-govt-school-grounds",
+   "70": "church-of-st-lawrence",
+   "71": "cine-galaxy",
+   "72": "cinepolis",
+   "73": "city-centre-mall",
+   "74": "city-college-of-nursing",
+   "75": "city-hospital-research-and-diagnostic-center",
+   "76": "city-lodge",
+   "77": "classic-comfort-lodge",
+   "78": "colaco-hospital",
+   "79": "college-of-fisheries",
+   "80": "college-of-fisheries-mangalore",
+   "81": "college-of-fisheries-yekkur-campus",
+   "82": "corporation-bank-public-park",
+   "83": "covelone-beach-hotel-india-limited",
+   "84": "darbar-hill",
+   "85": "deepa-comforts",
+   "86": "deriks-chess-school",
+   "87": "dharma-dhaiva-guliga-bana",
+   "88": "diddy-s-hospital-ambedkar-circle",
+   "89": "dongerkeri",
+   "90": "doomavathi-temple",
+   "91": "dr-m-v-shettys-hospital",
+   "92": "dubai-market",
+   "93": "dwara-temple",
+   "94": "echs-polyclinic-mangalore",
+   "95": "esi-hospital",
+   "96": "echs-hospital",
+   "97": "eidgah-jumma-masjid",
+   "98": "exservice-mens-hospital-service-e-c-h-s",
+   "99": "father-muller-chapel",
+   "100": "father-muller-hospital",
+   "101": "father-muller-medical-college",
+   "102": "father-muller-stadium",
+   "103": "father-muller-s-homeopathic-medical-college",
+   "104": "fatima-church",
+   "105": "fish-market",
+   "106": "fisheries-ground",
+   "107": "fiza-by-nexus",
+   "108": "flower-market",
+   "109": "fr-mullers-salvadore-monteiro-rural-health-training-centre",
+   "110": "ganapathy-high-school",
+   "111": "gandhi-park",
+   "112": "gandhinagar",
+   "113": "gandhinagar-2",
+   "114": "gandhinagar-school",
+   "115": "ganeshpura-temple",
+   "116": "gateway",
+   "117": "ginger-hotel",
+   "118": "girls-hostel",
+   "119": "girls-hostel-2",
+   "120": "government-b-ed-college",
+   "121": "government-first-grade-college",
+   "122": "government-pre-university-college",
+   "123": "government-pre-university-college-for-women-balmatta",
+   "124": "government-school-kottara",
+   "125": "government-wenlock-hospital-mangalore",
+   "126": "government-womens-pre-university-college",
+   "127": "govinda-dasa-college",
+   "128": "ground-at-khb",
+   "129": "guardian-angel-church-angelore-nagori",
+   "130": "guardian-angels-school",
+   "131": "gudde-guthu-house",
+   "132": "gujjar-kere",
+   "133": "hotel-vasanth-mahal",
+   "134": "hampanakatte",
+   "135": "hayatul-islam-badriya-masjid-kattapuni",
+   "136": "highland-hospital",
+   "137": "hira-arabic-school",
+   "138": "hira-womens-college",
+   "139": "holy-family-school-ground",
+   "140": "holy-spirit-church",
+   "141": "horticulture-park",
+   "142": "hotel-ayodhya",
+   "143": "hotel-cauvery-international",
+   "144": "hotel-gauthami",
+   "145": "hotel-jaladurga",
+   "146": "hotel-janatha-deluxue",
+   "147": "hotel-kairali",
+   "148": "hotel-karthik",
+   "149": "hotel-karuna-residency",
+   "150": "hotel-kumar-international",
+   "151": "hotel-lalit-international",
+   "152": "hotel-laxmi-mahal",
+   "153": "hotel-maharaja",
+   "154": "hotel-mangalore-international",
+   "155": "hotel-manglore-international",
+   "156": "hotel-manorama",
+   "157": "hotel-megha-residency",
+   "158": "hotel-mehfil",
+   "159": "hotel-namdev",
+   "160": "hotel-narayana-guru",
+   "161": "hotel-navarathna",
+   "162": "hotel-panch-mahal",
+   "163": "hotel-prestige",
+   "164": "hotel-prince-dine",
+   "165": "hotel-prithvi-regency",
+   "166": "hotel-sadanand",
+   "167": "hotel-sai-palace",
+   "168": "hotel-salva",
+   "169": "hotel-sama-delux",
+   "170": "hotel-saroj",
+   "171": "hotel-shree-dwara",
+   "172": "hotel-srinivas",
+   "173": "hotel-surya",
+   "174": "hotel-vishwa-sagara",
+   "175": "idgah-mosque",
+   "176": "idya-mahalingeshwara-temple",
+   "177": "immaculate-conception-church",
+   "178": "indiana-hospital-and-heart-institute-ltd-mangalore",
+   "179": "indira-hospital",
+   "180": "infant-jesus",
+   "181": "infant-mary-church",
+   "182": "jamma-masjid",
+   "183": "jayashreegate",
+   "184": "jeppu-park",
+   "185": "juma-masjid",
+   "186": "jumma-masjid",
+   "187": "junior-college-campus-ground",
+   "188": "jyothi-talkies",
+   "189": "k-m-c-hospital",
+   "190": "kvk-ground",
+   "191": "kadri-government-school",
+   "192": "kadri-hills",
+   "193": "kadri-manjunatha-temple",
+   "194": "kadri-park",
+   "195": "kadri-police-station",
+   "196": "kalikamba-temple",
+   "197": "kallurti-dhaivashthana",
+   "198": "kana",
+   "199": "kanachur-academy-of-general-education",
+   "200": "kanachur-urban-health-centre",
+   "201": "kandath-palli-jumma-masjid",
+   "202": "kankanady",
+   "203": "karangalpady-market",
+   "204": "karavali-college-of-nursing",
+   "205": "karmbistana",
+   "206": "karnakaka-ayurveda-medical-college-hospital",
+   "207": "karnataka-polytechnic-college",
+   "208": "karnataka-polytechnic-college-kpt",
+   "209": "kasturba-medical-college",
+   "210": "katipalla-colony-park",
+   "211": "katipalla-government-college",
+   "212": "kavitha-residency",
+   "213": "kavoor-jumma-masjid",
+   "214": "kendriya-vidyalaya-no-2-mangalore-college",
+   "215": "kerekodi",
+   "216": "kod-dabbu-temple",
+   "217": "kodakal",
+   "218": "kodikal-government-school",
+   "219": "koteda-babbu-temple",
+   "220": "krishna-bajana-mandira",
+   "221": "krishnapura-public-park",
+   "222": "kudla-rasa-prakash",
+   "223": "kudroli-temple-complex",
+   "224": "kudroli-temple-entrance-arch",
+   "225": "kudupu-ananthapadmanabha-temple",
+   "226": "kulur",
+   "227": "kunjathbail",
+   "228": "kuntikan",
+   "229": "kuruamba-temple-kodikal",
+   "230": "lady-goshan-hospital-mangalore",
+   "231": "ladyhill",
+   "232": "ladyhill-victoria-girls-high-school",
+   "233": "leisure-park-in-mrpl",
+   "234": "m-v-shetty-college-of-speech-and-hearing",
+   "235": "m-v-shetty-speech-and-hearing-institute",
+   "236": "mcc-market",
+   "237": "mio-hospital",
+   "238": "mj-masjid",
+   "239": "madeena-jumma-masjid-kalai",
+   "240": "mahalingeshwara-high-school",
+   "241": "mahatma-gandhi-statue",
+   "242": "mahesh-pre-university-college",
+   "243": "mangala-kidney-foundation",
+   "244": "mangalore-clock-tower",
+   "245": "mangalore-club",
+   "246": "mangalore-urban-development-authority-muda",
+   "247": "mangaluru",
+   "248": "mangaluru-central",
+   "249": "manipal-college-of-dental-sciences-2",
+   "250": "manipal-college-of-dental-sciences",
+   "251": "marakada-government-school",
+   "252": "maria-sadan-guest-house",
+   "253": "marikamba-temple",
+   "254": "maryhill-convent",
+   "255": "masjid-al-amin",
+   "256": "masjid-al-hidaya-juma",
+   "257": "mata-amritanandamayi-math",
+   "258": "medicity-polyclinic",
+   "259": "metro-plaza-hotel",
+   "260": "milagres-church",
+   "261": "milagres-pre-university-college",
+   "262": "misquith-and-rao-s-hospital",
+   "263": "mohiyuddin-juma-masjid",
+   "264": "mooshik-shrine",
+   "265": "mother-theresa-peace-park",
+   "266": "moti-mahal",
+   "267": "muhiyuddin-jumma-masjid",
+   "268": "muhyuddin-juma-masjid",
+   "269": "mukka",
+   "270": "muller-park",
+   "271": "nitk-english-school-ground",
+   "272": "nmpt-guest-house",
+   "273": "nadupalli-jumma-masjid",
+   "274": "naga-bramha-sannidhi",
+   "275": "nagabana-temple",
+   "276": "nalapad-residency",
+   "277": "narayanaguru-college",
+   "278": "nayana-nethralaya-eye-hospital",
+   "279": "nekkare",
+   "280": "netaji-a-yellappa-memorial-hospital",
+   "281": "nethravati-nagara",
+   "282": "new-city-lodge",
+   "283": "new-juma-masjid-pudiyo-palli",
+   "284": "nirmal-lodge",
+   "285": "nithyananda-bhajana-mandira",
+   "286": "oyo-17214-sama-deluxe",
+   "287": "oyo-18976-mascot-inn",
+   "288": "old-music-and-konkani-institute",
+   "289": "padil",
+   "290": "padil-2",
+   "291": "padmavathi-hospital-dakshina-kannada",
+   "292": "padua-high-school",
+   "293": "panambur-sunni-masjid",
+   "294": "pandeshwar-temple",
+   "295": "pandeshwara-police-station",
+   "296": "parijma-institute-of-neuro-sciences-pins",
+   "297": "pererira-aquarium",
+   "298": "pio-mall",
+   "299": "poonja-arcade",
+   "300": "port-hospital",
+   "301": "port-town-market",
+   "302": "prasad-netralaya-2",
+   "303": "prathiba-eye-hospital",
+   "304": "presidency-avenue-park",
+   "305": "prestige-international-school",
+   "306": "prestige-international-school-pre-university-college",
+   "307": "rk-hostel",
+   "308": "rahman-masjid-padil-alape",
+   "309": "rama-sakti-mission-charitable-hospital",
+   "310": "rama-shakti-mission",
+   "311": "red-rock-residency-beach-resort",
+   "312": "retiring-rooms",
+   "313": "roopavani",
+   "314": "rosa-mystica-high-school-kinnikambla",
+   "315": "rosario-cathedral",
+   "316": "royal-plaza-suites",
+   "317": "rozario-high-school",
+   "318": "scs-hospital",
+   "319": "sdm-bbm-college",
+   "320": "sdm-mangala-jyothi-integrated-school",
+   "321": "sdm-college-grounds",
+   "322": "sl-mathias-park",
+   "323": "srb-bhavan",
+   "324": "sri-narayana-guru-mandira",
+   "325": "sacred-heart-church",
+   "326": "sacred-hearts-school",
+   "327": "sahara-hospital-dakshina-kannada",
+   "328": "sahyadri-institute-of-technology",
+   "329": "sai-baba-temple",
+   "330": "saigrandeur-apartments",
+   "331": "saint-agnes-special-school",
+   "332": "saint-joseph-worker-church",
+   "333": "saint-joseph-s-engineering-college",
+   "334": "saint-pio-chapel",
+   "335": "saint-raymond-s-high-school-and-pre-university-college",
+   "336": "saint-theresa-s-school",
+   "337": "salafi-masjid",
+   "338": "samrat",
+   "339": "sanil-complex",
+   "340": "sanjeevini-day-care",
+   "341": "sarojini-madhusudan-kushe-school",
+   "342": "scs-college-of-nursing-sciences",
+   "343": "shalom-apartments",
+   "344": "shamoon-palace",
+   "345": "sharada-vidyalaya",
+   "346": "sharadha-pu-college",
+   "347": "sharavu-temple",
+   "348": "shirdi-sai-baba-mandir",
+   "349": "shivani-enclave",
+   "350": "shree-devi-college-shalini-enclave-building",
+   "351": "shree-gokarnanatha-kshetra",
+   "352": "shree-krishna-bhajana-mandira",
+   "353": "shree-krishna-mutt",
+   "354": "shree-sathyadharma-devi-temple",
+   "355": "shri-jarandaya-temple",
+   "356": "shri-krishna-mandir",
+   "357": "shri-lakshminarasimha-temple",
+   "358": "shri-maha-ganapathi-temple",
+   "359": "shri-mahaganapathi-temple-urwa-kottara",
+   "360": "shri-mangaladevi-temple",
+   "361": "shri-ramashrama-high-school-and-p-u-college",
+   "362": "shri-satya-devata-temple",
+   "363": "shri-venkata-ramana-temple",
+   "364": "shri-venkataramana-temple",
+   "365": "shri-yogishwara-mutt",
+   "366": "soorinje-mjm-masjid",
+   "367": "spandana-hospital-and-institute-of-neuro-sciences",
+   "368": "sri-bhagavathi-kshetra",
+   "369": "sri-cheerumbha-bhagavathi-temple",
+   "370": "sri-daivaraja-kordabbu-dhaivasthana",
+   "371": "sri-devi-institute-of-technology",
+   "372": "sri-dharmasthala-manjunatheshwara-eye-hospital",
+   "373": "sri-gokarnatheshwara-temple",
+   "374": "sri-guru-vaidyanath-temple",
+   "375": "sri-krishna-bhajana-mandir",
+   "376": "sri-mahamaya-temple",
+   "377": "sri-ramakrishna-degree-college",
+   "378": "sri-ramakrishna-degree-college-2",
+   "379": "sri-vishnu-vitoba-bajana-mandir-andachtsstatte",
+   "380": "sri-vishnumurthy-temple-panambur",
+   "381": "srinivas-hospital",
+   "382": "srinivas-integrated-campus",
+   "383": "srinivas-port-hospital",
+   "384": "srinivas-school-of-engineering",
+   "385": "srinivasa-talkies",
+   "386": "st-agnes-educational-institution",
+   "387": "st-annes-comp-pu-college",
+   "388": "st-antony-kulur-school",
+   "389": "st-joseph-the-worker-church-neermarga",
+   "390": "st-sebastian-school-ground",
+   "391": "st-agnes-centre-for-post-graduate-studies-and-research",
+   "392": "st-aloysius-chapel",
+   "393": "st-aloysius-english-medium-school",
+   "394": "st-aloysius-primary-school-ground",
+   "395": "st-aloysius-school",
+   "396": "st-aloysius-university",
+   "397": "st-anne-s-school",
+   "398": "st-anns-p-u-college",
+   "399": "st-dominic-church",
+   "400": "st-gerosa-girls-school",
+   "401": "st-gregorius-orthodox-syrian-church",
+   "402": "st-lawrence-school",
+   "403": "st-paul-s-church",
+   "404": "st-sebastian-church",
+   "405": "st-aloysius-college-ladies-hostel",
+   "406": "suchitra-talkies",
+   "407": "sultan-battery",
+   "408": "surathkal",
+   "409": "surathkal-2",
+   "410": "surathkal-government-hospital",
+   "411": "surathkal-market",
+   "412": "surathkal-old-market",
+   "413": "surathkal-police-station",
+   "414": "swami-koragajja-sannidhi",
+   "415": "swami-kripa-veeranjaneya-vyayama-shale-talapady",
+   "416": "sy-aloysius-high-school",
+   "417": "tagore-park",
+   "418": "taj-mahal",
+   "419": "tanniru-bavi",
+   "420": "tara-hospital",
+   "421": "tejaswini-hospital",
+   "422": "temple",
+   "423": "temple-square",
+   "424": "the-ocean-pearl",
+   "425": "the-pentecostal-mission-church",
+   "426": "the-yenepoya-school-p-u-college",
+   "427": "thimmappa",
+   "428": "thochila",
+   "429": "thwaiba-masjid",
+   "430": "town-hall",
+   "431": "traders-hotel",
+   "432": "uchila",
+   "433": "ullal",
+   "434": "umamaheshwari-temple",
+   "435": "unity-hospital",
+   "436": "university-college-mangalore",
+   "437": "university-guest-house",
+   "438": "university-medical-center-kmc",
+   "439": "urban-health-centre",
+   "440": "urva",
+   "441": "urva-store-market",
+   "442": "urwa-marigudi",
+   "443": "urwa-market",
+   "444": "urwa-police-station",
+   "445": "vas-residency",
+   "446": "venkatesh-lodging",
+   "447": "valencia-park",
+   "448": "valencia-church",
+   "449": "valmiki-residential-school",
+   "450": "veeranarayana-temple",
+   "451": "venus-hospital-dakshina-kannada",
+   "452": "vidyadayinee-school",
+   "453": "vijaya-clinic-general-hospital",
+   "454": "vijaya-vihar",
+   "455": "vikas-pu-college",
+   "456": "vinaya-nursing-home",
+   "457": "vishal-children-and-maternity-hospital",
+   "458": "vivekananda-park",
+   "459": "western-institute-of-technology",
+   "460": "women-s-polytechnic-college",
+   "461": "woodlands",
+   "462": "yekkur-khb-pakkaladka-park",
+   "463": "yenepoya-pre-university-college",
+   "464": "yogachethana-college-of-yoga-and-research",
+   "465": "zilla-panchayat-office",
+   "466": "hotel-bhagavathi",
+   "467": "kmc-falnir-pg-intern-ladis-hostel",
+   "468": "kmc-mens-hostel",
+   "469": "malabar-guest-house",
+   "470": "mar-thoma-syrian-church",
+   "471": "prasad-netralaya",
+   "472": "roopa-hotel",
+   "473": "st-mary-compsite-pre-university",
+   "474": "st-marys-preparatory-school"
+  },
+  "route": {}
+ },
  "searchIndex": {
   "k": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
   "ids": [
@@ -10887,481 +11843,481 @@
    "vamanjoor",
    "yemmekere",
    "yeyyadi",
-   "0",
-   "1",
-   "2",
-   "3",
-   "4",
-   "5",
-   "6",
-   "7",
-   "8",
-   "9",
-   "10",
-   "11",
-   "12",
-   "13",
-   "14",
-   "15",
-   "16",
-   "17",
-   "18",
-   "19",
-   "20",
-   "21",
-   "22",
-   "23",
-   "24",
-   "25",
-   "26",
-   "27",
-   "28",
-   "29",
-   "30",
-   "31",
-   "32",
-   "33",
-   "34",
-   "35",
-   "36",
-   "37",
-   "38",
-   "39",
-   "40",
-   "41",
-   "42",
-   "43",
-   "44",
-   "45",
-   "46",
-   "47",
-   "48",
-   "49",
-   "50",
-   "51",
-   "52",
-   "53",
-   "54",
-   "55",
-   "56",
-   "57",
-   "58",
-   "59",
-   "60",
-   "61",
-   "62",
-   "63",
-   "64",
-   "65",
-   "66",
-   "67",
-   "68",
-   "69",
-   "70",
-   "71",
-   "72",
-   "73",
-   "74",
-   "75",
-   "76",
-   "77",
-   "78",
-   "79",
-   "80",
-   "81",
-   "82",
-   "83",
-   "84",
-   "85",
-   "86",
-   "87",
-   "88",
-   "89",
-   "90",
-   "91",
-   "92",
-   "93",
-   "94",
-   "95",
-   "96",
-   "97",
-   "98",
-   "99",
-   "100",
-   "101",
-   "102",
-   "103",
-   "104",
-   "105",
-   "106",
-   "107",
-   "108",
-   "109",
-   "110",
-   "111",
-   "112",
-   "113",
-   "114",
-   "115",
-   "116",
-   "117",
-   "118",
-   "119",
-   "120",
-   "121",
-   "122",
-   "123",
-   "124",
-   "125",
-   "126",
-   "127",
-   "128",
-   "129",
-   "130",
-   "131",
-   "132",
-   "133",
-   "134",
-   "135",
-   "136",
-   "137",
-   "138",
-   "139",
-   "140",
-   "141",
-   "142",
-   "143",
-   "144",
-   "145",
-   "146",
-   "147",
-   "148",
-   "149",
-   "150",
-   "151",
-   "152",
-   "153",
-   "154",
-   "155",
-   "156",
-   "157",
-   "158",
-   "159",
-   "160",
-   "161",
-   "162",
-   "163",
-   "164",
-   "165",
-   "166",
-   "167",
-   "168",
-   "169",
-   "170",
-   "171",
-   "172",
-   "173",
-   "174",
-   "175",
-   "176",
-   "177",
-   "178",
-   "179",
-   "180",
-   "181",
-   "182",
-   "183",
-   "184",
-   "185",
-   "186",
-   "187",
-   "188",
-   "189",
-   "190",
-   "191",
-   "192",
-   "193",
-   "194",
-   "195",
-   "196",
-   "197",
-   "198",
-   "199",
-   "200",
-   "201",
-   "202",
-   "203",
-   "204",
-   "205",
-   "206",
-   "207",
-   "208",
-   "209",
-   "210",
-   "211",
-   "212",
-   "213",
-   "214",
-   "215",
-   "216",
-   "217",
-   "218",
-   "219",
-   "220",
-   "221",
-   "222",
-   "223",
-   "224",
-   "225",
-   "226",
-   "227",
-   "228",
-   "229",
-   "230",
-   "231",
-   "232",
-   "233",
-   "234",
-   "235",
-   "236",
-   "237",
-   "238",
-   "239",
-   "240",
-   "241",
-   "242",
-   "243",
-   "244",
-   "245",
-   "246",
-   "247",
-   "248",
-   "249",
-   "250",
-   "251",
-   "252",
-   "253",
-   "254",
-   "255",
-   "256",
-   "257",
-   "258",
-   "259",
-   "260",
-   "261",
-   "262",
-   "263",
-   "264",
-   "265",
-   "266",
-   "267",
-   "268",
-   "269",
-   "270",
-   "271",
-   "272",
-   "273",
-   "274",
-   "275",
-   "276",
-   "277",
-   "278",
-   "279",
-   "280",
-   "281",
-   "282",
-   "283",
-   "284",
-   "285",
-   "286",
-   "287",
-   "288",
-   "289",
-   "290",
-   "291",
-   "292",
-   "293",
-   "294",
-   "295",
-   "296",
-   "297",
-   "298",
-   "299",
-   "300",
-   "301",
-   "302",
-   "303",
-   "304",
-   "305",
-   "306",
-   "307",
-   "308",
-   "309",
-   "310",
-   "311",
-   "312",
-   "313",
-   "314",
-   "315",
-   "316",
-   "317",
-   "318",
-   "319",
-   "320",
-   "321",
-   "322",
-   "323",
-   "324",
-   "325",
-   "326",
-   "327",
-   "328",
-   "329",
-   "330",
-   "331",
-   "332",
-   "333",
-   "334",
-   "335",
-   "336",
-   "337",
-   "338",
-   "339",
-   "340",
-   "341",
-   "342",
-   "343",
-   "344",
-   "345",
-   "346",
-   "347",
-   "348",
-   "349",
-   "350",
-   "351",
-   "352",
-   "353",
-   "354",
-   "355",
-   "356",
-   "357",
-   "358",
-   "359",
-   "360",
-   "361",
-   "362",
-   "363",
-   "364",
-   "365",
-   "366",
-   "367",
-   "368",
-   "369",
-   "370",
-   "371",
-   "372",
-   "373",
-   "374",
-   "375",
-   "376",
-   "377",
-   "378",
-   "379",
-   "380",
-   "381",
-   "382",
-   "383",
-   "384",
-   "385",
-   "386",
-   "387",
-   "388",
-   "389",
-   "390",
-   "391",
-   "392",
-   "393",
-   "394",
-   "395",
-   "396",
-   "397",
-   "398",
-   "399",
-   "400",
-   "401",
-   "402",
-   "403",
-   "404",
-   "405",
-   "406",
-   "407",
-   "408",
-   "409",
-   "410",
-   "411",
-   "412",
-   "413",
-   "414",
-   "415",
-   "416",
-   "417",
-   "418",
-   "419",
-   "420",
-   "421",
-   "422",
-   "423",
-   "424",
-   "425",
-   "426",
-   "427",
-   "428",
-   "429",
-   "430",
-   "431",
-   "432",
-   "433",
-   "434",
-   "435",
-   "436",
-   "437",
-   "438",
-   "439",
-   "440",
-   "441",
-   "442",
-   "443",
-   "444",
-   "445",
-   "446",
-   "447",
-   "448",
-   "449",
-   "450",
-   "451",
-   "452",
-   "453",
-   "454",
-   "455",
-   "456",
-   "457",
-   "458",
-   "459",
-   "460",
-   "461",
-   "462",
-   "463",
-   "464",
-   "465",
-   "466",
-   "467",
-   "468",
-   "469",
-   "470",
-   "471",
-   "472",
-   "473",
-   "474",
+   "a-j-ladies-hostel",
+   "a-j-mens-hostel",
+   "a-j-hospital-and-research-centre",
+   "a-j-dental-college",
+   "a-j-institute-of-medical-sciences-and-research-centre",
+   "a-j-hospital",
+   "aj-grand-elite",
+   "aj-grand-hotel",
+   "abhiman-residency",
+   "abish-mall",
+   "adarsh-lodge",
+   "adimar",
+   "adimayee-temple",
+   "adyapadi",
+   "adyar-plaza",
+   "air-india-memorial-park",
+   "ak-international-lodge",
+   "al-badriya-educational-institute",
+   "al-badriya-jumma-masjid",
+   "al-vana",
+   "aloysius-girls-hostel",
+   "amantran",
+   "amruthandamayi-vidyanilayam",
+   "arise-awake-park",
+   "asthal-jamia-masjid",
+   "athena-healthcare-pvt-ltd",
+   "attavara-katte-park",
+   "ayush-international-hotel",
+   "b-e-m-college-ground",
+   "bcm-hostel",
+   "benaka-5-star-hotel",
+   "bgs-school",
+   "baba-fakrudding-juma-masjid-polali-baba-fakruddin-kadeem-maqbara",
+   "badria-first-grade-college",
+   "bagawan-hanuman-mandir",
+   "benkinatheshwara-temple",
+   "besant-primary-school",
+   "besant-vidya-kendra",
+   "besant-women-s-college",
+   "bethany-provincialate-vamanjoor",
+   "bhattr-hotel",
+   "bhremer-sana",
+   "bindass-boys-katte",
+   "bokkapatna-church",
+   "bolar-mosque",
+   "bolpugudde",
+   "bon-view-towers",
+   "braille-map-of-mangaluru-junction-railway-station",
+   "brilliant-pre-university-college",
+   "bunder",
+   "c-s-i-shanthi-cathedral",
+   "csi-church",
+   "csi-kanti-church",
+   "cambridge-school",
+   "canara-girls-high-school",
+   "canara-high-school-main-boys",
+   "canara-pre-university-college",
+   "canara-urwa-school",
+   "capitanio-school",
+   "carmel-english-school",
+   "cascia-group-of-institutions",
+   "cashew-plant-achal-industries",
+   "central-market",
+   "central-talkies",
+   "chakrapani-temple",
+   "chamundeshwari-temple",
+   "chembailu",
+   "chemistry-department",
+   "children-s-park",
+   "chokabettu-govt-school-grounds",
+   "church-of-st-lawrence",
+   "cine-galaxy",
+   "cinepolis",
+   "city-centre-mall",
+   "city-college-of-nursing",
+   "city-hospital-research-and-diagnostic-center",
+   "city-lodge",
+   "classic-comfort-lodge",
+   "colaco-hospital",
+   "college-of-fisheries",
+   "college-of-fisheries-mangalore",
+   "college-of-fisheries-yekkur-campus",
+   "corporation-bank-public-park",
+   "covelone-beach-hotel-india-limited",
+   "darbar-hill",
+   "deepa-comforts",
+   "deriks-chess-school",
+   "dharma-dhaiva-guliga-bana",
+   "diddy-s-hospital-ambedkar-circle",
+   "dongerkeri",
+   "doomavathi-temple",
+   "dr-m-v-shettys-hospital",
+   "dubai-market",
+   "dwara-temple",
+   "echs-polyclinic-mangalore",
+   "esi-hospital",
+   "echs-hospital",
+   "eidgah-jumma-masjid",
+   "exservice-mens-hospital-service-e-c-h-s",
+   "father-muller-chapel",
+   "father-muller-hospital",
+   "father-muller-medical-college",
+   "father-muller-stadium",
+   "father-muller-s-homeopathic-medical-college",
+   "fatima-church",
+   "fish-market",
+   "fisheries-ground",
+   "fiza-by-nexus",
+   "flower-market",
+   "fr-mullers-salvadore-monteiro-rural-health-training-centre",
+   "ganapathy-high-school",
+   "gandhi-park",
+   "gandhinagar",
+   "gandhinagar-2",
+   "gandhinagar-school",
+   "ganeshpura-temple",
+   "gateway",
+   "ginger-hotel",
+   "girls-hostel",
+   "girls-hostel-2",
+   "government-b-ed-college",
+   "government-first-grade-college",
+   "government-pre-university-college",
+   "government-pre-university-college-for-women-balmatta",
+   "government-school-kottara",
+   "government-wenlock-hospital-mangalore",
+   "government-womens-pre-university-college",
+   "govinda-dasa-college",
+   "ground-at-khb",
+   "guardian-angel-church-angelore-nagori",
+   "guardian-angels-school",
+   "gudde-guthu-house",
+   "gujjar-kere",
+   "hotel-vasanth-mahal",
+   "hampanakatte",
+   "hayatul-islam-badriya-masjid-kattapuni",
+   "highland-hospital",
+   "hira-arabic-school",
+   "hira-womens-college",
+   "holy-family-school-ground",
+   "holy-spirit-church",
+   "horticulture-park",
+   "hotel-ayodhya",
+   "hotel-cauvery-international",
+   "hotel-gauthami",
+   "hotel-jaladurga",
+   "hotel-janatha-deluxue",
+   "hotel-kairali",
+   "hotel-karthik",
+   "hotel-karuna-residency",
+   "hotel-kumar-international",
+   "hotel-lalit-international",
+   "hotel-laxmi-mahal",
+   "hotel-maharaja",
+   "hotel-mangalore-international",
+   "hotel-manglore-international",
+   "hotel-manorama",
+   "hotel-megha-residency",
+   "hotel-mehfil",
+   "hotel-namdev",
+   "hotel-narayana-guru",
+   "hotel-navarathna",
+   "hotel-panch-mahal",
+   "hotel-prestige",
+   "hotel-prince-dine",
+   "hotel-prithvi-regency",
+   "hotel-sadanand",
+   "hotel-sai-palace",
+   "hotel-salva",
+   "hotel-sama-delux",
+   "hotel-saroj",
+   "hotel-shree-dwara",
+   "hotel-srinivas",
+   "hotel-surya",
+   "hotel-vishwa-sagara",
+   "idgah-mosque",
+   "idya-mahalingeshwara-temple",
+   "immaculate-conception-church",
+   "indiana-hospital-and-heart-institute-ltd-mangalore",
+   "indira-hospital",
+   "infant-jesus",
+   "infant-mary-church",
+   "jamma-masjid",
+   "jayashreegate",
+   "jeppu-park",
+   "juma-masjid",
+   "jumma-masjid",
+   "junior-college-campus-ground",
+   "jyothi-talkies",
+   "k-m-c-hospital",
+   "kvk-ground",
+   "kadri-government-school",
+   "kadri-hills",
+   "kadri-manjunatha-temple",
+   "kadri-park",
+   "kadri-police-station",
+   "kalikamba-temple",
+   "kallurti-dhaivashthana",
+   "kana",
+   "kanachur-academy-of-general-education",
+   "kanachur-urban-health-centre",
+   "kandath-palli-jumma-masjid",
+   "kankanady",
+   "karangalpady-market",
+   "karavali-college-of-nursing",
+   "karmbistana",
+   "karnakaka-ayurveda-medical-college-hospital",
+   "karnataka-polytechnic-college",
+   "karnataka-polytechnic-college-kpt",
+   "kasturba-medical-college",
+   "katipalla-colony-park",
+   "katipalla-government-college",
+   "kavitha-residency",
+   "kavoor-jumma-masjid",
+   "kendriya-vidyalaya-no-2-mangalore-college",
+   "kerekodi",
+   "kod-dabbu-temple",
+   "kodakal",
+   "kodikal-government-school",
+   "koteda-babbu-temple",
+   "krishna-bajana-mandira",
+   "krishnapura-public-park",
+   "kudla-rasa-prakash",
+   "kudroli-temple-complex",
+   "kudroli-temple-entrance-arch",
+   "kudupu-ananthapadmanabha-temple",
+   "kulur",
+   "kunjathbail",
+   "kuntikan",
+   "kuruamba-temple-kodikal",
+   "lady-goshan-hospital-mangalore",
+   "ladyhill",
+   "ladyhill-victoria-girls-high-school",
+   "leisure-park-in-mrpl",
+   "m-v-shetty-college-of-speech-and-hearing",
+   "m-v-shetty-speech-and-hearing-institute",
+   "mcc-market",
+   "mio-hospital",
+   "mj-masjid",
+   "madeena-jumma-masjid-kalai",
+   "mahalingeshwara-high-school",
+   "mahatma-gandhi-statue",
+   "mahesh-pre-university-college",
+   "mangala-kidney-foundation",
+   "mangalore-clock-tower",
+   "mangalore-club",
+   "mangalore-urban-development-authority-muda",
+   "mangaluru",
+   "mangaluru-central",
+   "manipal-college-of-dental-sciences-2",
+   "manipal-college-of-dental-sciences",
+   "marakada-government-school",
+   "maria-sadan-guest-house",
+   "marikamba-temple",
+   "maryhill-convent",
+   "masjid-al-amin",
+   "masjid-al-hidaya-juma",
+   "mata-amritanandamayi-math",
+   "medicity-polyclinic",
+   "metro-plaza-hotel",
+   "milagres-church",
+   "milagres-pre-university-college",
+   "misquith-and-rao-s-hospital",
+   "mohiyuddin-juma-masjid",
+   "mooshik-shrine",
+   "mother-theresa-peace-park",
+   "moti-mahal",
+   "muhiyuddin-jumma-masjid",
+   "muhyuddin-juma-masjid",
+   "mukka",
+   "muller-park",
+   "nitk-english-school-ground",
+   "nmpt-guest-house",
+   "nadupalli-jumma-masjid",
+   "naga-bramha-sannidhi",
+   "nagabana-temple",
+   "nalapad-residency",
+   "narayanaguru-college",
+   "nayana-nethralaya-eye-hospital",
+   "nekkare",
+   "netaji-a-yellappa-memorial-hospital",
+   "nethravati-nagara",
+   "new-city-lodge",
+   "new-juma-masjid-pudiyo-palli",
+   "nirmal-lodge",
+   "nithyananda-bhajana-mandira",
+   "oyo-17214-sama-deluxe",
+   "oyo-18976-mascot-inn",
+   "old-music-and-konkani-institute",
+   "padil",
+   "padil-2",
+   "padmavathi-hospital-dakshina-kannada",
+   "padua-high-school",
+   "panambur-sunni-masjid",
+   "pandeshwar-temple",
+   "pandeshwara-police-station",
+   "parijma-institute-of-neuro-sciences-pins",
+   "pererira-aquarium",
+   "pio-mall",
+   "poonja-arcade",
+   "port-hospital",
+   "port-town-market",
+   "prasad-netralaya-2",
+   "prathiba-eye-hospital",
+   "presidency-avenue-park",
+   "prestige-international-school",
+   "prestige-international-school-pre-university-college",
+   "rk-hostel",
+   "rahman-masjid-padil-alape",
+   "rama-sakti-mission-charitable-hospital",
+   "rama-shakti-mission",
+   "red-rock-residency-beach-resort",
+   "retiring-rooms",
+   "roopavani",
+   "rosa-mystica-high-school-kinnikambla",
+   "rosario-cathedral",
+   "royal-plaza-suites",
+   "rozario-high-school",
+   "scs-hospital",
+   "sdm-bbm-college",
+   "sdm-mangala-jyothi-integrated-school",
+   "sdm-college-grounds",
+   "sl-mathias-park",
+   "srb-bhavan",
+   "sri-narayana-guru-mandira",
+   "sacred-heart-church",
+   "sacred-hearts-school",
+   "sahara-hospital-dakshina-kannada",
+   "sahyadri-institute-of-technology",
+   "sai-baba-temple",
+   "saigrandeur-apartments",
+   "saint-agnes-special-school",
+   "saint-joseph-worker-church",
+   "saint-joseph-s-engineering-college",
+   "saint-pio-chapel",
+   "saint-raymond-s-high-school-and-pre-university-college",
+   "saint-theresa-s-school",
+   "salafi-masjid",
+   "samrat",
+   "sanil-complex",
+   "sanjeevini-day-care",
+   "sarojini-madhusudan-kushe-school",
+   "scs-college-of-nursing-sciences",
+   "shalom-apartments",
+   "shamoon-palace",
+   "sharada-vidyalaya",
+   "sharadha-pu-college",
+   "sharavu-temple",
+   "shirdi-sai-baba-mandir",
+   "shivani-enclave",
+   "shree-devi-college-shalini-enclave-building",
+   "shree-gokarnanatha-kshetra",
+   "shree-krishna-bhajana-mandira",
+   "shree-krishna-mutt",
+   "shree-sathyadharma-devi-temple",
+   "shri-jarandaya-temple",
+   "shri-krishna-mandir",
+   "shri-lakshminarasimha-temple",
+   "shri-maha-ganapathi-temple",
+   "shri-mahaganapathi-temple-urwa-kottara",
+   "shri-mangaladevi-temple",
+   "shri-ramashrama-high-school-and-p-u-college",
+   "shri-satya-devata-temple",
+   "shri-venkata-ramana-temple",
+   "shri-venkataramana-temple",
+   "shri-yogishwara-mutt",
+   "soorinje-mjm-masjid",
+   "spandana-hospital-and-institute-of-neuro-sciences",
+   "sri-bhagavathi-kshetra",
+   "sri-cheerumbha-bhagavathi-temple",
+   "sri-daivaraja-kordabbu-dhaivasthana",
+   "sri-devi-institute-of-technology",
+   "sri-dharmasthala-manjunatheshwara-eye-hospital",
+   "sri-gokarnatheshwara-temple",
+   "sri-guru-vaidyanath-temple",
+   "sri-krishna-bhajana-mandir",
+   "sri-mahamaya-temple",
+   "sri-ramakrishna-degree-college",
+   "sri-ramakrishna-degree-college-2",
+   "sri-vishnu-vitoba-bajana-mandir-andachtsstatte",
+   "sri-vishnumurthy-temple-panambur",
+   "srinivas-hospital",
+   "srinivas-integrated-campus",
+   "srinivas-port-hospital",
+   "srinivas-school-of-engineering",
+   "srinivasa-talkies",
+   "st-agnes-educational-institution",
+   "st-annes-comp-pu-college",
+   "st-antony-kulur-school",
+   "st-joseph-the-worker-church-neermarga",
+   "st-sebastian-school-ground",
+   "st-agnes-centre-for-post-graduate-studies-and-research",
+   "st-aloysius-chapel",
+   "st-aloysius-english-medium-school",
+   "st-aloysius-primary-school-ground",
+   "st-aloysius-school",
+   "st-aloysius-university",
+   "st-anne-s-school",
+   "st-anns-p-u-college",
+   "st-dominic-church",
+   "st-gerosa-girls-school",
+   "st-gregorius-orthodox-syrian-church",
+   "st-lawrence-school",
+   "st-paul-s-church",
+   "st-sebastian-church",
+   "st-aloysius-college-ladies-hostel",
+   "suchitra-talkies",
+   "sultan-battery",
+   "surathkal",
+   "surathkal-2",
+   "surathkal-government-hospital",
+   "surathkal-market",
+   "surathkal-old-market",
+   "surathkal-police-station",
+   "swami-koragajja-sannidhi",
+   "swami-kripa-veeranjaneya-vyayama-shale-talapady",
+   "sy-aloysius-high-school",
+   "tagore-park",
+   "taj-mahal",
+   "tanniru-bavi",
+   "tara-hospital",
+   "tejaswini-hospital",
+   "temple",
+   "temple-square",
+   "the-ocean-pearl",
+   "the-pentecostal-mission-church",
+   "the-yenepoya-school-p-u-college",
+   "thimmappa",
+   "thochila",
+   "thwaiba-masjid",
+   "town-hall",
+   "traders-hotel",
+   "uchila",
+   "ullal",
+   "umamaheshwari-temple",
+   "unity-hospital",
+   "university-college-mangalore",
+   "university-guest-house",
+   "university-medical-center-kmc",
+   "urban-health-centre",
+   "urva",
+   "urva-store-market",
+   "urwa-marigudi",
+   "urwa-market",
+   "urwa-police-station",
+   "vas-residency",
+   "venkatesh-lodging",
+   "valencia-park",
+   "valencia-church",
+   "valmiki-residential-school",
+   "veeranarayana-temple",
+   "venus-hospital-dakshina-kannada",
+   "vidyadayinee-school",
+   "vijaya-clinic-general-hospital",
+   "vijaya-vihar",
+   "vikas-pu-college",
+   "vinaya-nursing-home",
+   "vishal-children-and-maternity-hospital",
+   "vivekananda-park",
+   "western-institute-of-technology",
+   "women-s-polytechnic-college",
+   "woodlands",
+   "yekkur-khb-pakkaladka-park",
+   "yenepoya-pre-university-college",
+   "yogachethana-college-of-yoga-and-research",
+   "zilla-panchayat-office",
+   "hotel-bhagavathi",
+   "kmc-falnir-pg-intern-ladis-hostel",
+   "kmc-mens-hostel",
+   "malabar-guest-house",
+   "mar-thoma-syrian-church",
+   "prasad-netralaya",
+   "roopa-hotel",
+   "st-mary-compsite-pre-university",
+   "st-marys-preparatory-school",
    "1",
    "1a",
    "1b",

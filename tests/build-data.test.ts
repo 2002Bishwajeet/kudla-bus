@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { build, buildData, ROOT } from '../scripts/build-data';
 import { SAME_STOP_M, type ManualStop } from '../scripts/data/match';
-import { ISO_DATE, type Correction, type Gap, type ManualData, type ManualRoute } from '../scripts/data/merge';
+import { ISO_DATE, type Correction, type Gap, type ManualData, type ManualRoute, type Timing } from '../scripts/data/merge';
 import { MBUS_FILE, MBUS_SOURCE, type MbusSnapshot } from '../scripts/fetch-mangalurubus';
 import { busStopFilter, sha256, type SlimElement } from '../scripts/fetch-raw';
 import { haversine, type LatLon } from '../src/routing/geo';
@@ -16,6 +16,9 @@ const pinned = (s: ManualData['stops'][number]): s is ManualStop => 'lat' in s;
 const mbus = read(`data/raw/${MBUS_FILE}`) as MbusSnapshot;
 /** Routes with 5 or more located stops on main before #50. */
 const ROUTES_FIVE_STOPS_BEFORE = 75;
+const manifest = read('data/raw/manifest.json') as { sources: { url: string; sha256: string; file?: string }[] };
+const manifestEntry = (source: string) => manifest.sources.find((s) => s.url === /https:\/\/\S+/.exec(source)?.[0]);
+const snapshot = (source: string) => readFileSync(path.join(ROOT, 'data/raw', manifestEntry(source)!.file!), 'utf8');
 
 describe('npm run data:build', () => {
   test('locates at least 78% of route-stop references: matched and kept by the 5 km check', () => {
@@ -130,20 +133,21 @@ describe('npm run data:build', () => {
   });
 
   test('snapshots every KSRTC source into data/raw/ and credits it in network.json', () => {
-    const { sources } = read('data/raw/manifest.json') as { sources: { url: string; sha256: string; file?: string }[] };
     const cited = [...(read('data/manual/ksrtc.json') as ManualRoute[]), ...(read('data/manual/timings.json') as { source: string }[])];
     const credited = build().network.sources.map((s) => s.url);
     for (const { source } of cited) {
-      const url = /https:\/\/\S+/.exec(source)![0];
-      const entry = sources.find((s) => s.url === url);
-      expect(entry?.file, url).toBeDefined();
-      expect(sha256(readFileSync(path.join(ROOT, 'data/raw', entry!.file!), 'utf8'))).toBe(entry!.sha256);
-      expect(credited).toContain(url);
+      const entry = manifestEntry(source);
+      expect(entry?.file, source).toBeDefined();
+      expect(sha256(snapshot(source))).toBe(entry!.sha256);
+      expect(credited).toContain(entry!.url);
     }
   });
 
-  test('claims no departure days its source leaves unstated', () => {
-    for (const t of read('data/manual/timings.json') as { source: string }[]) expect(t.source).not.toMatch(/days not stated/i);
+  test('claims departure days only where its source states them', () => {
+    const stated = { daily: /\b(daily (trips|services|departures)|every day)\b/i, weekdays: /\b(weekdays|monday to (friday|saturday))\b/i, sundays: /\bsundays?\b/i };
+    for (const t of read('data/manual/timings.json') as Partial<Timing>[]) {
+      if (t.days) expect(snapshot(t.source!), `${t.routeId} from ${t.fromStopId}`).toMatch(stated[t.days]);
+    }
   });
 
   test('runs 42 and 43 on to Kotekar, Beeri and Talapady and 43 to Kinya, and ends no route numbered 48 at Talapady', () => {

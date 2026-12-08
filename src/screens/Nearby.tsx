@@ -43,7 +43,7 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
   const near = loc.fix && nearby(data.network, loc.fix);
 
   const togglePin = (stop: Stop) => {
-    if (!pinned.toggle({ name: stopName(stop, lang), kind: 'stop', id: stop.id, lat: stop.lat, lon: stop.lon })) {
+    if (!pinned.toggle({ name: stopName(stop, lang), kind: 'stop', id: stop.id, lat: stop.lat, lon: stop.lon }, pins)) {
       showSnackbar({ message: 'nearby.pinsFull' });
     }
     onPins(pinned.get());

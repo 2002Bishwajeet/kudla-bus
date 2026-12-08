@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { NetworkData } from '../data';
+import { withCurrentIds, type NetworkData } from '../data';
 import { distance } from '../format';
 import { getLang, t } from '../i18n/t';
 import { coordsOf, labelOf, stopLabel, targetOf } from '../names';
@@ -47,7 +47,7 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
   const lang = getLang();
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
-  const [saved] = useState(recents.get);
+  const [saved] = useState(() => withCurrentIds(data, recents.get()));
   const [near] = useState(nearOnOpen);
   const dialog = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -108,7 +108,7 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
     }
     const at = coordsOf(data, kind, id);
     const away = near && at ? distance(walkMetres(near, at), lang) : undefined;
-    const stopId = kind === 'place' ? data.network.places[+id]?.nearStopIds[0] : undefined;
+    const stopId = kind === 'place' ? data.placeById.get(id)?.nearStopIds[0] : undefined;
     const by = stopId && t('search.near', { name: stopLabel(data, stopId, lang) });
     return [by, away].filter(Boolean).join(' · ') || undefined;
   };

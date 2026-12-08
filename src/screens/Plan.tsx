@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { useNetwork, type NetworkData } from '../data';
+import { currentId, currentTripKey, useNetwork, type NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
 import { askOnNextScreen, liveFix, useLocation, type LocationState } from '../location';
 import { mapsLink } from '../maps-link';
@@ -65,9 +65,13 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
   const fields = { from: useRef<HTMLButtonElement>(null), to: useRef<HTMLButtonElement>(null) };
 
   const name = (r: Ref) => labelOf(data, r.kind, r.id, lang);
-  const known = (r?: Ref) => (r && name(r) ? r : undefined);
+  const known = (r?: Ref): Ref | undefined => {
+    const id = r && currentId(data, r.kind, r.id);
+    return r && id ? { kind: r.kind, id } : undefined;
+  };
   const params = route.name === 'plan' ? route.params : {};
   const ends: Ends = { from: known(params.from), to: known(params.to) };
+  const trip = params.trip && currentTripKey(data, params.trip);
   const dest = ends.to;
   const chosen = !!(ends.from || dest);
   const idle = loc.status === 'idle';
@@ -75,7 +79,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
   const fromName = ends.from ? name(ends.from)! : t('plan.here');
 
   const fix = liveFix(loc);
-  const point = (r: Ref): Endpoint => (r.kind === 'stop' ? { stopId: r.id } : data.network.places[+r.id]);
+  const point = (r: Ref): Endpoint => (r.kind === 'stop' ? { stopId: r.id } : data.placeById.get(r.id)!);
   const from = ends.from ? point(ends.from) : fix;
   const to = dest && point(dest);
   const refs = `${refKey(ends.from)}>${refKey(dest)}|${filter}`;
@@ -104,8 +108,8 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
 
   const pin = dest && pins.find((p) => refKey(p) === toId);
   const togglePin = (r: Ref) => {
-    const at = r.kind === 'stop' ? data.stopById.get(r.id)! : data.network.places[+r.id];
-    if (!pinned.toggle({ name: toName, kind: r.kind, id: r.id, lat: at.lat, lon: at.lon })) setPinsFullAt(refKey(r));
+    const at = r.kind === 'stop' ? data.stopById.get(r.id)! : data.placeById.get(r.id)!;
+    if (!pinned.toggle({ name: toName, kind: r.kind, id: r.id, lat: at.lat, lon: at.lon }, pins)) setPinsFullAt(refKey(r));
     onPins(pinned.get());
   };
 
@@ -185,7 +189,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
               {card(
                 o,
                 o === options[0],
-                wide ? { href: planHref({ ...ends, trip: tripKey(o) }), current: tripKey(o) === params.trip } : undefined,
+                wide ? { href: planHref({ ...ends, trip: tripKey(o) }), current: tripKey(o) === trip } : undefined,
               )}
             </li>
           ))}
@@ -248,7 +252,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
       {body}
     </div>
   );
-  const picked = from && to ? options?.find((o) => tripKey(o) === params.trip) : undefined;
+  const picked = from && to ? options?.find((o) => tripKey(o) === trip) : undefined;
 
   return (
     <>
@@ -256,7 +260,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
         <TwoPane
           list={page}
           detail={picked && card(picked, true)}
-          selected={params.trip}
+          selected={trip}
           empty={t('pane.trip')}
         />
       ) : (

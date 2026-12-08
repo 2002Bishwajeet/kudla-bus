@@ -6,6 +6,7 @@ import type { Departures, Fare, Network, Operator, Place, Route, Stop } from '..
 import type { MbusSnapshot } from '../fetch-mangalurubus';
 import type { SlimElement } from '../fetch-raw';
 import { last, sourceDrafts, UNKNOWN_HEADWAY, type Comparison, type Draft } from './drafts';
+import { keptIds, keptRouteIds, movedIds, record, routeSuccessors, successors, type IdChange } from './ids';
 import { createMatcher, isLandmark, SAME_STOP_M, TIERS, type Aliases, type ManualStop, type Match, type Tier } from './match';
 import { parseCsv, parseWikipedia } from './parse';
 import { snapStops } from './snap';
@@ -51,7 +52,11 @@ export interface ManualData {
   corrections: Correction[];
   timings: Timing[];
   fares: Fare[];
+  /** data/manual/id-history.json: never shrinks. */
+  idHistory: IdChange[];
 }
+/** The ids the committed network.json gave out. */
+export type Previous = Pick<Network, 'stops' | 'routes' | 'places'>;
 export interface RawData {
   wikipedia: string;
   csv: string;
@@ -115,7 +120,11 @@ export function longestChain(pts: LatLon[]): number[] {
   return out;
 }
 
-export function buildNetwork(raw: RawData, manual: ManualData): { network: Network; report: Report } {
+export function buildNetwork(
+  raw: RawData,
+  manual: ManualData,
+  previous: Previous = { stops: [], routes: [], places: [] },
+): { network: Network; report: Report; idHistory: IdChange[] } {
   const mbusStops = raw.mangalurubus.places.flatMap((p): ManualStop[] =>
     p.busStop ? [{ name: p.name, lat: p.busStop.lat, lon: p.busStop.lon, source: `mangaluru-bus.in/location/${p.slug}`, exact: true }] : [],
   );
@@ -152,11 +161,9 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     ),
   ].map((d) => ({ ...d, names: bridge(d.names) }));
   // Identical drafts (two Wikipedia rows joined to one CSV row, repeated CSV rows) become one route.
+  const signature = (d: Draft) => [d.number, d.operator, d.numberConfidence, ...d.names].join('|');
   const signatures = new Set<string>();
-  const unique = drafts.filter((d) => {
-    const signature = [d.number, d.operator, d.numberConfidence, ...d.names].join('|');
-    return !signatures.has(signature) && !!signatures.add(signature);
-  });
+  const unique = drafts.filter((d) => !signatures.has(signature(d)) && !!signatures.add(signature(d)));
 
   // Stop matching: one lookup per normalised name; names that land on the same OSM feature(s) become one stop.
   const spellings = new Map<string, Map<string, number>>(); // key → raw spelling → routes using it
@@ -185,17 +192,49 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     g.keys.push(k);
     groups.set(identity, g);
   }
-  const takenStops = new Set<string>();
+  type Group = { m: Matched; keys: string[]; names: string[]; en: string; lat: number; lon: number };
+  const stopGroups: Group[] = Array.from(groups.values()).map((g) => {
+    const names = commonest(g.keys);
+    return { ...g, names, en: g.m.manual?.name ?? names[0], lat: round5(g.m.lat), lon: round5(g.m.lon) };
+  });
+  const groupByKey = new Map(stopGroups.flatMap((g) => g.keys.map((k) => [k, g] as const)));
+
+  // Routes: matched stops in order; drop the stops a > 5 km hop marks as wrong; a route needs ≥ 2 stops.
+  const wrongMatches: Report['wrongMatches'] = [];
+  const dropped: Report['dropped'] = [];
+  const partial: Report['partial'] = [];
+  const dedupe = <T>(xs: T[]) => xs.filter((x, i) => x !== xs[i - 1]);
+  const chains: { d: Draft; stops: Group[] }[] = [];
+  for (const d of unique) {
+    const matched = dedupe(d.names.flatMap((n) => groupByKey.get(key(n)) ?? []));
+    const chain = longestChain(matched);
+    matched.forEach((p, i) => {
+      if (chain.includes(i)) return;
+      const hops = [matched[i - 1], matched[i + 1]].filter(Boolean).map((q) => haversine(p, q));
+      wrongMatches.push({ route: d.label, stop: p.en, km: Math.round(Math.min(...hops) / 100) / 10 });
+    });
+    const stops = dedupe(chain.map((i) => matched[i]));
+    if (stops.length < 2) {
+      dropped.push({ route: d.label, matched: stops.length, total: d.names.length });
+      continue;
+    }
+    const missing = Array.from(new Set(d.names.filter((n) => !groupByKey.has(key(n)))));
+    if (missing.length) partial.push({ route: d.label, missing });
+    chains.push({ d, stops });
+  }
+
+  const onRoute = new Set(chains.flatMap((c) => c.stops));
+  const keptStops = keptIds(previous.stops, (s) => slug(s.name.en), stopGroups, (g) => slug(g.en), (g) => onRoute.has(g));
+  const takenStops = new Set(keptStops.values());
   const stopIdByKey = new Map<string, string>();
-  const groupOf = new Map<string, { m: Matched; keys: string[] }>();
-  const allStops: Stop[] = Array.from(groups.values())
-    .map((g) => ({ ...g, names: commonest(g.keys) }))
-    .map((g) => ({ ...g, en: g.m.manual?.name ?? g.names[0] }))
-    .sort((a, b) => byText(a.en, b.en) || byText(a.keys[0], b.keys[0]))
-    .map(({ m, keys: ks, names, en }) => {
-      const id = claim(takenStops, slug(en));
+  const groupOf = new Map<string, Group>();
+  const allStops: Stop[] = stopGroups
+    .sort((a, b) => Number(onRoute.has(b)) - Number(onRoute.has(a)) || byText(a.en, b.en) || byText(a.keys[0], b.keys[0]))
+    .map((g) => {
+      const { m, keys: ks, names, en } = g;
+      const id = keptStops.get(g) ?? claim(takenStops, slug(en));
       for (const k of ks) stopIdByKey.set(k, id);
-      groupOf.set(id, { m, keys: ks });
+      groupOf.set(id, g);
       const tag = (t: string) => m.elements.find((e) => e.tags[t])?.tags[t];
       const [kn, hi] = [tag('name:kn'), tag('name:hi')];
       // OSM spellings first, so "Someshwara" wins over the source's "SOMESHWARA".
@@ -203,15 +242,8 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
       const aliases = [...m.elements.map((e) => e.tags.name ?? ''), ...names, ...ks.map((k) => busStopDescriptionByKey.get(k) ?? '')]
         .filter((n) => n && !seen.has(normalise(n)) && seen.add(normalise(n)))
         .sort(byText);
-      return { id, name: { en, ...(kn ? { kn } : {}), ...(hi ? { hi } : {}) }, lat: round5(m.lat), lon: round5(m.lon), aliases };
+      return { id, name: { en, ...(kn ? { kn } : {}), ...(hi ? { hi } : {}) }, lat: g.lat, lon: g.lon, aliases };
     });
-  const stopById = new Map(allStops.map((s) => [s.id, s]));
-
-  // Routes: matched stops in order; drop the stops a > 5 km hop marks as wrong; a route needs ≥ 2 stops.
-  const wrongMatches: Report['wrongMatches'] = [];
-  const dropped: Report['dropped'] = [];
-  const partial: Report['partial'] = [];
-  const dedupe = (ids: string[]) => ids.filter((id, i) => id !== ids[i - 1]);
   const unlocatedRuns = (names: string[], stopIds: string[]) => {
     const runs: NonNullable<Route['missing']> = [];
     let at = -1;
@@ -229,27 +261,12 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     }
     return runs;
   };
-  const takenRoutes = new Set<string>();
+
   const draftOf = new Map<Route, Draft>();
-  let routes: Route[] = [];
-  for (const d of unique) {
-    const matchedIds = dedupe(d.names.map((n) => stopIdByKey.get(key(n))).filter((id): id is string => !!id));
-    const pts = matchedIds.map((id) => stopById.get(id)!);
-    const chain = longestChain(pts);
-    pts.forEach((p, i) => {
-      if (chain.includes(i)) return;
-      const hops = [pts[i - 1], pts[i + 1]].filter(Boolean).map((q) => haversine(p, q));
-      wrongMatches.push({ route: d.label, stop: p.name.en, km: Math.round(Math.min(...hops) / 100) / 10 });
-    });
-    const stopIds = dedupe(chain.map((i) => matchedIds[i]));
-    if (stopIds.length < 2) {
-      dropped.push({ route: d.label, matched: stopIds.length, total: d.names.length });
-      continue;
-    }
-    const missing = Array.from(new Set(d.names.filter((n) => !stopIdByKey.has(key(n)))));
-    if (missing.length) partial.push({ route: d.label, missing });
+  let routes = chains.map(({ d, stops }) => {
+    const stopIds = stops.map((g) => stopIdByKey.get(g.keys[0])!);
     const route: Route = {
-      id: claim(takenRoutes, slug(d.number)),
+      id: '',
       number: d.number,
       numberConfidence: d.numberConfidence,
       operator: d.operator,
@@ -260,32 +277,60 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
       headwayText: d.headwayText,
       oneWay: d.oneWay,
     };
-    routes.push(route);
     draftOf.set(route, d);
-  }
+    return route;
+  });
 
-  for (const { routeId, ...dep } of manual.timings) {
-    const r = routes.find((x) => x.id === routeId);
-    if (!r) throw new Error(`timings.json: no route "${routeId}"`);
-    (r.departures ??= []).push({ ...dep, times: [...dep.times].sort() });
-  }
-  // Merge rule 6: corrections.json last.
-  for (const c of manual.corrections) {
+  const nameRoutes = () => {
+    const shared = new Set(routes.map((r) => slug(r.number)).filter((n, i, all) => all.indexOf(n) !== i));
+    const idBase = (r: Route) => slug(shared.has(slug(r.number)) ? `${r.number} ${r.from} ${r.to}` : r.number);
+    const byIdBase = (a: Route, b: Route) =>
+      byText(idBase(a), idBase(b)) || byText(a.stopIds.join(' '), b.stopIds.join(' ')) || byText(signature(draftOf.get(a)!), signature(draftOf.get(b)!));
+    const sorted = [...routes].sort(byIdBase);
+    const kept = keptRouteIds(previous.routes, sorted, idBase, stopNow);
+    const taken = new Set(kept.values());
+    for (const r of sorted) r.id = kept.get(r) ?? claim(taken, idBase(r));
+  };
+
+  const idsOf = (xs: { id: string }[]) => new Set(xs.map((x) => x.id));
+  const stopNames = (s: Stop) => [s.name.en, ...s.aliases];
+  const stopMoved = movedIds(record(manual.idHistory, successors('stop', previous.stops, allStops, stopNames)), 'stop', idsOf(allStops));
+  const stopNow = (id: string) => stopMoved[id] ?? id;
+  const routeById = (id: string) => {
+    const moved = movedIds(record(manual.idHistory, routeSuccessors(previous.routes, routes, stopNow)), 'route', idsOf(routes));
+    return routes.find((x) => x.id === (moved[id] ?? id));
+  };
+  const correct = (c: Correction) => {
     const what = `corrections.json: ${c.type} ${c.type === 'addRoute' ? c.number : c.routeId}`;
     if (!c.source?.trim() || !ISO_DATE.test(c.date ?? '')) throw new Error(`${what} needs a source and a date (YYYY-MM-DD)`);
     if (c.type === 'addRoute') {
-      const { number, stopIds, operator = 'private' } = c;
-      const route: Route = { id: claim(takenRoutes, slug(number)), number, numberConfidence: 'current', operator, from: stopIds[0], to: last(stopIds), stopIds, headwayText: UNKNOWN_HEADWAY, oneWay: false };
+      const { number, operator = 'private' } = c;
+      const stopIds = c.stopIds.map(stopNow);
+      const route: Route = { id: '', number, numberConfidence: 'current', operator, from: stopIds[0], to: last(stopIds), stopIds, headwayText: UNKNOWN_HEADWAY, oneWay: false };
       routes.push(route);
       draftOf.set(route, { label: `${number} (corrections.json)`, number, numberConfidence: 'current', operator, names: [], headwayText: UNKNOWN_HEADWAY, oneWay: false, searchNumbers: [] });
-      continue;
+      return;
     }
-    const r = routes.find((x) => x.id === c.routeId);
+    const r = routeById(c.routeId);
     if (!r) throw new Error(`${what}: no such route`);
     if (c.type === 'discontinue') routes = routes.filter((x) => x !== r);
     else if (c.type === 'renumber') Object.assign(r, { number: c.number, numberConfidence: 'current' });
-    else if (c.type === 'replaceStops') Object.assign(r, { stopIds: c.stopIds, from: c.stopIds[0], to: last(c.stopIds) });
-    else throw new Error(`${what}: unknown type`);
+    else if (c.type === 'replaceStops') {
+      const stopIds = c.stopIds.map(stopNow);
+      Object.assign(r, { stopIds, from: stopIds[0], to: last(stopIds) });
+    } else throw new Error(`${what}: unknown type`);
+  };
+
+  nameRoutes();
+  // Merge rule 6: corrections.json last.
+  for (const c of manual.corrections) {
+    correct(c);
+    nameRoutes();
+  }
+  for (const { routeId, ...dep } of manual.timings) {
+    const r = routeById(routeId);
+    if (!r) throw new Error(`timings.json: no route "${routeId}"`);
+    (r.departures ??= []).push({ ...dep, fromStopId: stopNow(dep.fromStopId), times: [...dep.times].sort() });
   }
   for (const r of routes) {
     const gaps = unlocatedRuns(draftOf.get(r)!.names, r.stopIds);
@@ -321,14 +366,26 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
       .filter((x) => x.d <= NEAR_STOP_M)
       .sort((a, b) => a.d - b.d || byText(a.id, b.id));
     if (!near.length || places.some((q) => normalise(q.name) === normalise(e.tags.name) && haversine(p, q) <= SAME_STOP_M)) continue;
-    places.push({ name: e.tags.name, lat: round5(p.lat), lon: round5(p.lon), nearStopIds: near.map((x) => x.id) });
+    places.push({ id: '', name: e.tags.name, lat: round5(p.lat), lon: round5(p.lon), nearStopIds: near.map((x) => x.id) });
     placeTags.push(e.tags);
   }
+  const placeBase = (p: Place) => slug(p.name);
+  const keptPlaces = keptIds(previous.places, placeBase, places, placeBase);
+  const takenPlaces = new Set(keptPlaces.values());
+  for (const p of [...places].sort((a, b) => byText(placeBase(a), placeBase(b)) || a.lat - b.lat || a.lon - b.lon)) p.id = keptPlaces.get(p) ?? claim(takenPlaces, placeBase(p));
+
+  const stopMoves = successors('stop', previous.stops, stops, stopNames);
+  const stopMovedTo = new Map(stopMoves.map((c) => [c.from, c.to]));
+  const history = record(manual.idHistory, [
+    ...stopMoves,
+    ...routeSuccessors(previous.routes, routes, (id) => stopMovedTo.get(id) ?? id),
+    ...successors('place', previous.places, places, (p) => [p.name]),
+  ]);
 
   const numbers = new Set(routes.map((r) => r.number));
   const entries: SearchEntry[] = [
     ...stops.map((s): SearchEntry => ({ kind: 'stop', id: s.id, names: [s.name.en, s.name.kn ?? '', s.name.hi ?? '', ...s.aliases] })),
-    ...places.map((p, i): SearchEntry => ({ kind: 'place', id: String(i), names: [p.name, placeTags[i]['name:kn'] ?? '', placeTags[i]['name:hi'] ?? ''] })),
+    ...places.map((p, i): SearchEntry => ({ kind: 'place', id: p.id, names: [p.name, placeTags[i]['name:kn'] ?? '', placeTags[i]['name:hi'] ?? ''] })),
     ...routes.map((r): SearchEntry => ({ kind: 'route', id: r.id, names: [r.number, ...draftOf.get(r)!.searchNumbers.filter((n) => !numbers.has(n))] })),
   ];
 
@@ -343,6 +400,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     routes,
     fares: manual.fares,
     places,
+    moved: { stop: movedIds(history, 'stop', idsOf(stops)), place: movedIds(history, 'place', idsOf(places)), route: movedIds(history, 'route', idsOf(routes)) },
     searchIndex: buildSearchIndex(entries),
   };
 
@@ -426,5 +484,5 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     ),
     approx: byImpact(stops.filter((s) => s.approx).map((s) => ({ name: s.name.en, routes: routesAt(s.id), from: origin(s.id) }))),
   };
-  return { network, report };
+  return { network, report, idHistory: history };
 }

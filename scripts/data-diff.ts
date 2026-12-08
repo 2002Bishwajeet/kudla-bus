@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { haversine } from '../src/routing/geo';
 import type { Network, Route, Stop } from '../src/types';
+import { sameRoute } from './data/drafts';
 
-export type NetworkLike = Pick<Network, 'stops' | 'routes'>;
+export type NetworkLike = Pick<Network, 'stops' | 'routes'> & Partial<Pick<Network, 'moved'>>;
 
 export interface Diff {
   routesAdded: Route[];
@@ -20,16 +21,31 @@ export const MAX_BODY = 60000;
 const MAX_ITEMS = 50;
 
 const byId = <T extends { id: string }>(xs: T[]) => new Map(xs.map((x) => [x.id, x]));
+const renumbered = (old: Route, now: Route) => old.number !== now.number && sameRoute(old.stopIds, now.stopIds);
 
-export function diffNetworks(before: NetworkLike, after: NetworkLike): Diff {
+/** `before` under the ids `after.moved` gives its stops and routes now. */
+function underNewIds(before: NetworkLike, after: NetworkLike): NetworkLike {
+  const { stop = {}, route = {} }: Partial<Network['moved']> = after.moved ?? {};
+  const stopNow = (id: string) => stop[id] ?? id;
+  return {
+    stops: before.stops.map((s) => ({ ...s, id: stopNow(s.id) })),
+    routes: before.routes.map((r) => ({ ...r, id: route[r.id] ?? r.id, from: stopNow(r.from), to: stopNow(r.to), stopIds: r.stopIds.map(stopNow) })),
+  };
+}
+
+export function diffNetworks(was: NetworkLike, after: NetworkLike): Diff {
+  const before = underNewIds(was, after);
   const oldRoutes = byId(before.routes);
   const newRoutes = byId(after.routes);
   let routesAdded = after.routes.filter((r) => !oldRoutes.has(r.id));
   let routesRemoved = before.routes.filter((r) => !newRoutes.has(r.id));
 
-  const routesRenumbered: Diff['routesRenumbered'] = [];
+  const routesRenumbered: Diff['routesRenumbered'] = before.routes.flatMap((old) => {
+    const now = newRoutes.get(old.id);
+    return now && now.number !== old.number ? [{ from: old.number, to: now.number }] : [];
+  });
   for (const old of [...routesRemoved]) {
-    const to = routesAdded.find((n) => n.oldNumber === old.number || n.number === old.oldNumber || (!!old.oldNumber && n.oldNumber === old.oldNumber));
+    const to = routesAdded.find((n) => renumbered(old, n));
     if (!to) continue;
     routesRenumbered.push({ from: old.number, to: to.number });
     routesRemoved = routesRemoved.filter((r) => r !== old);
