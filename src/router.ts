@@ -53,19 +53,15 @@ export function href(r: AppRoute): string {
   return q ? `#/plan?${q}` : '#/plan'
 }
 
-// In-app history depth lives in history.state ({ d }), so it survives Back/Forward and reloads.
-// 0 = the entry the app was opened on (a cold deep link included).
 let depth = 0
 let replacing = false
 
-/** Depth after a hashchange: our own replace keeps 0, a fresh push (no state) is one deeper, Back/Forward restore. */
 export function nextDepth(state: unknown, prev: number, own: boolean): number {
   const d = (state as { d?: unknown } | null)?.d
   if (typeof d === 'number') return d
   return own ? 0 : prev + 1
 }
 
-/** Where Back goes: history while there is in-app history, else the parent, else Nearby; never out of the app. */
 export function backTarget(d: number, current: AppRoute, fallback: AppRoute): AppRoute | null {
   if (d > 0) return null
   return href(current) === href(fallback) ? HOME : fallback
@@ -73,7 +69,7 @@ export function backTarget(d: number, current: AppRoute, fallback: AppRoute): Ap
 
 function sync(state: unknown, own: boolean) {
   depth = nextDepth(state, depth, own)
-  if (!(state as { d?: unknown } | null) || (state as { d?: unknown }).d !== depth) history.replaceState({ d: depth }, '')
+  if ((state as { d?: unknown } | null)?.d !== depth) history.replaceState({ d: depth }, '')
 }
 
 export function useRoute(): AppRoute {

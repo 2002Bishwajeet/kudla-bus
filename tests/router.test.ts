@@ -70,21 +70,21 @@ describe('back after a cold deep link', () => {
   const nearby = { name: 'nearby', params: {} } as const
 
   it('deep link -> back -> back never leaves the app', () => {
-    let d = nextDepth(null, 0, true) // cold open on #/route/37A
+    let d = nextDepth(null, 0, true)
     expect(d).toBe(0)
     const first = backTarget(d, detail, routes)
-    expect(first).toEqual(routes) // replaces the entry, no history.back()
-    d = nextDepth(null, d, true) // our own replace
+    expect(first).toEqual(routes)
+    d = nextDepth(null, d, true)
     expect(d).toBe(0)
     expect(backTarget(d, routes, routes)).toEqual(nearby)
   })
 
   it('uses history.back() once the app has pushed entries', () => {
     let d = nextDepth(null, 0, true)
-    d = nextDepth(null, d, false) // link click
+    d = nextDepth(null, d, false)
     expect(d).toBe(1)
     expect(backTarget(d, detail, routes)).toBeNull()
-    d = nextDepth({ d: 0 }, d, false) // popstate restores the stored depth
+    d = nextDepth({ d: 0 }, d, false)
     expect(backTarget(d, routes, routes)).toEqual(nearby)
   })
 })

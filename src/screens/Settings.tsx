@@ -138,7 +138,6 @@ export function Settings({ lang, onLang, net }: { lang: Lang; onLang: (l: Lang) 
         </a>
       </section>
 
-      {/* The live region is always mounted (empty) so setting its text is announced. */}
       <div class="snackbar" hidden={!cleared}>
         <span role="status">{cleared ? t('settings.recentsCleared') : ''}</span>
         {cleared && (

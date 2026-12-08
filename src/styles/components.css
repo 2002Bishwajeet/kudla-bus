@@ -459,7 +459,6 @@ label.list-item:active::before {
   background-color: var(--md-sys-color-primary);
 }
 
-/* Loading: a pulsing bar and one line of text. */
 .loading {
   display: flex;
   flex-direction: column;
