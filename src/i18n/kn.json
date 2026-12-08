@@ -126,5 +126,12 @@
   "map.show": "ನಕ್ಷೆ ತೋರಿಸಿ",
   "map.noWebgl": "ನಕ್ಷೆಗೆ WebGL ಬೇಕು; ಮೇಲಿನ ಪಟ್ಟಿಯಲ್ಲಿ ಎಲ್ಲವೂ ಇದೆ.",
   "map.failed": "ನಕ್ಷೆ ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಪಟ್ಟಿಯಲ್ಲಿ ಎಲ್ಲವೂ ಇದೆ.",
-  "sheet.handle": "ವಿವರಗಳನ್ನು ತೋರಿಸಿ"
+  "sheet.handle": "ವಿವರಗಳನ್ನು ತೋರಿಸಿ",
+  "offlineMap.title": "ಆಫ್‌ಲೈನ್ ನಕ್ಷೆ",
+  "offlineMap.none": "ಡೌನ್‌ಲೋಡ್ ಆಗಿಲ್ಲ · {size}",
+  "offlineMap.downloading": "ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ… {percent}",
+  "offlineMap.ready": "ಆಫ್‌ಲೈನ್‌ಗೆ ಸಿದ್ಧ · {size} · {date} ರಂದು ಉಳಿಸಲಾಗಿದೆ",
+  "offlineMap.download": "ಆಫ್‌ಲೈನ್ ನಕ್ಷೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
+  "offlineMap.remove": "ಆಫ್‌ಲೈನ್ ನಕ್ಷೆ ತೆಗೆದುಹಾಕಿ",
+  "offlineMap.failed": "ನಕ್ಷೆ ಡೌನ್‌ಲೋಡ್ ಆಗಲಿಲ್ಲ. Wi-Fi ನಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
 }
