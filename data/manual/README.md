@@ -13,7 +13,7 @@ Every entry has a `type`, a `source` and a `date` (`YYYY-MM-DD`, the day the sou
 |---|---|---|
 | `addRoute` | `number`, `stopIds`, `operator` (`private` by default, or `ksrtc`) | Adds a route the sources do not list. |
 | `replaceStops` | `routeId`, `stopIds` | Replaces a route's stops. |
-| `renumber` | `routeId`, `number` | Gives a route the number on the bus and marks it current. The route id stays the same. |
+| `renumber` | `routeId`, `number` | Gives a route the number on the bus and marks it current. The route id follows the new number; the old one still works (see Old ids). |
 | `discontinue` | `routeId` | Removes a route that no longer runs. |
 
 ```json
@@ -24,4 +24,4 @@ Then run `npm run data:build` and check the route in the app and in `data/report
 
 ## Old ids
 
-`id-history.json` is written by `npm run data:build`: every stop, place and route id a build changed, old → new. Never edit it or remove an entry. A correction or timing may use an old id; the build follows the history to the current one, and so does the app for old links, pins and recents.
+`id-history.json` is written by `npm run data:build`: every stop, place and route id a build changed, old → new. Never edit it or remove an entry. A correction or timing may use an old id; the build follows the history to the current one, and so does the app for old links, pins and recents. A correction names a route by its id after the corrections above it, so a route `addRoute` made or `renumber` renamed is found under its new id; timings apply after all corrections.

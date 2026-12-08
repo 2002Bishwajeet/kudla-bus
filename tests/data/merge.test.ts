@@ -5,6 +5,7 @@ import { buildNetwork, longestChain, type Correction, type ManualData, type RawD
 import type { MbusRoute, MbusSnapshot } from '../../scripts/fetch-mangalurubus';
 import type { SlimElement } from '../../scripts/fetch-raw';
 import { search } from '../../src/routing/search';
+import type { Network } from '../../src/types';
 
 const fixture = (name: string) => readFileSync(new URL(`../fixtures/data/${name}`, import.meta.url), 'utf8');
 const node = (id: number, lat: number, lon: number, tags: Record<string, string>): SlimElement => ({ type: 'node', id, lat, lon, tags });
@@ -327,6 +328,44 @@ describe('stable ids and the id history', () => {
     expect(ids([b, a])).toEqual(ids([a, b]));
   });
 
+  test('a namesake place added south of one leaves it its id', () => {
+    const after = build({ elements: [node(25, 12.855, 74.841, { name: 'Town Hall', amenity: 'townhall' })] });
+    expect(after.network.places.map((p) => `${p.id} ${p.lat}`)).toEqual(['town-hall-2 12.855', 'town-hall 12.861']);
+    expect(after.idHistory).toEqual([]);
+  });
+
+  test('a namesake stop that sorts first leaves the one already there its id', () => {
+    const places = [{ id: 'p-bo', name: 'BOndél', slug: 'bo' }];
+    const after = build({ routes: [mbusRoute('B1', ['p-bank', 'p-bo'])], places }, { stops: [{ name: 'BOndél', lat: 12.89, lon: 74.84, source: 'test' }] });
+    expect(after.network.stops.filter((s) => s.id.startsWith('bondel')).map((s) => `${s.id} ${s.name.en}`).sort()).toEqual(['bondel Bondel', 'bondel-2 BOndél']);
+    expect(after.idHistory).toEqual([]);
+  });
+
+  test('a route a correction added keeps its id, and later corrections and timings for it never reach a route like it', () => {
+    const cited = { source: 'test', date: '2026-12-08' };
+    const along = ['state-bank', 'urwa-store', 'surathkal', 'kaikamba'];
+    const added: Correction = { type: 'addRoute', number: '99', stopIds: along, ...cited };
+    const first = buildNetwork(raw, { ...manual, corrections: [added] }).network;
+    const shortened: Correction = { type: 'replaceStops', routeId: '99', stopIds: ['state-bank', 'surathkal', 'kaikamba'], ...cited };
+    const timings = [...manual.timings, { ...manual.timings[0], routeId: '99', times: ['07:00'] }];
+    const after = buildNetwork(raw, { ...manual, corrections: [added, shortened], timings }, first);
+    expect(after.idHistory).toEqual([]);
+    expect(after.network.moved.route).toEqual({});
+    expect(after.network.routes.find((r) => r.id === '99')).toMatchObject({ stopIds: shortened.stopIds, departures: [expect.objectContaining({ times: ['07:00'] })] });
+    expect(after.network.routes.find((r) => r.id === '45c')).toMatchObject({ stopIds: along, departures: [expect.objectContaining({ times: ['06:40', '10:40'] })] });
+  });
+
+  test('routes corrections.json adds or renumbers take their ids by the same rule, and the old ids lead to them', () => {
+    const cited = { source: 'test', date: '2026-12-08' };
+    const ids = (n: Network, number: string) => n.routes.filter((r) => r.number === number).map((r) => r.id).sort();
+    const added = build({}, { corrections: [{ type: 'addRoute', number: '45C', stopIds: ['surathkal', 'kaikamba'], ...cited }] }).network;
+    expect(ids(added, '45C')).toEqual(['45c-state-bank-kaikamba', '45c-surathkal-kaikamba']);
+    expect(added.moved.route).toEqual({ '45c': '45c-state-bank-kaikamba' });
+    const renumbered = build({}, { corrections: [{ type: 'renumber', routeId: '7', number: '14', ...cited }] }).network;
+    expect(ids(renumbered, '14')).toEqual(['14-state-bank-bondel', '14-state-bank-urwa-store']);
+    expect(renumbered.moved.route).toEqual({ '14': '14-state-bank-bondel', '7': '14-state-bank-urwa-store' });
+  });
+
   test('keeps every entry of the id history and resolves timings through it', () => {
     const idHistory = [
       { kind: 'stop' as const, from: 'old-bank', to: 'state-bank' },
@@ -356,10 +395,10 @@ describe('corrections.json', () => {
     expect(n.routes.find((r) => r.id === '7')).toMatchObject({ number: '7', stopIds: along, from: 'state-bank', to: 'kaikamba' });
   });
 
-  test('renumber gives a route the number on the bus and marks it current', () => {
+  test('renumber gives a route the number on the bus, marks it current and names it after the number', () => {
     const n = correct({ type: 'renumber', routeId: '1', number: '1B', ...cited });
-    expect(n.routes.find((r) => r.id === '1')).toMatchObject({ number: '1B', numberConfidence: 'current' });
-    expect(search(n.searchIndex, '1B')[0]).toMatchObject({ kind: 'route', id: '1' });
+    expect(n.routes.find((r) => r.id === '1b')).toMatchObject({ number: '1B', numberConfidence: 'current' });
+    expect(search(n.searchIndex, '1B')[0]).toMatchObject({ kind: 'route', id: '1b' });
   });
 
   test('discontinue removes the route, and the stops only it used', () => {

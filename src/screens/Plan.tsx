@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { currentId, useNetwork, type NetworkData } from '../data';
+import { currentId, currentTripKey, useNetwork, type NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
 import { askOnNextScreen, liveFix, useLocation } from '../location';
 import { href, parseRoute, useRoute, type Ref } from '../router';
@@ -60,6 +60,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
   };
   const params = route.name === 'plan' ? route.params : {};
   const ends: Ends = { from: known(params.from), to: known(params.to) };
+  const trip = params.trip && currentTripKey(data, params.trip);
   const dest = ends.to;
   const chosen = !!(ends.from || dest);
   const hereEnd: keyof Ends | undefined = !ends.from ? 'from' : !dest ? 'to' : undefined;
@@ -174,7 +175,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
                   data={data}
                   fromName={fromName}
                   toName={toName}
-                  select={{ href: planHref({ ...ends, trip: tripKey(o) }), current: tripKey(o) === params.trip }}
+                  select={{ href: planHref({ ...ends, trip: tripKey(o) }), current: tripKey(o) === trip }}
                 />
               ) : (
                 <TripCard option={o} data={data} fromName={fromName} toName={toName}>
@@ -242,7 +243,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
       {body}
     </div>
   );
-  const picked = options?.find((o) => rides(o).length && tripKey(o) === params.trip);
+  const picked = options?.find((o) => rides(o).length && tripKey(o) === trip);
 
   return (
     <>
@@ -256,7 +257,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
               </TripCard>
             )
           }
-          selected={params.trip}
+          selected={trip}
           empty={t('pane.trip')}
         />
       ) : (

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { currentId, indexNetwork, withCurrentIds } from '../src/data';
+import { currentId, currentTripKey, indexNetwork, withCurrentIds } from '../src/data';
 import { parseRoute } from '../src/router';
 import { labelOf, targetOf } from '../src/screens/SearchView';
 import type { Pinned, Recent } from '../src/storage';
@@ -34,6 +34,11 @@ describe('ids that moved', () => {
   test('an old #/route link opens the route under its new id', () => {
     expect(data.routeById.get('r1')).toMatchObject({ id: '1-a-d', number: '1' });
     expect(currentId(data, 'route', 'r1')).toBe('1-a-d');
+  });
+
+  test('an old #/plan trip link selects the trip under its routes’ new ids', () => {
+    const { trip } = (parseRoute('#/plan?to=stop:d&trip=r1%3Er2') as { params: { trip: string } }).params;
+    expect(currentTripKey(data, trip)).toBe('1-a-d>r2');
   });
 
   test('ids nothing has stay unknown, and current ids stay themselves', () => {

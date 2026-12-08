@@ -1,26 +1,27 @@
 import { describe, expect, test } from 'vitest';
-import { movedIds, record, routeSuccessors, successors, type IdChange } from '../../scripts/data/ids';
+import { keptIds, movedIds, record, routeSuccessors, successors, type IdChange } from '../../scripts/data/ids';
 import type { Route } from '../../src/types';
 
 const stop = (from: string, to: string): IdChange => ({ kind: 'stop', from, to });
-const current = (stops: string[], routes: string[] = []) => ({ stop: new Set(stops), place: new Set<string>(), route: new Set(routes) });
 const route = (id: string, number: string, stopIds: string[]) => ({ id, number, stopIds }) as Route;
 
 describe('movedIds', () => {
   test('follows later moves to the id in use now', () => {
-    expect(movedIds([stop('a', 'b'), stop('b', 'c')], current(['c'])).stop).toEqual({ a: 'c', b: 'c' });
+    expect(movedIds([stop('a', 'b'), stop('b', 'c')], 'stop', new Set(['c']))).toEqual({ a: 'c', b: 'c' });
   });
 
   test('takes the latest move of an id', () => {
-    expect(movedIds([stop('a', 'gone'), stop('a', 'c')], current(['c'])).stop).toEqual({ a: 'c' });
+    expect(movedIds([stop('a', 'gone'), stop('a', 'c')], 'stop', new Set(['c']))).toEqual({ a: 'c' });
   });
 
   test('leaves out an id in use again, one that leads nowhere, and a loop', () => {
-    expect(movedIds([stop('c', 'x'), stop('d', 'gone'), stop('p', 'q'), stop('q', 'p')], current(['c', 'x'])).stop).toEqual({});
+    expect(movedIds([stop('c', 'x'), stop('d', 'gone'), stop('p', 'q'), stop('q', 'p')], 'stop', new Set(['c', 'x']))).toEqual({});
   });
 
   test('keeps stops, places and routes apart', () => {
-    expect(movedIds([stop('a', 'b'), { kind: 'route', from: 'r', to: 'b' }], current(['b']))).toEqual({ stop: { a: 'b' }, place: {}, route: {} });
+    const history: IdChange[] = [stop('a', 'b'), { kind: 'route', from: 'r', to: 'b' }];
+    expect(movedIds(history, 'stop', new Set(['b']))).toEqual({ a: 'b' });
+    expect(movedIds(history, 'place', new Set(['b']))).toEqual({});
   });
 });
 
@@ -28,6 +29,17 @@ describe('record', () => {
   test('appends the changes, never drops an entry, and skips a change the history already ends on', () => {
     const history = [stop('a', 'b'), stop('x', 'y')];
     expect(record(history, [stop('x', 'y'), stop('b', 'c'), stop('a', 'd')])).toEqual([...history, stop('b', 'c'), stop('a', 'd')]);
+  });
+});
+
+describe('keptIds', () => {
+  const at = (id: string, lat: number, name: string) => ({ id, lat, lon: 74.84, name });
+  const base = (x: { name: string }) => x.name.toLowerCase();
+
+  test('the nearest namesake within 800 m keeps a previous id, nearest pair first, so a newcomer never takes it', () => {
+    const [old, newcomer, far] = [at('', 12.861, 'Town Hall'), at('', 12.855, 'Town Hall'), at('', 12.9, 'Bejai')];
+    const kept = keptIds([at('town-hall', 12.86, 'Town Hall'), at('bejai', 12.86, 'Bejai')], base, [newcomer, old, far], base);
+    expect([...kept]).toEqual([[old, 'town-hall']]);
   });
 });
 

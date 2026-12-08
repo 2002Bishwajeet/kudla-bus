@@ -40,7 +40,6 @@ export function build(root: string = ROOT): { network: Network; report: Report; 
     idHistory: JSON.parse(read(root, ID_HISTORY_FILE)),
   } as ManualData;
   const previous: Previous = JSON.parse(read(root, NETWORK_FILE));
-  previous.places.forEach((p, i) => (p.id ??= String(i)));
   const built = buildNetwork(raw, manual, previous);
   const errors = validateNetwork(built.network);
   if (errors.length) throw new Error(`network.json failed validation:\n  ${errors.join('\n  ')}`);

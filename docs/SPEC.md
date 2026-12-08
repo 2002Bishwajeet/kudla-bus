@@ -133,14 +133,14 @@ type Network = {
   version: string;          // e.g. "2026-12-08"
   sources: { name: string; url: string; licence: string; fetched: string }[];
   stops: {
-    id: string;             // slug of name.en, e.g. "urwa-store"; stops on a route claim theirs before stops only corrections use
+    id: string;             // slug of name.en, e.g. "urwa-store"; stops on a route claim theirs before stops only corrections use; see Id history
     name: { en: string; kn?: string; hi?: string };
     lat: number; lon: number;
     aliases: string[];
     approx?: true;          // placed at the area or landmark it is named after, not on a known bus stop
   }[];
   routes: {
-    id: string;             // slug of the number ("45c"); of number + from + to for every route that shares its number ("45c-state-bank-kaikamba"); -2, -3 by stop sequence for the rest
+    id: string;             // slug of the number ("45c"); of number + from + to for every route that shares its number ("45c-state-bank-kaikamba"); -2, -3 by stop sequence for the rest; given after corrections.json, so added and renumbered routes follow it too
     number: string;         // current number, e.g. "37A"
     numberConfidence: "current" | "old";
     operator: "private" | "ksrtc";
@@ -166,7 +166,7 @@ type Network = {
     source: string; checked: string;
   }[];
   places: {
-    id: string;             // slug of the name, e.g. "kadri-park"; -2, -3 from south to north for namesakes more than 150 m apart
+    id: string;             // slug of the name, e.g. "kadri-park"; -2, -3 from south to north for namesakes more than 150 m apart; see Id history
     name: string; lat: number; lon: number; nearStopIds: string[];
   }[];
   moved: Record<"stop" | "place" | "route", Record<string, string>>;  // old id → current id, see Id history
@@ -174,7 +174,7 @@ type Network = {
 };
 ```
 
-**Id history:** ids end up in links, pins, recents and a saved trip, so a refresh must not break them. The build compares its output with the committed network.json and appends every stop, place or route id that changed (old → new) to data/manual/id-history.json, which never loses an entry. A gone stop or place moved to the nearest new one within 800 m that shares one of its names; a gone route to the route with its number and ends, else to its renumbering (the same ends and 70% of its stops in order). network.json ships the history as `moved`, each old id resolved to the id in use now, and the app looks every id it reads up through it. corrections.json and timings.json may use an old id; the build resolves them the same way.
+**Id history:** ids end up in links, pins, recents and a saved trip, so a refresh must not break them. A stop or place keeps the id of the nearest one in the committed network.json within 800 m under the same slug, so a new namesake takes a -2, -3 suffix, never an id in use. The build compares its output with the committed network.json and appends every stop, place or route id that changed (old → new) to data/manual/id-history.json, which never loses an entry. A gone stop or place moved to the nearest new one within 800 m that shares one of its names; a gone route to the route with its number and ends, else to its renumbering (the same ends and 70% of its stops in order). network.json ships the history as `moved`, each old id resolved to the id in use now, and the app looks every id it reads up through it. corrections.json and timings.json may use an old id; the build resolves them the same way. Each correction names a route by its id after the corrections above it; timings apply after all corrections.
 
 **Monthly refresh:** a GitHub Action on the 1st of each month re-fetches data/raw/, rebuilds, and opens a pull request with the diff and the new report.md. It never deploys by itself, because a changed route list needs a human look. Merging the PR deploys.
 

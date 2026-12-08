@@ -40,6 +40,10 @@ export function currentId(data: NetworkData, kind: SearchKind, id: string): stri
   return byKind[kind].get(id)?.id
 }
 
+/** A `#/plan` trip key, the route ids of its rides joined by `>`, under the routes' current ids. */
+export const currentTripKey = (data: NetworkData, key: string): string =>
+  key.split('>').map((id) => currentId(data, 'route', id) ?? id).join('>')
+
 /** Saved pins or recents with their current ids, each one once; those whose id nothing has are kept as they are. */
 export function withCurrentIds<T extends { kind: SearchKind; id: string }>(data: NetworkData, items: T[]): T[] {
   const seen = new Set<string>()

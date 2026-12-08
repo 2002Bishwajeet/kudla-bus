@@ -85,6 +85,24 @@ describe('diffNetworks', () => {
     const y: NetworkLike = { stops: [], routes: [route('y', '8', ['a', 'b'])] };
     expect(diffNetworks(x, y).routesRenumbered).toEqual([{ from: '9', to: '8' }]);
   });
+
+  test('a stop or route the refresh gave a new id is neither removed nor added, and a renumbering is found through both', () => {
+    const was: NetworkLike = {
+      stops: [stop('ladyhill', 12.9, 74.8), stop('b', 12.91, 74.8), stop('c', 12.92, 74.8)],
+      routes: [route('45c', '45C', ['ladyhill', 'b']), route('9', '9', ['b', 'c', 'ladyhill'])],
+    };
+    const now = (route9: Record<string, string>): NetworkLike => ({
+      stops: [stop('lady-hill', 12.9, 74.8), stop('b', 12.91, 74.8), stop('c', 12.92, 74.8)],
+      routes: [route('45c-lady-hill-b', '45C', ['lady-hill', 'b']), route('45c-c-b', '45C', ['c', 'b']), route('8', '8', ['b', 'c', 'lady-hill'])],
+      moved: { stop: { ladyhill: 'lady-hill' }, place: {}, route: { '45c': '45c-lady-hill-b', ...route9 } },
+    });
+    for (const route9 of [{}, { '9': '8' }] as Record<string, string>[]) {
+      const d = diffNetworks(was, now(route9));
+      expect([d.stopsAdded, d.stopsRemoved, d.stopsMoved, d.routesRemoved]).toEqual([[], [], [], []]);
+      expect(d.routesAdded.map((r) => r.id)).toEqual(['45c-c-b']);
+      expect(d.routesRenumbered).toEqual([{ from: '9', to: '8' }]);
+    }
+  });
 });
 
 describe('countsOf', () => {
