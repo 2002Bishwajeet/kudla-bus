@@ -1,18 +1,9 @@
 :root {
-  /* System fonts only: Kannada and Devanagari fall back to the phone's own fonts. */
-  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Kannada', 'Noto Sans Devanagari', sans-serif;
-
-  --motion: 200ms cubic-bezier(0.2, 0, 0, 1);
+  --focus-ring: var(--secondary);
 
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --motion: 0s linear;
-  }
 }
 
 *,
@@ -27,11 +18,9 @@ html {
 
 body {
   margin: 0;
-  background: var(--ground);
-  color: var(--text);
-  font-family: var(--font);
-  font-size: 16px;
-  line-height: 24px;
+  background: var(--surface);
+  color: var(--on-surface);
+  font: var(--body-large);
 }
 
 /* Side insets clear landscape notches. */
@@ -48,16 +37,8 @@ p {
   margin: 0;
 }
 
-b,
-strong {
-  font-weight: 600;
-}
-
 .title {
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font: var(--headline-small-em);
 }
 
 button,
@@ -88,6 +69,6 @@ a {
   outline: none;
 }
 :focus-visible {
-  outline: 3px solid var(--text);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }

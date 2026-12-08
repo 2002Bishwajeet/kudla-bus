@@ -29,8 +29,8 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: LatLon | u
   const map = new MapLibreMap({
     container: el,
     style: withAnswer(resolveStyle((await res.json()) as Style, MAP_DIR), answer, me, {
-      text: ink('--text'),
-      brand: ink('--brand'),
+      text: ink('--on-surface'),
+      brand: ink('--primary-container'),
       surface: ink('--surface'),
     }),
     bounds: frame(answer, me),
