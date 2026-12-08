@@ -1,4 +1,3 @@
-// Move area- and landmark-located stops onto the real bus stop their routes pass (#76).
 import { haversine, type LatLon } from '../../src/routing/geo';
 import type { Route } from '../../src/types';
 import { busStopFilter, type SlimElement } from '../fetch-raw';

@@ -66,7 +66,6 @@ export interface Report {
   wrongMatches: { route: string; stop: string; km: number }[];
   /** Stops moved onto a real bus stop, platform or bus station (#76). */
   snaps: { name: string; routes: number; from: string; to: string; metres: number; reason: string }[];
-  /** Stops left at the area or landmark they are named after. */
   approx: { name: string; routes: number; from: string }[];
   dropped: { route: string; matched: number; total: number }[];
   partial: { route: string; missing: string[] }[];
@@ -304,7 +303,6 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
   const used = new Set(routes.flatMap((r) => r.stopIds));
   const stops = allStops.filter((s) => used.has(s.id));
 
-  // Every stop not on a real stop yet moves to the bus stop its routes pass, or is marked approximate (#76).
   const onStop = (id: string) => {
     const { m } = groupOf.get(id)!;
     return !m.approx && (!m.manual || !!m.manual.exact);
