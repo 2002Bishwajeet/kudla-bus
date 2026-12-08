@@ -36,6 +36,11 @@ describe('npm run data:build', () => {
     expect(close).toEqual([]);
   });
 
+  test('puts at least 45% of located route-stop references on a real OSM stop, platform or bus station', () => {
+    const { counts } = build().report;
+    expect(counts.stopRefsOnStop / counts.stopRefsLocated).toBeGreaterThanOrEqual(0.45);
+  });
+
   test('puts every stop not marked approx on an OSM bus stop, platform or bus station, moving none more than 600 m', () => {
     const { elements } = read('data/raw/overpass.json') as { elements: SlimElement[] };
     const isBusOrPlatform = busStopFilter(elements);
