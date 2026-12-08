@@ -64,6 +64,7 @@ export async function evidence(page: Page, testInfo: TestInfo, name: string) {
 
   await scrollTo(false);
   await take(name);
+  if (await page.getByRole('dialog').count()) return;
   const taller = await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight + 1);
   if (!taller) return;
   await scrollTo(true);
