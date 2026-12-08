@@ -16,6 +16,10 @@ const showMap = (page: Page) => main(page).getByRole('button', { name: en['map.s
 const sheet = (page: Page) => page.getByRole('dialog');
 const MAP_FILES = /\/assets\/(map|maplibre-gl-worker)-|\/map\/style-/;
 
+// The service bus stand at State Bank, Hampankatta, and Bengaluru, far from every stop.
+const BUS_STAND = { latitude: 12.86317, longitude: 74.83735 };
+const FAR_AWAY = { latitude: 12.9716, longitude: 77.5946 };
+
 async function openRouteMap(page: Page) {
   await page.goto(`./#/route/${route.id}`);
   await showMap(page).click();
@@ -60,6 +64,75 @@ test.describe('with WebGL', () => {
     await sheet(page).getByRole('button', { name: en['action.close'] }).click();
     await expect(sheet(page)).toHaveCount(0);
     await expect(main(page).getByRole('list', { name: en['route.stops'] }).getByRole('link')).toHaveCount(route.stopIds.length);
+  });
+
+  test('once the attribution collapses, a tap anywhere on its 48 px target brings it back', async ({ page }) => {
+    await openRouteMap(page);
+    const toggle = sheet(page).locator('.maplibregl-ctrl-attrib-button');
+    const credits = sheet(page).getByText(en['attr.osm']);
+    await expect(credits).toBeVisible();
+    await toggle.click();
+    await expect(credits).toBeHidden();
+
+    const box = (await toggle.boundingBox())!;
+    await page.touchscreen.tap(box.x + box.width / 2 + 20, box.y + box.height / 2 + 20);
+    await expect(credits).toBeVisible();
+  });
+
+  test.describe('my location', () => {
+    // Not a stop: its coordinates appear in no other map data.
+    const HERE = { latitude: 12.871234, longitude: 74.843217 };
+    test.use({ geolocation: HERE, permissions: ['geolocation'] });
+
+    test('a fix that lands while the map chunk is still loading is drawn once the map is ready', async ({ page }) => {
+      await page.addInitScript(() => {
+        const sent: string[] = [];
+        Object.assign(window, { toWorkers: sent });
+        const plain = (_: string, v: unknown) =>
+          typeof v === 'bigint' ? String(v) : v instanceof ArrayBuffer || ArrayBuffer.isView(v) ? undefined : v;
+        const post = Worker.prototype.postMessage as (this: Worker, ...args: unknown[]) => void;
+        Worker.prototype.postMessage = function (this: Worker, ...args: unknown[]) {
+          sent.push(JSON.stringify(args[0], plain));
+          post.apply(this, args);
+        };
+      });
+      let release = () => {};
+      const held = new Promise<void>((resolve) => (release = resolve));
+      await page.route(/\/assets\/map-[^/]+\.js$/, async (r) => {
+        await held;
+        await r.continue();
+      });
+
+      await page.goto(`./#/route/${route.id}`);
+      await showMap(page).click();
+      await expect(sheet(page).getByRole('status')).toHaveText(en['state.loading']);
+      await expect.poll(() => page.evaluate(() => localStorage.getItem('mb:v1:lastfix'))).toContain(String(HERE.latitude));
+      release();
+      await expect(sheet(page).getByRole('status')).toHaveCount(0, { timeout: 20_000 });
+
+      const here = `[${HERE.longitude},${HERE.latitude}]`;
+      await expect
+        .poll(() => page.evaluate((p) => (window as unknown as { toWorkers: string[] }).toWorkers.some((m) => m.includes(p)), here))
+        .toBe(true);
+    });
+  });
+
+  test.describe('from a Nearby stop card', () => {
+    test.use({ geolocation: BUS_STAND, permissions: ['geolocation'] });
+
+    test('the sheet stays open and modal when the card that opened it goes away', async ({ page, context }) => {
+      await page.goto('./');
+      await showMap(page).first().click();
+      await expect(sheet(page)).toBeVisible();
+
+      await context.setGeolocation(FAR_AWAY);
+      await expect(page.locator('main .stop-card')).toHaveCount(0);
+      await expect(sheet(page)).toBeVisible();
+      expect(await sheet(page).evaluate((d) => d.matches(':modal') && !d.closest('main'))).toBe(true);
+
+      await page.keyboard.press('Escape');
+      await expect(sheet(page)).toHaveCount(0);
+    });
   });
 
   test('evidence screenshots: map sheet', async ({ page }, testInfo) => {

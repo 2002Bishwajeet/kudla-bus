@@ -1147,6 +1147,9 @@ button.search-bar:focus-visible {
 .map-toggle {
   margin: 8px 0 0 -12px;
 }
+.stop-card > .btn-text + .map-toggle {
+  margin-left: 0;
+}
 .map-note {
   margin-top: 4px;
   color: var(--muted);
@@ -1195,6 +1198,17 @@ button.search-bar:focus-visible {
 }
 .sheet-behind .maplibregl-ctrl-bottom-right {
   bottom: 16px;
+}
+.sheet-behind .maplibregl-ctrl-attrib.maplibregl-compact {
+  margin: 12px;
+}
+.sheet-behind .maplibregl-ctrl-attrib-button::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  bottom: -12px;
+  left: -12px;
 }
 .map-status {
   position: absolute;
