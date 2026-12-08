@@ -1,42 +1,19 @@
 import { useRef, useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
+import { stopLabel } from '../names';
 import { href } from '../router';
-import { normalise } from '../routing/normalise';
+import { filterRoutes } from '../routes-filter';
 import { busFilter } from '../storage';
-import type { Operator, Route, Stop } from '../types';
+import type { Route } from '../types';
+import { EmptyState } from '../ui/EmptyState';
 import { Close, Search } from '../ui/icons';
+import { OperatorBadge } from '../ui/OperatorBadge';
 import { OperatorFilter, useBusFilter } from '../ui/OperatorFilter';
+import { DataNotice } from '../ui/Report';
 import { RoutePlate } from '../ui/RoutePlate';
-import { labelOf } from './SearchView';
 
 let lastQuery = '';
-
-const byNumber = (a: Route, b: Route) => a.number.localeCompare(b.number, 'en', { numeric: true });
-
-const atWordStart = (name: string, q: string) => ` ${normalise(name)}`.includes(` ${q}`);
-
-/** Routes whose number starts with the query, then routes calling at a stop whose name does. */
-export function filterRoutes(routes: Route[], stopById: Map<string, Stop>, query: string): Route[] {
-  const sorted = routes.slice().sort(byNumber);
-  const q = normalise(query);
-  if (!q) return sorted;
-  const stops = new Set<string>();
-  stopById.forEach((s) => {
-    if ([s.name.en, s.name.kn, s.name.hi, ...s.aliases].some((n) => n && atWordStart(n, q))) stops.add(s.id);
-  });
-  const byNum: Route[] = [];
-  const byStop: Route[] = [];
-  for (const r of sorted) {
-    if (normalise(r.number).startsWith(q)) byNum.push(r);
-    else if (r.stopIds.some((id) => stops.has(id))) byStop.push(r);
-  }
-  return byNum.concat(byStop);
-}
-
-export const OperatorBadge = ({ operator }: { operator: Operator }) => (
-  <span class={`badge badge-${operator}`}>{t(`operator.${operator}`)}</span>
-);
 
 interface RouteListProps {
   routes: Route[];
@@ -47,7 +24,6 @@ interface RouteListProps {
 
 export function RouteList({ routes, data, selected, label }: RouteListProps) {
   const lang = getLang();
-  const end = (stopId: string) => labelOf(data, 'stop', stopId, lang) || stopId;
   return (
     <ul class="list" aria-label={label}>
       {routes.map((r) => (
@@ -59,7 +35,7 @@ export function RouteList({ routes, data, selected, label }: RouteListProps) {
           >
             <RoutePlate number={r.number} />
             <span class="list-item-text">
-              {end(r.from)} → {end(r.to)}
+              {stopLabel(data, r.from, lang)} → {stopLabel(data, r.to, lang)}
             </span>
             <OperatorBadge operator={r.operator} />
           </a>
@@ -84,20 +60,15 @@ export function Routes({ data, selected }: { data: NetworkData; selected?: strin
     update('');
     input.current?.focus();
   };
-  const empty = (line: string, action: string, onAction: () => void) => (
+  const empty = (message: string, action: string, onAction: () => void) => (
     <div class="page">
-      <div class="card empty">
-        <p>{line}</p>
-        <button class="btn" type="button" onClick={onAction}>
-          {action}
-        </button>
-      </div>
+      <EmptyState message={message} action={action} onAction={onAction} />
     </div>
   );
 
   return (
     <>
-      <div class="screen-search search-bar" role="search">
+      <div class="screen-search search-bar" role="search" aria-label={t('routes.search')}>
         <Search />
         <input
           ref={input}
@@ -116,6 +87,9 @@ export function Routes({ data, selected }: { data: NetworkData; selected?: strin
         )}
       </div>
       <OperatorFilter value={filter} onChange={setFilter} />
+      <p class="list-note">
+        <DataNotice version={data.network.version} />
+      </p>
       {list.length ? (
         <RouteList routes={list} data={data} selected={selected} />
       ) : matches.length ? (

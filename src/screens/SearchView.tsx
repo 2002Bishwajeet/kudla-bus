@@ -1,34 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
 import { stopDistance } from '../format';
-import { getLang, t, type Lang } from '../i18n/t';
+import { getLang, t } from '../i18n/t';
+import { coordsOf, labelOf, stopLabel, targetOf } from '../names';
 import { href, type Ref } from '../router';
 import { walkMetres, type LatLon } from '../routing/geo';
 import { search, type SearchKind } from '../routing/search';
 import { recents } from '../storage';
-import type { Stop } from '../types';
 import { ArrowBack, Close, DirectionsBus, History, MyLocation, NearMe, Route as RouteIcon } from '../ui/icons';
 import { RoutePlate } from '../ui/RoutePlate';
+import { trapFocus } from '../ui/focusTrap';
 
 const DEBOUNCE_MS = 80;
-
-export const stopName = (s: Stop, lang: Lang): string => s.name[lang] || s.name.en;
-
-export function labelOf(data: NetworkData, kind: SearchKind, id: string, lang: Lang): string | undefined {
-  if (kind === 'stop') {
-    const s = data.stopById.get(id);
-    return s && stopName(s, lang);
-  }
-  if (kind === 'place') return data.network.places[+id]?.name;
-  return data.routeById.get(id)?.number;
-}
-
-export const targetOf = (kind: SearchKind, id: string, from?: Ref): string =>
-  kind === 'route' ? href({ name: 'route', params: { id } }) : href({ name: 'plan', params: { to: { kind, id }, from } });
-
-function coordsOf(data: NetworkData, kind: SearchKind, id: string): (LatLon & Pick<Stop, 'approx'>) | undefined {
-  return kind === 'stop' ? data.stopById.get(id) : kind === 'place' ? data.network.places[+id] : undefined;
-}
 
 interface Item {
   kind: SearchKind;
@@ -42,6 +25,16 @@ const GROUPS: [SearchKind, string][] = [
 ];
 const ICONS = { stop: DirectionsBus, place: NearMe, route: RouteIcon };
 
+function outside(dialog: Element): HTMLElement[] {
+  const found: HTMLElement[] = [];
+  for (let el = dialog; el.parentElement && el !== document.body; el = el.parentElement) {
+    for (const other of el.parentElement.children) {
+      if (other !== el && other instanceof HTMLElement && !other.inert) found.push(other);
+    }
+  }
+  return found;
+}
+
 interface SearchViewProps {
   data: NetworkData;
   near?: LatLon;
@@ -50,11 +43,13 @@ interface SearchViewProps {
   onClose: () => void;
 }
 
-export function SearchView({ data, near, from, onHere, onClose }: SearchViewProps) {
+export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: SearchViewProps) {
   const lang = getLang();
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
   const [saved] = useState(recents.get);
+  const [near] = useState(nearOnOpen);
+  const dialog = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -62,13 +57,22 @@ export function SearchView({ data, near, from, onHere, onClose }: SearchViewProp
   useEffect(() => {
     input.current?.focus();
     history.pushState({ search: true }, '');
-    const onPop = () => closeRef.current();
+    const background = outside(dialog.current!);
+    const setInert = (inert: boolean) => background.forEach((el) => (el.inert = inert));
+    setInert(true);
+    const onPop = () => {
+      setInert(false);
+      closeRef.current();
+    };
     addEventListener('popstate', onPop);
+    const untrap = trapFocus(dialog.current!, () => history.back());
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       removeEventListener('popstate', onPop);
+      untrap();
       document.body.style.overflow = overflow;
+      setInert(false);
     };
   }, []);
 
@@ -100,13 +104,12 @@ export function SearchView({ data, near, from, onHere, onClose }: SearchViewProp
   const supporting = ({ kind, id }: Item): string | undefined => {
     if (kind === 'route') {
       const r = data.routeById.get(id);
-      const end = (sid: string) => labelOf(data, 'stop', sid, lang) || sid;
-      return r && `${end(r.from)} → ${end(r.to)}`;
+      return r && `${stopLabel(data, r.from, lang)} → ${stopLabel(data, r.to, lang)}`;
     }
     const at = coordsOf(data, kind, id);
     const away = near && at ? stopDistance(at, walkMetres(near, at), lang) : undefined;
     const stopId = kind === 'place' ? data.network.places[+id]?.nearStopIds[0] : undefined;
-    const by = stopId && t('search.near', { name: labelOf(data, 'stop', stopId, lang) || stopId });
+    const by = stopId && t('search.near', { name: stopLabel(data, stopId, lang) });
     return [by, away].filter(Boolean).join(' · ') || undefined;
   };
 
@@ -135,13 +138,7 @@ export function SearchView({ data, near, from, onHere, onClose }: SearchViewProp
     );
 
   return (
-    <div
-      class="search-view"
-      role="dialog"
-      aria-modal="true"
-      aria-label={t('search.hint')}
-      onKeyDown={(e) => e.key === 'Escape' && close()}
-    >
+    <div ref={dialog} class="search-view" role="dialog" aria-modal="true" aria-label={t('search.hint')}>
       <form
         class="search-view-bar"
         role="search"

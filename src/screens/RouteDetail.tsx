@@ -1,20 +1,20 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect } from 'preact/hooks';
 import type { NetworkData } from '../data';
-import { mayHaveChanged, nextDepartures } from '../departures';
+import { frequency, upcoming } from '../departures';
 import { fareText } from '../fares';
 import { getLang, t } from '../i18n/t';
 import { routeAnswer } from '../map/answer';
 import { ShowMap } from '../map/ShowMap';
-import { useOnline } from '../online';
-import { reportMailto, reportIssueHref } from '../report';
+import { stopLabel } from '../names';
 import { href } from '../router';
 import { recents } from '../storage';
 import type { Departures } from '../types';
+import { EmptyState } from '../ui/EmptyState';
+import { OperatorBadge } from '../ui/OperatorBadge';
+import { shownRide, useOnline, WrongBus } from '../ui/Report';
 import { RoutePlate } from '../ui/RoutePlate';
-import { OperatorBadge } from './Routes';
 import { RouteStops } from './RouteStops';
-import { labelOf } from './SearchView';
 
 function byStop(departures: Departures[]): Departures[][] {
   const groups = new Map<string, Departures[]>();
@@ -33,29 +33,19 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
   if (!route) {
     return (
       <div class="page">
-        <div class="card empty">
-          <p>{t('route.notFound')}</p>
-          <a class="btn" href={href({ name: 'routes', params: {} })}>
-            {t('route.all')}
-          </a>
-        </div>
+        <EmptyState message={t('route.notFound')} action={t('route.all')} href={href({ name: 'routes', params: {} })} />
       </div>
     );
   }
 
   const lang = getLang();
-  const name = (stopId: string) => labelOf(data, 'stop', stopId, lang) || stopId;
-  const num = new Intl.NumberFormat(lang);
+  const name = (stopId: string) => stopLabel(data, stopId, lang);
   const now = new Date();
-  const departures = byStop(route.departures || [])
-    .map((group) => ({
-      from: group[0].fromStopId,
-      times: nextDepartures(group, now),
-      stale: group.some((d) => mayHaveChanged(d.checked, now)),
-    }))
-    .filter((d) => d.times.length);
+  const departures = byStop(route.departures || []).flatMap((group) => {
+    const next = upcoming(group, now);
+    return next ? [{ from: group[0].fromStopId, ...next }] : [];
+  });
   const fare = fareText(data.network.fares, route.operator);
-  const report = { route: route.number, version: data.network.version };
 
   return (
     <article class="route-detail">
@@ -81,7 +71,7 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
       <dl class="card facts">
         <div>
           <dt>{t('route.frequency')}</dt>
-          <dd>{route.headwayMin ? t('everyMin', { min: num.format(route.headwayMin) }) : route.headwayText}</dd>
+          <dd>{frequency(route)}</dd>
         </div>
         {departures.length > 0 && (
           <div>
@@ -89,7 +79,7 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
             {departures.map((d) => (
               <dd key={d.from}>
                 <span class="facts-note">{t('route.from', { stop: name(d.from) })}</span>
-                {t('nextTimes', { times: d.times.join(', ') })}
+                {d.next}
                 {d.stale && <span class="facts-note">{t('mayHaveChanged')}</span>}
               </dd>
             ))}
@@ -108,27 +98,7 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
 
       <RouteStops key={route.id} route={route} data={data} name={name} online={online} />
 
-      <div class="report">
-        {online ? (
-          <>
-            <a class="btn-text" href={reportIssueHref(report)} target="_blank" rel="noopener">
-              {t('report')}
-            </a>
-            <a class="btn-text" href={reportMailto(report)}>
-              {t('report.email')}
-            </a>
-          </>
-        ) : (
-          <>
-            <button class="btn-text" type="button" disabled aria-describedby="report-offline">
-              {t('report')}
-            </button>
-            <p id="report-offline" class="list-note">
-              {t('report.offline')}
-            </p>
-          </>
-        )}
-      </div>
+      <WrongBus report={{ shown: [shownRide(data, route.number, route.stopIds)], version: data.network.version }} />
     </article>
   );
 }

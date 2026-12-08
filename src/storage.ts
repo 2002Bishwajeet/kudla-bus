@@ -68,6 +68,13 @@ export const pinned = {
   remove(name: string): void {
     write(PINNED, pinned.get().filter((x) => x.name !== name))
   },
+  /** Unpins the place with p's kind and id, else pins p; false when the pins are full. */
+  toggle(p: Pinned): boolean {
+    const pin = pinned.get().find((x) => x.kind === p.kind && x.id === p.id)
+    if (!pin) return pinned.add(p)
+    pinned.remove(pin.name)
+    return true
+  },
   clear(): void {
     write(PINNED, [])
   },

@@ -2,8 +2,10 @@ import type { ComponentChildren, VNode } from 'preact';
 import { afterEach, describe, expect, test } from 'vitest';
 import { setLang } from '../src/i18n/t';
 import { BrandMark } from '../src/ui/BrandMark';
+import { EmptyState } from '../src/ui/EmptyState';
 import { Check } from '../src/ui/icons';
 import { FindInMaps, MapsIconLink, MapsLink } from '../src/ui/MapsLink';
+import { OperatorBadge } from '../src/ui/OperatorBadge';
 import { OperatorFilter } from '../src/ui/OperatorFilter';
 import { RideStop, RideStrip } from '../src/ui/RideStrip';
 import { RoutePlate } from '../src/ui/RoutePlate';
@@ -156,4 +158,39 @@ test('the route list\'s maps icon says "Find it in Google Maps" for an approxima
   const label = (approx?: true) => (MapsIconLink({ stop: { ...exact, approx }, name: 'Kadri Temple' }) as Node).props['aria-label'];
   expect(label(true)).toBe('Find it in Google Maps: Kadri Temple');
   expect(label()).toBe('Open in Maps: Kadri Temple');
+});
+
+describe('EmptyState', () => {
+  test('one line and one button inside a card', () => {
+    const calls: string[] = [];
+    const card = EmptyState({ message: 'No buses', action: 'Retry', onAction: () => calls.push('retry') }) as Node;
+    expect(card.props.class).toBe('card empty');
+    const [line, button] = children(card);
+    expect(line.type).toBe('p');
+    expect(line.props.role).toBeUndefined();
+    expect(spoken(line)).toBe('No buses');
+    expect(button.type).toBe('button');
+    expect(button.props).toMatchObject({ class: 'btn', type: 'button' });
+    expect(spoken(button)).toBe('Retry');
+    (button.props.onClick as () => void)();
+    expect(calls).toEqual(['retry']);
+  });
+
+  test('the action can be a link', () => {
+    const [, link] = children(EmptyState({ message: 'No trip', action: 'Plan a trip', href: '#/plan' }) as Node);
+    expect(link.type).toBe('a');
+    expect(link.props).toMatchObject({ class: 'btn', href: '#/plan' });
+    expect(spoken(link)).toBe('Plan a trip');
+  });
+
+  test('announces the line when asked', () => {
+    const [line] = children(EmptyState({ message: 'Pick a stop', action: 'Search', onAction: () => {}, status: true }) as Node);
+    expect(line.props.role).toBe('status');
+  });
+});
+
+test("OperatorBadge names the operator in the reader's language", () => {
+  const badge = OperatorBadge({ operator: 'ksrtc' }) as Node;
+  expect(badge.props.class).toBe('badge badge-ksrtc');
+  expect(spoken(badge)).toBe('KSRTC');
 });

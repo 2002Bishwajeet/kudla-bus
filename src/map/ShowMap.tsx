@@ -2,7 +2,7 @@ import { render, type ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { getLang, t } from '../i18n/t';
 import { useLocation } from '../location';
-import { stopName } from '../screens/SearchView';
+import { stopName } from '../names';
 import type { Stop } from '../types';
 import { BottomSheet } from '../ui/BottomSheet';
 import type { MapAnswer } from './answer';

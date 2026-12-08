@@ -1,5 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
+import fares from '../data/manual/fares.json'
 import { fareText, quoteFare } from '../src/fares'
+import en from '../src/i18n/en.json'
 import { setLang } from '../src/i18n/t'
 import type { Fare } from '../src/types'
 
@@ -7,7 +9,7 @@ const privateFare: Fare = {
   operator: 'private',
   minimumInr: 13,
   studentDiscountPct: 60,
-  studentNote: 'with student card',
+  studentNote: 'studentOff.card',
   source: 'Daijiworld, Jun 2026',
   checked: '2026-06-13',
 }
@@ -25,7 +27,7 @@ beforeAll(() => setLang('en'))
 
 describe('quoteFare', () => {
   it('quotes "from" the minimum while no stage fares are collected', () => {
-    expect(quoteFare([privateFare, ksrtc], 'private')).toEqual({ inr: 13, exact: false, studentPct: 60, studentNote: 'with student card' })
+    expect(quoteFare([privateFare, ksrtc], 'private')).toEqual({ inr: 13, exact: false, studentPct: 60, studentNote: 'studentOff.card' })
     expect(quoteFare([privateFare, ksrtc], 'ksrtc', 5)).toEqual({ inr: 15, exact: false, studentPct: undefined, studentNote: '' })
   })
 
@@ -69,5 +71,20 @@ describe('fareText', () => {
 
   it('is undefined for an unknown operator', () => {
     expect(fareText([], 'private')).toBeUndefined()
+  })
+
+  it('takes the student line from a translated key named in the data', () => {
+    for (const f of fares) if (f.studentNote) expect(en).toHaveProperty([f.studentNote])
+  })
+
+  it('has no English inside Kannada or Hindi fare strings', () => {
+    for (const lang of ['kn', 'hi'] as const) {
+      setLang(lang)
+      for (const fare of [privateFare, staged, { ...privateFare, studentNote: '' }]) {
+        const text = fareText([fare], 'private', 6)!
+        expect(`${text.fare} ${text.student}`).not.toMatch(/[A-Za-z]/)
+      }
+    }
+    setLang('en')
   })
 })

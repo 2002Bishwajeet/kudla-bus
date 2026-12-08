@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useNetwork } from '../data';
 import { getLang, t } from '../i18n/t';
-import { useOnline } from '../online';
+import { stopName } from '../names';
 import { HereButton, HereReport } from '../screens/HereReport';
-import { stopName } from '../screens/SearchView';
 import type { Stop } from '../types';
 import { Close } from '../ui/icons';
 import { FindInMaps } from '../ui/MapsLink';
+import { useOnline } from '../ui/Report';
 
 interface ApproxStopProps {
   stop: Stop;

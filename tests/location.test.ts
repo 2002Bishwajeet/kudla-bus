@@ -289,6 +289,37 @@ describe('trackLocation', () => {
     expect(store.get('mb:v1:locationOk')).toBe('false');
   });
 
+  it('is not off when the position is unavailable with permission granted', async () => {
+    permission('granted');
+    track();
+    await settle();
+    geo.watchPosition.mock.calls[0][1]({ code: 2 });
+    expect(status()).toBe('unavailable');
+    expect(store.get('mb:v1:locationOk')).toBeUndefined();
+    geo.watchPosition.mock.calls[0][0]({ coords: { latitude: 12.9, longitude: 74.8 }, timestamp: 5 });
+    expect(status()).toBe('fresh');
+  });
+
+  it('keeps a fresh fix through an unavailable position', async () => {
+    permission('granted');
+    track();
+    await settle();
+    geo.watchPosition.mock.calls[0][0]({ coords: { latitude: 12.9, longitude: 74.8 }, timestamp: 5 });
+    geo.watchPosition.mock.calls[0][1]({ code: 2 });
+    expect(status()).toBe('fresh');
+  });
+
+  it('keeps the last fix when Locate me cannot get a new one', async () => {
+    permission('granted');
+    const session = track();
+    await settle();
+    geo.watchPosition.mock.calls[0][0]({ coords: { latitude: 12.9, longitude: 74.8 }, timestamp: 5 });
+    session.request();
+    geo.watchPosition.mock.calls[1][1]({ code: 2 });
+    expect(status()).toBe('unavailable');
+    expect(liveFix(states.at(-1)!)).toMatchObject({ lat: 12.9, lon: 74.8 });
+  });
+
   it('starts watching when permission is granted elsewhere', async () => {
     permission('prompt');
     track();
@@ -353,6 +384,7 @@ describe('liveFix', () => {
     expect(liveFix({ status: 'off', fix })).toBeUndefined();
     expect(liveFix({ status: 'locating', fix })).toBe(fix);
     expect(liveFix({ status: 'fresh', fix })).toBe(fix);
+    expect(liveFix({ status: 'unavailable', fix })).toBe(fix);
   });
 });
 
@@ -360,16 +392,23 @@ describe('locationHelp', () => {
   const ANDROID = 'Mozilla/5.0 (Linux; Android 13; Pixel 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36';
   const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
   const DESKTOP = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
+  const IPAD = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15';
 
   it('gives the steps for the browser or the installed app', () => {
-    expect(locationHelp(ANDROID, false)).toBe('androidBrowser');
-    expect(locationHelp(ANDROID, true)).toBe('androidApp');
-    expect(locationHelp(IPHONE, false)).toBe('iphoneBrowser');
-    expect(locationHelp(IPHONE, true)).toBe('iphoneApp');
+    expect(locationHelp(ANDROID, 5, false)).toBe('androidBrowser');
+    expect(locationHelp(ANDROID, 5, true)).toBe('androidApp');
+    expect(locationHelp(IPHONE, 5, false)).toBe('iphoneBrowser');
+    expect(locationHelp(IPHONE, 5, true)).toBe('iphoneApp');
+  });
+
+  it('gives iPhone steps on an iPad, which reports a Mac', () => {
+    expect(locationHelp(IPAD, 5, false)).toBe('iphoneBrowser');
+    expect(locationHelp(IPAD, 5, true)).toBe('iphoneApp');
   });
 
   it('falls back to desktop steps', () => {
-    expect(locationHelp(DESKTOP, false)).toBe('desktop');
-    expect(locationHelp(DESKTOP, true)).toBe('desktop');
+    expect(locationHelp(DESKTOP, 0, false)).toBe('desktop');
+    expect(locationHelp(DESKTOP, 0, true)).toBe('desktop');
+    expect(locationHelp(IPAD, 0, false)).toBe('desktop');
   });
 });

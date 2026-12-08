@@ -1,8 +1,24 @@
 import { describe, it, expect } from 'vitest'
-import { distance, walkMinutes, minutes, stopDistance } from '../src/format'
+import { distance, walkMinutes, minutes, number, unit, longDate, stopDistance } from '../src/format'
 import { setLang } from '../src/i18n/t'
 
 describe('format', () => {
+  it('formats numbers in the reader\'s language', () => {
+    expect(number(1234, 'en')).toBe('1,234')
+    expect(number(0.42, 'en', { style: 'percent' })).toBe('42%')
+    expect(number(12, 'kn')).not.toBe('')
+  })
+  it('formats a unit with fixed digits', () => {
+    expect(unit(12.345, 'megabyte', 'en', 1)).toBe('12.3 MB')
+    expect(unit(52, 'megabyte', 'en', 1)).toBe('52.0 MB')
+    expect(unit(52, 'megabyte', 'en', 1, 0)).toBe('52 MB')
+    expect(unit(12.345, 'megabyte', 'en', 1, 0)).toBe('12.3 MB')
+    expect(unit(5, 'minute', 'en')).toBe('5 min')
+  })
+  it('formats a long date', () => {
+    expect(longDate(new Date('2026-12-08'), 'en', 'UTC')).toBe('December 8, 2026')
+    expect(longDate(Date.UTC(2026, 0, 2, 12), 'en', 'UTC')).toBe('January 2, 2026')
+  })
   it('formats distance in en', () => {
     expect(distance(850, 'en')).toBe('850 m')
     expect(distance(2300, 'en')).toBe('2.3 km')

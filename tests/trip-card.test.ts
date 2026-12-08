@@ -4,10 +4,9 @@ import type { NetworkData } from '../src/data';
 import { setLang } from '../src/i18n/t';
 import { plan, type TripOption } from '../src/routing/plan';
 import { rides } from '../src/trip';
-import type { Departures } from '../src/types';
 import { RoutePlate } from '../src/ui/RoutePlate';
-import { aboutMinutes, RidePlates, steps, stopLabel, timing, TripCard } from '../src/ui/TripCard';
-import { route, toyNetwork } from './fixtures/toy-network';
+import { aboutMinutes, RidePlates, steps, TripCard, tripName } from '../src/ui/TripCard';
+import { toyNetwork } from './fixtures/toy-network';
 
 beforeAll(() => setLang('en'));
 
@@ -47,6 +46,21 @@ describe('steps', () => {
   });
 });
 
+describe('tripName', () => {
+  const data = {
+    network: toyNetwork,
+    stopById: new Map(toyNetwork.stops.map((s) => [s.id, s])),
+    routeById: new Map(toyNetwork.routes.map((r) => [r.id, r])),
+  };
+
+  it('names every bus, the time and the changes, so each select link reads differently', () => {
+    const [trip] = plan(toyNetwork, { stopId: 'a' }, { stopId: 'f' });
+    expect(tripName(trip, data, 'en')).toBe(`Bus 1 then Bus 2, about ${aboutMinutes(trip.scoreMin)} min, 1 change`);
+    const [direct] = plan(toyNetwork, { stopId: 'a' }, { stopId: 'c' });
+    expect(tripName(direct, data, 'en')).toBe(`Bus 1, about ${aboutMinutes(direct.scoreMin)} min, Direct`);
+  });
+});
+
 describe('aboutMinutes', () => {
   it('rounds the score to 5 minutes, never below 5', () => {
     expect(aboutMinutes(40)).toBe(40);
@@ -54,40 +68,6 @@ describe('aboutMinutes', () => {
     expect(aboutMinutes(42.5)).toBe(45);
     expect(aboutMinutes(7.5)).toBe(10);
     expect(aboutMinutes(1)).toBe(5);
-  });
-});
-
-describe('timing', () => {
-  const now = new Date('2026-12-07T10:30+05:30');
-  const dep = (fromStopId: string, checked = '2026-11-01'): Departures => ({
-    fromStopId,
-    times: ['06:40', '10:40', '10:55'],
-    days: 'daily',
-    source: 'timing board',
-    checked,
-  });
-
-  it('shows the frequency when there is no timetable', () => {
-    expect(timing(route('r1', '1', ['a', 'b'], 10), 'a', now)).toBe('about every 10 min');
-  });
-
-  it('shows the published text for an irregular route', () => {
-    expect(timing(route('r3', '3', ['a', 'b']), 'a', now)).toBe('Irregular');
-  });
-
-  it('shows the next departures from the boarding stop', () => {
-    const r = { ...route('r1', '1', ['a', 'b'], 10), departures: [dep('a')] };
-    expect(timing(r, 'a', now)).toBe('Next: 10:40, 10:55');
-  });
-
-  it('ignores departure times from another stop', () => {
-    const r = { ...route('r1', '1', ['a', 'b'], 10), departures: [dep('b')] };
-    expect(timing(r, 'a', now)).toBe('about every 10 min');
-  });
-
-  it('marks timings checked more than 6 months ago', () => {
-    const r = { ...route('r1', '1', ['a', 'b'], 10), departures: [dep('a', '2026-05-01')] };
-    expect(timing(r, 'a', now)).toBe('Next: 10:40, 10:55 · may have changed');
   });
 });
 
@@ -120,21 +100,13 @@ describe('RidePlates', () => {
   });
 });
 
-describe('stopLabel', () => {
-  it('names a stop, or falls back to its id', () => {
-    const data = { network: toyNetwork, stopById: new Map(toyNetwork.stops.map((s) => [s.id, s])), routeById: new Map() } as NetworkData;
-    expect(stopLabel(data, 'a')).toBe('Stop A');
-    expect(stopLabel(data, 'gone')).toBe('gone');
-  });
-});
-
 describe('TripCard', () => {
   type Node = VNode<Record<string, unknown>>;
   const walkAside = (approx?: true) => {
     const stops = toyNetwork.stops.map((s) => (s.id === 'a' ? { ...s, approx } : s));
     const data = { network: toyNetwork, stopById: new Map(stops.map((s) => [s.id, s])), routeById: new Map(toyNetwork.routes.map((r) => [r.id, r])) };
     const trip = option([{ kind: 'walk', toStop: 'a', metres: 120 }, ride('r1', ['a', 'b'])]);
-    const [, strip] = (TripCard({ option: trip, data, toName: 'Stop B' }) as Node).props.children as Node[];
+    const [, strip] = (TripCard({ option: trip, data, fromName: 'Stop A', toName: 'Stop B' }) as Node).props.children as Node[];
     return ((strip.props.children as Node[])[0]).props.aside;
   };
 

@@ -1,3 +1,4 @@
+import { number } from './format'
 import { getLang, t } from './i18n/t'
 import type { Fare, Operator } from './types'
 
@@ -26,9 +27,9 @@ export function fareText(
 ): { fare: string; student?: string } | undefined {
   const q = quoteFare(fares, operator, stopsRidden)
   if (!q) return undefined
-  const num = new Intl.NumberFormat(getLang())
-  const fare = t(q.exact ? 'fareExact' : 'fareFrom', { inr: num.format(q.inr) })
+  const lang = getLang()
+  const fare = t(q.exact ? 'fareExact' : 'fareFrom', { inr: number(q.inr, lang) })
   return q.studentPct
-    ? { fare, student: t('studentOff', { pct: num.format(q.studentPct), note: q.studentNote }).trim() }
+    ? { fare, student: t(q.studentNote || 'studentOff', { pct: number(q.studentPct, lang) }) }
     : { fare }
 }

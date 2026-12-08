@@ -1,9 +1,9 @@
 import type { ComponentChildren } from 'preact';
 import type { NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
+import { stopName } from '../names';
 import type { Route, Stop } from '../types';
 import { RouteList } from './Routes';
-import { stopName } from './SearchView';
 
 interface StopDetailProps {
   stop: Stop;

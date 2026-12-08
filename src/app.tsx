@@ -18,6 +18,7 @@ import { Trip } from './screens/Trip';
 import { pinned } from './storage';
 import { IosBanner } from './ui/Banner';
 import { BRAND, BrandMark } from './ui/BrandMark';
+import { EmptyState } from './ui/EmptyState';
 import { ArrowBack, Search, Settings as SettingsIcon } from './ui/icons';
 import { Loading } from './ui/Loading';
 import { NavBar, Rail } from './ui/Rail';
@@ -57,10 +58,7 @@ export function App() {
 
   const parent = PARENT[route.name];
   const tab = parent && route.name !== 'settings' ? parent.name : route.name;
-  const routeNumber =
-    route.name === 'route'
-      ? (net.status === 'ready' && net.data.routeById.get(route.params.id)?.number) || route.params.id
-      : '';
+  const routeNumber = (route.name === 'route' && net.status === 'ready' && net.data.routeById.get(route.params.id)?.number) || '';
   const heading = route.name === 'settings' ? t('nav.settings') : route.name === 'trip' ? t('nav.trip') : routeNumber;
 
   useEffect(() => {
@@ -99,12 +97,7 @@ export function App() {
       <Settings lang={lang} onLang={changeLang} net={net} pins={pins} onPins={setPins} />
     ) : net.status === 'error' ? (
       <div class="page">
-        <div class="card empty">
-          <p>{t('state.offlineFirst')}</p>
-          <button class="btn" type="button" onClick={net.retry}>
-            {t('action.retry')}
-          </button>
-        </div>
+        <EmptyState message={t('state.offlineFirst')} action={t('action.retry')} onAction={net.retry} />
       </div>
     ) : net.status !== 'ready' ? (
       <Loading />

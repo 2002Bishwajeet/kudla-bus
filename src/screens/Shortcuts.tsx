@@ -1,14 +1,14 @@
 import type { NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
+import { labelOf, targetOf } from '../names';
 import { recents, type Pinned } from '../storage';
 import { History, PushPin } from '../ui/icons';
 import { RoutePlate } from '../ui/RoutePlate';
-import { labelOf, targetOf } from './SearchView';
 
 export function Shortcuts({ data, pins }: { data: NetworkData; pins: Pinned[] }) {
   const lang = getLang();
   const shortcuts = [
-    ...pins.map((p) => ({ ...p, label: p.name, pin: true })),
+    ...pins.map((p) => ({ ...p, label: labelOf(data, p.kind, p.id, lang) || p.name, pin: true })),
     ...recents
       .get()
       .filter((r) => !pins.some((p) => p.kind === r.kind && p.id === r.id))
