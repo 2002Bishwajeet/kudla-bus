@@ -1,24 +1,8 @@
-/* Type, shape, motion and page base. Colours come from tokens.css. */
 :root {
   /* System fonts only: Kannada and Devanagari fall back to the phone's own fonts. */
-  --md-ref-typeface: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Kannada', 'Noto Sans Devanagari', sans-serif;
 
-  /* M3 type scale (size/line-height, weight). Nothing below 14 px. */
-  --md-sys-typescale-headline-small: 400 24px/32px var(--md-ref-typeface);
-  --md-sys-typescale-title-large: 400 22px/28px var(--md-ref-typeface);
-  --md-sys-typescale-title-medium: 500 16px/24px var(--md-ref-typeface);
-  --md-sys-typescale-body-large: 400 16px/24px var(--md-ref-typeface);
-  --md-sys-typescale-body-medium: 400 14px/20px var(--md-ref-typeface);
-  --md-sys-typescale-label-large: 500 14px/20px var(--md-ref-typeface);
-
-  --md-sys-shape-corner-small: 8px;
-  --md-sys-shape-corner-medium: 12px;
-  --md-sys-shape-corner-large: 16px;
-  --md-sys-shape-corner-extra-large: 28px;
-  --md-sys-shape-corner-full: 9999px;
-
-  /* M3 standard easing; the only motion in the app (sheets open/close). */
-  --md-motion-standard: 200ms cubic-bezier(0.2, 0, 0, 1);
+  --motion: 200ms cubic-bezier(0.2, 0, 0, 1);
 
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
@@ -27,7 +11,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --md-motion-standard: 0s linear;
+    --motion: 0s linear;
   }
 }
 
@@ -43,10 +27,11 @@ html {
 
 body {
   margin: 0;
-  background: var(--md-sys-color-surface);
-  color: var(--md-sys-color-on-surface);
-  font: var(--md-sys-typescale-body-large);
-  letter-spacing: 0.5px;
+  background: var(--ground);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 24px;
 }
 
 /* One column, max 600 px, centred; side insets clear landscape notches. */
@@ -65,35 +50,21 @@ p {
   margin: 0;
 }
 
-.headline-small {
-  font: var(--md-sys-typescale-headline-small);
-  letter-spacing: 0;
+b,
+strong {
+  font-weight: 600;
 }
-.title-large {
-  font: var(--md-sys-typescale-title-large);
-  letter-spacing: 0;
-}
-.title-medium {
-  font: var(--md-sys-typescale-title-medium);
-  letter-spacing: 0.15px;
-}
-.body-large {
-  font: var(--md-sys-typescale-body-large);
-  letter-spacing: 0.5px;
-}
-.body-medium {
-  font: var(--md-sys-typescale-body-medium);
-  letter-spacing: 0.25px;
-}
-.label-large {
-  font: var(--md-sys-typescale-label-large);
-  letter-spacing: 0.1px;
+
+.title {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 button,
 input {
   font: inherit;
-  letter-spacing: inherit;
   color: inherit;
 }
 
@@ -111,7 +82,7 @@ a,
 }
 
 a {
-  color: var(--md-sys-color-primary);
+  color: inherit;
 }
 
 /* Browsers without :focus-visible drop both rules and keep their own ring. */
@@ -119,6 +90,6 @@ a {
   outline: none;
 }
 :focus-visible {
-  outline: 3px solid var(--md-sys-color-secondary);
+  outline: 3px solid var(--text);
   outline-offset: 2px;
 }

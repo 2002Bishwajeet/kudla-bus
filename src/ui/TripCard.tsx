@@ -8,6 +8,8 @@ import { href } from '../router';
 import type { Leg, TripOption } from '../routing/plan';
 import { labelOf } from '../screens/SearchView';
 import type { Route } from '../types';
+import { RideStop, RideStrip } from './RideStrip';
+import { RoutePlate } from './RoutePlate';
 
 type Ride = Extract<Leg, { kind: 'ride' }>;
 
@@ -27,6 +29,8 @@ export function steps(option: TripOption): Step[] {
         ],
   );
 }
+
+const STOP_KIND = { walk: 'walk', board: undefined, change: 'off', alight: 'off' } as const;
 
 export const aboutMinutes = (scoreMin: number): number => Math.max(5, Math.round(scoreMin / 5) * 5);
 
@@ -65,7 +69,7 @@ export function TripCard({ option, data, toName }: { option: TripOption; data: N
     }
     if (s.kind === 'board') {
       const route = routeOf(s.routeId);
-      return [withBoldParts('plan.board', { route: route.number, stop: stop(s.stopId) }), timing(route, s.stopId, now)] as const;
+      return [withBoldParts('plan.board', { stop: stop(s.stopId) }), timing(route, s.stopId, now)] as const;
     }
     const line = withBoldParts(s.kind === 'change' ? 'plan.changeAt' : 'plan.getOff', { stop: stop(s.stopId) });
     return [line, s.stops === 1 ? t('plan.stop') : t('plan.stops', { n: num(s.stops) })] as const;
@@ -74,7 +78,8 @@ export function TripCard({ option, data, toName }: { option: TripOption; data: N
   const fares = rides.flatMap((r) => {
     const route = routeOf(r.routeId);
     const fare = fareText(data.network.fares, route.operator, r.stops);
-    return fare ? [{ key: rideKey(r), label: rides.length > 1 ? route.number : t('route.fare'), ...fare }] : [];
+    const label = rides.length > 1 ? <RoutePlate number={route.number} /> : <strong>{t('route.fare')}</strong>;
+    return fare ? [{ key: rideKey(r), label, ...fare }] : [];
   });
 
   return (
@@ -83,35 +88,34 @@ export function TripCard({ option, data, toName }: { option: TripOption; data: N
         <p class="trip-routes">
           {rides.map((r, i) => (
             <Fragment key={rideKey(r)}>
-              {i > 0 && <span>{t('plan.then')}</span>}
-              <a class="chip route-chip" href={href({ name: 'route', params: { id: r.routeId } })}>
-                {routeOf(r.routeId).number}
+              {i > 0 && <span class="plate-more">{t('plan.then')}</span>}
+              <a class="plate-link" href={href({ name: 'route', params: { id: r.routeId } })}>
+                <RoutePlate number={routeOf(r.routeId).number} size="large" />
               </a>
             </Fragment>
           ))}
         </p>
         <div class="trip-time">
-          <h3 class="title-medium">{t('aboutMin', { min: num(aboutMinutes(option.scoreMin)) })}</h3>
-          <p class="trip-meta">{meta.join(' · ')}</p>
+          <h3 class="card-title">{t('aboutMin', { min: num(aboutMinutes(option.scoreMin)) })}</h3>
+          <p class="card-meta">{meta.join(' · ')}</p>
         </div>
       </div>
-      <ol class="ride-strip">
+      <RideStrip>
         {steps(option).map((s) => {
           const [text, detail] = row(s);
           return (
-            <li class={`ride-${s.kind}`} key={s.kind + (s.stopId || '')}>
-              <span class="ride-text">{text}</span>
-              <span class="ride-detail">{detail}</span>
-            </li>
+            <RideStop key={s.kind + (s.stopId || '')} kind={STOP_KIND[s.kind]} aside={detail}>
+              {text}
+            </RideStop>
           );
         })}
-      </ol>
+      </RideStrip>
       {fares.length > 0 && (
         <ul class="trip-fares">
           {fares.map((f) => (
             <li key={f.key}>
-              <strong>{f.label}</strong> {f.fare}
-              {f.student && <span class="trip-student">{f.student}</span>}
+              {f.label} {f.fare}
+              {f.student && <span class="card-meta trip-student">{f.student}</span>}
             </li>
           ))}
         </ul>

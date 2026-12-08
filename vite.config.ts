@@ -18,9 +18,8 @@ export default defineConfig({
         name: 'Kudla Bus',
         short_name: 'Kudla Bus',
         description: 'Which bus do I take in Mangalore, and where do I catch it? Works offline.',
-        // Light surface token (src/styles/tokens.css): the title bar matches the top app bar.
-        theme_color: '#fff8f6',
-        background_color: '#fff8f6',
+        theme_color: '#ffc928',
+        background_color: '#f5f3f1',
         display: 'standalone',
         start_url: base,
         scope: base,

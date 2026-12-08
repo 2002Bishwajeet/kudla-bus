@@ -95,9 +95,10 @@
   "plan.walking": "{distance} ನಡಿಗೆ",
   "plan.then": "ನಂತರ",
   "plan.walkTo": "{stop} ಗೆ ನಡೆಯಿರಿ",
-  "plan.board": "{stop} ನಲ್ಲಿ {route} ಹತ್ತಿ",
+  "plan.board": "{stop} ನಲ್ಲಿ ಬಸ್ ಹತ್ತಿ",
   "plan.changeAt": "{stop} ನಲ್ಲಿ ಬಸ್ ಬದಲಿಸಿ",
   "plan.getOff": "{stop} ನಲ್ಲಿ ಇಳಿಯಿರಿ",
   "plan.stop": "1 ನಿಲ್ದಾಣ",
-  "plan.stops": "{n} ನಿಲ್ದಾಣಗಳು"
+  "plan.stops": "{n} ನಿಲ್ದಾಣಗಳು",
+  "route.plate": "ಬಸ್ {number}"
 }

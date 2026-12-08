@@ -105,7 +105,7 @@ function PlanScreen({ data }: { data: NetworkData }) {
   };
 
   const emptyState = (line: string, action: string, onAction: () => void) => (
-    <div class="placeholder">
+    <div class="card empty">
       <p role="status">{line}</p>
       <button class="btn" type="button" onClick={onAction}>
         {action}
@@ -125,7 +125,7 @@ function PlanScreen({ data }: { data: NetworkData }) {
   else
     body = (
       <section aria-labelledby="plan-options">
-        <h2 id="plan-options" class="title-large">
+        <h2 id="plan-options" class="title">
           {t('plan.options')}
         </h2>
         <p class="plan-note">{t('plan.estimates')}</p>
@@ -140,17 +140,17 @@ function PlanScreen({ data }: { data: NetworkData }) {
     );
 
   return (
-    <div class="plan">
+    <div class="page">
       <div class="card plan-ends">
         <div class="plan-end">
           <button class="list-item" type="button" ref={fields.from} onClick={() => setSearching('from')}>
-            <span class="plan-end-label">{t('plan.from')}</span>{' '}
+            <span class="card-meta plan-end-label">{t('plan.from')}</span>{' '}
             <span class="list-item-text plan-end-value">{ends.from ? name(ends.from) : t('plan.here')}</span>
           </button>
         </div>
         <div class="plan-end">
           <button class="list-item" type="button" ref={fields.to} onClick={() => setSearching('to')}>
-            <span class="plan-end-label">{t('plan.to')}</span>{' '}
+            <span class="card-meta plan-end-label">{t('plan.to')}</span>{' '}
             <span class={toName ? 'list-item-text plan-end-value' : 'list-item-text plan-end-hint'}>
               {toName || t('plan.whereTo')}
             </span>
@@ -182,7 +182,7 @@ function PlanScreen({ data }: { data: NetworkData }) {
           {t('locating')}
         </p>
       )}
-      <p class="sr-only" aria-live="polite">
+      <p class="visually-hidden" aria-live="polite">
         {options?.length ? t('plan.count', { n: options.length }) : ''}
       </p>
       {body}

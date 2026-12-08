@@ -8,6 +8,7 @@ import { search, type SearchKind } from '../routing/search';
 import { recents } from '../storage';
 import type { Stop } from '../types';
 import { ArrowBack, Close, DirectionsBus, History, NearMe, Route as RouteIcon } from '../ui/icons';
+import { RoutePlate } from '../ui/RoutePlate';
 
 const DEBOUNCE_MS = 80;
 
@@ -113,13 +114,14 @@ export function SearchView({
   };
 
   const row = (item: Item, Icon = ICONS[item.kind]) => {
+    const label = labelOf(data, item.kind, item.id, lang);
     const more = supporting(item);
     return (
       <li key={item.kind + item.id}>
         <button class="list-item" type="button" onClick={() => pick(item)}>
           <Icon />
           <span class="list-item-text">
-            {labelOf(data, item.kind, item.id, lang)}
+            {item.kind === 'route' && label ? <RoutePlate number={label} /> : label}
             {more && <span class="list-item-supporting">{more}</span>}
           </span>
         </button>
@@ -177,13 +179,13 @@ export function SearchView({
         </div>
       </form>
       <div class="search-results">
-        <p class="sr-only" aria-live="polite">
+        <p class="visually-hidden" aria-live="polite">
           {query && t('search.count', { n: results.length })}
         </p>
         {section('search.recent', recent, History)}
         {groups.map(([title, items]) => section(title, items))}
         {query && results.length === 0 && (
-          <div class="placeholder">
+          <div class="empty search-empty">
             <p>{t('search.none')}</p>
             <button class="btn-text" type="button" onClick={clear}>
               {t('search.clear')}

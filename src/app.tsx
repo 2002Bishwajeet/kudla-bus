@@ -7,13 +7,13 @@ import { Plan } from './screens/Plan';
 import { RouteDetail } from './screens/RouteDetail';
 import { Routes } from './screens/Routes';
 import { Settings } from './screens/Settings';
-import { ArrowBack, DirectionsBus, NearMe, Route, Settings as SettingsIcon } from './ui/icons';
 import { IosBanner } from './ui/Banner';
+import { BRAND, BrandMark } from './ui/BrandMark';
+import { ArrowBack, DirectionsBus, NearMe, Route, Settings as SettingsIcon } from './ui/icons';
 import { Loading } from './ui/Loading';
-import { RoofEdge } from './ui/RoofEdge';
+import { RoutePlate } from './ui/RoutePlate';
 import { UpdateSnackbar } from './ui/Snackbar';
-
-const BRAND = 'Kudla Bus';
+import { TopArea, type TopBar } from './ui/TopArea';
 
 const TABS = [
   { name: 'nearby', label: 'nav.nearby', Icon: NearMe },
@@ -45,31 +45,42 @@ export function App() {
 
   const parent = PARENT[route.name];
   const tab = parent && route.name !== 'settings' ? parent.name : route.name;
-  const title =
-    route.name === 'settings'
-      ? t('nav.settings')
-      : route.name === 'trip'
-        ? t('nav.trip')
-        : route.name === 'route'
-          ? (net.status === 'ready' && net.data.routeById.get(route.params.id)?.number) || route.params.id
-          : BRAND;
+  const routeNumber =
+    route.name === 'route'
+      ? (net.status === 'ready' && net.data.routeById.get(route.params.id)?.number) || route.params.id
+      : '';
+  const heading = route.name === 'settings' ? t('nav.settings') : route.name === 'trip' ? t('nav.trip') : routeNumber;
 
   useEffect(() => {
-    document.title = title === BRAND ? BRAND : `${title} · ${BRAND}`;
-  }, [title]);
+    document.title = heading ? `${heading} · ${BRAND}` : BRAND;
+  }, [heading]);
+
+  const top: TopBar = {
+    start: parent && (
+      <button class="icon-btn" type="button" aria-label={t('action.back')} onClick={() => back(parent)}>
+        <ArrowBack />
+      </button>
+    ),
+    title: routeNumber ? <RoutePlate number={routeNumber} size="large" /> : heading || <BrandMark />,
+    end: route.name !== 'settings' && (
+      <a class="icon-btn" href="#/settings" aria-label={t('nav.settings')}>
+        <SettingsIcon />
+      </a>
+    ),
+  };
 
   // Trip gets its screen in a later issue; until then only its app bar shows.
-  const Screen = route.name === 'nearby' ? Nearby : route.name === 'plan' ? Plan : null;
   const body =
     route.name === 'settings' ? (
       <Settings lang={lang} onLang={changeLang} net={net} />
     ) : net.status === 'error' ? (
-      <div class="placeholder">
-        <RoofEdge class="roof-field" />
-        <p>{t('state.offlineFirst')}</p>
-        <button class="btn" type="button" onClick={net.retry}>
-          {t('action.retry')}
-        </button>
+      <div class="page">
+        <div class="card empty">
+          <p>{t('state.offlineFirst')}</p>
+          <button class="btn" type="button" onClick={net.retry}>
+            {t('action.retry')}
+          </button>
+        </div>
       </div>
     ) : net.status !== 'ready' ? (
       route.name !== 'trip' && <Loading />
@@ -77,32 +88,23 @@ export function App() {
       <Routes data={net.data} />
     ) : route.name === 'route' ? (
       <RouteDetail id={route.params.id} data={net.data} />
-    ) : Screen ? (
-      <Screen />
+    ) : route.name === 'plan' ? (
+      <Plan />
     ) : null;
 
   return (
     <>
-      <header class="top-app-bar">
-        <div class="top-app-bar-row">
-          {parent && (
-            <button class="icon-btn" type="button" aria-label={t('action.back')} onClick={() => back(parent)}>
-              <ArrowBack />
-            </button>
-          )}
-          <h1>{title}</h1>
-          {route.name !== 'settings' && (
-            <a class="icon-btn" href="#/settings" aria-label={t('nav.settings')}>
-              <SettingsIcon />
-            </a>
-          )}
-        </div>
-        <RoofEdge />
-      </header>
-      <main class="shell-main" aria-busy={net.status === 'loading' && route.name !== 'settings'}>
-        <IosBanner />
-        {body}
-      </main>
+      {route.name === 'nearby' && net.status === 'ready' ? (
+        <Nearby data={net.data} top={top} />
+      ) : (
+        <>
+          <TopArea {...top} />
+          <main class="shell-main" aria-busy={net.status === 'loading' && route.name !== 'settings'}>
+            <IosBanner />
+            {body}
+          </main>
+        </>
+      )}
       <nav class="nav-bar">
         {TABS.map(({ name, label, Icon }) => (
           <a class="nav-item" key={name} href={`#/${name}`} aria-current={tab === name ? 'page' : undefined}>

@@ -95,9 +95,10 @@
   "plan.walking": "{distance} पैदल",
   "plan.then": "फिर",
   "plan.walkTo": "{stop} तक पैदल जाएँ",
-  "plan.board": "{stop} से {route} पकड़ें",
+  "plan.board": "{stop} से बस पकड़ें",
   "plan.changeAt": "{stop} पर बस बदलें",
   "plan.getOff": "{stop} पर उतरें",
   "plan.stop": "1 स्टॉप",
-  "plan.stops": "{n} स्टॉप"
+  "plan.stops": "{n} स्टॉप",
+  "route.plate": "बस {number}"
 }

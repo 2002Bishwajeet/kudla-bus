@@ -46,9 +46,10 @@ test('State Bank to Katipalla Kaikamba shows a direct 37A first', async ({ page 
 
     const first = cards(page).first();
     await expect(first.getByRole('link')).toHaveCount(1);
-    await expect(first.getByRole('link', { name: '37A', exact: true })).toHaveAttribute('href', `#/route/${route!.id}`);
+    const plate = fill('route.plate', { number: '37A' });
+    await expect(first.getByRole('link', { name: plate, exact: true })).toHaveAttribute('href', `#/route/${route!.id}`);
     await expect(first).toContainText(en['plan.changes.0']);
-    await expect(first).toContainText(fill('plan.board', { route: '37A', stop: stopName(STATE_BANK) }));
+    await expect(first).toContainText(fill('plan.board', { stop: stopName(STATE_BANK) }));
     await expect(first).toContainText(fill('plan.getOff', { stop: stopName(KAIKAMBA) }));
     await expect(first).toContainText(fill('fareFrom', { inr: fare.minimumInr }));
     if (fare.studentDiscountPct) {
