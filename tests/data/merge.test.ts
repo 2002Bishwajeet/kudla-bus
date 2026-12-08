@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { UNKNOWN_HEADWAY } from '../../scripts/data/drafts';
 import { TIMETABLE_SOURCE } from '../../scripts/data/ksrtc-timetable';
 import { buildNetwork, longestChain, type Correction, type ManualData, type RawData, type Timing } from '../../scripts/data/merge';
 import { renderReport } from '../../scripts/data/report';
+import { UNKNOWN_HEADWAY } from '../../scripts/data/route-draft';
 import type { MbusRoute, MbusSnapshot } from '../../scripts/fetch-mangalurubus';
 import type { SlimElement } from '../../scripts/fetch-raw';
 import { search } from '../../src/routing/search';

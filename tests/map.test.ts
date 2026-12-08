@@ -252,6 +252,12 @@ describe('map style', () => {
       expect(exitData(undefined)).toEqual({ type: 'FeatureCollection', features: [] });
     });
 
+    test('carries the same point as the next-stop marker, so the two can never drift apart (#153)', () => {
+      for (const s of [stop('c'), { ...stop('c'), approx: true as const }]) {
+        expect(exitData(s).features).toEqual(nextData(s).features.filter((f) => f.geometry.type === 'Point'));
+      }
+    });
+
     test('is a bigger ink dot ringed in the brand yellow, with a bigger name, unlike any other stop', () => {
       expect(layerOf(out, 'exit-stop')).toMatchObject({
         type: 'circle',
