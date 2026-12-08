@@ -46,7 +46,6 @@ interface SearchViewProps {
   data: NetworkData;
   near?: LatLon;
   from?: Ref;
-  /** Offers "My location" as a pick; called from that tap, so it may ask for location. */
   onHere?: () => void;
   onClose: () => void;
 }

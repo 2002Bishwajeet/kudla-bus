@@ -82,7 +82,6 @@ export function watchLocation(onFix: (f: Fix) => void, onError: (denied: boolean
 }
 
 export interface LocationState {
-  /** `idle`: not allowed yet, so nothing watches until the user taps to ask. */
   status: 'idle' | 'locating' | 'fresh' | 'off';
   fix?: Fix;
 }
@@ -95,7 +94,6 @@ export const initialLocation = (): LocationState => ({
 export const liveFix = ({ status, fix }: LocationState): Fix | undefined =>
   status === 'locating' || status === 'fresh' ? fix : undefined;
 
-/** Watches only when location is already allowed; otherwise waits for `request()` from a tap (#72). */
 export function trackLocation(onState: (s: LocationState) => void): { request: () => void; stop: () => void } {
   let state = initialLocation();
   let live = true;

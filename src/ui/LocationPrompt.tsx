@@ -7,7 +7,6 @@ interface LocationPromptProps {
   onUse: () => void;
 }
 
-/** Says why before the browser asks: the only way into a location prompt (#72). */
 export function LocationPrompt({ title, why, onUse }: LocationPromptProps) {
   return (
     <section class="card location-prompt" aria-labelledby="location-prompt">
