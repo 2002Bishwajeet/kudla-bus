@@ -87,7 +87,7 @@
   "plan.pickTo": "ಯಾವ ಬಸ್ ಹಿಡಿಯಬೇಕು ಎಂದು ನೋಡಲು ನಿಲ್ದಾಣ ಅಥವಾ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
   "plan.changeTo": "ಗಮ್ಯಸ್ಥಾನ ಬದಲಿಸಿ",
   "plan.options": "ಅಲ್ಲಿಗೆ ತಲುಪುವ ದಾರಿಗಳು",
-  "plan.estimates": "ಸಮಯಗಳು ನಿಲ್ದಾಣಗಳ ಸಂಖ್ಯೆಯಿಂದ ಮಾಡಿದ ಅಂದಾಜು.",
+  "plan.estimates": "ಸಮಯಗಳು ಅಂದಾಜು.",
   "plan.count": "ಪ್ರಯಾಣ ಆಯ್ಕೆಗಳು: {n}",
   "plan.changes.0": "ನೇರ",
   "plan.changes.1": "1 ಬದಲಾವಣೆ",
@@ -161,5 +161,15 @@
   "location.help.androidApp": "ಆ್ಯಪ್ ಐಕಾನ್ ಅನ್ನು ಒತ್ತಿ ಹಿಡಿಯಿರಿ, ನಂತರ App info → Permissions → Location → Allow.",
   "location.help.iphoneBrowser": "ವಿಳಾಸ ಪಟ್ಟಿಯಲ್ಲಿ “aA” ಒತ್ತಿ, ನಂತರ Website Settings → Location → Allow. ಆಗಲೂ ತಡೆಯಾಗಿದ್ದರೆ: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App.",
   "location.help.iphoneApp": "Settings → Privacy & Security → Location Services → Safari Websites → While Using the App.",
-  "location.help.desktop": "ವಿಳಾಸದ ಎಡಭಾಗದ ಐಕಾನ್ ಕ್ಲಿಕ್ ಮಾಡಿ, ನಂತರ Location → Allow."
+  "location.help.desktop": "ವಿಳಾಸದ ಎಡಭಾಗದ ಐಕಾನ್ ಕ್ಲಿಕ್ ಮಾಡಿ, ನಂತರ Location → Allow.",
+  "route.unlocated": "ಸ್ಥಳ ತಿಳಿದಿಲ್ಲ",
+  "route.approx": "ಅಂದಾಜು ಸ್ಥಳ",
+  "here.button": "ನಾನು ಇಲ್ಲಿದ್ದೇನೆ",
+  "here.privacy": "“ನಾನು ಇಲ್ಲಿದ್ದೇನೆ” ಒತ್ತಿದಾಗ ಮಾತ್ರ ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಓದುತ್ತದೆ, ನೀವೇ ವರದಿ ಸಲ್ಲಿಸುವವರೆಗೆ ಏನನ್ನೂ ಕಳುಹಿಸುವುದಿಲ್ಲ.",
+  "here.locating": "ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…",
+  "here.off": "ನಿಮ್ಮ ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ.",
+  "here.found": "ಸ್ಥಳ ಸಿಕ್ಕಿದೆ, {m} ಮೀ ನಿಖರತೆ.",
+  "here.rough": "ನಿಖರತೆ {m} ಮೀ ಮಾತ್ರ. ತೆರೆದ ಜಾಗಕ್ಕೆ ಹೋಗಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಹಾಗೆಯೇ ಕಳುಹಿಸಿ.",
+  "here.send": "GitHub ನಲ್ಲಿ ಕಳುಹಿಸಿ",
+  "here.sendAnyway": "ಹಾಗೆಯೇ ಕಳುಹಿಸಿ"
 }

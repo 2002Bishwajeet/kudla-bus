@@ -14,6 +14,15 @@ interface LocationPromptProps {
 
 const help = () => locationHelp(navigator.userAgent, matchMedia('(display-mode: standalone)').matches);
 
+export function LocationHelp() {
+  return (
+    <details>
+      <summary>{t('location.howOn')}</summary>
+      <p>{t(`location.help.${help()}`)}</p>
+    </details>
+  );
+}
+
 export function LocationPrompt({ title, why, off, onUse, children }: LocationPromptProps) {
   const id = useId();
   return (
@@ -21,14 +30,7 @@ export function LocationPrompt({ title, why, off, onUse, children }: LocationPro
       <h2 id={id} class="card-title">
         {off ? t('location.offTitle') : title}
       </h2>
-      {off ? (
-        <details>
-          <summary>{t('location.howOn')}</summary>
-          <p>{t(`location.help.${help()}`)}</p>
-        </details>
-      ) : (
-        <p>{why}</p>
-      )}
+      {off ? <LocationHelp /> : <p>{why}</p>}
       <button class="btn" type="button" onClick={onUse}>
         <MyLocation />
         {t(off ? 'action.retry' : 'location.use')}
