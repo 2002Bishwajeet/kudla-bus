@@ -112,5 +112,7 @@
   "trip.stopsLeft": "{n} स्टॉप बाकी",
   "trip.next": "अगला",
   "trip.passed": "निकल गया",
-  "getOffSoon": "अगले स्टॉप पर उतरें"
+  "getOffSoon": "अगले स्टॉप पर उतरें",
+  "maps.directions": "Directions",
+  "maps.open": "Open in Maps"
 }
