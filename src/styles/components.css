@@ -1,0 +1,364 @@
+/* Shared M3 primitives. Depth comes from tonal surfaces, never shadows. */
+
+/* State layer: an overlay in the content colour at M3 opacities (hover 8%, focus and press 10%).
+   No :is() and :focus-visible kept in its own rule, so Chrome 80 keeps the rest. */
+.btn,
+.btn-text,
+.icon-btn,
+.chip,
+.fab,
+.nav-item,
+a.list-item,
+button.list-item {
+  position: relative;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn::before,
+.btn-text::before,
+.icon-btn::before,
+.chip::before,
+.fab::before,
+.nav-indicator::before,
+a.list-item::before,
+button.list-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover::before,
+  .btn-text:hover::before,
+  .icon-btn:hover::before,
+  .chip:hover::before,
+  .fab:hover::before,
+  .nav-item:hover .nav-indicator::before,
+  a.list-item:hover::before,
+  button.list-item:hover::before {
+    opacity: 0.08;
+  }
+}
+.btn:active::before,
+.btn-text:active::before,
+.icon-btn:active::before,
+.chip:active::before,
+.fab:active::before,
+.nav-item:active .nav-indicator::before,
+a.list-item:active::before,
+button.list-item:active::before {
+  opacity: 0.1;
+}
+.btn:focus-visible::before,
+.btn-text:focus-visible::before,
+.icon-btn:focus-visible::before,
+.chip:focus-visible::before,
+.fab:focus-visible::before,
+.nav-item:focus-visible .nav-indicator::before,
+a.list-item:focus-visible::before,
+button.list-item:focus-visible::before {
+  opacity: 0.1;
+}
+.btn:disabled,
+.btn-text:disabled,
+.icon-btn:disabled,
+.chip:disabled,
+.fab:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+/* 40 px buttons and 32 px chips get an invisible strip so every target is 48 px tall. */
+.btn::after,
+.btn-text::after,
+.chip::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  right: 0;
+  bottom: -4px;
+  left: 0;
+}
+.chip::after {
+  top: -8px;
+  bottom: -8px;
+}
+
+/* Buttons */
+.btn,
+.btn-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 48px;
+  height: 40px;
+  padding: 0 24px;
+  border-radius: var(--md-sys-shape-corner-full);
+  font: var(--md-sys-typescale-label-large);
+  letter-spacing: 0.1px;
+}
+.btn {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+.btn-text {
+  padding: 0 12px;
+  color: var(--md-sys-color-primary);
+}
+.btn svg,
+.btn-text svg,
+.chip svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-on-surface-variant);
+}
+.icon-btn::before {
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  left: 4px;
+}
+
+/* FAB: 56 px, full shape per spec, tonal instead of elevated. */
+.fab {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+/* Assist chip (default) and filter chip (aria-pressed). */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 16px;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-sys-typescale-label-large);
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+}
+.chip svg {
+  color: var(--md-sys-color-primary);
+}
+.chip[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+.chip[aria-pressed='true'] svg {
+  color: inherit;
+}
+
+/* Card: filled, tonal. */
+.card {
+  display: block;
+  padding: 16px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface);
+}
+
+/* Top app bar with the tile-roof edge underneath. */
+.top-app-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+}
+.top-app-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 0 4px;
+}
+.top-app-bar-row > h1 {
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
+  font: var(--md-sys-typescale-title-large);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The motif: primary at low opacity. 16 px edge, or a taller field for empty states. */
+.roof-edge {
+  display: block;
+  width: 100%;
+  height: 16px;
+  color: var(--md-sys-color-primary);
+  opacity: 0.3;
+}
+.roof-field {
+  height: 96px;
+}
+
+/* Search bar: 56 px, extra-large (28 px) corners. */
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 56px;
+  padding: 0 4px;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface-variant);
+}
+.search-bar:focus-within {
+  outline: 3px solid var(--md-sys-color-secondary);
+  outline-offset: 2px;
+}
+.search-bar > svg {
+  flex: none;
+  margin: 0 12px;
+}
+.search-bar input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--md-sys-color-on-surface);
+  outline: none;
+}
+.search-bar input::placeholder {
+  color: var(--md-sys-color-on-surface-variant);
+  opacity: 1;
+}
+
+/* List item: 56 px one line, 72 px with supporting text. */
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 16px;
+  color: var(--md-sys-color-on-surface);
+  text-align: start;
+}
+.list-item > svg {
+  flex: none;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.list-item-text {
+  flex: 1;
+  min-width: 0;
+}
+.list-item-supporting {
+  display: block;
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: 0.25px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Navigation bar: three destinations, pill indicator on the current one. */
+.nav-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--md-sys-color-surface-container);
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 80px;
+  padding: 12px 0 16px;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-large);
+  letter-spacing: 0.1px;
+}
+.nav-indicator {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 32px;
+  border-radius: var(--md-sys-shape-corner-full);
+}
+.nav-item[aria-current='page'] {
+  color: var(--md-sys-color-on-surface);
+}
+.nav-item[aria-current='page'] .nav-indicator {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+/* Snackbar: floats above the navigation bar, inverse colours. */
+.snackbar {
+  position: fixed;
+  right: 16px;
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  left: 16px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 568px;
+  min-height: 48px;
+  margin: 0 auto;
+  padding: 4px 8px 4px 16px;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: 0.25px;
+}
+.snackbar > :first-child {
+  flex: 1;
+}
+.snackbar .btn-text {
+  color: var(--md-sys-color-inverse-primary);
+}
+
+/* Banner: one message with actions at the end. */
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 16px 8px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: 0.25px;
+}
+.banner > p {
+  flex: 1 1 100%;
+}
