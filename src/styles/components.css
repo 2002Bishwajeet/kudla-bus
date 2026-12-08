@@ -1333,10 +1333,21 @@ body[data-snackbar] .nearby-fab {
     border-right: 1px solid var(--border);
     background: var(--surface);
   }
-  .rail .search-bar span {
+  .rail .search-bar span,
+  .rail .chip span {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .rail .chip-row {
+    flex-wrap: wrap;
+    gap: 12px 8px;
+    overflow: visible;
+  }
+  .rail .chip-row li,
+  .rail .chip {
+    min-width: 0;
+    max-width: 100%;
   }
   .nav-bar {
     position: static;

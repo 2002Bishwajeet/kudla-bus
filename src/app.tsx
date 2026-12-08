@@ -3,7 +3,7 @@ import { useNetwork } from './data';
 import { getLang, setLang, t, type Lang } from './i18n/t';
 import { autoDownloadOfflineMap } from './map/offline';
 import { lastFix } from './location';
-import { applyUpdate, startPwa } from './pwa';
+import { startPwa } from './pwa';
 import { syncThemeColor } from './themeColor';
 import { back, useRoute, type AppRoute } from './router';
 import type { LatLon } from './routing/geo';
@@ -22,7 +22,7 @@ import { ArrowBack, Search, Settings as SettingsIcon } from './ui/icons';
 import { Loading } from './ui/Loading';
 import { NavBar, Rail } from './ui/Rail';
 import { RoutePlate } from './ui/RoutePlate';
-import { SnackbarHost, showSnackbar } from './ui/Snackbar';
+import { SnackbarHost, showUpdateSnackbar } from './ui/Snackbar';
 import type { TopBar } from './ui/TopArea';
 import { TwoPane, useWide } from './ui/TwoPane';
 
@@ -48,13 +48,7 @@ export function App() {
   useEffect(() => scrollTo(0, 0), [route]);
   useEffect(syncThemeColor, []);
   useEffect(autoDownloadOfflineMap, []);
-  useEffect(
-    () =>
-      startPwa(() =>
-        showSnackbar({ message: 'pwa.updated', actionLabel: 'action.reload', onAction: applyUpdate, sticky: true }),
-      ),
-    [],
-  );
+  useEffect(() => startPwa(showUpdateSnackbar), []);
 
   const changeLang = (l: Lang) => {
     setLang(l);
