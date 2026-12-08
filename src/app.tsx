@@ -8,8 +8,10 @@ import { RouteDetail } from './screens/RouteDetail';
 import { Routes } from './screens/Routes';
 import { Settings } from './screens/Settings';
 import { ArrowBack, DirectionsBus, NearMe, Route, Settings as SettingsIcon } from './ui/icons';
+import { IosBanner } from './ui/Banner';
 import { Loading } from './ui/Loading';
 import { RoofEdge } from './ui/RoofEdge';
+import { UpdateSnackbar } from './ui/Snackbar';
 
 const BRAND = 'Kudla Bus';
 
@@ -98,6 +100,7 @@ export function App() {
         <RoofEdge />
       </header>
       <main class="shell-main" aria-busy={net.status === 'loading' && route.name !== 'settings'}>
+        <IosBanner />
         {body}
       </main>
       <nav class="nav-bar">
@@ -110,6 +113,7 @@ export function App() {
           </a>
         ))}
       </nav>
+      <UpdateSnackbar />
     </>
   );
 }
