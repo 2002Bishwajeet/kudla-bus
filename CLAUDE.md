@@ -15,7 +15,14 @@ Read `AGENTS.md` for layout, conventions, testing and the agent harness. `docs/S
 - Touch only what the issue's Scope names. Match existing style.
 - Remove what your change orphaned; leave unrelated dead code alone and mention it.
 
-## 4. Goal-driven execution
+## 4. Clean, modular code
+- **No narrating comments.** Comments only for: licence headers, non-obvious behaviour forced by a browser/platform/vendor we can't change, public API doc comments, and issue/spec links for a constraint code can't express. If our own code needs a comment to be understood, rename, extract or type it instead. Rules: `.claude/agents/comment-sicko.md`.
+- **Don't repeat yourself.** Before writing a helper, component or style, search for an existing one (`rg`). Shared logic lives in one module; shared UI in `src/ui/`; shared styles in `components.css`. Two near-copies → extract one.
+- **Small modules, one job each.** Screens compose `src/ui/` components and call plain `.ts` modules; no business logic in JSX. A file past ~200 lines is a smell: split by responsibility.
+- **React (Preact) best practices.** Function components and hooks only. Derive values during render instead of syncing state with effects; effects only for real external systems (geolocation, wake lock, workers, storage events) and always cleaned up. Stable `key`s from ids, never indexes for dynamic lists. Lift state only as far as needed; pass data down, events up. Composition over boolean-prop sprawl. Lazy-load heavy, rarely used code with `import()`. No `useMemo`/`useCallback` without a measured reason.
+- **Web interface guidelines.** Semantic HTML first (`button`, `nav`, `main`, `ol`, labels on inputs), keyboard and screen-reader usable, visible focus, respects reduced motion, no layout shift, works at 320 px wide.
+
+## 5. Goal-driven execution
 - Turn each task into checks: a failing test first, then make it pass.
 - Done = typecheck, the related unit tests, build and size budget all pass.
 

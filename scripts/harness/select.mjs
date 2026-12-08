@@ -80,10 +80,11 @@ const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8' });
 const viewIssue = (n) =>
     JSON.parse(gh('issue', 'view', String(n), '-R', REPO, '--json', 'number,title,state,stateReason,labels,body'));
 const subIssues = (n) => JSON.parse(gh('api', `repos/${REPO}/issues/${n}/sub_issues`, '--jq', '[.[].number]'));
+// GitHub search matches loosely ("Closes #23" also finds "Closes #2"), so check the body exactly.
 const openPr = (n) =>
     JSON.parse(
-        gh('pr', 'list', '-R', REPO, '--state', 'open', '--search', `Closes #${n} in:body`, '--json', 'number'),
-    )[0]?.number;
+        gh('pr', 'list', '-R', REPO, '--state', 'open', '--search', `Closes #${n} in:body`, '--json', 'number,body'),
+    ).find((pr) => new RegExp(`\\bCloses #${n}\\b`, 'i').test(pr.body))?.number;
 
 function main(argv) {
     const json = argv.includes('--json');

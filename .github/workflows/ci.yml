@@ -47,3 +47,25 @@ jobs:
             test-results/
             playwright-report/
           retention-days: 7
+
+  # Posts the screenshots the PR's specs took as one gallery comment (images live on the agent-evidence branch).
+  e2e-evidence:
+    needs: e2e
+    if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts/harness
+      - uses: actions/download-artifact@v5
+        with:
+          name: e2e-evidence
+          path: evidence
+      - run: node scripts/harness/evidence.mjs evidence/test-results
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
