@@ -29,9 +29,6 @@ const ROLES: Record<string, DynamicColor> = {
   'surface-container-highest': M.surfaceContainerHighest,
   outline: M.outline,
   'outline-variant': M.outlineVariant,
-  error: M.error,
-  'error-container': M.errorContainer,
-  'on-error-container': M.onErrorContainer,
   'inverse-surface': M.inverseSurface,
   'inverse-on-surface': M.inverseOnSurface,
   'inverse-primary': M.inversePrimary,
@@ -41,11 +38,19 @@ const PLATE = { plate: '#141414', 'plate-ink': BRAND };
 
 function colorRoles(dark: boolean): Record<string, string> {
   const scheme = new SchemeFidelity(Hct.fromInt(argbFromHex(BRAND)), dark, 0);
-  const filled = dark ? { filled: BRAND, 'on-filled': PLATE.plate } : { filled: PLATE.plate, 'on-filled': BRAND };
-  return {
-    ...Object.fromEntries(Object.entries(ROLES).map(([name, role]) => [name, hexFromArgb(role.getArgb(scheme))])),
-    ...filled,
-  };
+  const hex = (role: DynamicColor) => hexFromArgb(role.getArgb(scheme));
+  const roles = Object.fromEntries(Object.entries(ROLES).map(([name, role]) => [name, hex(role)]));
+  const themed: Record<string, string> = dark
+    ? {
+        primary: hexFromArgb(scheme.primaryPalette.tone(80)),
+        filled: BRAND,
+        'on-filled': PLATE.plate,
+        alert: hex(M.errorContainer),
+        'on-alert': hex(M.onErrorContainer),
+        'plate-edge': roles['outline-variant'],
+      }
+    : { filled: PLATE.plate, 'on-filled': BRAND, alert: hex(M.error), 'on-alert': hex(M.onError), 'plate-edge': 'transparent' };
+  return { ...roles, 'on-primary-container': PLATE.plate, ...themed };
 }
 
 const CORNERS = {

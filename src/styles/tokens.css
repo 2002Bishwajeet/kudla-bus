@@ -5,7 +5,7 @@
   --primary: #765a00;
   --on-primary: #ffffff;
   --primary-container: #ffc928;
-  --on-primary-container: #6f5500;
+  --on-primary-container: #141414;
   --secondary: #715c22;
   --secondary-container: #fbdd96;
   --on-secondary-container: #766026;
@@ -18,21 +18,21 @@
   --surface-container-highest: #ebe1d1;
   --outline: #807660;
   --outline-variant: #d2c5ac;
-  --error: #ba1a1a;
-  --error-container: #ffdad6;
-  --on-error-container: #93000a;
   --inverse-surface: #353025;
   --inverse-on-surface: #faefdf;
   --inverse-primary: #f4bf1b;
   --filled: #141414;
   --on-filled: #ffc928;
+  --alert: #ba1a1a;
+  --on-alert: #ffffff;
+  --plate-edge: transparent;
 }
 [data-theme="dark"] {
   color-scheme: dark;
-  --primary: #ffebc0;
+  --primary: #f4bf1b;
   --on-primary: #3e2e00;
   --primary-container: #ffc928;
-  --on-primary-container: #6f5500;
+  --on-primary-container: #141414;
   --secondary: #e0c37f;
   --secondary-container: #5a460e;
   --on-secondary-container: #d2b573;
@@ -45,22 +45,22 @@
   --surface-container-highest: #3a3429;
   --outline: #9b8f79;
   --outline-variant: #4e4633;
-  --error: #ffb4ab;
-  --error-container: #93000a;
-  --on-error-container: #ffdad6;
   --inverse-surface: #ebe1d1;
   --inverse-on-surface: #353025;
   --inverse-primary: #765a00;
   --filled: #ffc928;
   --on-filled: #141414;
+  --alert: #93000a;
+  --on-alert: #ffdad6;
+  --plate-edge: #4e4633;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --primary: #ffebc0;
+    --primary: #f4bf1b;
     --on-primary: #3e2e00;
     --primary-container: #ffc928;
-    --on-primary-container: #6f5500;
+    --on-primary-container: #141414;
     --secondary: #e0c37f;
     --secondary-container: #5a460e;
     --on-secondary-container: #d2b573;
@@ -73,14 +73,14 @@
     --surface-container-highest: #3a3429;
     --outline: #9b8f79;
     --outline-variant: #4e4633;
-    --error: #ffb4ab;
-    --error-container: #93000a;
-    --on-error-container: #ffdad6;
     --inverse-surface: #ebe1d1;
     --inverse-on-surface: #353025;
     --inverse-primary: #765a00;
     --filled: #ffc928;
     --on-filled: #141414;
+    --alert: #93000a;
+    --on-alert: #ffdad6;
+    --plate-edge: #4e4633;
   }
 }
 :root {

@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
 import { t } from '../i18n/t';
 import { canEmail, correctionHref, correctionMailto, type Correction, type ShownRide } from '../report';
+import { Flag } from './icons';
 
 export function useOnline(): boolean {
   const [online, setOnline] = useState(() => navigator.onLine);
@@ -30,6 +31,7 @@ export function WrongBus({ report }: { report: Correction }) {
       {online ? (
         <>
           <a class="btn-text" href={correctionHref(report)} target="_blank" rel="noopener">
+            <Flag />
             {t('report.wrongBus')}
           </a>
           {canEmail && (
@@ -41,6 +43,7 @@ export function WrongBus({ report }: { report: Correction }) {
       ) : (
         <>
           <button class="btn-text" type="button" disabled aria-describedby={hint}>
+            <Flag />
             {t('report.wrongBus')}
           </button>
           <p id={hint} class="list-note">

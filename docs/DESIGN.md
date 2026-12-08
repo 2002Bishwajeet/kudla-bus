@@ -18,25 +18,26 @@ At a Mangalore bus stop, everyone looks for the route number, so it stays the on
 npx tsx scripts/gen-tokens.ts
 ```
 
-`tests/tokens.test.ts` fails if the file and the generator drift apart. It also checks contrast in both themes: 4.5:1 for every `on-*` role on its pair, for `on-surface`, `on-surface-variant` and `primary` on every surface, and for `inverse-primary` on `inverse-surface`; 3:1 for `filled` against every surface, `error` on `error-container`, `secondary` on every surface and `outline` on `surface`.
+`tests/tokens.test.ts` fails if the file and the generator drift apart. It also checks contrast in both themes: 4.5:1 for every `on-*` role on its pair, for `on-surface`, `on-surface-variant` and `primary` on every surface, and for `inverse-primary` on `inverse-surface`; 3:1 for `filled` against every surface, the alert icon (`on-alert` on `alert`), `secondary` on every surface and `outline` on `surface`.
 
 ### Colour
 
-Colour roles come from `@material/material-color-utilities` (a dev dependency, used only at build time). They use `SchemeFidelity` on `#ffc928` at standard contrast. Fidelity keeps the true brand yellow as `primary-container` in light and dark.
+Colour roles come from `@material/material-color-utilities` (a dev dependency, used only at build time). They use `SchemeFidelity` on `#ffc928` at standard contrast. Fidelity keeps the true brand yellow as `primary-container` in light and dark. `scripts/gen-tokens.ts` overrides a few roles, listed in the table.
 
 | Role | Used for |
 |---|---|
-| `primary-container` / `on-primary-container` | The yellow: the top app bar and field, the active nav indicator, the FAB, selected filter chips, the pressed pin toggle, the map attribution ⓘ. |
-| `primary` / `on-primary` | Text buttons, radios, the loading bar. |
+| `primary-container` / `on-primary-container` | The yellow: the top app bar and field, the active nav indicator, the FAB, selected filter chips, the pressed pin toggle, the map attribution ⓘ. `on-primary-container` is the plate ink `#141414` in both themes, so text and icons on the yellow match the black plate. |
+| `primary` / `on-primary` | Text buttons, radios, the loading bar. In dark, `primary` is the yellow at tone 80, so text buttons stand apart from the cream body text. |
 | `filled` / `on-filled` | The one filled button per screen, in the route-plate look: the plate black with yellow text in light, the brand yellow with plate-black text in dark (the plate black vanishes on dark surfaces). Not Material roles; set in `scripts/gen-tokens.ts`. |
 | `secondary` | The focus ring. On the yellow field the ring is `on-primary-container`, and in the snackbar it takes the text colour. |
 | `secondary-container` / `on-secondary-container` | The selected route row in the desktop list pane. |
 | `surface` / `on-surface` / `on-surface-variant` | The page and its text; supporting text, icons, hints. |
 | `surface-container-low` … `-highest` | Tonal levels instead of borders. Low: sheets, the search view, chips on the yellow field. Container: the nav bar and rail, the map attribution chip. High: cards, list segments, banners, the search bar. Highest: badges, hovered filter chips. |
 | `outline` / `outline-variant` | The KSRTC badge outline; outlined buttons, filter chips and dividers. |
-| `error` / `error-container` / `on-error-container` | Only "act now": the get-off alert. |
+| `alert` / `on-alert` | Only "act now": the get-off alert, and the only red in the app. Solid red `#ba1a1a` with white text in light; `#93000a` with `#ffdad6` text in dark. Not Material roles; taken from the error palette in `scripts/gen-tokens.ts`. |
 | `inverse-surface` / `inverse-on-surface` / `inverse-primary` | The snackbar and its action. |
 | `plate` / `plate-ink` | Fixed `#141414` and `#ffc928` in both themes: `RoutePlate` and the `BrandMark` plate. |
+| `plate-edge` | A 1 px edge on plates: `outline-variant` in dark, so the black plate holds its shape on dark cards; `transparent` in light, where the plate's own black shows through. It is a `border` inside the plate's size, not a shadow (the theme allows none) or an `outline` (which ignores `border-radius` before iOS Safari 16.4). |
 
 Rules:
 
@@ -97,19 +98,19 @@ Every `font` in the CSS is one of these tokens. Only the plates set their own di
 
 | Component | Spec |
 |---|---|
-| `RoutePlate` | Black plate, yellow 16/700 tabular digits, min-width 44 px, extra-small corners. `size="large"` uses 22 px digits: trip cards, the trip screen and the route page's title. Every route number in the app renders through it. |
+| `RoutePlate` | Black plate, yellow 16/700 tabular digits, min-width 44 px, extra-small corners, a `plate-edge` rim in dark. `size="large"` uses 22 px digits: trip cards, the trip screen and the route page's title. Every route number in the app renders through it. |
 | `BrandMark` | "KB" on a small plate plus the "Kudla Bus" wordmark in the app bar. |
 | Top app bar and field | A `primary-container` field holding the app bar (mark or title, back and settings icon buttons). On Nearby it also holds the search bar and the pinned and recent chips (`surface-container-low`). |
 | Search bar | M3 search bar: 56 px, full pill, `surface-container-high`, leading search icon, hint in `on-surface-variant`. In the top field it is a button that opens the full-screen search view (`surface-container-low`), whose bar holds a back button, the field and a clear button. The Routes filter uses the same bar with a field and a clear button. |
 | Card | `surface-container-high`, large corners, 16 px padding, 12 px apart. Tonal, with no border and no shadow. A card that opens something (stop and trip cards) scales to 98% on press; on desktop the selected one gets a 2 px `on-surface` outline. |
 | List | Segmented: large-corner group, rows 56 px on `surface-container-high`, 2 px apart. The stop list on a route is one continuous group so its timeline line is unbroken. |
 | `RideStrip` | Vertical line in `on-surface`. Hollow dot = board, filled dot = get off, dotted `on-surface-variant` = walk or passed. |
-| Buttons | Filled (`filled`), outlined (`outline-variant`) and text. 48 px, full pill, morph to medium corners on press. One filled button per screen. |
+| Buttons | Filled (`filled`), outlined (`outline-variant`) and text. 48 px, full pill, morph to medium corners on press. One filled button per screen. Text buttons take an 18 px leading icon: open-in-new on Maps links, a map on "Show map", a flag on "Wrong bus?". |
 | FAB | 56 px, `primary-container`, large corners: Nearby's "Locate me", floating bottom right 16 px above the nav bar (sticky at the bottom of the pane on desktop); the list pads its end so the last card clears it. We did not add a "Plan a trip" FAB, because Plan is already a nav destination and Nearby has its one FAB. |
 | Filter chips (`OperatorFilter`) | 36 px chips in a 48 px target. Outlined at rest; selected = `primary-container` with a check icon and a bold label. |
 | Assist chips | Pinned and recent stops and routes on the yellow field: 36 px, `surface-container-low` with no outline, in a 48 px target. |
 | `NavBar` | `surface-container`, 72 px. The active item gets a 56×32 `primary-container` pill that springs in behind the icon, with a bold label. On desktop it becomes the rail list, where the active row is the pill. |
-| Alert | `error-container`, icon in `error`, `title-large-em` headline. Only for the get-off alert. |
+| Alert | `alert` fill with `on-alert` text and a 32 px icon in `on-alert`, `title-large-em` headline. Only for the get-off alert. |
 | `Snackbar` | `inverse-surface`, `inverse-primary` action. It rises with the default spatial spring. |
 | `BottomSheet` | Standard sheet: `surface-container-low`, extra-large top corners, a 32×4 drag handle, no outline. The focus ring wraps only the handle pill. |
 | Map attribution | MapLibre's compact control as a `surface-container` chip: a round chip with a yellow ⓘ that expands to the credits on a large-corner chip, wrapping onto a second line on narrow screens so the OSM and Protomaps credit stays readable. It is open on first show, collapses when the map is dragged, and the ⓘ toggles it. |
