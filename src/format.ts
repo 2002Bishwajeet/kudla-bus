@@ -1,13 +1,20 @@
 import type { Lang } from './i18n/t'
 
-const unit = (n: number, u: string, lang: Lang, digits = 0): string =>
-  new Intl.NumberFormat(lang, {
+export const number = (n: number, lang: Lang, options?: Intl.NumberFormatOptions): string =>
+  new Intl.NumberFormat(lang, options).format(n)
+
+export const unit = (n: number, u: string, lang: Lang, digits = 0, minDigits = digits): string =>
+  number(n, lang, {
     style: 'unit',
     unit: u,
     unitDisplay: 'short',
     maximumFractionDigits: digits,
-    minimumFractionDigits: digits,
-  }).format(n)
+    minimumFractionDigits: minDigits,
+  })
+
+/** "December 8, 2026" in the reader's language; `timeZone` defaults to the device's. */
+export const longDate = (d: Date | number, lang: Lang, timeZone?: string): string =>
+  new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'long', day: 'numeric', timeZone }).format(d)
 
 /** Metres under 1 km (rounded to 10 m), else km with one decimal. */
 export function distance(m: number, lang: Lang): string {

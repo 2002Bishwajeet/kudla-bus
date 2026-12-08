@@ -1,35 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
 import { distance } from '../format';
-import { getLang, t, type Lang } from '../i18n/t';
+import { getLang, t } from '../i18n/t';
+import { coordsOf, labelOf, stopLabel, targetOf } from '../names';
 import { href, type Ref } from '../router';
 import { walkMetres, type LatLon } from '../routing/geo';
 import { search, type SearchKind } from '../routing/search';
 import { recents } from '../storage';
-import type { Stop } from '../types';
 import { ArrowBack, Close, DirectionsBus, History, MyLocation, NearMe, Route as RouteIcon } from '../ui/icons';
 import { RoutePlate } from '../ui/RoutePlate';
 import { trapFocus } from '../ui/focusTrap';
 
 const DEBOUNCE_MS = 80;
-
-export const stopName = (s: Stop, lang: Lang): string => s.name[lang] || s.name.en;
-
-export function labelOf(data: NetworkData, kind: SearchKind, id: string, lang: Lang): string | undefined {
-  if (kind === 'stop') {
-    const s = data.stopById.get(id);
-    return s && stopName(s, lang);
-  }
-  if (kind === 'place') return data.network.places[+id]?.name;
-  return data.routeById.get(id)?.number;
-}
-
-export const targetOf = (kind: SearchKind, id: string, from?: Ref): string =>
-  kind === 'route' ? href({ name: 'route', params: { id } }) : href({ name: 'plan', params: { to: { kind, id }, from } });
-
-function coordsOf(data: NetworkData, kind: SearchKind, id: string): LatLon | undefined {
-  return kind === 'stop' ? data.stopById.get(id) : kind === 'place' ? data.network.places[+id] : undefined;
-}
 
 interface Item {
   kind: SearchKind;
@@ -122,13 +104,12 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
   const supporting = ({ kind, id }: Item): string | undefined => {
     if (kind === 'route') {
       const r = data.routeById.get(id);
-      const end = (sid: string) => labelOf(data, 'stop', sid, lang) || sid;
-      return r && `${end(r.from)} → ${end(r.to)}`;
+      return r && `${stopLabel(data, r.from, lang)} → ${stopLabel(data, r.to, lang)}`;
     }
     const at = coordsOf(data, kind, id);
     const away = near && at ? distance(walkMetres(near, at), lang) : undefined;
     const stopId = kind === 'place' ? data.network.places[+id]?.nearStopIds[0] : undefined;
-    const by = stopId && t('search.near', { name: labelOf(data, 'stop', stopId, lang) || stopId });
+    const by = stopId && t('search.near', { name: stopLabel(data, stopId, lang) });
     return [by, away].filter(Boolean).join(' · ') || undefined;
   };
 

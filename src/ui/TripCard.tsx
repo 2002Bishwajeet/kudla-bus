@@ -1,16 +1,15 @@
 import { Fragment, type ComponentChildren } from 'preact';
 import type { NetworkData } from '../data';
-import { mayHaveChanged, nextDepartures } from '../departures';
+import { timing } from '../departures';
 import { fareText } from '../fares';
-import { distance, minutes, walkMinutes } from '../format';
-import { getLang, t } from '../i18n/t';
+import { distance, minutes, number, walkMinutes } from '../format';
+import { getLang, t, type Lang } from '../i18n/t';
 import { tripAnswer } from '../map/answer';
 import { ShowMap } from '../map/ShowMap';
+import { stopLabel } from '../names';
 import { href } from '../router';
 import type { TripOption } from '../routing/plan';
-import { labelOf } from '../screens/SearchView';
 import { rides, type Ride } from '../trip';
-import type { Route } from '../types';
 import { DirectionsWalk } from './icons';
 import { MapsLink } from './MapsLink';
 import { shownRide, WrongBus } from './Report';
@@ -38,26 +37,16 @@ const STOP_KIND = { walk: 'walk', board: undefined, change: 'off', alight: 'off'
 
 export const aboutMinutes = (scoreMin: number): number => Math.max(5, Math.round(scoreMin / 5) * 5);
 
-const num = (n: number) => new Intl.NumberFormat(getLang()).format(n);
+const aboutText = (option: TripOption, lang: Lang) => t('aboutMin', { min: number(aboutMinutes(option.scoreMin), lang) });
 
-const aboutText = (option: TripOption) => t('aboutMin', { min: num(aboutMinutes(option.scoreMin)) });
-
-export const tripName = (option: TripOption, data: NetworkData): string =>
+export const tripName = (option: TripOption, data: NetworkData, lang: Lang): string =>
   [
     rides(option)
-      .map((r) => t('route.plate', { number: data.routeById.get(r.routeId)!.number }))
+      .map((r) => t('route.plate', { number: routeNumber(data, r) }))
       .join(` ${t('plan.then')} `),
-    aboutText(option),
+    aboutText(option, lang),
     t(`plan.changes.${option.changes}`),
   ].join(', ');
-
-export function timing(route: Route, stopId: string, now: Date): string {
-  const at = (route.departures || []).filter((d) => d.fromStopId === stopId);
-  const times = nextDepartures(at, now);
-  if (!times.length) return route.headwayMin ? t('everyMin', { min: num(route.headwayMin) }) : route.headwayText;
-  const next = t('nextTimes', { times: times.join(', ') });
-  return at.some((d) => mayHaveChanged(d.checked, now)) ? `${next} · ${t('mayHaveChanged')}` : next;
-}
 
 const withBoldParts = (key: string, parts: Record<string, string>) =>
   t(key)
@@ -66,7 +55,6 @@ const withBoldParts = (key: string, parts: Record<string, string>) =>
 
 const rideKey = (r: Ride) => `${r.routeId}@${r.boardStopId}`;
 
-export const stopLabel = (data: NetworkData, id: string): string => labelOf(data, 'stop', id, getLang()) || id;
 export const routeNumber = (data: NetworkData, r: Ride): string => data.routeById.get(r.routeId)!.number;
 
 /** The trip's buses in order; `linked` plates open their route. */
@@ -104,7 +92,7 @@ interface TripCardProps {
 export function TripCard({ option, data, fromName, toName, select, children }: TripCardProps) {
   const lang = getLang();
   const now = new Date();
-  const stop = (id: string) => stopLabel(data, id);
+  const stop = (id: string) => stopLabel(data, id, lang);
   const routeOf = (id: string) => data.routeById.get(id)!;
   const tripRides = rides(option);
   const meta = [t(`plan.changes.${option.changes}`)];
@@ -128,7 +116,7 @@ export function TripCard({ option, data, fromName, toName, select, children }: T
       return [withBoldParts('plan.board', { stop: stop(s.stopId) }), timing(route, s.stopId, now)] as const;
     }
     const line = withBoldParts(s.kind === 'change' ? 'plan.changeAt' : 'plan.getOff', { stop: stop(s.stopId) });
-    return [line, s.stops === 1 ? t('plan.stop') : t('plan.stops', { n: num(s.stops) })] as const;
+    return [line, s.stops === 1 ? t('plan.stop') : t('plan.stops', { n: number(s.stops, lang) })] as const;
   };
 
   const fares = tripRides.flatMap((r) => {
@@ -138,7 +126,7 @@ export function TripCard({ option, data, fromName, toName, select, children }: T
     return fare ? [{ key: rideKey(r), label, ...fare }] : [];
   });
 
-  const about = aboutText(option);
+  const about = aboutText(option, lang);
   const head = (
     <div class="trip-head">
       <RidePlates data={data} rides={tripRides} linked={!select} />
@@ -148,7 +136,7 @@ export function TripCard({ option, data, fromName, toName, select, children }: T
             <a
               class="card-link"
               href={select.href}
-              aria-label={tripName(option, data)}
+              aria-label={tripName(option, data, lang)}
               aria-current={select.current ? 'true' : undefined}
             >
               {about}
