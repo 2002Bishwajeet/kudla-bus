@@ -1720,14 +1720,9 @@ p.map-float {
     display: grid;
     grid-template-columns: clamp(360px, 35%, 440px) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
-    grid-template-areas: 'sheet map';
     max-width: none;
   }
-  .trip-view > .sheet-behind {
-    grid-area: map;
-  }
   .trip-view > .sheet-standard {
-    grid-area: sheet;
     max-width: none;
     max-height: none;
     margin: 0;

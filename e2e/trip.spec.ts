@@ -281,6 +281,18 @@ test.describe('map first (#78)', () => {
       expect(scrolls).toBe('auto');
     });
 
+    test('Tab from the rail reaches the sheet before the map beside it', async ({ page }) => {
+      await startTrip(page);
+      await expect(canvas(page)).toBeVisible();
+      await page.getByRole('navigation').getByRole('link', { name: en['nav.settings'] }).focus();
+      await page.keyboard.press('Tab');
+      await expect(exitSheet(page).locator(':focus')).toHaveCount(1);
+      const endFirst = await exitSheet(page)
+        .getByRole('button', { name: en['trip.end'] })
+        .evaluate((end) => !!(end.compareDocumentPosition(document.querySelector('.trip-view canvas')!) & Node.DOCUMENT_POSITION_FOLLOWING));
+      expect(endFirst, 'End trip comes before the map in keyboard order').toBe(true);
+    });
+
     test('the camera follows the phases beside the sheet', async ({ page, context }, testInfo) => {
       test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken once, in Chromium');
       test.slow();

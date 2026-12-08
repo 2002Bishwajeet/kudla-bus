@@ -157,9 +157,26 @@ function OnTrip({ trip, data, wide, onUpdate, onEnd }: OnTripProps) {
   const keepOpen = <p class="plan-note">{t('trip.keepOpen')}</p>;
   const progress = <TripStops trip={trip} data={data} />;
 
-  if (mapFirst)
+  if (mapFirst) {
+    const sheet = (
+      <StandardSheet
+        labelledBy="trip-exit"
+        open={wide}
+        peek={
+          <>
+            {alert}
+            <div>{summary}</div>
+            {prompt || (boarding && keepOpen)}
+          </>
+        }
+      >
+        {!prompt && !boarding && keepOpen}
+        <section aria-label={t('trip.progress')}>{progress}</section>
+      </StandardSheet>
+    );
     return (
       <div class="trip-view">
+        {wide && sheet}
         <div class="sheet-behind">
           <MapStage
             answer={tripAnswer(data, trip.option)}
@@ -171,22 +188,10 @@ function OnTrip({ trip, data, wide, onUpdate, onEnd }: OnTripProps) {
             onStopTap={setTapped}
           />
         </div>
-        <StandardSheet
-          labelledBy="trip-exit"
-          open={wide}
-          peek={
-            <>
-              {alert}
-              <div>{summary}</div>
-              {prompt || (boarding && keepOpen)}
-            </>
-          }
-        >
-          {!prompt && !boarding && keepOpen}
-          <section aria-label={t('trip.progress')}>{progress}</section>
-        </StandardSheet>
+        {!wide && sheet}
       </div>
     );
+  }
 
   return (
     <div class="page">

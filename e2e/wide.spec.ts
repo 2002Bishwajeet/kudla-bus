@@ -373,6 +373,25 @@ for (const viewport of [
       await expect(detailPane(page).locator('canvas')).toHaveCount(0);
     });
 
+    test('offline with no saved map, the detail pane says so in one line and draws no map (#139)', async ({ page }) => {
+      await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'onLine', { get: () => false }));
+      await page.goto('./');
+      await expect(listPane(page).getByRole('list', { name: prefix('nearby.routesAt') })).toHaveCount(3);
+      await expect(detailPane(page).getByText(en['pane.stop'])).toBeVisible();
+      await expect(detailPane(page).locator('canvas')).toHaveCount(0);
+      await expect(page.getByRole('status').getByRole('button', { name: en['action.reload'] })).toHaveCount(0);
+    });
+
+    test('the wheel over a map in the route pane scrolls the page, not the map (#139)', async ({ page, browserName }) => {
+      test.skip(browserName !== 'chromium', 'The WebGL2 map is checked in Chromium');
+      await page.goto(ROUTE);
+      const map = detailPane(page).locator('canvas');
+      await expect(map).toBeVisible();
+      await map.hover();
+      await page.mouse.wheel(0, 400);
+      await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    });
+
     test('each trip in the list says where to board, so options compare at a glance (#139)', async ({ page }) => {
       await page.goto(PLAN);
       const cards = listPane(page).getByRole('article');

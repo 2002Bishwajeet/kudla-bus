@@ -5,6 +5,7 @@ import { Flag, MapIcon } from '../src/ui/icons';
 import { WrongBus } from '../src/ui/Report';
 
 vi.mock('../src/map/support', () => ({ mapSupported: () => true }));
+vi.mock('../src/map/offline', () => ({ mapReachable: () => true }));
 vi.mock('preact/hooks', async (actual) => ({
   ...(await actual<typeof import('preact/hooks')>()),
   useState: <T>(init: T | (() => T)) => [typeof init === 'function' ? (init as () => T)() : init, () => {}],

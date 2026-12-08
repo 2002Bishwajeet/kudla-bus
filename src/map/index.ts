@@ -55,7 +55,7 @@ function beamImage(color: string): ImageData {
 
 const SETTLE_MS = 3000;
 
-export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | undefined, attribution: string[]): Promise<MapView> {
+export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | undefined, attribution: string[], scrollZoom: boolean): Promise<MapView> {
   const scheme = theme();
   const res = await fetch(`${MAP_DIR}style-${scheme}.json`);
   const css = getComputedStyle(el);
@@ -72,6 +72,7 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
     bounds: frame(answer, me),
     fitBoundsOptions: FIT,
     attributionControl: { compact: true, customAttribution: attribution },
+    scrollZoom,
   });
   map.addImage(BEAM, beamImage(ink('--primary-container')), { pixelRatio: devicePixelRatio });
   const space = Math.round(ME_PX * devicePixelRatio);
