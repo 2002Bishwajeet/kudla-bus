@@ -29,7 +29,6 @@ export function SnackbarHost() {
     return () => void listeners.delete(l);
   }, []);
 
-  // The shell re-renders on every navigation, so a sticky item hidden mid-trip shows once the trip ends.
   const item = queue.find((i) => !i.sticky) ?? (tripActive() ? undefined : queue[0]);
   const id = item && !item.sticky ? item.id : undefined;
   useEffect(() => {

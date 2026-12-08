@@ -53,8 +53,7 @@ export function Settings({ lang, onLang, net }: { lang: Lang; onLang: (l: Lang) 
     showSnackbar({
       message: t('settings.recentsCleared'),
       actionLabel: t('action.undo'),
-      // add() puts each item first, so replay oldest to newest to keep the order.
-      onAction: () => cleared.slice().reverse().forEach(recents.add),
+      onAction: () => [...cleared].reverse().forEach(recents.add),
     });
   };
 
