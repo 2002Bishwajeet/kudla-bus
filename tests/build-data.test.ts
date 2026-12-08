@@ -3,8 +3,8 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { build, buildData, ROOT } from '../scripts/build-data';
 import type { ManualStop } from '../scripts/data/match';
-import type { Correction, ManualData } from '../scripts/data/merge';
-import type { SlimElement } from '../scripts/fetch-raw';
+import type { Correction, ManualData, ManualRoute } from '../scripts/data/merge';
+import { sha256, type SlimElement } from '../scripts/fetch-raw';
 import { haversine } from '../src/routing/geo';
 
 const read = (file: string) => JSON.parse(readFileSync(path.join(ROOT, file), 'utf8'));
@@ -49,6 +49,54 @@ describe('npm run data:build', () => {
 
   test('cites a source for every correction', () => {
     for (const c of read('data/manual/corrections.json') as Correction[]) expect(c.source, c.routeId).toMatch(/\S/);
+  });
+
+  test('adds every ksrtc.json route as a KSRTC route that cites its source', () => {
+    const ksrtc = read('data/manual/ksrtc.json') as ManualRoute[];
+    const routes = build().network.routes.filter((r) => r.operator === 'ksrtc');
+    expect(ksrtc.length).toBeGreaterThan(0);
+    expect(routes.map((r) => r.number).sort()).toEqual(ksrtc.map((k) => k.number).sort());
+    for (const k of ksrtc) {
+      expect(k.source, k.number).toMatch(/https:\/\/\S+/);
+      expect(k.source, k.number).not.toMatch(/kempubus/i);
+    }
+  });
+
+  test('keeps the published first and last stop of every KSRTC route', () => {
+    const { stops, routes } = build().network;
+    const names = (id: string) => {
+      const s = stops.find((x) => x.id === id)!;
+      return [s.name.en, ...s.aliases].map((n) => n.toLowerCase());
+    };
+    for (const k of read('data/manual/ksrtc.json') as ManualRoute[]) {
+      const r = routes.find((x) => x.operator === 'ksrtc' && x.number === k.number)!;
+      expect(names(r.from), k.number).toContain(k.stops[0].toLowerCase());
+      expect(names(r.to), k.number).toContain(k.stops[k.stops.length - 1].toLowerCase());
+    }
+  });
+
+  test('snapshots every KSRTC source into data/raw/ and credits it in network.json', () => {
+    const { sources } = read('data/raw/manifest.json') as { sources: { url: string; sha256: string; file?: string }[] };
+    const cited = [...(read('data/manual/ksrtc.json') as ManualRoute[]), ...(read('data/manual/timings.json') as { source: string }[])];
+    const credited = build().network.sources.map((s) => s.url);
+    for (const { source } of cited) {
+      const url = /https:\/\/\S+/.exec(source)![0];
+      const entry = sources.find((s) => s.url === url);
+      expect(entry?.file, url).toBeDefined();
+      expect(sha256(readFileSync(path.join(ROOT, 'data/raw', entry!.file!), 'utf8'))).toBe(entry!.sha256);
+      expect(credited).toContain(url);
+    }
+  });
+
+  test('claims no departure days its source leaves unstated', () => {
+    for (const t of read('data/manual/timings.json') as { source: string }[]) expect(t.source).not.toMatch(/days not stated/i);
+  });
+
+  test('runs routes 42 and 43B (now 48 and 43B) on to Kotekar, Beeri and Talapady, and 43B to Kinya', () => {
+    const { routes } = build().network;
+    const via = ['thokkottu', 'kotekar', 'beeri', 'talapady'];
+    expect(routes.find((r) => r.oldNumber === '42')!.stopIds).toEqual(expect.arrayContaining(via));
+    expect(routes.find((r) => r.number === '43B')!.stopIds).toEqual(expect.arrayContaining([...via, 'kinya']));
   });
 
   test('writes the same network.json and report.md on every run', () => {

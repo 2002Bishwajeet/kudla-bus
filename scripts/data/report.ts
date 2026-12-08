@@ -30,6 +30,7 @@ export function renderReport(r: Report): string {
         ['CSV routes left out: another CSV row joined first', c.csvSpare],
         ['Duplicate routes merged', c.duplicates],
         ['Routes out', c.routesOut],
+        ['… of which KSRTC (unmatched stops under "Partial routes")', c.ksrtcRoutesOut],
         ['Routes dropped (< 2 matched stops)', c.routesDropped],
         ['Routes out with unmatched stops (partial)', c.routesPartial],
         ['Stop names', c.stopNames],

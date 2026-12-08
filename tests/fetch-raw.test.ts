@@ -19,13 +19,13 @@ import {
   utcDate,
 } from '../scripts/fetch-raw';
 
-const BOX = '(12.78,74.78,13.1,75)';
+const BOX = '(12.7,74.78,13.15,75.1)';
 
 describe('buildOverpassQuery', () => {
   const q = buildOverpassQuery();
 
-  test('uses the spec bbox in Overpass order (south, west, north, east)', () => {
-    expect(BBOX).toEqual({ south: 12.78, west: 74.78, north: 13.1, east: 75.0 });
+  test('covers the suburbs the city and KSRTC routes reach, in Overpass order (south, west, north, east)', () => {
+    expect(BBOX).toEqual({ south: 12.7, west: 74.78, north: 13.15, east: 75.1 });
     expect(q).toContain(BOX);
   });
 

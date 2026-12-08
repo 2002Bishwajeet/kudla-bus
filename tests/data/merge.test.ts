@@ -34,7 +34,7 @@ const raw: RawData = {
 const manual: ManualData = {
   aliases: {},
   stops: [],
-  ksrtc: [{ number: 'K1', stops: ['Surathkal', 'Kaikamba'], headwayText: 'Every 30 mins', headwayMin: 30 }],
+  ksrtc: [{ number: 'Kaikamba', stops: ['Surathkal', 'Kaikamba'], headwayText: 'Every 30 mins', headwayMin: 30, source: 'test news' }],
   corrections: [{ routeId: '12', set: { oneWay: true } }],
   timings: [{ routeId: '37a', fromStopId: 'state-bank', times: ['10:40', '06:40'], days: 'daily', source: 'test board', checked: '2026-12-01' }],
   fares: [{ operator: 'private', minimumInr: 13, studentNote: '', source: 'test', checked: '2026-06-13' }],
@@ -75,11 +75,12 @@ describe('buildNetwork', () => {
       { route: '43A (Wikipedia)', matched: 1, total: 5 },
       { route: '31B (CSV row 118)', matched: 1, total: 3 },
     ]);
-    expect(network.routes.map((r) => r.id)).toEqual(['1a', '12', '37a', '1', 'k1']);
+    expect(network.routes.map((r) => r.id)).toEqual(['1a', '12', '37a', '1', 'kaikamba']);
   });
 
-  test('adds KSRTC routes from ksrtc.json, timings sorted with their source, and corrections last', () => {
-    expect(route('k1')).toMatchObject({ operator: 'ksrtc', numberConfidence: 'current', headwayMin: 30, stopIds: ['surathkal', 'kaikamba'] });
+  test('adds KSRTC routes from ksrtc.json under their name as written, timings sorted with their source, and corrections last', () => {
+    expect(route('kaikamba')).toMatchObject({ number: 'Kaikamba', operator: 'ksrtc', numberConfidence: 'current', headwayMin: 30, stopIds: ['surathkal', 'kaikamba'] });
+    expect(report.counts).toMatchObject({ ksrtcRoutes: 1, ksrtcRoutesOut: 1 });
     expect(route('37a')!.departures).toEqual([{ fromStopId: 'state-bank', times: ['06:40', '10:40'], days: 'daily', source: 'test board', checked: '2026-12-01' }]);
     expect(route('12')!.oneWay).toBe(true);
   });

@@ -21,8 +21,8 @@ export const FILES = {
 
 export type Bbox = { south: number; west: number; north: number; east: number };
 
-/** Ullal to Mulki, coast to Bajpe and Vamanjoor. */
-export const BBOX: Bbox = { south: 12.78, west: 74.78, north: 13.1, east: 75.0 };
+/** Talapady (Kerala border) to Mulki and Kateel, coast to Moodbidri, BC Road and Konaje (#51). */
+export const BBOX: Bbox = { south: 12.7, west: 74.78, north: 13.15, east: 75.1 };
 
 export const WIKIPEDIA_PAGE = 'Mangaluru City Bus routes';
 export const WIKIPEDIA_PAGE_URL = 'https://en.wikipedia.org/wiki/Mangalore_City_Bus_routes';
