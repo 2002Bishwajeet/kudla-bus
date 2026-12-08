@@ -54,6 +54,32 @@ const withBoldParts = (key: string, parts: Record<string, string>) =>
 
 const rideKey = (r: Ride) => `${r.routeId}@${r.boardStopId}`;
 
+export const stopLabel = (data: NetworkData, id: string): string => labelOf(data, 'stop', id, getLang()) || id;
+export const routeNumber = (data: NetworkData, r: Ride): string => data.routeById.get(r.routeId)!.number;
+
+/** The trip's buses in order; `linked` plates open their route. */
+export function RidePlates({ data, rides, linked }: { data: NetworkData; rides: Ride[]; linked?: boolean }) {
+  return (
+    <p class="trip-routes">
+      {rides.map((r, i) => {
+        const plate = <RoutePlate number={routeNumber(data, r)} size="large" />;
+        return (
+          <Fragment key={rideKey(r)}>
+            {i > 0 && <span class="plate-more">{t('plan.then')}</span>}
+            {linked ? (
+              <a class="plate-link" href={href({ name: 'route', params: { id: r.routeId } })}>
+                {plate}
+              </a>
+            ) : (
+              plate
+            )}
+          </Fragment>
+        );
+      })}
+    </p>
+  );
+}
+
 interface TripCardProps {
   option: TripOption;
   data: NetworkData;
@@ -65,7 +91,7 @@ interface TripCardProps {
 export function TripCard({ option, data, toName, select, children }: TripCardProps) {
   const lang = getLang();
   const now = new Date();
-  const stop = (id: string) => labelOf(data, 'stop', id, lang) || id;
+  const stop = (id: string) => stopLabel(data, id);
   const routeOf = (id: string) => data.routeById.get(id)!;
   const tripRides = rides(option);
   const meta = [t(`plan.changes.${option.changes}`)];
@@ -102,23 +128,7 @@ export function TripCard({ option, data, toName, select, children }: TripCardPro
   const about = t('aboutMin', { min: num(aboutMinutes(option.scoreMin)) });
   const head = (
     <div class="trip-head">
-      <p class="trip-routes">
-        {tripRides.map((r, i) => {
-          const plate = <RoutePlate number={routeOf(r.routeId).number} size="large" />;
-          return (
-            <Fragment key={rideKey(r)}>
-              {i > 0 && <span class="plate-more">{t('plan.then')}</span>}
-              {select ? (
-                plate
-              ) : (
-                <a class="plate-link" href={href({ name: 'route', params: { id: r.routeId } })}>
-                  {plate}
-                </a>
-              )}
-            </Fragment>
-          );
-        })}
-      </p>
+      <RidePlates data={data} rides={tripRides} linked={!select} />
       <div class="trip-time">
         <h3 class="card-title">
           {select ? (
@@ -163,7 +173,7 @@ export function TripCard({ option, data, toName, select, children }: TripCardPro
         title={
           <>
             {tripRides.map((r) => (
-              <RoutePlate key={rideKey(r)} number={routeOf(r.routeId).number} />
+              <RoutePlate key={rideKey(r)} number={routeNumber(data, r)} />
             ))}
             → {toName}
           </>

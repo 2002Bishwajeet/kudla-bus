@@ -1,4 +1,4 @@
-import type { ComponentChildren } from 'preact';
+import type { ComponentChildren, RefObject } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n/t';
 import { Close } from './icons';
@@ -8,37 +8,16 @@ const TAP_PX = 10;
 const DRAG_PX = 48;
 const FLICK_PX_PER_MS = 0.11;
 
-interface BottomSheetProps {
-  title: ComponentChildren;
-  behind: ComponentChildren;
-  onClose: () => void;
-  children: ComponentChildren;
+interface SheetHandleProps {
+  sheet: RefObject<HTMLElement | null>;
+  expanded: boolean;
+  onExpand: (expanded: boolean) => void;
+  onDismiss?: () => void;
 }
 
-export function BottomSheet({ title, behind, onClose, children }: BottomSheetProps) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const sheet = useRef<HTMLElement>(null);
+function SheetHandle({ sheet, expanded, onExpand, onDismiss }: SheetHandleProps) {
   const drag = useRef({ id: 0, y: 0, at: 0, dy: 0, on: false });
-  const [expanded, setExpanded] = useState(false);
-  const [closing, setClosing] = useState(false);
 
-  useEffect(() => {
-    const d = dialog.current!;
-    const opener = document.activeElement as HTMLElement | null;
-    d.showModal();
-    return () => {
-      d.close();
-      opener?.focus();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!closing) return;
-    const id = setTimeout(onClose, MOTION_MS);
-    return () => clearTimeout(id);
-  }, [closing]);
-
-  const close = () => setClosing(true);
   const follow = (dy: number | null) => {
     const s = sheet.current!.style;
     s.transition = dy === null ? '' : 'none';
@@ -63,13 +42,79 @@ export function BottomSheet({ title, behind, onClose, children }: BottomSheetPro
     follow(null);
     const moved = Math.abs(d.dy);
     if (moved < TAP_PX || (moved < DRAG_PX && moved / (e.timeStamp - d.at) < FLICK_PX_PER_MS)) return;
-    if (d.dy < 0) setExpanded(true);
-    else if (expanded) setExpanded(false);
-    else close();
+    if (d.dy < 0) onExpand(true);
+    else if (expanded) onExpand(false);
+    else onDismiss?.();
   };
-  const onHandleClick = (e: MouseEvent) => {
-    if (e.detail === 0 || Math.abs(drag.current.dy) < TAP_PX) setExpanded(!expanded);
+  const onClick = (e: MouseEvent) => {
+    if (e.detail === 0 || Math.abs(drag.current.dy) < TAP_PX) onExpand(!expanded);
   };
+
+  return (
+    <button
+      class="sheet-handle"
+      type="button"
+      aria-label={t('sheet.handle')}
+      aria-expanded={expanded}
+      onClick={onClick}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+    />
+  );
+}
+
+interface StandardSheetProps {
+  labelledBy: string;
+  /** Always shown; `children` join it when the sheet is pulled up. */
+  peek: ComponentChildren;
+  children: ComponentChildren;
+}
+
+/** Stays on screen beside the content behind it, with no scrim (M3 standard bottom sheet). */
+export function StandardSheet({ labelledBy, peek, children }: StandardSheetProps) {
+  const sheet = useRef<HTMLElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <section class="sheet sheet-standard" ref={sheet} aria-labelledby={labelledBy}>
+      <SheetHandle sheet={sheet} expanded={expanded} onExpand={setExpanded} />
+      {peek}
+      {expanded && children}
+    </section>
+  );
+}
+
+interface BottomSheetProps {
+  title: ComponentChildren;
+  behind: ComponentChildren;
+  onClose: () => void;
+  children: ComponentChildren;
+}
+
+export function BottomSheet({ title, behind, onClose, children }: BottomSheetProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const sheet = useRef<HTMLElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [closing, setClosing] = useState(false);
+
+  useEffect(() => {
+    const d = dialog.current!;
+    const opener = document.activeElement as HTMLElement | null;
+    d.showModal();
+    return () => {
+      d.close();
+      opener?.focus();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!closing) return;
+    const id = setTimeout(onClose, MOTION_MS);
+    return () => clearTimeout(id);
+  }, [closing]);
+
+  const close = () => setClosing(true);
 
   return (
     <dialog
@@ -83,17 +128,7 @@ export function BottomSheet({ title, behind, onClose, children }: BottomSheetPro
     >
       <div class="sheet-behind">{behind}</div>
       <section class="sheet" ref={sheet}>
-        <button
-          class="sheet-handle"
-          type="button"
-          aria-label={t('sheet.handle')}
-          aria-expanded={expanded}
-          onClick={onHandleClick}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-        />
+        <SheetHandle sheet={sheet} expanded={expanded} onExpand={setExpanded} onDismiss={close} />
         <div class="sheet-head">
           <h2 class="sheet-title" id="sheet-title">
             {title}
