@@ -30,6 +30,8 @@ export interface Route {
   from: string; // stop id
   to: string; // stop id
   stopIds: string[]; // ordered
+  /** Stop names the sources list but nothing locates, each run after stopIds[after] (-1: before the first). Display only (#62). */
+  missing?: { after: number; names: string[] }[];
   headwayMin?: number; // absent when irregular
   headwayText: string; // as published: "Every 30 mins", "Irregular"
   departures?: Departures[];

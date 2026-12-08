@@ -418,7 +418,7 @@ test.describe('evidence screenshots', () => {
   test('Nearby, Plan, Routes and Settings on desktop and tablet, light and dark', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken once, in Chromium');
     test.slow();
-    const shot = (name: string) => page.screenshot({ path: testInfo.outputPath(`${name}.png`), fullPage: true });
+    const shot = (name: string) => page.screenshot({ path: testInfo.outputPath(`${name}.png`), fullPage: true, animations: 'disabled' });
 
     for (const [size, viewport] of [
       ['desktop', { width: 1440, height: 900 }],

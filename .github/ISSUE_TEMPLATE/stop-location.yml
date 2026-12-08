@@ -1,0 +1,42 @@
+name: Stop location
+description: Send the position of a stop the app cannot place yet, from where you stand at it.
+title: "Stop location: "
+labels: ["stop-location", "data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. A maintainer adds this position to `data/manual/stops.json` as a survey point (`"source": "survey:#<this issue>"`).
+        Nothing here is sent until you press Submit.
+  - type: input
+    id: stop
+    attributes:
+      label: Stop name
+      description: As the app shows it.
+    validations:
+      required: true
+  - type: input
+    id: coordinates
+    attributes:
+      label: Coordinates
+      description: Latitude, longitude, to 5 decimals.
+      placeholder: "12.86317, 74.83735"
+    validations:
+      required: true
+  - type: input
+    id: route
+    attributes:
+      label: Route
+      description: The bus route number you saw the stop on.
+  - type: checkboxes
+    id: at-stop
+    attributes:
+      label: Were you standing at the stop?
+      options:
+        - label: Yes, I was at the stop when I sent this.
+          required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Accuracy, data version and anything that helps find the stop (a shop, a shelter, which side of the road).

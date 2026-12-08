@@ -189,7 +189,7 @@ No real stop to snap to, so these stay at the area or landmark they are named af
 
 ## Needs a hand-collected location
 
-No OSM feature carries these names, so their entries in `data/manual/stops.json` have no coordinates yet. Each stays off every route that uses it until someone adds `lat`, `lon` and `source` to its entry.
+No OSM feature carries these names, so their entries in `data/manual/stops.json` have no coordinates yet. The app lists each on its routes as "Location unknown" until someone adds `lat`, `lon` and `source` to its entry. A rider's "I'm here" report (a `stop-location` issue) gives a survey point: copy its coordinates with `"source": "survey:#<issue>"` and `"exact": true`. The same works for an approximate stop above.
 
 | Name | Routes |
 | --- | ---: |
@@ -224,7 +224,7 @@ No OSM feature carries these names, so their entries in `data/manual/stops.json`
 
 ## Unmatched stop names
 
-No coordinates yet, so these stops are missing from every route that uses them. "Ambiguous" names matched several OSM features too far apart to merge; see below.
+No coordinates yet, so the app lists each on its routes as "Location unknown" with an "I'm here" button. A `stop-location` report for one gives a survey point. If a stop we already have stands there, map the name to it in `data/manual/aliases.json`; this also fixes a name that joins two stops ("Bajpe , Baikampady"): map it to the one the report was taken at. Otherwise add a `data/manual/stops.json` entry under the name with the report's coordinates, `"source": "survey:#<issue>"` and `"exact": true`. "Ambiguous" names matched several OSM features too far apart to merge; see below.
 
 | Name | Routes | Spellings | Note |
 | --- | ---: | --- | --- |

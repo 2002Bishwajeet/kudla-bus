@@ -251,8 +251,25 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
   const dropped: Report['dropped'] = [];
   const partial: Report['partial'] = [];
   const dedupe = (ids: string[]) => ids.filter((id, i) => id !== ids[i - 1]);
+  const unlocatedRuns = (names: string[], stopIds: string[]) => {
+    const runs: NonNullable<Route['missing']> = [];
+    let at = -1;
+    for (const n of names) {
+      const id = stopIdByKey.get(key(n));
+      if (id) {
+        const j = stopIds.indexOf(id, at + 1);
+        if (j >= 0) at = j;
+        continue;
+      }
+      const name = commonest([key(n)])[0];
+      const run = last(runs);
+      if (run?.after !== at) runs.push({ after: at, names: [name] });
+      else if (!run.names.includes(name)) run.names.push(name);
+    }
+    return runs;
+  };
   const takenRoutes = new Set<string>();
-  const routeKeys = new Map<Route, string[]>();
+  const routeNames = new Map<Route, string[]>();
   let routes: Route[] = [];
   for (const d of unique) {
     const matchedIds = dedupe(d.names.map((n) => stopIdByKey.get(key(n))).filter((id): id is string => !!id));
@@ -284,7 +301,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
       oneWay: d.oneWay,
     };
     routes.push(route);
-    routeKeys.set(route, Array.from(new Set(d.names.map(key))));
+    routeNames.set(route, d.names);
   }
 
   for (const { routeId, ...dep } of manual.timings) {
@@ -298,6 +315,10 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     if (!r) throw new Error(`corrections.json: no route "${c.routeId}"`);
     if (c.drop) routes = routes.filter((x) => x !== r);
     else Object.assign(r, c.set, { from: (c.set?.stopIds ?? r.stopIds)[0], to: last(c.set?.stopIds ?? r.stopIds) });
+  }
+  for (const r of routes) {
+    const gaps = unlocatedRuns(routeNames.get(r)!, r.stopIds);
+    if (gaps.length) r.missing = gaps;
   }
 
   const used = new Set(routes.flatMap((r) => r.stopIds));
@@ -364,7 +385,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     unmatchedKeys.filter((k) => !unlocated.has(k)).map((k) => ({ ...named(k), spellings: commonest([k]), ambiguous: matches.get(k)!.kind === 'ambiguous' })),
   );
   const csvUnused = csv.filter((c) => oldNumbers.has(c.busNumber) && !usedCsv.has(c));
-  const locatedRefs = routes.flatMap((r) => routeKeys.get(r)!.map((k) => stopIdByKey.get(k) ?? '').filter((id) => r.stopIds.includes(id)));
+  const locatedRefs = routes.flatMap((r) => Array.from(new Set(routeNames.get(r)!.map(key))).map((k) => stopIdByKey.get(k) ?? '').filter((id) => r.stopIds.includes(id)));
   const routesAt = (id: string) => routes.filter((r) => r.stopIds.includes(id)).length;
   const origin = (id: string) => {
     const { m } = groupOf.get(id)!;

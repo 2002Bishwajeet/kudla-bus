@@ -93,13 +93,13 @@ describe('watchLocation', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('watches with high accuracy and reports fixes', () => {
+  it('watches with high accuracy and reports fixes with their accuracy', () => {
     const onFix = vi.fn();
     watchLocation(onFix, vi.fn());
     expect(geo.watchPosition).toHaveBeenCalledTimes(1);
     expect(geo.watchPosition.mock.calls[0][2]).toMatchObject({ enableHighAccuracy: true });
-    geo.watchPosition.mock.calls[0][0]({ coords: { latitude: 12.9, longitude: 74.8 }, timestamp: 5 });
-    expect(onFix).toHaveBeenCalledWith({ lat: 12.9, lon: 74.8, t: 5 });
+    geo.watchPosition.mock.calls[0][0]({ coords: { latitude: 12.9, longitude: 74.8, accuracy: 25 }, timestamp: 5 });
+    expect(onFix).toHaveBeenCalledWith({ lat: 12.9, lon: 74.8, t: 5, accuracy: 25 });
   });
 
   it('stops watching while the page is hidden and resumes when visible', () => {

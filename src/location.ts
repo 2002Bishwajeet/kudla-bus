@@ -5,6 +5,7 @@ import type { Network, Route, Stop } from './types';
 
 export interface Fix extends LatLon {
   t: number;
+  accuracy?: number;
 }
 export interface NearStop {
   stop: Stop;
@@ -61,7 +62,7 @@ export function watchLocation(onFix: (f: Fix) => void, onError: (denied: boolean
   const start = () => {
     if (id !== null || denied || document.visibilityState === 'hidden') return;
     id = geo.watchPosition(
-      (p) => onFix({ lat: p.coords.latitude, lon: p.coords.longitude, t: p.timestamp }),
+      (p) => onFix({ lat: p.coords.latitude, lon: p.coords.longitude, t: p.timestamp, accuracy: p.coords.accuracy }),
       (e) => {
         if (e.code === 1) {
           denied = true;
@@ -88,7 +89,7 @@ export interface LocationState {
 
 let askNext = false;
 
-/** For a tap that asks for location and then changes screen: the next screen's session asks once on start. */
+/** For a tap that asks for location and then shows a new screen or panel: its session asks once on start. */
 export const askOnNextScreen = (): void => {
   askNext = true;
 };
