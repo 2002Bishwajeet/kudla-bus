@@ -84,7 +84,8 @@ The app follows Material 3, implemented by hand with CSS custom properties. Do n
 
 - Location off or denied: "Location is off. Search for a stop instead, or allow location in your browser settings."
 - No stop within 1.5 km: "No bus stop nearby. Nearest is X, 2.3 km away."
-- No route found: "No bus connects these within 2 changes. Try a nearby landmark."
+- No route found: "No bus goes between these two places, even with changes. Try a nearby landmark."
+- No bus of the chosen operator: "No KSRTC bus goes there. Private buses do: N ways." plus Show all buses.
 - Offline before first full cache: "Open once with internet to save the app for offline use."
 
 ## Data pipeline
