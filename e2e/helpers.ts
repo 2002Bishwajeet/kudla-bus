@@ -177,7 +177,6 @@ export function directRide() {
   return { option, ids, quiet };
 }
 
-/** The spot to start a trip from and the fix, with its saved phase, for each stage of the ride. */
 export function ridePhases() {
   const { option, ids, quiet } = directRide();
 
