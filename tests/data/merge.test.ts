@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { UNKNOWN_HEADWAY } from '../../scripts/data/drafts';
-import { buildNetwork, longestChain, type Correction, type ManualData, type RawData } from '../../scripts/data/merge';
+import { TIMETABLE_SOURCE } from '../../scripts/data/ksrtc-timetable';
+import { buildNetwork, longestChain, type Correction, type ManualData, type RawData, type Timing } from '../../scripts/data/merge';
+import { renderReport } from '../../scripts/data/report';
 import type { MbusRoute, MbusSnapshot } from '../../scripts/fetch-mangalurubus';
 import type { SlimElement } from '../../scripts/fetch-raw';
 import { search } from '../../src/routing/search';
@@ -491,6 +493,41 @@ describe('corrections.json', () => {
 
   test('refuses a correction to a route the build does not have', () => {
     expect(() => correct({ type: 'replaceStops', routeId: 'nope', stopIds: along, ...cited })).toThrow('replaceStops nope: no such route');
+  });
+});
+
+describe('KSRTC timetable (#142)', () => {
+  const stand = { name: 'KSRTC Bus Stand', lat: 12.885, lon: 74.842, source: 'test pin', exact: true as const };
+  const viaStand: ManualData = { ...manual, stops: [stand], ksrtc: [...manual.ksrtc, { number: 'Bondel', stops: ['KSRTC Bus Stand', 'Urwa Store', 'Bondel'], source: 'test news' }] };
+  const hand = (checked: string): Timing => ({ routeId: 'bondel', fromStopId: 'ksrtc-bus-stand', times: ['06:00'], days: 'daily', source: 'board', checked });
+  const withTimetable = (timings: Timing[]) => buildNetwork({ ...raw, ksrtcTimetable: fixture('ksrtc-timetable.txt') }, { ...viaStand, timings: [...manual.timings, ...timings] });
+  const departures = (n: Network) => n.routes.find((r) => r.id === 'bondel')!.departures;
+
+  test('without the timetable, adds no departures and no report section', () => {
+    const { network: n, report: r } = buildNetwork(raw, viaStand);
+    expect(departures(n)).toBeUndefined();
+    expect(r.timetable).toBeUndefined();
+    expect(renderReport(r)).not.toContain('KSRTC timetable');
+  });
+
+  test('times a KSRTC route from the stand and reports the match rate and the rows it could not place', () => {
+    const { network: n, report: r } = withTimetable([]);
+    expect(departures(n)).toEqual([{ fromStopId: 'ksrtc-bus-stand', times: ['05:20', '09:47', '17:00'], days: 'daily', source: TIMETABLE_SOURCE, checked: '2025-06-25' }]);
+    expect(n.routes.find((x) => x.id === '45c')!.departures).toHaveLength(1);
+    expect(r.timetable).toMatchObject({ rows: 8, matched: 4, conflicts: [] });
+    expect(r.timetable!.unmatched.map((u) => u.to)).toEqual(['Bondel', 'Dharmasthala', 'Kaikamba', 'Kundapura']);
+    expect(renderReport(r)).toContain('4 of 8 departures (50%)');
+  });
+
+  test('the newer of timings.json and the timetable wins for the same route and stop, and the conflict is reported', () => {
+    const newer = withTimetable([hand('2025-10-04')]);
+    expect(departures(newer.network)).toEqual([expect.objectContaining({ source: 'board', times: ['06:00'] })]);
+    expect(newer.report.timetable!.conflicts).toEqual([
+      { route: 'bondel', stop: 'ksrtc-bus-stand', kept: 'board (2025-10-04): 06:00', dropped: `${TIMETABLE_SOURCE} (2025-06-25): 05:20, 09:47, 17:00` },
+    ]);
+    const older = withTimetable([hand('2024-01-01')]);
+    expect(departures(older.network)).toEqual([expect.objectContaining({ source: TIMETABLE_SOURCE })]);
+    expect(renderReport(older.report)).toContain('board (2024-01-01): 06:00');
   });
 });
 

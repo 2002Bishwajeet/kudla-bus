@@ -1,5 +1,6 @@
 // Render data/report.md: what the build could not match or trust, ordered by impact (docs/SPEC.md → Stop matching 5).
 import { SAME_ROUTE_SHARE } from './drafts';
+import type { TimetableReport } from './ksrtc-timetable';
 import type { Report } from './merge';
 import { CORRIDOR_M, SNAP_RADIUS_M } from './snap';
 
@@ -9,6 +10,22 @@ function table(head: string[], rows: (string | number)[][], empty: string): stri
   return [head, head.map((_, i) => (i && typeof rows[0][i] === 'number' ? '---:' : '---')), ...rows].map((r) => `| ${r.map(cell).join(' | ')} |`).join('\n') + '\n';
 }
 const pct = (n: number, of: number) => `${of ? Math.round((n / of) * 100) : 0}%`;
+
+const timetableSection = (t: TimetableReport): string[] => [
+  '## KSRTC timetable',
+  '',
+  `${t.matched} of ${t.rows} departures (${pct(t.matched, t.rows)}) in KSRTC's Mangaluru bus stand timetable matched a KSRTC route: ` +
+    "the one through the stand that ends at the row's destination and stops at its via places. Where `data/manual/timings.json` " +
+    'times the same route from the same stop, the newer source wins. A spelling in `data/manual/aliases.json` or a route in ' +
+    '`data/manual/ksrtc.json` matches more.',
+  '',
+  '### Conflicts with timings.json',
+  '',
+  table(['Route', 'Stop', 'Kept', 'Dropped'], t.conflicts.map((c) => [c.route, c.stop, c.kept, c.dropped]), 'none'),
+  '### Unmatched departures',
+  '',
+  table(['To', 'Via', 'Departures', 'Why'], t.unmatched.map((u) => [u.to, u.via, u.departures, u.why]), 'none'),
+];
 
 export function renderReport(r: Report): string {
   const c = r.counts;
@@ -109,6 +126,7 @@ export function renderReport(r: Report): string {
     'Wikipedia rows whose frequency no route took. Check them against the buses.',
     '',
     table(['Wikipedia row', 'Frequency', 'Why'], r.frequencies.unused.map((u) => [u.row, u.frequency, u.why]), 'none'),
+    ...(r.timetable ? timetableSection(r.timetable) : []),
     '## Matched by tier',
     '',
     'How each located stop name got its coordinates, in the order the matcher tries the tiers. Junction/landmark, place, ' +

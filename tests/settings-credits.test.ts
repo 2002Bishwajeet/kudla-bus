@@ -17,11 +17,21 @@ afterEach(() => setLang('en'));
 
 test.each(['en', 'kn', 'hi'] as Lang[])('Settings credits MangaluruBus, Wikipedia and Mangalore-Bus-Routes, and links to mangaluru-bus.in (%s)', (lang) => {
   setLang(lang);
-  const all = nodes(Credits());
+  const all = nodes(Credits({ sources: [] }));
   const routes = all.filter((n) => n.type === 'p').map((n) => text(n.props.children)).find((s) => s.includes('MangaluruBus (mangaluru-bus.in)'));
   expect(routes).toMatch(/Wikipedia .*\(CC BY-SA 4\.0\), Mangalore-Bus-Routes \(MIT\)$/);
   const link = all.find((n) => n.type === 'a' && n.props.href === 'https://mangaluru-bus.in/');
   expect(text(link?.props.children)).toContain('MangaluruBus');
+});
+
+test('Settings credits KSRTC for timings only once network.json lists its timetable (#142)', () => {
+  const notes = (sources: Parameters<typeof Credits>[0]['sources']) =>
+    nodes(Credits({ sources }))
+      .filter((n) => n.type === 'p')
+      .map((n) => text(n.props.children));
+  const timetable = { name: 'KSRTC', url: 'https://ksrtc.karnataka.gov.in/storage/pdf-files/Time%20Table/Mangaluru.pdf', licence: 'used with permission', fetched: '2026-12-08' };
+  expect(notes([]).join(' ')).not.toContain('KSRTC');
+  expect(notes([timetable])).toContain('Timings: KSRTC (ksrtc.karnataka.gov.in), used with permission');
 });
 
 const find = (n: ComponentChildren, type: string) => nodes(n).find((v) => v.type === type);

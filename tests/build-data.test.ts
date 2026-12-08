@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { build, buildData, ROOT } from '../scripts/build-data';
+import { build, buildData, NETWORK_FILE, ROOT } from '../scripts/build-data';
+import { TIMETABLE_SOURCE, type ManualSources } from '../scripts/data/ksrtc-timetable';
 import { SAME_STOP_M, type ManualStop } from '../scripts/data/match';
 import { ISO_DATE, type Correction, type Gap, type ManualData, type ManualRoute, type Timing } from '../scripts/data/merge';
 import { MBUS_FILE, MBUS_SOURCE, type MbusSnapshot } from '../scripts/fetch-mangalurubus';
@@ -167,6 +168,16 @@ describe('npm run data:build', () => {
     expect(numbers).toEqual(expect.arrayContaining(['42', '43']));
     expect(numbers).not.toContain('48');
   });
+
+  test.runIf(!(read('data/manual/sources.json') as ManualSources).ksrtcTimetable.permitted)(
+    'leaves the KSRTC timetable out while KSRTC has not permitted it: network.json is the committed one (#142)',
+    () => {
+      const { network } = buildData();
+      expect(network).toBe(readFileSync(path.join(ROOT, NETWORK_FILE), 'utf8'));
+      expect(network).not.toContain(TIMETABLE_SOURCE);
+      expect(build().report.timetable).toBeUndefined();
+    },
+  );
 
   test('writes the same network.json and report.md on every run', () => {
     const [a, b] = [buildData(), buildData()];

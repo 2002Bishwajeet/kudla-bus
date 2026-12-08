@@ -1,0 +1,17 @@
+Exported: 2025-06-25
+                        MANGALURU BUS STAND DEPARTURE DETAILS
+Sl.N                                                                              Departure
+         From              TO             Service Class          Via Place
+ o                                                                                  Time
+ 1     Mangaluru          Bondel             Limited            Urwa Store           05:20
+ 2     Mangaluru         Kaikamba            Limited            Surathkal             5.00
+ 3     Bengaluru        Kundapura           Multi Axle            Udupi               5.45
+ 4     Mangaluru          Bondel            Ordinary            Urwa Store            9.47
+ 5     Mangaluru          Bondel             Limited            Thokkottu            10.30
+
+Sl.N                                                                       Departure
+         From           TO          Service Class        Via Place
+ o                                                                           Time
+ 6     Mangaluru    Dharmasthala      Limited      BC Road,Belthangadi     13.05
+ 7     Mangaluru       Bondel         Rajahamsa         Urwa Store         17.00
+108 Mangaluru          Bondel           Limited           Urwa Store          17.00

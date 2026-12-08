@@ -7,6 +7,7 @@ import type { MbusSnapshot } from '../fetch-mangalurubus';
 import type { SlimElement } from '../fetch-raw';
 import { last, sourceDrafts, UNKNOWN_HEADWAY, type Comparison, type Draft, type Sources } from './drafts';
 import { keptIds, keptRouteIds, movedIds, record, routeSuccessors, successors, type IdChange } from './ids';
+import { matchTimetable, newerTimings, parseTimetable, type TimetableReport } from './ksrtc-timetable';
 import { createMatcher, isLandmark, SAME_STOP_M, TIERS, type Aliases, type ManualStop, type Match, type Tier } from './match';
 import { parseCsv, parseWikipedia } from './parse';
 import { snapStops } from './snap';
@@ -63,6 +64,8 @@ export interface RawData {
   overpass: { elements: SlimElement[] };
   mangalurubus: MbusSnapshot;
   manifest: { sources: Network['sources'] };
+  /** The KSRTC timetable snapshot, only while data/manual/sources.json permits it (#142). */
+  ksrtcTimetable?: string;
 }
 
 export interface Report {
@@ -90,6 +93,8 @@ export interface Report {
   approx: { name: string; routes: number; from: string }[];
   dropped: { route: string; matched: number; total: number }[];
   partial: { route: string; missing: string[] }[];
+  /** Only when the KSRTC timetable is in the build (#142). */
+  timetable?: TimetableReport;
 }
 
 const round5 = (x: number) => Math.round(x * 1e5) / 1e5;
@@ -340,11 +345,14 @@ export function buildNetwork(
     correct(c);
     nameRoutes();
   }
-  for (const { routeId, ...dep } of manual.timings) {
-    const r = routeById(routeId);
-    if (!r) throw new Error(`timings.json: no route "${routeId}"`);
-    (r.departures ??= []).push({ ...dep, fromStopId: stopNow(dep.fromStopId), times: [...dep.times].sort() });
-  }
+  const handTimed = manual.timings.map(({ routeId, ...dep }) => {
+    const route = routeById(routeId);
+    if (!route) throw new Error(`timings.json: no route "${routeId}"`);
+    return { route, departures: { ...dep, fromStopId: stopNow(dep.fromStopId), times: [...dep.times].sort() } };
+  });
+  const timetable = raw.ksrtcTimetable === undefined ? undefined : matchTimetable(parseTimetable(raw.ksrtcTimetable), routes, (n) => stopIdByKey.get(key(n)));
+  const timings = newerTimings(handTimed, timetable?.timed ?? []);
+  for (const { route, departures } of timings.kept) (route.departures ??= []).push(departures);
   for (const r of routes) {
     const gaps = unlocatedRuns(draftOf.get(r)!.names, r.stopIds);
     if (gaps.length) r.missing = gaps;
@@ -510,6 +518,7 @@ export function buildNetwork(
       }),
     ),
     approx: byImpact(stops.filter((s) => s.approx).map((s) => ({ name: s.name.en, routes: routesAt(s.id), from: origin(s.id) }))),
+    ...(timetable && { timetable: { rows: timetable.rows, matched: timetable.matched, unmatched: timetable.unmatched, conflicts: timings.conflicts } }),
   };
   return { network, report, idHistory: history };
 }
