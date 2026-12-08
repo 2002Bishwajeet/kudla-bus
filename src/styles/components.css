@@ -651,6 +651,7 @@ label.list-item {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  overflow: hidden;
   border-radius: 0;
 }
 .stop-actions {
@@ -660,21 +661,6 @@ label.list-item {
 .stops .icon-btn {
   margin-right: 4px;
 }
-.stops > li::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 27px;
-  width: 2px;
-  background: var(--on-surface);
-}
-.stops > li:first-child::before {
-  top: 50%;
-}
-.stops > li:last-child::before {
-  bottom: 50%;
-}
 .stops .list-item {
   position: relative;
   flex: 1 1 192px;
@@ -683,6 +669,21 @@ label.list-item {
 }
 .stops > li.gap .list-item {
   color: var(--on-surface-variant);
+}
+.stops .list-item-text::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: -100vh;
+  left: 27px;
+  width: 2px;
+  background: var(--on-surface);
+}
+.stops > li:first-child .list-item-text::before {
+  top: 50%;
+}
+.stops > li:last-child .list-item-text::before {
+  bottom: 50%;
 }
 .stops .list-item::after {
   content: '';
@@ -1296,6 +1297,27 @@ button.search-bar:focus-visible {
 }
 p.map-float {
   font: var(--body-medium);
+}
+.approx-stop {
+  padding: 4px 4px 8px 16px;
+}
+.approx-stop-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.approx-stop-head > h3 {
+  flex: 1;
+  min-width: 0;
+}
+.approx-stop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -12px;
+}
+.approx-stop .here {
+  margin-left: -12px;
+  padding: 0;
 }
 .sheet {
   position: relative;

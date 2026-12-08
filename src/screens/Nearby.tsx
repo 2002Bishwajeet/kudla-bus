@@ -9,6 +9,7 @@ import { ShowMap } from '../map/ShowMap';
 import { href } from '../router';
 import type { LatLon } from '../routing/geo';
 import { busFilter, pinned, type Pinned } from '../storage';
+import type { Stop } from '../types';
 import { DirectionsWalk, MyLocation, PushPin } from '../ui/icons';
 import { LocationPrompt } from '../ui/LocationPrompt';
 import { MapsLink } from '../ui/MapsLink';
@@ -57,6 +58,8 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
       </button>
     </div>
   );
+  const away = (stop: Stop, metres: number) =>
+    stop.approx ? t('distance.about', { distance: distance(metres, lang) }) : distance(metres, lang);
   const routesNear = (stopId: string) => routesAt(data.network, stopId).filter((r) => busFilter.shows(filter, r.operator));
 
   const idle = loc.status === 'idle';
@@ -73,7 +76,7 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
     body = empty(
       t('state.noStopNearby', {
         name: stopName(near.nearest.stop, lang),
-        distance: distance(near.nearest.metres, lang),
+        distance: away(near.nearest.stop, near.nearest.metres),
       }),
     );
   else
@@ -102,7 +105,7 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
                   >
                     <h2 class="card-title">{name}</h2>
                     <p class="card-meta stop-card-meta">
-                      {distance(metres, lang)}
+                      {away(stop, metres)}
                       <span aria-hidden="true"> · </span>
                       <DirectionsWalk />
                       {t('nearby.walk', { time: minutes(walkMinutes(metres), lang) })}

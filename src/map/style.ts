@@ -1,4 +1,4 @@
-import type { MapOptions } from 'maplibre-gl';
+import type { FilterSpecification, MapOptions } from 'maplibre-gl';
 import { NEARBY_RADIUS, type Fix } from '../location';
 import { walkMetres, type LatLon } from '../routing/geo';
 import type { Stop } from '../types';
@@ -33,18 +33,20 @@ const point = (p: LatLon, properties = {}) => ({
 
 const HALO_MAX_METRES = 500;
 const METRES_PER_DEGREE = 111_195;
-const HALO_STEPS = 64;
+const CIRCLE_STEPS = 64;
+export const AREA_METRES = 250;
+const AREA_OPACITY = 0.12;
 
 export const approximate = (me?: Fix): boolean => (me?.accuracy ?? 0) > HALO_MAX_METRES;
 
-function halo({ lat, lon }: LatLon, metres: number) {
+function circle({ lat, lon }: LatLon, metres: number, properties = {}) {
   const dLat = metres / METRES_PER_DEGREE;
   const dLon = dLat / Math.cos((lat * Math.PI) / 180);
-  const ring = Array.from({ length: HALO_STEPS + 1 }, (_, i) => {
-    const a = (2 * Math.PI * (i % HALO_STEPS)) / HALO_STEPS;
+  const ring = Array.from({ length: CIRCLE_STEPS + 1 }, (_, i) => {
+    const a = (2 * Math.PI * (i % CIRCLE_STEPS)) / CIRCLE_STEPS;
     return [lon + dLon * Math.cos(a), lat + dLat * Math.sin(a)];
   });
-  return { type: 'Feature' as const, geometry: { type: 'Polygon' as const, coordinates: [ring] }, properties: {} };
+  return { type: 'Feature' as const, geometry: { type: 'Polygon' as const, coordinates: [ring] }, properties };
 }
 
 const line = (points: LatLon[]) => ({
@@ -58,20 +60,27 @@ export const meData = (me?: Fix, heading?: number, walkTo?: LatLon) => ({
   features: me
     ? [
         ...(walkTo ? [line([me, walkTo])] : []),
-        ...(me.accuracy && !approximate(me) ? [halo(me, me.accuracy)] : []),
+        ...(me.accuracy && !approximate(me) ? [circle(me, me.accuracy)] : []),
         point(me, heading === undefined ? {} : { heading }),
       ]
     : [],
 });
 
-const named = (s: Stop) => point(s, { name: s.name.en });
+/** A circle layer draws every vertex of a polygon, so the areas carry `approx` too and the pin filter skips them. */
+const stopFeatures = (stops: Stop[]) => [
+  ...stops.filter((s) => s.approx).map((s) => circle(s, AREA_METRES, { id: s.id, approx: true })),
+  ...stops.map((s) => point(s, { id: s.id, name: s.name.en, ...(s.approx && { approx: true }) })),
+];
 
 export const nextData = (next?: Stop) => ({
   type: 'FeatureCollection' as const,
-  features: next ? [named(next)] : [],
+  features: next ? stopFeatures([next]) : [],
 });
 
 export const BEAM = 'beam';
+export const AREA_LAYERS = ['answer-areas', 'next-area'];
+const POLYGON: FilterSpecification = ['==', ['geometry-type'], 'Polygon'];
+const PIN: FilterSpecification = ['!', ['has', 'approx']];
 
 export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined, ink: Ink): Style {
   const round = { 'line-cap': 'round', 'line-join': 'round' } as const;
@@ -82,7 +91,16 @@ export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined,
     layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Medium'], 'text-size': 14, 'text-anchor': 'top', 'text-offset': [0, 0.8] },
     paint: { 'text-color': ink.text, 'text-halo-color': ink.surface, 'text-halo-width': 2 },
   });
+  const area = (id: string, source: string): Layer => ({
+    id,
+    type: 'fill',
+    source,
+    filter: POLYGON,
+    paint: { 'fill-color': ink.text, 'fill-opacity': AREA_OPACITY },
+  });
   const layers: Layer[] = [
+    area('answer-areas', 'answer-stops'),
+    area('next-area', 'next'),
     { id: 'answer-casing', type: 'line', source: 'answer-lines', layout: round, paint: { 'line-color': ink.text, 'line-width': 8 } },
     { id: 'answer-line', type: 'line', source: 'answer-lines', layout: round, paint: { 'line-color': ink.brand, 'line-width': 4 } },
     {
@@ -103,12 +121,14 @@ export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined,
       id: 'answer-stops',
       type: 'circle',
       source: 'answer-stops',
+      filter: PIN,
       paint: { 'circle-radius': 6, 'circle-color': ink.surface, 'circle-stroke-color': ink.text, 'circle-stroke-width': 3 },
     },
     {
       id: 'next-stop',
       type: 'circle',
       source: 'next',
+      filter: PIN,
       paint: { 'circle-radius': 6, 'circle-color': ink.text, 'circle-stroke-color': ink.surface, 'circle-stroke-width': 2 },
     },
     names('answer-names', 'answer-stops'),
@@ -117,7 +137,7 @@ export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined,
       id: 'me-halo',
       type: 'fill',
       source: 'me',
-      filter: ['==', ['geometry-type'], 'Polygon'],
+      filter: POLYGON,
       paint: { 'fill-color': ink.brand, 'fill-opacity': 0.3 },
     },
     {
@@ -152,8 +172,11 @@ export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined,
           features: answer.lines.map((l) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: l.map(lonLat) }, properties: {} })),
         },
       },
-      'answer-along': { type: 'geojson', data: { type: 'FeatureCollection', features: (answer.along || []).map((s) => point(s)) } },
-      'answer-stops': { type: 'geojson', data: { type: 'FeatureCollection', features: answer.stops.map(named) } },
+      'answer-along': {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: (answer.along || []).filter((s) => !s.approx).map((s) => point(s)) },
+      },
+      'answer-stops': { type: 'geojson', data: { type: 'FeatureCollection', features: stopFeatures(answer.stops) } },
       next: { type: 'geojson', data: nextData() },
       me: { type: 'geojson', data: meData(me) },
     },

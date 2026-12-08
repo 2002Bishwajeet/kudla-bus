@@ -1,11 +1,12 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect } from 'preact/hooks';
 import type { NetworkData } from '../data';
 import { mayHaveChanged, nextDepartures } from '../departures';
 import { fareText } from '../fares';
 import { getLang, t } from '../i18n/t';
 import { routeAnswer } from '../map/answer';
 import { ShowMap } from '../map/ShowMap';
+import { useOnline } from '../online';
 import { reportMailto, reportIssueHref } from '../report';
 import { href } from '../router';
 import { recents } from '../storage';
@@ -14,20 +15,6 @@ import { RoutePlate } from '../ui/RoutePlate';
 import { OperatorBadge } from './Routes';
 import { RouteStops } from './RouteStops';
 import { labelOf } from './SearchView';
-
-function useOnline(): boolean {
-  const [online, setOnline] = useState(() => navigator.onLine);
-  useEffect(() => {
-    const on = () => setOnline(navigator.onLine);
-    addEventListener('online', on);
-    addEventListener('offline', on);
-    return () => {
-      removeEventListener('online', on);
-      removeEventListener('offline', on);
-    };
-  }, []);
-  return online;
-}
 
 function byStop(departures: Departures[]): Departures[][] {
   const groups = new Map<string, Departures[]>();

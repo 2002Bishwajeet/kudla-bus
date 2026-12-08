@@ -10,10 +10,9 @@ interface MapsLinkProps {
 
 const LABEL = { directions: 'maps.directions', place: 'maps.open' } as const;
 
-function anchor(stop: Stop | undefined, mode: MapsMode, name: string, cls: string, icon?: boolean) {
+function anchor(stop: Stop | undefined, mode: MapsMode, label: string, name: string, cls: string, icon?: boolean) {
   const url = mapsLink(stop, mode);
   if (!url) return null;
-  const label = t(LABEL[mode]);
   return (
     <a class={cls} href={url} target="_blank" rel="noopener" aria-label={`${label}: ${name}`}>
       {icon ? <NearMe /> : label}
@@ -22,6 +21,9 @@ function anchor(stop: Stop | undefined, mode: MapsMode, name: string, cls: strin
 }
 
 export const MapsLink = ({ stop, name, mode }: MapsLinkProps & { mode: MapsMode }) =>
-  anchor(stop, mode, name, 'btn-text');
+  anchor(stop, mode, t(LABEL[mode]), name, 'btn-text');
 
-export const MapsIconLink = ({ stop, name }: MapsLinkProps) => anchor(stop, 'place', name, 'icon-btn', true);
+export const MapsIconLink = ({ stop, name }: MapsLinkProps) => anchor(stop, 'place', t(LABEL.place), name, 'icon-btn', true);
+
+/** For a stop only approximately located, where the link searches Google Maps for it by name. */
+export const FindInMaps = ({ stop, name }: MapsLinkProps) => anchor(stop, 'place', t('maps.find'), name, 'btn-text');

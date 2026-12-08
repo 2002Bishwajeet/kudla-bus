@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { en, fill, net, plate, read, stopName } from './helpers';
 
 const kn = read<Record<string, string>>('src/i18n/kn.json');
@@ -188,6 +188,44 @@ test.describe('stops without a known location', () => {
       for (const colorScheme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme });
         await page.screenshot({ path: testInfo.outputPath(`route-gaps-${colorScheme}.png`), fullPage: true });
+      }
+    });
+
+    test('the timeline meets the first and last dots and runs on through an open I am here panel (#101)', async ({ page }, testInfo) => {
+      const approx = (id: string) => !!net.stops.find((s) => s.id === id)!.approx;
+      const ends = net.routes.find((r) => !r.missing && [r.stopIds[0], r.stopIds[1], r.stopIds.at(-1)!].every(approx))!;
+      await page.goto(`./#/route/${ends.id}`);
+      const rows = stopList(page).getByRole('listitem');
+      const [first, second, last] = [rows.first(), rows.nth(1), rows.last()];
+      for (const row of [first, second, last]) {
+        await row.getByRole('button', { name: new RegExp(`^${en['here.button']}: `) }).click();
+        await expect(row.getByRole('status')).toHaveText(fill('here.found', { m: 12 }));
+      }
+
+      const line = (row: Locator) =>
+        row.evaluate((li) => {
+          const item = li.querySelector('.list-item')!.getBoundingClientRect();
+          const drawn = getComputedStyle(li.querySelector('.list-item-text')!, '::before');
+          const bottom = li.getBoundingClientRect().bottom - item.top;
+          const from = parseFloat(drawn.top);
+          return { from, to: Math.min(from + parseFloat(drawn.height), bottom), dot: item.height / 2, bottom };
+        });
+      for (const row of [first, second, last]) expect((await line(row)).bottom).toBeGreaterThan(2 * (await line(row)).dot + 40);
+
+      const top = await line(first);
+      expect(top.from).toBeCloseTo(top.dot, 0);
+      expect(top.to).toBeCloseTo(top.bottom, 0);
+      const middle = await line(second);
+      expect(middle.from).toBe(0);
+      expect(middle.to).toBeCloseTo(middle.bottom, 0);
+      const end = await line(last);
+      expect(end.from).toBe(0);
+      expect(end.to).toBeCloseTo(end.dot, 0);
+
+      if (testInfo.project.name !== 'android-chromium') return;
+      for (const colorScheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme });
+        await page.screenshot({ path: testInfo.outputPath(`route-timeline-here-${colorScheme}.png`), fullPage: true });
       }
     });
 

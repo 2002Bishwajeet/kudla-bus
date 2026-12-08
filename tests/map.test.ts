@@ -4,7 +4,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { NetworkData } from '../src/data';
 import { routeAnswer, stopAnswer, tripAnswer, tripFocus } from '../src/map/answer';
 import { compassHeading } from '../src/map/compass';
-import { approximate, frame, meData, nextData, resolveStyle, withAnswer, type Style } from '../src/map/style';
+import { AREA_LAYERS, AREA_METRES, approximate, frame, meData, nextData, resolveStyle, withAnswer, type Style } from '../src/map/style';
 import { haversine } from '../src/routing/geo';
 import { loadMap } from '../src/map/load';
 import { plan } from '../src/routing/plan';
@@ -155,6 +155,8 @@ describe('map style', () => {
     const out = withAnswer(resolved, answer, undefined, ink);
     expect(out.layers.slice(0, style.layers.length)).toEqual(style.layers);
     expect(out.layers.slice(style.layers.length).map((l) => l.id)).toEqual([
+      'answer-areas',
+      'next-area',
       'answer-casing',
       'answer-line',
       'me-walk',
@@ -190,9 +192,67 @@ describe('map style', () => {
   test('the next stop is one named point, or nothing', () => {
     expect(nextData(stop('b'))).toEqual({
       type: 'FeatureCollection',
-      features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [stop('b').lon, stop('b').lat] }, properties: { name: 'Stop B' } }],
+      features: [
+        { type: 'Feature', geometry: { type: 'Point', coordinates: [stop('b').lon, stop('b').lat] }, properties: { id: 'b', name: 'Stop B' } },
+      ],
     });
     expect(nextData(undefined)).toEqual({ type: 'FeatureCollection', features: [] });
+  });
+
+  describe('approximate stops (#101)', () => {
+    const area = { ...stop('b'), approx: true as const };
+    const line = [stop('a'), area, stop('c')];
+    const out = withAnswer(resolved, { lines: [line], stops: line, along: line }, undefined, ink);
+    type Features = ReturnType<typeof nextData>['features'];
+    const features = (source: string) => (out.sources[source] as unknown as { data: { features: Features } }).data.features;
+    const layer = (id: string) => out.layers.find((l) => l.id === id) as Record<string, unknown>;
+    const PIN = ['!', ['has', 'approx']];
+
+    test('an approximate stop is a closed 250 m area around where it is named after, plus its name', () => {
+      const [ring] = features('answer-stops').find((f) => f.geometry.type === 'Polygon')!.geometry.coordinates as number[][][];
+      expect(ring.at(-1)).toEqual(ring[0]);
+      for (const [lon, lat] of ring) expect(haversine(area, { lat, lon })).toBeCloseTo(AREA_METRES, 0);
+      expect(features('answer-stops').map((f) => [f.geometry.type, f.properties])).toEqual([
+        ['Polygon', { id: 'b', approx: true }],
+        ['Point', { id: 'a', name: 'Stop A' }],
+        ['Point', { id: 'b', name: 'Stop B', approx: true }],
+        ['Point', { id: 'c', name: 'Stop C' }],
+      ]);
+    });
+
+    test('the pin layers skip everything approximate, so only exact stops get a solid dot', () => {
+      expect(layer('answer-stops')).toMatchObject({ type: 'circle', filter: PIN });
+      expect(layer('next-stop')).toMatchObject({ type: 'circle', filter: PIN });
+      const pinned = features('answer-stops').filter((f) => !('approx' in f.properties));
+      expect(pinned.map((f) => f.properties)).toEqual([
+        { id: 'a', name: 'Stop A' },
+        { id: 'c', name: 'Stop C' },
+      ]);
+    });
+
+    test('areas are soft fills in the ink colour, not the brand, and they are what a tap looks for', () => {
+      expect(AREA_LAYERS).toEqual(['answer-areas', 'next-area']);
+      for (const id of AREA_LAYERS) {
+        expect(layer(id)).toMatchObject({ type: 'fill', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': ink.text } });
+        expect((layer(id).paint as Record<string, number>)['fill-opacity']).toBeLessThan(0.3);
+      }
+      expect(layer('answer-areas').source).toBe('answer-stops');
+      expect(layer('next-area').source).toBe('next');
+    });
+
+    test('a trip draws no small dot for an approximate stop along the ride', () => {
+      expect(features('answer-along').map((f) => f.geometry.coordinates)).toEqual([
+        [stop('a').lon, stop('a').lat],
+        [stop('c').lon, stop('c').lat],
+      ]);
+    });
+
+    test('an approximate next stop is an area and a name too', () => {
+      expect(nextData(area).features.map((f) => [f.geometry.type, f.properties])).toEqual([
+        ['Polygon', { id: 'b', approx: true }],
+        ['Point', { id: 'b', name: 'Stop B', approx: true }],
+      ]);
+    });
   });
 
   test('a stop on its own has no line to draw', () => {

@@ -6,7 +6,7 @@ import { LocationHelp } from '../ui/LocationPrompt';
 
 interface HereReportProps {
   stop: string;
-  route: Route;
+  route?: Route;
   version: string;
   online: boolean;
 }
@@ -31,7 +31,7 @@ export function HereReport({ stop, route, version, online }: HereReportProps) {
 
   const accuracy = fix.accuracy ?? Infinity;
   const rough = isRough(accuracy);
-  const report = { stop, route: route.number, lat: fix.lat, lon: fix.lon, accuracy, version };
+  const report = { stop, route: route?.number, lat: fix.lat, lon: fix.lon, accuracy, version };
   return (
     <div class="here">
       <p role="status">{t(rough ? 'here.rough' : 'here.found', { m: new Intl.NumberFormat(getLang()).format(Math.round(accuracy)) })}</p>

@@ -10,7 +10,7 @@ export interface ReportContext {
 
 export interface StopLocation {
   stop: string
-  route: string
+  route?: string
   lat: number
   lon: number
   accuracy: number
@@ -39,12 +39,14 @@ function stopLocation(h: StopLocation): Draft {
     title: `Stop location: ${h.stop}`,
     body: [
       `Stop: ${h.stop}`,
-      `Route: ${h.route}`,
+      h.route && `Route: ${h.route}`,
       `Coordinates: ${coordinates(h)}`,
       `Accuracy: ${Math.round(h.accuracy)} m`,
       `Data version: ${h.version}`,
       'I was standing at this stop when I sent this.',
-    ].join('\n'),
+    ]
+      .filter(Boolean)
+      .join('\n'),
   }
 }
 
@@ -63,7 +65,7 @@ export const reportMailto = (c: ReportContext): string => mailto(problem(c))
 /** Prefills the fields of .github/ISSUE_TEMPLATE/stop-location.yml by their ids. */
 export function stopLocationHref(h: StopLocation): string {
   const { title, body } = stopLocation(h)
-  const fields = { title, stop: h.stop, route: h.route, coordinates: coordinates(h), details: body }
+  const fields = { title, stop: h.stop, ...(h.route && { route: h.route }), coordinates: coordinates(h), details: body }
   return `${NEW_ISSUE}?template=stop-location.yml&${Object.entries(fields).map(([k, v]) => `${k}=${enc(v)}`).join('&')}`
 }
 

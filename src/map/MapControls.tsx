@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n/t';
 import { liveFix, type LocationState } from '../location';
 import type { LatLon } from '../routing/geo';
+import type { Stop } from '../types';
 import { MyLocation, NearMe } from '../ui/icons';
 import { LocationPrompt } from '../ui/LocationPrompt';
-import { compassHeading } from './compass';
+import { ApproxStop } from './ApproxStop';
 import type { TripFocus } from './answer';
+import { compassHeading } from './compass';
 import type { MapView } from './index';
 import { approximate } from './style';
 
@@ -37,6 +39,7 @@ export function MapControls({ view, loc, follow: followFromStart, focus = {} }: 
   const [follow, setFollow] = useState(followFromStart);
   const [asked, setAsked] = useState(false);
   const [beam, setBeam] = useState(false);
+  const [tapped, setTapped] = useState<Stop>();
   const compass = useCompass(beam);
   const heading = beam ? (compass ?? me?.heading) : undefined;
   const zoomIn = useRef(followFromStart);
@@ -45,6 +48,7 @@ export function MapControls({ view, loc, follow: followFromStart, focus = {} }: 
   const aim = (me: LatLon, street: boolean) => (target ? view.fit([me, target]) : view.centre(me, street));
 
   useEffect(() => view.onPan(() => setFollow(false)), []);
+  useEffect(() => view.onStopTap(setTapped), []);
   useEffect(() => {
     view.locate(me, heading, walkTo);
   }, [me, heading, walkTo]);
@@ -79,7 +83,9 @@ export function MapControls({ view, loc, follow: followFromStart, focus = {} }: 
   const hint = approximate(me) ? t('map.approximate') : asked && !me && loc.status === 'locating' ? t('location.mapWhy') : '';
   return (
     <>
-      {asked && loc.status === 'off' ? (
+      {tapped ? (
+        <ApproxStop key={tapped.id} stop={tapped} onClose={() => setTapped(undefined)} />
+      ) : asked && loc.status === 'off' ? (
         <div class="map-float">
           <LocationPrompt title={t('map.centre')} why={t('location.mapWhy')} off onUse={loc.request} />
         </div>

@@ -162,6 +162,13 @@ describe('layout rules in components.css', () => {
     expect(credit.length).toBeGreaterThan(0);
     for (const rule of credit) expect(rule).not.toMatch(/white-space:\s*nowrap|overflow(-x)?:\s*(auto|hidden|scroll)/);
   });
+
+  test('the route timeline ends at the first and last dots, measured on the stop row, not on the row plus its I am here panel (#101)', () => {
+    expect(ruleBodies(components, /^\s*\.stops > li(:\w+-child)?::before\s*$/)).toEqual([]);
+    expect(ruleBodies(components, /^\s*\.stops > li:first-child \.list-item-text::before\s*$/).join()).toMatch(/top:\s*50%/);
+    expect(ruleBodies(components, /^\s*\.stops > li:last-child \.list-item-text::before\s*$/).join()).toMatch(/bottom:\s*50%/);
+    expect(ruleBodies(components, /^\s*\.stops > li\s*$/).join()).toMatch(/overflow:\s*hidden/);
+  });
 });
 
 describe('design rules in src (docs/DESIGN.md)', () => {
