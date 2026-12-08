@@ -1,4 +1,3 @@
-// The id history (data/manual/id-history.json): every stop, place or route id a build changed, so old links still open (#97).
 import { haversine, type LatLon } from '../../src/routing/geo';
 import { normalise } from '../../src/routing/normalise';
 import type { SearchKind } from '../../src/routing/search';

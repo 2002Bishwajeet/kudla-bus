@@ -223,7 +223,6 @@ export function buildNetwork(
     chains.push({ d, stops });
   }
 
-  // Stop ids: slug of the English name. Stops on a route claim theirs first, so one no route uses never takes it (#97).
   const onRoute = new Set(chains.flatMap((c) => c.stops));
   const takenStops = new Set<string>();
   const stopIdByKey = new Map<string, string>();
@@ -281,7 +280,6 @@ export function buildNetwork(
     return route;
   });
 
-  // Route ids: slug of the number; of number + ends for every route that shares its number (#97).
   const takenRoutes = new Set<string>();
   const sharedNumbers = new Set(routes.map((r) => slug(r.number)).filter((n, i, all) => all.indexOf(n) !== i));
   const idBase = (r: Route) => slug(sharedNumbers.has(slug(r.number)) ? `${r.number} ${r.from} ${r.to}` : r.number);
@@ -289,7 +287,6 @@ export function buildNetwork(
     byText(idBase(a), idBase(b)) || byText(a.stopIds.join(' '), b.stopIds.join(' ')) || byText(signature(draftOf.get(a)!), signature(draftOf.get(b)!));
   for (const r of [...routes].sort(byIdBase)) r.id = claim(takenRoutes, idBase(r));
 
-  // Ids changed since the previous network.json go into the id history; timings and corrections resolve through it.
   const stopMoves = successors('stop', previous.stops, allStops.filter((s) => onRoute.has(groupOf.get(s.id)!)), (s) => [s.name.en, ...s.aliases]);
   const stopNow = new Map(stopMoves.map((c) => [c.from, c.to]));
   let history = record(manual.idHistory, [...stopMoves, ...routeSuccessors(previous.routes, routes, (id) => stopNow.get(id) ?? id)]);
@@ -361,7 +358,6 @@ export function buildNetwork(
     places.push({ id: '', name: e.tags.name, lat: round5(p.lat), lon: round5(p.lon), nearStopIds: near.map((x) => x.id) });
     placeTags.push(e.tags);
   }
-  // Place ids: slug of the name; a namesake farther than SAME_STOP_M takes -2, -3 from south to north (#97).
   const takenPlaces = new Set<string>();
   for (const p of [...places].sort((a, b) => byText(slug(a.name), slug(b.name)) || a.lat - b.lat || a.lon - b.lon)) p.id = claim(takenPlaces, slug(p.name));
   history = record(history, successors('place', previous.places, places, (p) => [p.name]));
