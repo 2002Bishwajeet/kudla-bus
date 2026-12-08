@@ -207,7 +207,7 @@ function toOption(segments: Segment[], walkEnd: number): TripOption {
     const stopIds = i < j ? route.stopIds.slice(i, j + 1) : route.stopIds.slice(j, i + 1).reverse();
     const board = stopIds[0];
     const alight = stopIds[stopIds.length - 1];
-    if (walkBefore > 0) legs.push({ kind: 'walk', fromStop: prev, toStop: board, metres: walkBefore });
+    if (walkBefore > 0 || (prev !== undefined && prev !== board)) legs.push({ kind: 'walk', fromStop: prev, toStop: board, metres: walkBefore });
     legs.push({ kind: 'ride', routeId: route.id, boardStopId: board, alightStopId: alight, stopIds, stops: stopIds.length - 1 });
     walk += walkBefore;
     prev = alight;
