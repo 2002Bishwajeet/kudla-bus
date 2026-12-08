@@ -1,12 +1,9 @@
 import { best, ends, last, sameEnds, UNKNOWN_HEADWAY, type Draft, type Fit, type Same, type Sources } from './drafts';
 
-/** What pairing Wikipedia and CSV rows with MangaluruBus routes found. */
 export interface Pairing {
   primary: Draft[];
-  /** The stop keys of `primary[i]`. */
   primaryKeys: string[][];
   secondary: Draft[];
-  /** Secondary drafts numbered by an old number: Wikipedia rows that give one, and CSV rows. */
   hasOldNumber: Set<Draft>;
   kept: Draft[];
   fits: Fit[];
