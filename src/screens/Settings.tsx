@@ -68,24 +68,28 @@ export function Settings({ lang, onLang, net }: { lang: Lang; onLang: (l: Lang) 
     <div class="settings">
       <fieldset>
         <legend class="list-header">{t('settings.language')}</legend>
-        {LANGS.map(([v, name]) => (
-          <label class="list-item" key={v}>
-            <input class="radio" type="radio" name="lang" checked={lang === v} onChange={() => onLang(v)} />
-            <span class="list-item-text" lang={v}>
-              {name}
-            </span>
-          </label>
-        ))}
+        <div class="list">
+          {LANGS.map(([v, name]) => (
+            <label class="list-item" key={v}>
+              <input class="radio" type="radio" name="lang" checked={lang === v} onChange={() => onLang(v)} />
+              <span class="list-item-text" lang={v}>
+                {name}
+              </span>
+            </label>
+          ))}
+        </div>
       </fieldset>
 
       <fieldset>
         <legend class="list-header">{t('settings.theme')}</legend>
-        {THEMES.map(([v, key]) => (
-          <label class="list-item" key={v}>
-            <input class="radio" type="radio" name="theme" checked={theme === v} onChange={() => pickTheme(v)} />
-            <span class="list-item-text">{t(key)}</span>
-          </label>
-        ))}
+        <div class="list">
+          {THEMES.map(([v, key]) => (
+            <label class="list-item" key={v}>
+              <input class="radio" type="radio" name="theme" checked={theme === v} onChange={() => pickTheme(v)} />
+              <span class="list-item-text">{t(key)}</span>
+            </label>
+          ))}
+        </div>
       </fieldset>
 
       <section>
@@ -113,10 +117,12 @@ export function Settings({ lang, onLang, net }: { lang: Lang; onLang: (l: Lang) 
         ) : (
           <p class="list-note">{t('settings.pinnedEmpty')}</p>
         )}
-        <button class="list-item" type="button" onClick={clearRecents}>
-          <History />
-          <span class="list-item-text">{t('settings.clearRecents')}</span>
-        </button>
+        <div class="list">
+          <button class="list-item" type="button" onClick={clearRecents}>
+            <History />
+            <span class="list-item-text">{t('settings.clearRecents')}</span>
+          </button>
+        </div>
       </section>
 
       <section>
@@ -130,12 +136,14 @@ export function Settings({ lang, onLang, net }: { lang: Lang; onLang: (l: Lang) 
         <p class="list-note">{t('attr.routes')}</p>
         <p class="list-note">{t('attr.map')}</p>
         <p class="list-note">{t('attr.icons')}</p>
-        <a class="list-item" href={REPO + 'LICENSE'} target="_blank" rel="noopener">
-          {t('settings.codeLicence')}
-        </a>
-        <a class="list-item" href={REPO + 'DATA_LICENSE.md'} target="_blank" rel="noopener">
-          {t('settings.dataLicence')}
-        </a>
+        <div class="list">
+          <a class="list-item" href={REPO + 'LICENSE'} target="_blank" rel="noopener">
+            {t('settings.codeLicence')}
+          </a>
+          <a class="list-item" href={REPO + 'DATA_LICENSE.md'} target="_blank" rel="noopener">
+            {t('settings.dataLicence')}
+          </a>
+        </div>
       </section>
 
       <div class="visually-hidden" role="status">

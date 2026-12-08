@@ -6,17 +6,19 @@ import { nearby, routesAt, useLocation } from '../location';
 import { href } from '../router';
 import { pinned, recents } from '../storage';
 import { DirectionsWalk, History, MyLocation, PushPin, Search } from '../ui/icons';
-import { RoofEdge } from '../ui/RoofEdge';
+import { RoutePlate } from '../ui/RoutePlate';
+import { TopArea, type TopBar } from '../ui/TopArea';
 import { labelOf, SearchView, stopName, targetOf } from './SearchView';
 
-const ROUTE_CHIPS = 8;
+const ROUTE_PLATES = 8;
 
-export function Nearby() {
+/** Renders its own top area, so the search pill and the shortcut chips sit in the yellow field. */
+export function Nearby({ top }: { top: TopBar }) {
   const net = useNetwork();
-  return net.status === 'ready' ? <NearbyScreen data={net.data} /> : null;
+  return net.status === 'ready' ? <NearbyScreen data={net.data} top={top} /> : null;
 }
 
-function NearbyScreen({ data }: { data: NetworkData }) {
+function NearbyScreen({ data, top }: { data: NetworkData; top: TopBar }) {
   const lang = getLang();
   const loc = useLocation();
   const [searching, setSearching] = useState(false);
@@ -56,8 +58,7 @@ function NearbyScreen({ data }: { data: NetworkData }) {
   };
 
   const empty = (line: string) => (
-    <div class="placeholder">
-      <RoofEdge class="roof-field" />
+    <div class="card empty">
       <p>{line}</p>
       <button class="btn" type="button" onClick={openSearch}>
         {t('nearby.search')}
@@ -69,10 +70,9 @@ function NearbyScreen({ data }: { data: NetworkData }) {
   if (loc.status === 'off') body = empty(t('state.locationOff'));
   else if (!near)
     body = (
-      <div class="placeholder">
-        <RoofEdge class="roof-field" />
-        <p role="status">{t('locating')}</p>
-      </div>
+      <p class="nearby-status" role="status">
+        {t('locating')}
+      </p>
     );
   else if (!near.stops.length && near.nearest)
     body = empty(
@@ -93,13 +93,13 @@ function NearbyScreen({ data }: { data: NetworkData }) {
           {near.stops.map(({ stop, metres }) => {
             const name = stopName(stop, lang);
             const routes = routesAt(data.network, stop.id);
-            const more = routes.length - ROUTE_CHIPS;
+            const more = routes.length - ROUTE_PLATES;
             return (
               <li class="card stop-card" key={stop.id}>
                 <div class="stop-card-head">
                   <a class="stop-card-link" href={targetOf('stop', stop.id)}>
-                    <h2 class="title-medium">{name}</h2>
-                    <p class="stop-card-meta">
+                    <h2 class="card-title">{name}</h2>
+                    <p class="card-meta stop-card-meta">
                       {distance(metres, lang)}
                       <span aria-hidden="true"> · </span>
                       <DirectionsWalk />
@@ -117,15 +117,15 @@ function NearbyScreen({ data }: { data: NetworkData }) {
                   </button>
                 </div>
                 {routes.length > 0 && (
-                  <ul class="chip-wrap" aria-label={t('nearby.routesAt', { name })}>
-                    {routes.slice(0, ROUTE_CHIPS).map((r) => (
+                  <ul class="plate-row" aria-label={t('nearby.routesAt', { name })}>
+                    {routes.slice(0, ROUTE_PLATES).map((r) => (
                       <li key={r.id}>
-                        <a class="chip route-chip" href={href({ name: 'route', params: { id: r.id } })}>
-                          {r.number}
+                        <a class="plate-link" href={href({ name: 'route', params: { id: r.id } })}>
+                          <RoutePlate number={r.number} />
                         </a>
                       </li>
                     ))}
-                    {more > 0 && <li class="chip-more">{t('nearby.moreRoutes', { n: more })}</li>}
+                    {more > 0 && <li class="plate-more">{t('nearby.moreRoutes', { n: more })}</li>}
                   </ul>
                 )}
               </li>
@@ -136,36 +136,46 @@ function NearbyScreen({ data }: { data: NetworkData }) {
     );
 
   return (
-    <div class="nearby">
-      <button class="search-bar" type="button" ref={searchBar} onClick={openSearch}>
-        <Search />
-        <span>{t('search.hint')}</span>
-      </button>
+    <>
+      <TopArea {...top}>
+        <button class="search-bar" type="button" ref={searchBar} onClick={openSearch}>
+          <Search />
+          <span>{t('search.hint')}</span>
+        </button>
 
-      {shortcuts.length > 0 && (
-        <ul class="chip-row" aria-label={t('nearby.shortcuts')}>
-          {shortcuts.map((s) => (
-            <li key={s.kind + s.id}>
-              <a class="chip" href={targetOf(s.kind, s.id)}>
-                {s.pin ? <PushPin /> : <History />}
-                {s.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
+        {shortcuts.length > 0 && (
+          <ul class="chip-row" aria-label={t('nearby.shortcuts')}>
+            {shortcuts.map((s) => (
+              <li key={s.kind + s.id}>
+                {s.kind === 'route' ? (
+                  <a class="plate-link" href={targetOf(s.kind, s.id)}>
+                    <RoutePlate number={s.label} />
+                  </a>
+                ) : (
+                  <a class="chip" href={targetOf(s.kind, s.id)}>
+                    {s.pin ? <PushPin /> : <History />}
+                    {s.label}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </TopArea>
 
-      {body}
+      <main class="shell-main">
+        <div class="page nearby">{body}</div>
 
-      <button class={note ? 'fab nearby-fab lifted' : 'fab nearby-fab'} type="button" aria-label={t('nearby.locate')} onClick={loc.refresh}>
-        <MyLocation />
-      </button>
-      {note && (
-        <div class="snackbar" role="status">
-          <span>{note}</span>
-        </div>
-      )}
-      {searching && <SearchView data={data} near={loc.fix} onClose={closeSearch} />}
-    </div>
+        <button class={note ? 'fab nearby-fab lifted' : 'fab nearby-fab'} type="button" aria-label={t('nearby.locate')} onClick={loc.refresh}>
+          <MyLocation />
+        </button>
+        {note && (
+          <div class="snackbar" role="status">
+            <span>{note}</span>
+          </div>
+        )}
+        {searching && <SearchView data={data} near={loc.fix} onClose={closeSearch} />}
+      </main>
+    </>
   );
 }
