@@ -1,4 +1,5 @@
 // docs/SPEC.md → Get-off alert
+import type { NetworkData } from './data';
 import { haversine, type LatLon } from './routing/geo';
 import type { Leg, TripOption } from './routing/plan';
 import { read, write } from './storage';
@@ -118,9 +119,16 @@ export const alertDue = (before: ActiveTrip, after: ActiveTrip): boolean =>
 
 let inMemory: ActiveTrip | undefined;
 
-export function loadTrip(): ActiveTrip | undefined {
+const fits = (trip: ActiveTrip, data: NetworkData): boolean =>
+  rides(trip.option).every((r) => data.routeById.has(r.routeId) && r.stopIds.every((id) => data.stopById.has(id)));
+
+/** The active trip; one that uses a route or stop missing from `data` is ended. */
+export function loadTrip(data?: NetworkData): ActiveTrip | undefined {
   const saved = read<ActiveTrip | null>(TRIP_KEY, null);
-  return inMemory || (typeof saved?.boarded === 'number' ? saved : undefined);
+  const trip = inMemory || (typeof saved?.boarded === 'number' ? saved : undefined);
+  if (!trip || !data || fits(trip, data)) return trip;
+  endTrip();
+  return undefined;
 }
 
 export function saveTrip(trip: ActiveTrip): void {
