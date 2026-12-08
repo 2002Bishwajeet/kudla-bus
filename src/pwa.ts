@@ -2,11 +2,11 @@
 // background; the page reloads only when the user taps "Reload", and never while a trip is active.
 import { registerSW } from 'virtual:pwa-register'
 import { read, write } from './storage'
+import { loadTrip } from './trip'
 
-const TRIP_KEY = 'mb:v1:trip'
 const IOS_BANNER_KEY = 'mb:v1:iosBanner'
 
-export const tripActive = (): boolean => read<unknown>(TRIP_KEY, null) !== null
+export const tripActive = (): boolean => loadTrip() !== undefined
 
 let update: (() => Promise<void>) | undefined
 // Set once the new version controls the page (this tab's tap, or another tab's): only a reload is left.

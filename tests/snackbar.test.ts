@@ -31,6 +31,17 @@ describe('pickItem', () => {
     expect(pickItem(queued(), true)?.message).toBe('undo')
   })
 
+  it('queues a message only once while it is waiting', () => {
+    showSnackbar({ ...base, message: 'pins full' })
+    showSnackbar({ ...base, message: 'pins full' })
+    showSnackbar({ ...base, message: 'update', sticky: true })
+    showSnackbar({ ...base, message: 'update', sticky: true })
+    expect(queued().map((i) => i.message)).toEqual(['pins full', 'update'])
+    dismiss(queued()[0].id)
+    showSnackbar({ ...base, message: 'pins full' })
+    expect(queued().map((i) => i.message)).toEqual(['update', 'pins full'])
+  })
+
   it('drops an item once dismissed', () => {
     showSnackbar(base)
     dismiss(queued()[0].id)

@@ -9,8 +9,6 @@ import type { MapView } from './index';
 import { loadMap } from './load';
 import { mapSupported } from './support';
 
-let supported: boolean | undefined;
-
 function MapStage({ answer, onStale }: { answer: MapAnswer; onStale: () => void }) {
   const el = useRef<HTMLDivElement>(null);
   const view = useRef<MapView | null>(null);
@@ -77,7 +75,7 @@ function openMap(answer: MapAnswer, title: ComponentChildren) {
 
 export function ShowMap({ answer, title }: { answer: MapAnswer; title: ComponentChildren }) {
   const [unsupported, setUnsupported] = useState(false);
-  const show = () => ((supported ??= mapSupported()) ? openMap(answer, title) : setUnsupported(true));
+  const show = () => (mapSupported() ? openMap(answer, title) : setUnsupported(true));
 
   return (
     <>
