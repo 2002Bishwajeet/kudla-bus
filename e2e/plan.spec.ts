@@ -30,6 +30,8 @@ test('State Bank to Katipalla Kaikamba shows a direct 45C first', async ({ page 
   const fare = net.fares.find((f) => f.operator === route!.operator)!;
   const count = plan(net, { stopId: STATE_BANK }, { stopId: KAIKAMBA }).length;
   await page.setViewportSize({ width: 390, height: 720 });
+  // The one-time iOS home-screen banner (offline.spec.ts) sits above the plan until "Got it".
+  await page.addInitScript(() => localStorage.setItem('mb:v1:iosBanner', 'true'));
 
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
