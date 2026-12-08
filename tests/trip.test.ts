@@ -223,6 +223,41 @@ describe('a one-change trip a → b → c, change, c → e → f', () => {
   });
 });
 
+describe('a change on a shared trunk road: a → b → c, change, c → u → d → h', () => {
+  stops.set('u', at('c', 0, 0.0005));
+  const trunk: TripOption = {
+    legs: [
+      { kind: 'ride', routeId: 'r1', boardStopId: 'a', alightStopId: 'c', stopIds: ['a', 'b', 'c'], stops: 2 },
+      { kind: 'ride', routeId: 'r9', boardStopId: 'c', alightStopId: 'h', stopIds: ['c', 'u', 'd', 'h'], stops: 3 },
+    ],
+    changes: 1,
+    walkMetres: 0,
+    scoreMin: 40,
+  };
+  const approaching = at('c', 0, -NEAR);
+  const past = at('c', 0, NEAR);
+
+  it('stays on ride 1 while still approaching the change stop beside ride 2, and alerts for it', () => {
+    expect(haversine(approaching, at('c'))).toBeGreaterThan(150);
+    expect(haversine(approaching, at('u'))).toBeLessThan(300);
+    expect(track(trunk, [at('a'), approaching, approaching])).toEqual([
+      { leg: 0, phase: 'onBoard', passed: 0, alerts: 0 },
+      { leg: 0, phase: 'nearGetOff', passed: 1, alerts: 1 },
+      { leg: 0, phase: 'nearGetOff', passed: 1, alerts: 1 },
+    ]);
+    expect(final(trunk, [at('a'), at('b'), approaching, at('c')])).toEqual({ leg: 1, phase: 'toBoard', passed: -1, alerts: 1 });
+  });
+
+  it('moves to ride 2 once past the change stop on its corridor', () => {
+    expect(track(trunk, [at('a'), at('b'), approaching, past])).toEqual([
+      { leg: 0, phase: 'onBoard', passed: 0, alerts: 0 },
+      { leg: 0, phase: 'nearGetOff', passed: 1, alerts: 1 },
+      { leg: 0, phase: 'nearGetOff', passed: 1, alerts: 1 },
+      { leg: 1, phase: 'onBoard', passed: 1, alerts: 1 },
+    ]);
+  });
+});
+
 describe('a trip started on the bus (direct a → b → c → d)', () => {
   it('tracks from the first fix on the route past the boarding stop', () => {
     expect(track(direct, [at('b', 0, 0.006), at('c', 0, -NEAR), at('d')])).toEqual([
