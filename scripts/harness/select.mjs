@@ -109,7 +109,7 @@ function main(argv) {
         for (const d of parseDependsOn(issue.body) ?? []) deps[d] = viewIssue(d);
         const verdict = classify(issue, { subIssueCount: subs.length, openPrForIssue: openPr(n), deps });
         const meta = (key) => section(issue.body, 'Metadata')?.find((l) => l.startsWith(`${key}:`))?.slice(key.length + 1).trim();
-        const row = { number: n, title: issue.title, size: meta('Size'), area: meta('Area'), ...parseRouting(issue.body) };
+        const row = { number: n, title: issue.title, size: meta('Size'), area: meta('Area'), dependsOn: parseDependsOn(issue.body) ?? [], ...parseRouting(issue.body) };
         if (verdict.ready) ready.push(row);
         else skipped.push({ ...row, reason: verdict.reason });
     }

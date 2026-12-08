@@ -16,6 +16,7 @@
     "test": "vitest run",
     "size": "size-limit",
     "e2e": "playwright test",
+    "data:fetch": "tsx scripts/fetch-raw.ts",
     "tokens": "tsx scripts/gen-tokens.ts"
   },
   "dependencies": {

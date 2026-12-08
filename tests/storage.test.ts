@@ -1,0 +1,59 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { read, write, recents, pinned } from '../src/storage'
+
+const mem = () => {
+  const m = new Map<string, string>()
+  return {
+    getItem: (k: string) => m.get(k) ?? null,
+    setItem: (k: string, v: string) => void m.set(k, v),
+  }
+}
+
+describe('storage', () => {
+  beforeEach(() => vi.stubGlobal('localStorage', mem()))
+
+  it('never throws when storage throws', () => {
+    const boom = () => {
+      throw new Error('blocked')
+    }
+    vi.stubGlobal('localStorage', { getItem: boom, setItem: boom })
+    expect(read('x', 7)).toBe(7)
+    expect(() => write('x', 1)).not.toThrow()
+    expect(() => recents.add({ kind: 'stop', id: 'a', label: 'A' })).not.toThrow()
+    expect(recents.get()).toEqual([])
+    expect(() => recents.clear()).not.toThrow()
+    expect(() => pinned.add({ name: 'Stay', kind: 'stop', id: 'a', lat: 1, lon: 2 })).not.toThrow()
+    expect(pinned.get()).toEqual([])
+  })
+  it('falls back on corrupt JSON', () => {
+    localStorage.setItem('k', '{bad')
+    expect(read('k', 3)).toBe(3)
+    localStorage.setItem('mb:v1:recents', '"str"')
+    expect(recents.get()).toEqual([])
+  })
+  it('recents: newest first, dedupe by kind+id, cap 10', () => {
+    for (let i = 0; i < 12; i++) recents.add({ kind: 'stop', id: String(i), label: `S${i}` })
+    expect(recents.get()).toHaveLength(10)
+    expect(recents.get()[0].id).toBe('11')
+    recents.add({ kind: 'stop', id: '5', label: 'S5' })
+    expect(recents.get()[0].id).toBe('5')
+    expect(recents.get().filter((r) => r.id === '5')).toHaveLength(1)
+    recents.add({ kind: 'route', id: '5', label: 'R5' })
+    expect(recents.get().filter((r) => r.id === '5')).toHaveLength(2)
+    recents.remove('route', '5')
+    expect(recents.get().some((r) => r.kind === 'route')).toBe(false)
+    recents.clear()
+    expect(recents.get()).toEqual([])
+  })
+  it('pinned: cap 5', () => {
+    for (let i = 0; i < 5; i++)
+      expect(pinned.add({ name: `P${i}`, kind: 'place', id: String(i), lat: 0, lon: 0 })).toBe(true)
+    expect(pinned.add({ name: 'extra', kind: 'place', id: 'x', lat: 0, lon: 0 })).toBe(false)
+    expect(pinned.add({ name: 'P0', kind: 'place', id: 'y', lat: 0, lon: 0 })).toBe(true)
+    expect(pinned.get()).toHaveLength(5)
+    pinned.remove('P0')
+    expect(pinned.get()).toHaveLength(4)
+    pinned.clear()
+    expect(pinned.get()).toEqual([])
+  })
+})
