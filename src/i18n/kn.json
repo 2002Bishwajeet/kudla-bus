@@ -121,5 +121,10 @@
   "filter.noTrip": "2 ಬದಲಾವಣೆಗಳೊಳಗೆ ಯಾವ {operator} ಬಸ್ಸೂ ಇವನ್ನು ಜೋಡಿಸುವುದಿಲ್ಲ.",
   "filter.noStops": "ನಿಮ್ಮ ಹತ್ತಿರ ಯಾವ {operator} ಬಸ್ಸೂ ನಿಲ್ಲುವುದಿಲ್ಲ.",
   "maps.directions": "Directions",
-  "maps.open": "Open in Maps"
+  "maps.open": "Open in Maps",
+  "action.close": "ಮುಚ್ಚಿ",
+  "map.show": "ನಕ್ಷೆ ತೋರಿಸಿ",
+  "map.noWebgl": "ನಕ್ಷೆಗೆ WebGL ಬೇಕು; ಮೇಲಿನ ಪಟ್ಟಿಯಲ್ಲಿ ಎಲ್ಲವೂ ಇದೆ.",
+  "map.failed": "ನಕ್ಷೆ ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಪಟ್ಟಿಯಲ್ಲಿ ಎಲ್ಲವೂ ಇದೆ.",
+  "sheet.handle": "ವಿವರಗಳನ್ನು ತೋರಿಸಿ"
 }

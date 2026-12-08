@@ -3,11 +3,14 @@ import type { NetworkData } from '../data';
 import { mayHaveChanged, nextDepartures } from '../departures';
 import { fareText } from '../fares';
 import { getLang, t } from '../i18n/t';
+import { routeAnswer } from '../map/answer';
+import { ShowMap } from '../map/ShowMap';
 import { reportMailto, reportIssueHref } from '../report';
 import { href } from '../router';
 import { recents } from '../storage';
 import type { Departures } from '../types';
 import { MapsIconLink } from '../ui/MapsLink';
+import { RoutePlate } from '../ui/RoutePlate';
 import { OperatorBadge } from './Routes';
 import { labelOf } from './SearchView';
 
@@ -79,6 +82,14 @@ export function RouteDetail({ id, data }: { id: string; data: NetworkData }) {
           )}
           {route.numberConfidence === 'old' && <span>{t('numberChanged')}</span>}
         </p>
+        <ShowMap
+          answer={routeAnswer(data, route)}
+          title={
+            <>
+              <RoutePlate number={route.number} /> {name(route.from)} → {name(route.to)}
+            </>
+          }
+        />
       </header>
 
       <dl class="card facts">
