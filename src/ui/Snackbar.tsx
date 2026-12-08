@@ -14,11 +14,9 @@ function setQueue(next: Item[]) {
   listeners.forEach((l) => l());
 }
 
-/** Timed items first; sticky ones only outside a trip. */
 export const pickItem = (items: Item[], trip: boolean): Item | undefined =>
   items.find((i) => !i.sticky) ?? (trip ? undefined : items[0]);
 
-/** Queues a snackbar. Sticky ones wait for the user, show after timed ones, and stay hidden mid-trip. */
 export function showSnackbar(item: Omit<Item, 'id' | 'sticky'> & { sticky?: boolean }): void {
   setQueue([...queue, { sticky: false, ...item, id: nextId++ }]);
 }
@@ -37,7 +35,6 @@ export function autoDismiss(id: number): () => void {
   return () => clearTimeout(timer);
 }
 
-/** The app's single snackbar and live region; mounted once in the shell. */
 export function SnackbarHost() {
   const [, rerender] = useState(0);
   useEffect(() => {

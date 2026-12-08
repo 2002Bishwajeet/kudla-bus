@@ -1,6 +1,5 @@
 const metas = (): HTMLMetaElement[] => [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')];
 
-/** Keeps the browser bar on the surface colour of the theme chosen in Settings (data-theme). */
 export function syncThemeColor(): () => void {
   const root = document.documentElement;
   const defaults = metas().map((m) => m.content);
