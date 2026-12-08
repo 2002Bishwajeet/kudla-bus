@@ -197,11 +197,6 @@ test.describe('stops without a known location', () => {
       await page.goto(`./#/route/${ends.id}`);
       const rows = stopList(page).getByRole('listitem');
       const [first, second, last] = [rows.first(), rows.nth(1), rows.last()];
-      for (const row of [first, second, last]) {
-        await row.getByRole('button', { name: new RegExp(`^${en['here.button']}: `) }).click();
-        await expect(row.getByRole('status')).toHaveText(fill('here.found', { m: 12 }));
-      }
-
       const line = (row: Locator) =>
         row.evaluate((li) => {
           const item = li.querySelector('.list-item')!.getBoundingClientRect();
@@ -210,15 +205,22 @@ test.describe('stops without a known location', () => {
           const from = parseFloat(drawn.top);
           return { from, to: Math.min(from + parseFloat(drawn.height), bottom), dot: item.height / 2, bottom };
         });
-      for (const row of [first, second, last]) expect((await line(row)).bottom).toBeGreaterThan(2 * (await line(row)).dot + 40);
+      const openHere = async (row: Locator) => {
+        await row.getByRole('button', { name: new RegExp(`^${en['here.button']}: `) }).click();
+        await expect(row.getByRole('status')).toHaveText(fill('here.found', { m: 12 }));
+        await expect(stopList(page).getByRole('status')).toHaveCount(1);
+        const measured = await line(row);
+        expect(measured.bottom).toBeGreaterThan(2 * measured.dot + 40);
+        return measured;
+      };
 
-      const top = await line(first);
+      const top = await openHere(first);
       expect(top.from).toBeCloseTo(top.dot, 0);
       expect(top.to).toBeCloseTo(top.bottom, 0);
-      const middle = await line(second);
+      const middle = await openHere(second);
       expect(middle.from).toBe(0);
       expect(middle.to).toBeCloseTo(middle.bottom, 0);
-      const end = await line(last);
+      const end = await openHere(last);
       expect(end.from).toBe(0);
       expect(end.to).toBeCloseTo(end.dot, 0);
 

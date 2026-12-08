@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { haversine } from '../src/routing/geo';
 import type { Stop } from '../src/types';
-import { STATE_BANK_BUS_STAND, en, BENGALURU, net, plate, prefix, serviceWorkerReady, stillMap, stopName } from './helpers';
+import { STATE_BANK_BUS_STAND, en, BENGALURU, net, plate, prefix, searchDialog, serviceWorkerReady, stillMap, stopName } from './helpers';
 
 const route = net.routes.find((r) => r.number === '45C')!;
 
@@ -235,6 +235,15 @@ test.describe('with WebGL', () => {
         await page.keyboard.press('Escape');
         await expect(sheet(page)).toHaveCount(0);
       }
+    });
+
+    test('search says about how far to an approximate stop', async ({ page }) => {
+      await page.goto('./');
+      await expect(main(page).locator('.stop-card').filter({ hasText: lonely.name.en })).toBeVisible();
+      await page.getByRole('button', { name: en['search.hint'] }).click();
+      await searchDialog(page).getByRole('searchbox', { name: en['search.hint'] }).fill(lonely.name.en);
+      const row = searchDialog(page).getByRole('region', { name: en['search.stops'] }).getByRole('button').filter({ hasText: lonely.name.en });
+      await expect(row.locator('.list-item-supporting')).toHaveText(prefix('distance.about'));
     });
   });
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
-import { distance } from '../format';
+import { stopDistance } from '../format';
 import { getLang, t, type Lang } from '../i18n/t';
 import { href, type Ref } from '../router';
 import { walkMetres, type LatLon } from '../routing/geo';
@@ -26,7 +26,7 @@ export function labelOf(data: NetworkData, kind: SearchKind, id: string, lang: L
 export const targetOf = (kind: SearchKind, id: string, from?: Ref): string =>
   kind === 'route' ? href({ name: 'route', params: { id } }) : href({ name: 'plan', params: { to: { kind, id }, from } });
 
-function coordsOf(data: NetworkData, kind: SearchKind, id: string): LatLon | undefined {
+function coordsOf(data: NetworkData, kind: SearchKind, id: string): (LatLon & Pick<Stop, 'approx'>) | undefined {
   return kind === 'stop' ? data.stopById.get(id) : kind === 'place' ? data.network.places[+id] : undefined;
 }
 
@@ -104,7 +104,7 @@ export function SearchView({ data, near, from, onHere, onClose }: SearchViewProp
       return r && `${end(r.from)} → ${end(r.to)}`;
     }
     const at = coordsOf(data, kind, id);
-    const away = near && at ? distance(walkMetres(near, at), lang) : undefined;
+    const away = near && at ? stopDistance(at, walkMetres(near, at), lang) : undefined;
     const stopId = kind === 'place' ? data.network.places[+id]?.nearStopIds[0] : undefined;
     const by = stopId && t('search.near', { name: labelOf(data, 'stop', stopId, lang) || stopId });
     return [by, away].filter(Boolean).join(' · ') || undefined;
