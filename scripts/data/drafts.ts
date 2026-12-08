@@ -172,9 +172,10 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
     const into = best(same)[0]?.p;
     if (into) {
       for (const { p } of same) matched.add(p);
+      const namesake = same.find(({ p }) => p.number === d.number)?.p;
+      if (namesake) namesake.searchNumbers.push(...d.searchNumbers.filter((n) => !namesake.searchNumbers.includes(n)));
       if (d.headwayText !== UNKNOWN_HEADWAY) {
         fits.push(...same);
-        const namesake = same.find(({ p }) => p.number === d.number)?.p;
         if (namesake && !byNumber.has(namesake)) byNumber.set(namesake, d);
       }
       const differs = [into.number !== d.number && 'number', !sameEnds(k, keys(into), sameKey) && 'ends'].filter(Boolean).join(', ');
@@ -203,10 +204,7 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
     if (rows.length && rows.every((d) => d.headwayText === rows[0].headwayText)) {
       const [{ headwayText, headwayMin }] = rows;
       Object.assign(p, { headwayText, frequencyFrom: rows.map((d) => d.label).join(', ') }, headwayMin ? { headwayMin } : {});
-      for (const d of rows) {
-        lent.add(d);
-        p.searchNumbers.push(...d.searchNumbers.filter((n) => !p.searchNumbers.includes(n)));
-      }
+      for (const d of rows) lent.add(d);
     }
     const n = byNumber.get(p);
     if ((n?.headwayText ?? UNKNOWN_HEADWAY) !== p.headwayText)

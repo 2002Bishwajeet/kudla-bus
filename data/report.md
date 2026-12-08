@@ -242,7 +242,7 @@ Where the Wikipedia row with the route's old number gives another frequency than
 
 ### Not used
 
-Wikipedia rows whose frequency no route took. Check them against the buses; fix a route in `data/manual/corrections.json`.
+Wikipedia rows whose frequency no route took. Check them against the buses.
 
 | Wikipedia row | Frequency | Why |
 | --- | --- | --- |

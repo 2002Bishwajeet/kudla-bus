@@ -37,12 +37,20 @@ describe('pairing a Wikipedia or CSV route with the best MangaluruBus route', ()
     ]);
   });
 
-  test('pairs Wikipedia 49, old 43 (State Bank → Talapady) with MangaluruBus 42, which takes its frequency, not bus 43', () => {
+  test('pairs Wikipedia 49, old 43 (State Bank → Talapady) with MangaluruBus 42, which takes its frequency; 49 stays searchable on bus 43', () => {
     const { drafts, comparison } = sourceDrafts([wiki49], [], snapshot([['42', mb42], ['43', mb43]]), key);
     expect(comparison.differ.map((x) => x.mbus)).toEqual(['42: State Bank → Talapady']);
     expect(drafts.map((x) => [x.number, x.headwayText, x.searchNumbers])).toEqual([
-      ['42', 'Every 15 mins', ['49']],
-      ['43', 'Unknown', []],
+      ['42', 'Every 15 mins', []],
+      ['43', 'Unknown', ['49']],
+    ]);
+  });
+
+  test('Wikipedia 49 stays searchable on bus 43 when 48 gives 42 its frequency', () => {
+    const { drafts } = sourceDrafts([wiki48, wiki49], [], snapshot([['42', mb42], ['43', mb43]]), key);
+    expect(drafts.map((x) => [x.number, x.headwayText, x.searchNumbers])).toEqual([
+      ['42', 'Every 10 mins', ['48']],
+      ['43', 'Unknown', ['49']],
     ]);
   });
 

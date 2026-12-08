@@ -99,7 +99,7 @@ export function renderReport(r: Report): string {
     table(['Route', 'By number', 'By route'], r.frequencies.byNumber.map((x) => [x.route, x.byNumber, x.byRoute]), 'none'),
     '### Not used',
     '',
-    'Wikipedia rows whose frequency no route took. Check them against the buses; fix a route in `data/manual/corrections.json`.',
+    'Wikipedia rows whose frequency no route took. Check them against the buses.',
     '',
     table(['Wikipedia row', 'Frequency', 'Why'], r.frequencies.unused.map((u) => [u.row, u.frequency, u.why]), 'none'),
     '## Matched by tier',
