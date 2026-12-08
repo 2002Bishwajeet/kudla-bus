@@ -57,7 +57,6 @@ export async function failGeolocation(page: Page, code: 1 | 2) {
   }, code);
 }
 
-/** Evidence screenshots as a rider sees them: the viewport at the top, then `<name>-end` scrolled to the bottom when the page is taller. */
 export async function evidence(page: Page, testInfo: TestInfo, name: string) {
   const scrollTo = (end: boolean) =>
     page.evaluate((end) => window.scrollTo({ top: end ? document.documentElement.scrollHeight : 0, behavior: 'instant' }), end);
@@ -72,7 +71,7 @@ export async function evidence(page: Page, testInfo: TestInfo, name: string) {
   await scrollTo(false);
 }
 
-export const geoErrors =(page: Page) => page.evaluate(() => (window as unknown as { geoErrors: { n: number } }).geoErrors.n);
+export const geoErrors = (page: Page) => page.evaluate(() => (window as unknown as { geoErrors: { n: number } }).geoErrors.n);
 
 export const settle = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 100))));
 
