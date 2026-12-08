@@ -183,14 +183,13 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     g.keys.push(k);
     groups.set(identity, g);
   }
-  /** Stop ids leak into URLs and recents, so they never follow the commonest spelling: a pin's name, else the OSM feature's own name as a key, else the first key. */
-  const canonical = ({ m, keys: ks }: { m: Matched; keys: string[] }) =>
+  const idName = ({ m, keys: ks }: { m: Matched; keys: string[] }) =>
     m.manual?.name ?? ks.find((k) => m.elements.some((e) => osmNames(e.tags).some((n) => key(n) === k))) ?? ks[0];
   const takenStops = new Set<string>();
   const stopIdByKey = new Map<string, string>();
   const groupOf = new Map<string, { m: Matched; keys: string[] }>();
   const allStops: Stop[] = Array.from(groups.values())
-    .map((g) => ({ ...g, base: slug(canonical(g)), names: commonest(g.keys) }))
+    .map((g) => ({ ...g, base: slug(idName(g)), names: commonest(g.keys) }))
     .sort((a, b) => byText(a.base, b.base) || byText(a.keys[0], b.keys[0]))
     .map(({ m, keys: ks, base, names }) => {
       const id = claim(takenStops, base);
