@@ -163,9 +163,14 @@ describe('matching tiers', () => {
     expect(area('Konaje')).toMatchObject({ kind: 'ambiguous', tier: 'place' });
   });
 
-  test('never matches a name ending in Market, Circle, Cross, Junction or Stand to a place or to a feature of its bare name', () => {
+  test('never matches a name ending in Market, Circle, Cross, Junction or Stand to a place', () => {
     for (const name of ['Kodikal Cross', 'Kodikal Bus Stand', 'Kodikal Junction', 'Bajal Circle', 'Bajal Cross Market']) expect(area(name), name).toEqual({ kind: 'unmatched' });
+  });
+
+  test('matches a name ending in Cross or Market to a stop of its bare name only through a manual pin, while Circle, Junction and Stand drop out of the key', () => {
     expect(match('Padi Cross')).toEqual({ kind: 'unmatched' });
+    expect(match('Padi Market')).toEqual({ kind: 'unmatched' });
+    expect(match('Padi Junction')).toMatchObject({ kind: 'matched', tier: 'bus stop' });
   });
 
   test('matches a name ending in a facility word to a feature that carries the whole name', () => {

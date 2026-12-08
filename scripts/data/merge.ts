@@ -6,7 +6,7 @@ import type { Departures, Fare, Network, Place, Route, Stop } from '../../src/ty
 import type { MbusSnapshot } from '../fetch-mangalurubus';
 import type { SlimElement } from '../fetch-raw';
 import { last, sourceDrafts, UNKNOWN_HEADWAY, type Comparison, type Draft } from './drafts';
-import { createMatcher, isLandmark, SAME_STOP_M, TIERS, type Aliases, type ManualStop, type Match, type Tier } from './match';
+import { createMatcher, isLandmark, osmNames, SAME_STOP_M, TIERS, type Aliases, type ManualStop, type Match, type Tier } from './match';
 import { parseCsv, parseWikipedia } from './parse';
 import { snapStops } from './snap';
 
@@ -183,15 +183,18 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     g.keys.push(k);
     groups.set(identity, g);
   }
+  /** Stop ids leak into URLs and recents, so they never follow the commonest spelling: a pin's name, else the OSM feature's own name as a key, else the first key. */
+  const canonical = ({ m, keys: ks }: { m: Matched; keys: string[] }) =>
+    m.manual?.name ?? ks.find((k) => m.elements.some((e) => osmNames(e.tags).some((n) => key(n) === k))) ?? ks[0];
   const takenStops = new Set<string>();
   const stopIdByKey = new Map<string, string>();
   const groupOf = new Map<string, { m: Matched; keys: string[] }>();
   const allStops: Stop[] = Array.from(groups.values())
-    .map((g) => ({ ...g, names: commonest(g.keys) }))
-    .map((g) => ({ ...g, en: g.m.manual?.name ?? g.names[0] }))
-    .sort((a, b) => byText(a.en, b.en) || byText(a.keys[0], b.keys[0]))
-    .map(({ m, keys: ks, names, en }) => {
-      const id = claim(takenStops, slug(en));
+    .map((g) => ({ ...g, base: slug(canonical(g)), names: commonest(g.keys) }))
+    .sort((a, b) => byText(a.base, b.base) || byText(a.keys[0], b.keys[0]))
+    .map(({ m, keys: ks, base, names }) => {
+      const id = claim(takenStops, base);
+      const en = m.manual?.name ?? names[0];
       for (const k of ks) stopIdByKey.set(k, id);
       groupOf.set(id, { m, keys: ks });
       const tag = (t: string) => m.elements.find((e) => e.tags[t])?.tags[t];
@@ -247,7 +250,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     const missing = Array.from(new Set(d.names.filter((n) => !stopIdByKey.has(key(n)))));
     if (missing.length) partial.push({ route: d.label, missing });
     const route: Route = {
-      id: claim(takenRoutes, slug(d.number)),
+      id: '',
       number: d.number,
       numberConfidence: d.numberConfidence,
       operator: d.operator,
@@ -261,6 +264,9 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     routes.push(route);
     draftOf.set(route, d);
   }
+
+  const sharedNumbers = new Set(routes.map((r) => slug(r.number)).filter((n, i, all) => all.indexOf(n) !== i));
+  for (const r of routes) r.id = claim(takenRoutes, slug(sharedNumbers.has(slug(r.number)) ? `${r.number} ${r.from} ${r.to}` : r.number));
 
   for (const { routeId, ...dep } of manual.timings) {
     const r = routes.find((x) => x.id === routeId);

@@ -87,7 +87,6 @@ describe('buildNetwork', () => {
   test('merges a Wikipedia route into the MangaluruBus route with its old number and the same ends, keeping its frequency', () => {
     expect(route('45c')!.headwayText).toBe('Irregular');
     expect(network.routes.some((r) => r.number === '37A')).toBe(false);
-    expect(route('45c')!.oldNumber).toBeUndefined();
   });
 
   test('keeps a Wikipedia route MangaluruBus lacks under its old number, with its CSV sequence turned to Wikipedia’s direction', () => {
@@ -246,6 +245,49 @@ describe('buildNetwork', () => {
 
   test('is deterministic', () => {
     expect(JSON.stringify(buildNetwork(raw, manual))).toBe(JSON.stringify({ network, report }));
+  });
+});
+
+describe('stable ids', () => {
+  const withMbus = (routes: MbusRoute[], places: MbusSnapshot['places'] = [], elements: SlimElement[] = []) =>
+    buildNetwork(
+      { ...raw, overpass: { elements: [...raw.overpass.elements, ...elements] }, mangalurubus: { places: [...mbus.places, ...places], routes: [...routes, ...mbus.routes] } },
+      manual,
+    ).network;
+  const keepsEveryId = (after: typeof network) => {
+    expect(after.stops.map((s) => s.id)).toEqual(expect.arrayContaining(network.stops.map((s) => s.id)));
+    for (const r of network.routes) expect(after.routes.find((x) => x.id === r.id), r.id).toMatchObject({ number: r.number, stopIds: r.stopIds });
+  };
+
+  test('adding an unrelated stop and route leaves every existing id unchanged', () => {
+    const places = [
+      { id: 'p-aa', name: 'Aardvark', slug: 'aardvark' },
+      { id: 'p-ab', name: 'Abbey', slug: 'abbey' },
+    ];
+    const elements = [node(20, 12.84, 74.84, { name: 'Aardvark', highway: 'bus_stop' }), node(21, 12.85, 74.84, { name: 'Abbey', highway: 'bus_stop' })];
+    const after = withMbus([mbusRoute('0', ['p-aa', 'p-ab'], { id: 'r-0' })], places, elements);
+    expect(after.stops.map((s) => s.id)).toEqual(expect.arrayContaining(['aardvark', 'abbey']));
+    keepsEveryId(after);
+  });
+
+  test('a stop keeps its id when another spelling of it becomes the commonest', () => {
+    const places = [{ id: 'p-lh', name: 'Lady Hill', slug: 'lady-hill' }];
+    const routes = ['90', '91', '92'].map((n) => mbusRoute(n, ['p-sur', 'p-lh'], { id: `r-${n}` }));
+    const after = withMbus(routes, places);
+    expect(after.stops.find((s) => s.id === 'ladyhill')!.name.en).toBe('Lady Hill');
+    keepsEveryId(after);
+  });
+
+  test('routes that share a number carry their ends in the id, whatever order the sources list them in', () => {
+    const a = mbusRoute('50', ['p-bank', 'p-sur'], { id: 'r-50a' });
+    const b = mbusRoute('50', ['p-urwa', 'p-kai'], { id: 'r-50b' });
+    const ids = (routes: MbusRoute[]) =>
+      withMbus(routes)
+        .routes.filter((r) => r.number === '50')
+        .map((r) => r.id)
+        .sort();
+    expect(ids([a, b])).toEqual(['50-state-bank-surathkal', '50-urwa-store-kaikamba']);
+    expect(ids([b, a])).toEqual(ids([a, b]));
   });
 });
 

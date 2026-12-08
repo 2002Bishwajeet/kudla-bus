@@ -124,7 +124,7 @@ Data quality is the whole product. A Node script (scripts/build-data.ts, run wit
 4. data/manual/stops.json overrides everything: { "name": "Urwa Store", "lat": …, "lon": … }.
 5. The build writes data/report.md: unmatched stop names (with how many routes use each), ambiguous matches, unconfirmed route joins. Fix the top of that list by hand first; it is ordered by impact.
 
-Overpass bbox, to verify on a map before the first run: south 12.78, west 74.78, north 13.10, east 75.00 (Ullal to Mulki, coast to Bajpe and Vamanjoor).
+Overpass bbox (`BBOX` in scripts/fetch-raw.ts, also used for the offline map): south 12.70, west 74.78, north 13.15, east 75.10 (Talapady to Mulki, coast to Bajpe and Vamanjoor).
 
 **Output schema** (network.json, also precached gzipped):
 
@@ -137,11 +137,11 @@ type Network = {
     name: { en: string; kn?: string; hi?: string };
     lat: number; lon: number;
     aliases: string[];
+    approx?: true;          // placed at the area or landmark it is named after, not on a known bus stop
   }[];
   routes: {
     id: string;
     number: string;         // current number, e.g. "37A"
-    oldNumber?: string;
     numberConfidence: "current" | "old";
     operator: "private" | "ksrtc";
     from: string; to: string;   // stop ids
@@ -202,7 +202,7 @@ Routing runs entirely in the browser, in a Web Worker so the UI never freezes. W
     - waiting: half the headway of each bus taken (headwayMin / 2, or 20 when irregular or unknown)
     - each change of bus: + 10
 
-6. **Return the top 3**, with no two using the same sequence of route numbers, ranked by score plus 5 per change: a trip with a change only goes above one without when it saves more than 5 min (owner decision 2026-12-08). Show the score only as words ("about 35 min") with a note that it is an estimate.
+6. **Return the top 3**, with no two using the same sequence of route numbers, ranked by score plus 10 per change: a trip with a change only goes above one without when it saves more than 10 min, and a tie goes to the trip with fewer changes (owner decision on #76). Show the score only as words ("about 35 min") with a note that it is an estimate.
 7. **Walking** (owner decision 2026-12-08). When the direct walk from start to destination is 2 km or less, it is an option too: one walk leg, scored metres ÷ 75, always among the 3 shown. Drop every bus trip that does not score better than walking, or that walks as far. A walk of 10 min or less goes first unless a bus ranks more than 5 min better. Its card says "Walk" with the minutes and distance: no plate, no fare, no "Start trip".
 
 Stop counts and straight lines between stops are a stand-in for ride time because there are no timetables. When routes get traced shapes later, switch the ridden distance to shape length ÷ 15 km/h.
@@ -216,7 +216,7 @@ Stop counts and straight lines between stops are a stand-in for ride time becaus
 - Precache (on first visit): app shell, network.json, i18n files, icons, manifest. This is everything needed for Nearby, Plan and Routes.
 - Map assets (map chunk, mangalore.pmtiles, style JSON, glyphs, sprites) download in the background right after the first visit when on Wi-Fi or when the user taps "Download offline map" in Settings. Show progress and size.
 - **PMTiles gotcha:** MapLibre reads .pmtiles with HTTP Range requests. Cache the full file once and serve ranges from it with Workbox's RangeRequestsPlugin (workbox-range-requests). Test this in airplane mode; it is the most likely thing to break.
-- Make the map file with the pmtiles CLI: pmtiles extract https://build.protomaps.com/<YYYYMMDD>.pmtiles public/map/mangalore.pmtiles --bbox=74.78,12.78,75.00,13.10 --maxzoom=15, using a current build date from maps.protomaps.com/builds. Lower maxzoom to 14 if the file exceeds 10 MB.
+- Make the map file with the pmtiles CLI: pmtiles extract https://build.protomaps.com/<YYYYMMDD>.pmtiles public/map/mangalore.pmtiles --bbox=74.78,12.70,75.10,13.15 --maxzoom=15, using a current build date from maps.protomaps.com/builds. Lower maxzoom to 14 if the file exceeds 10 MB.
 - Self-host the Protomaps style, sprites and only the Latin glyph ranges from protomaps/basemaps-assets. Map labels stay English; the app's lists carry the localised names.
 - New data or app version: the service worker updates in the background and shows a snackbar "Updated, tap to reload". Never reload on its own while someone is mid-trip.
 - iOS Safari may clear a site's storage after about a week without a visit unless the app is on the home screen. Show a one-time M3 banner on iOS: "Add to Home Screen to keep it offline."

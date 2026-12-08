@@ -4,10 +4,9 @@ import { MAX_BODY, countsOf, diffNetworks, renderDiff, type NetworkLike } from '
 import type { Route, Stop } from '../src/types';
 
 const stop = (id: string, lat: number, lon: number): Stop => ({ id, name: { en: id.toUpperCase() }, lat, lon, aliases: [] });
-const route = (id: string, number: string, stopIds: string[], oldNumber?: string): Route => ({
+const route = (id: string, number: string, stopIds: string[]): Route => ({
   id,
   number,
-  ...(oldNumber ? { oldNumber } : {}),
   numberConfidence: 'current',
   operator: 'private',
   from: stopIds[0],
@@ -20,11 +19,11 @@ const route = (id: string, number: string, stopIds: string[], oldNumber?: string
 // 0.001 degrees of latitude is about 111 m.
 const before: NetworkLike = {
   stops: [stop('a', 12.9, 74.8), stop('b', 12.91, 74.8), stop('c', 12.92, 74.8), stop('gone', 12.93, 74.8), stop('near', 12.94, 74.8)],
-  routes: [route('r1', '1', ['a', 'b']), route('r2', '2', ['b', 'c']), route('r3', '3A', ['a', 'c'], '3'), route('r4', '4', ['a', 'gone'])],
+  routes: [route('r1', '1', ['a', 'b']), route('r2', '2', ['b', 'c']), route('r3', '3A', ['a', 'c']), route('r4', '4', ['a', 'gone'])],
 };
 const after: NetworkLike = {
   stops: [stop('a', 12.9, 74.8), stop('b', 12.911, 74.8), stop('c', 12.92, 74.8), stop('near', 12.94003, 74.8), stop('new', 12.95, 74.8)],
-  routes: [route('r1', '1', ['a', 'b']), route('r2x', '2B', ['b', 'c'], '2'), route('r3', '3A', ['a', 'c'], '3'), route('r5', '5', ['a', 'new'])],
+  routes: [route('r1', '1', ['a', 'b']), route('r2x', '2B', ['b', 'c']), route('r3', '3A', ['a', 'c']), route('r5', '5', ['a', 'new'])],
 };
 
 const report = (routesOut: number, matched: number) =>
@@ -55,8 +54,17 @@ describe('diffNetworks', () => {
     expect(d.routesRemoved.map((r) => r.id)).toEqual(['r4']);
   });
 
-  test('a route whose new number has the old number as oldNumber is renumbered, not added and removed', () => {
+  test('a route under a new number with the same ends and the same stops is renumbered, not added and removed', () => {
     expect(d.routesRenumbered).toEqual([{ from: '2', to: '2B' }]);
+  });
+
+  test('renumbered needs the same ends, either way round, and at least 70% of the old stops in order', () => {
+    const old: NetworkLike = { stops: [], routes: [route('x', '9', ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'])] };
+    const renumbered = (stopIds: string[]) => diffNetworks(old, { stops: [], routes: [route('y', '8', stopIds)] }).routesRenumbered;
+    expect(renumbered(['a', 'b', 'c', 'd', 'e', 'f', 'x', 'y', 'z', 'j'])).toEqual([{ from: '9', to: '8' }]);
+    expect(renumbered(['j', 'i', 'h', 'g', 'f', 'e', 'd', 'c', 'b', 'a'])).toEqual([{ from: '9', to: '8' }]);
+    expect(renumbered(['a', 'b', 'c', 'd', 'e', 'w', 'x', 'y', 'z', 'j'])).toEqual([]);
+    expect(renumbered(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'k'])).toEqual([]);
   });
 
   test('stops added, removed, and moved by more than 50 m only', () => {
@@ -73,8 +81,8 @@ describe('diffNetworks', () => {
   });
 
   test('swapped numbers pair as one renumbering', () => {
-    const x: NetworkLike = { stops: [], routes: [route('x', '9', ['a', 'b'], '8')] };
-    const y: NetworkLike = { stops: [], routes: [route('y', '8', ['a', 'b'], '9')] };
+    const x: NetworkLike = { stops: [], routes: [route('x', '9', ['a', 'b'])] };
+    const y: NetworkLike = { stops: [], routes: [route('y', '8', ['a', 'b'])] };
     expect(diffNetworks(x, y).routesRenumbered).toEqual([{ from: '9', to: '8' }]);
   });
 });

@@ -6,7 +6,7 @@ import { cleanNumber, type CsvRoute, type WikiRoute } from './parse';
 
 /** headwayText for routes whose source publishes no frequency (the CSV, KSRTC entries without one). */
 export const UNKNOWN_HEADWAY = 'Unknown';
-/** A Wikipedia or CSV route with this share of its stops in a MangaluruBus route's order is that route (#83). */
+/** A route with this share of its stops in another's order is that route: a Wikipedia or CSV route merges into MangaluruBus's (#83), and a monthly refresh reports a renumbering. */
 export const SAME_ROUTE_SHARE = 0.7;
 
 export interface Draft {
@@ -43,6 +43,25 @@ export interface Sources {
 export const last = <T>(a: T[]) => a[a.length - 1];
 const ends = (d: Draft) => `${d.names[0]} → ${last(d.names)}`;
 
+type Same<T> = (a: T, b: T) => boolean;
+
+export const sameEnds = <T>(a: T[], b: T[], same: Same<T>) =>
+  (same(a[0], b[0]) && same(last(a), last(b))) || (same(a[0], last(b)) && same(last(a), b[0]));
+
+function longestCommonRun<T>(a: T[], b: T[], same: Same<T>): number {
+  let prev: number[] = new Array(b.length + 1).fill(0);
+  for (const x of a) {
+    const row = [0];
+    for (let j = 1; j <= b.length; j++) row[j] = same(x, b[j - 1]) ? prev[j - 1] + 1 : Math.max(prev[j], row[j - 1]);
+    prev = row;
+  }
+  return prev[b.length];
+}
+
+/** The share of `a`'s stops that `b` visits in the same order, either way round. */
+export const shareInOrder = <T>(a: T[], b: T[], same: Same<T>) =>
+  Math.max(longestCommonRun(a, b, same), longestCommonRun(a, [...b].reverse(), same)) / a.length;
+
 /**
  * Merge rule 3: names "roughly match" when the shorter is a run of words in the longer ("Mukka" in "NITK Mukka",
  * "J.M. Road" in "Bajal J M Road"), or when they are close ignoring spaces ("Eliyar Padavu").
@@ -66,17 +85,6 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
     return same;
   };
   const sameName = (a: string, b: string) => sameKey(key(a), key(b));
-  const sameEnds = (a: string[], b: string[]) => (sameKey(a[0], b[0]) && sameKey(last(a), last(b))) || (sameKey(a[0], last(b)) && sameKey(last(a), b[0]));
-  const longestCommonRun = (a: string[], b: string[]) => {
-    let prev: number[] = new Array(b.length + 1).fill(0);
-    for (const x of a) {
-      const row = [0];
-      for (let j = 1; j <= b.length; j++) row[j] = sameKey(x, b[j - 1]) ? prev[j - 1] + 1 : Math.max(prev[j], row[j - 1]);
-      prev = row;
-    }
-    return prev[b.length];
-  };
-  const share = (other: string[], mb: string[]) => Math.max(longestCommonRun(other, mb), longestCommonRun(other, [...mb].reverse())) / other.length;
 
   const place = new Map(mbus.places.map((p) => [p.id, p.name]));
   const primary = mbus.routes.map(
@@ -142,7 +150,7 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
   for (const d of secondary) {
     const k = keys(d);
     const same = primary.flatMap((p, i) => {
-      const fit = [Number(sameEnds(k, primaryKeys[i])), share(k, primaryKeys[i]), Number(p.number === d.number)];
+      const fit = [Number(sameEnds(k, primaryKeys[i], sameKey)), shareInOrder(k, primaryKeys[i], sameKey), Number(p.number === d.number)];
       return fit[0] || fit[1] >= SAME_ROUTE_SHARE ? [{ p, fit }] : [];
     });
     const into = same.sort((a, b) => b.fit[0] - a.fit[0] || b.fit[1] - a.fit[1] || b.fit[2] - a.fit[2])[0]?.p;
@@ -153,7 +161,7 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
         if (namesake.headwayText === UNKNOWN_HEADWAY) Object.assign(namesake, { headwayText: d.headwayText }, d.headwayMin ? { headwayMin: d.headwayMin } : {});
         namesake.searchNumbers.push(...d.searchNumbers.filter((n) => !namesake.searchNumbers.includes(n)));
       }
-      const differs = [into.number !== d.number && 'number', !sameEnds(k, keys(into)) && 'ends'].filter(Boolean).join(', ');
+      const differs = [into.number !== d.number && 'number', !sameEnds(k, keys(into), sameKey) && 'ends'].filter(Boolean).join(', ');
       if (differs) comparison.differ.push({ mbus: `${into.number}: ${ends(into)}`, other: `${d.label}: ${ends(d)}`, differs });
       continue;
     }

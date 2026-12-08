@@ -82,6 +82,11 @@ describe('changes', () => {
     expect(prune([trip(87, 1), trip(95, 0)]).map((o) => o.changes)).toEqual([0, 1]);
     expect(prune([trip(85, 1), trip(100, 0)]).map((o) => o.changes)).toEqual([1, 0]);
   });
+
+  test('a change exactly 10 min faster ties, and the direct trip ranks first', () => {
+    const trip = (scoreMin: number, changes: number): TripOption => ({ legs: [], changes, walkMetres: 0, scoreMin });
+    expect(prune([trip(80, 1), trip(90, 0)]).map((o) => o.changes)).toEqual([0, 1]);
+  });
 });
 
 describe('detours', () => {

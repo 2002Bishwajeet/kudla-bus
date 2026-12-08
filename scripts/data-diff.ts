@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { haversine } from '../src/routing/geo';
 import type { Network, Route, Stop } from '../src/types';
+import { SAME_ROUTE_SHARE, sameEnds, shareInOrder } from './data/drafts';
 
 export type NetworkLike = Pick<Network, 'stops' | 'routes'>;
 
@@ -20,6 +21,9 @@ export const MAX_BODY = 60000;
 const MAX_ITEMS = 50;
 
 const byId = <T extends { id: string }>(xs: T[]) => new Map(xs.map((x) => [x.id, x]));
+const eq = (a: string, b: string) => a === b;
+const renumbered = (old: Route, now: Route) =>
+  old.number !== now.number && sameEnds(old.stopIds, now.stopIds, eq) && shareInOrder(old.stopIds, now.stopIds, eq) >= SAME_ROUTE_SHARE;
 
 export function diffNetworks(before: NetworkLike, after: NetworkLike): Diff {
   const oldRoutes = byId(before.routes);
@@ -29,7 +33,7 @@ export function diffNetworks(before: NetworkLike, after: NetworkLike): Diff {
 
   const routesRenumbered: Diff['routesRenumbered'] = [];
   for (const old of [...routesRemoved]) {
-    const to = routesAdded.find((n) => n.oldNumber === old.number || n.number === old.oldNumber || (!!old.oldNumber && n.oldNumber === old.oldNumber));
+    const to = routesAdded.find((n) => renumbered(old, n));
     if (!to) continue;
     routesRenumbered.push({ from: old.number, to: to.number });
     routesRemoved = routesRemoved.filter((r) => r !== old);

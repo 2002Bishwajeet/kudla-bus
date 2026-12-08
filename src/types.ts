@@ -24,7 +24,6 @@ export interface Departures {
 export interface Route {
   id: string;
   number: string; // current number, e.g. "37A"
-  oldNumber?: string;
   numberConfidence: 'current' | 'old';
   operator: Operator;
   from: string; // stop id

@@ -14,6 +14,7 @@ import {
   styleFile,
   type Flavour,
 } from '../scripts/fetch-map';
+import { BBOX } from '../scripts/fetch-raw';
 
 const readJson = (...p: string[]) => JSON.parse(readFileSync(path.join(MAP_DIR, ...p), 'utf8'));
 
@@ -30,6 +31,11 @@ describe('mangalore.pmtiles', () => {
   test('exists and is at most 10 MB', () => {
     expect(existsSync(file)).toBe(true);
     expect(statSync(file).size).toBeLessThanOrEqual(MAX_BYTES);
+  });
+
+  test('was extracted with the data BBOX, as the README records', () => {
+    const readme = readFileSync(path.join(MAP_DIR, 'README.md'), 'utf8');
+    expect(readme).toContain(`--bbox=${BBOX.west},${BBOX.south},${BBOX.east},${BBOX.north} `);
   });
 
   test('is a PMTiles v3 archive', () => {

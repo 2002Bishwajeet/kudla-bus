@@ -40,7 +40,7 @@
  ],
  "stops": [
   {
-   "id": "addoor",
+   "id": "adduru",
    "name": {
     "en": "Addoor",
     "kn": "ಅಡ್ಡೂರು"
@@ -140,17 +140,6 @@
    "approx": true
   },
   {
-   "id": "bajal",
-   "name": {
-    "en": "BAJAL",
-    "kn": "ಬಜಾಲು"
-   },
-   "lat": 12.85637,
-   "lon": 74.87697,
-   "aliases": [],
-   "approx": true
-  },
-  {
    "id": "badakabailu",
    "name": {
     "en": "Badakabailu",
@@ -192,6 +181,17 @@
    },
    "lat": 12.94902,
    "lon": 74.82187,
+   "aliases": [],
+   "approx": true
+  },
+  {
+   "id": "bajal",
+   "name": {
+    "en": "BAJAL",
+    "kn": "ಬಜಾಲು"
+   },
+   "lat": 12.85637,
+   "lon": 74.87697,
    "aliases": [],
    "approx": true
   },
@@ -265,7 +265,7 @@
    "approx": true
   },
   {
-   "id": "bendoorwell",
+   "id": "bendoor",
    "name": {
     "en": "Bendoorwell",
     "kn": "ಬೆಂದೂರ್"
@@ -289,7 +289,7 @@
    "approx": true
   },
   {
-   "id": "bharat-mall",
+   "id": "bharath-mall",
    "name": {
     "en": "Bharat Mall"
    },
@@ -301,7 +301,7 @@
    "approx": true
   },
   {
-   "id": "bikkarnakatta",
+   "id": "bikarnakatte",
    "name": {
     "en": "Bikkarnakatta",
     "kn": "ಬಿಕರ್ನಕಟ್ಟೆ"
@@ -387,7 +387,7 @@
    "aliases": []
   },
   {
-   "id": "chelairpadavu",
+   "id": "chelairu",
    "name": {
     "en": "Chelairpadavu",
     "kn": "ಚೇಳೈರು"
@@ -424,19 +424,6 @@
    ]
   },
   {
-   "id": "dambel",
-   "name": {
-    "en": "Dambel",
-    "kn": "ಡೊಂಬೆಲ್"
-   },
-   "lat": 12.90301,
-   "lon": 74.82324,
-   "aliases": [
-    "Dombel"
-   ],
-   "approx": true
-  },
-  {
    "id": "deralakatte",
    "name": {
     "en": "Deralakatte",
@@ -459,13 +446,16 @@
    "approx": true
   },
   {
-   "id": "esi",
+   "id": "dombel",
    "name": {
-    "en": "ESI"
+    "en": "Dambel",
+    "kn": "ಡೊಂಬೆಲ್"
    },
-   "lat": 12.87417,
-   "lon": 74.86112,
-   "aliases": [],
+   "lat": 12.90301,
+   "lon": 74.82324,
+   "aliases": [
+    "Dombel"
+   ],
    "approx": true
   },
   {
@@ -486,6 +476,16 @@
    },
    "lat": 12.87972,
    "lon": 74.8404,
+   "aliases": [],
+   "approx": true
+  },
+  {
+   "id": "esi",
+   "name": {
+    "en": "ESI"
+   },
+   "lat": 12.87417,
+   "lon": 74.86112,
    "aliases": [],
    "approx": true
   },
@@ -531,7 +531,7 @@
    "aliases": []
   },
   {
-   "id": "harekal",
+   "id": "harekala",
    "name": {
     "en": "Harekal",
     "kn": "ಹರೇಕಳ"
@@ -551,6 +551,19 @@
    "lat": 12.8563,
    "lon": 74.83609,
    "aliases": [],
+   "approx": true
+  },
+  {
+   "id": "jeppinamogaru",
+   "name": {
+    "en": "Moger",
+    "kn": "ಜೆಪ್ಪಿನಮೊಗರು"
+   },
+   "lat": 12.85051,
+   "lon": 74.86974,
+   "aliases": [
+    "Jeppinamogaru"
+   ],
    "approx": true
   },
   {
@@ -596,27 +609,6 @@
    "lon": 74.84117,
    "aliases": [],
    "approx": true
-  },
-  {
-   "id": "kpt",
-   "name": {
-    "en": "KPT"
-   },
-   "lat": 12.89179,
-   "lon": 74.85409,
-   "aliases": [],
-   "approx": true
-  },
-  {
-   "id": "ksrtc-bus-stand",
-   "name": {
-    "en": "KSRTC Bus Stand"
-   },
-   "lat": 12.88524,
-   "lon": 74.84168,
-   "aliases": [
-    "KSRTC"
-   ]
   },
   {
    "id": "kadri",
@@ -840,6 +832,16 @@
    "approx": true
   },
   {
+   "id": "kpt",
+   "name": {
+    "en": "KPT"
+   },
+   "lat": 12.89179,
+   "lon": 74.85409,
+   "aliases": [],
+   "approx": true
+  },
+  {
    "id": "krishnapur",
    "name": {
     "en": "Krishnapur",
@@ -849,6 +851,17 @@
    "lon": 74.81366,
    "aliases": [
     "Krishnapura"
+   ]
+  },
+  {
+   "id": "ksrtc-bus-stand",
+   "name": {
+    "en": "KSRTC Bus Stand"
+   },
+   "lat": 12.88524,
+   "lon": 74.84168,
+   "aliases": [
+    "KSRTC"
    ]
   },
   {
@@ -876,16 +889,7 @@
    "approx": true
   },
   {
-   "id": "kuloor",
-   "name": {
-    "en": "Kuloor"
-   },
-   "lat": 12.92456,
-   "lon": 74.82886,
-   "aliases": []
-  },
-  {
-   "id": "kulshekar",
+   "id": "kulashekara",
    "name": {
     "en": "Kulshekar",
     "kn": "ಕುಲಶೇಖರ"
@@ -897,6 +901,15 @@
     "Kulshekar Chowki"
    ],
    "approx": true
+  },
+  {
+   "id": "kuloor",
+   "name": {
+    "en": "Kuloor"
+   },
+   "lat": 12.92456,
+   "lon": 74.82886,
+   "aliases": []
   },
   {
    "id": "kumpala",
@@ -919,7 +932,7 @@
    "aliases": []
   },
   {
-   "id": "kuntikana",
+   "id": "kuntikan",
    "name": {
     "en": "Kuntikana"
    },
@@ -949,30 +962,6 @@
    "aliases": []
   },
   {
-   "id": "mrpl",
-   "name": {
-    "en": "MRPL"
-   },
-   "lat": 12.9858,
-   "lon": 74.84424,
-   "aliases": [],
-   "approx": true
-  },
-  {
-   "id": "maddur",
-   "name": {
-    "en": "Maddur",
-    "kn": "ಮಾಡೂರು"
-   },
-   "lat": 12.79464,
-   "lon": 74.87048,
-   "aliases": [
-    "Madoor",
-    "Maduru"
-   ],
-   "approx": true
-  },
-  {
    "id": "madhya-padavu",
    "name": {
     "en": "Madhya Padavu",
@@ -982,6 +971,20 @@
    "lon": 74.8161,
    "aliases": [
     "Madhyapadavu"
+   ],
+   "approx": true
+  },
+  {
+   "id": "maduru",
+   "name": {
+    "en": "Maddur",
+    "kn": "ಮಾಡೂರು"
+   },
+   "lat": 12.79464,
+   "lon": 74.87048,
+   "aliases": [
+    "Madoor",
+    "Maduru"
    ],
    "approx": true
   },
@@ -1035,7 +1038,7 @@
    "approx": true
   },
   {
-   "id": "mangalore-jn",
+   "id": "mangalore",
    "name": {
     "en": "Mangalore Jn",
     "kn": "ಮಂಗಳೂರು ಜಂಕ್ಷನ್",
@@ -1151,20 +1154,29 @@
    ]
   },
   {
-   "id": "moger",
+   "id": "morgans-gate",
    "name": {
-    "en": "Moger",
-    "kn": "ಜೆಪ್ಪಿನಮೊಗರು"
+    "en": "Morgans Gate"
    },
-   "lat": 12.85051,
-   "lon": 74.86974,
+   "lat": 12.84564,
+   "lon": 74.85295,
    "aliases": [
-    "Jeppinamogaru"
+    "Morgans Gate Rd"
    ],
    "approx": true
   },
   {
-   "id": "moodushedde",
+   "id": "mrpl",
+   "name": {
+    "en": "MRPL"
+   },
+   "lat": 12.9858,
+   "lon": 74.84424,
+   "aliases": [],
+   "approx": true
+  },
+  {
+   "id": "mudushedde",
    "name": {
     "en": "Moodushedde",
     "kn": "ಮೂಡುಶೆಡ್ಡೆ"
@@ -1174,18 +1186,6 @@
    "aliases": [
     "Moodshedde",
     "Mudushedde"
-   ],
-   "approx": true
-  },
-  {
-   "id": "morgans-gate",
-   "name": {
-    "en": "Morgans Gate"
-   },
-   "lat": 12.84564,
-   "lon": 74.85295,
-   "aliases": [
-    "Morgans Gate Rd"
    ],
    "approx": true
   },
@@ -1207,16 +1207,6 @@
    },
    "lat": 12.84532,
    "lon": 74.84716,
-   "aliases": [],
-   "approx": true
-  },
-  {
-   "id": "nmpt",
-   "name": {
-    "en": "NMPT"
-   },
-   "lat": 12.9433,
-   "lon": 74.81476,
    "aliases": [],
    "approx": true
   },
@@ -1274,13 +1264,14 @@
    "aliases": []
   },
   {
-   "id": "pvs",
+   "id": "nmpt",
    "name": {
-    "en": "PVS"
+    "en": "NMPT"
    },
-   "lat": 12.87828,
-   "lon": 74.84121,
-   "aliases": []
+   "lat": 12.9433,
+   "lon": 74.81476,
+   "aliases": [],
+   "approx": true
   },
   {
    "id": "padil",
@@ -1328,7 +1319,7 @@
    "approx": true
   },
   {
-   "id": "pavoor",
+   "id": "pavuru",
    "name": {
     "en": "Pavoor",
     "kn": "ಪಾವೂರು"
@@ -1360,6 +1351,15 @@
    "approx": true
   },
   {
+   "id": "pvs",
+   "name": {
+    "en": "PVS"
+   },
+   "lat": 12.87828,
+   "lon": 74.84121,
+   "aliases": []
+  },
+  {
    "id": "saibeen-complex",
    "name": {
     "en": "Saibeen Complex"
@@ -1380,7 +1380,7 @@
    "approx": true
   },
   {
-   "id": "sashihitlu",
+   "id": "sasihitlu",
    "name": {
     "en": "Sashihitlu",
     "kn": "ಸಸಿಹಿತ್ಲು"
@@ -1416,7 +1416,7 @@
    "approx": true
   },
   {
-   "id": "someshwar",
+   "id": "someshwara",
    "name": {
     "en": "Someshwar",
     "kn": "ಸೋಮೇಶ್ವರ"
@@ -1426,20 +1426,6 @@
    "aliases": [
     "Someshwara",
     "Ullal Someshwara"
-   ],
-   "approx": true
-  },
-  {
-   "id": "soorinje",
-   "name": {
-    "en": "Soorinje",
-    "kn": "ಸೂರಿಂಜೆ"
-   },
-   "lat": 13.02266,
-   "lon": 74.83925,
-   "aliases": [
-    "Katipalla Soorinje",
-    "Surinje"
    ],
    "approx": true
   },
@@ -1475,6 +1461,20 @@
    "lat": 12.98902,
    "lon": 74.80172,
    "aliases": []
+  },
+  {
+   "id": "surinje",
+   "name": {
+    "en": "Soorinje",
+    "kn": "ಸೂರಿಂಜೆ"
+   },
+   "lat": 13.02266,
+   "lon": 74.83925,
+   "aliases": [
+    "Katipalla Soorinje",
+    "Surinje"
+   ],
+   "approx": true
   },
   {
    "id": "talapady",
@@ -1733,7 +1733,7 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "sashihitlu",
+   "to": "sasihitlu",
    "stopIds": [
     "state-bank",
     "lalbagh",
@@ -1742,7 +1742,7 @@
     "baikampady",
     "surathkal",
     "mukka",
-    "sashihitlu"
+    "sasihitlu"
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
@@ -1872,18 +1872,18 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "moodushedde",
+   "to": "mudushedde",
    "stopIds": [
     "state-bank",
     "falnir",
-    "bendoorwell",
+    "bendoor",
     "mallikatte",
     "kadri",
-    "bikkarnakatta",
-    "kulshekar",
+    "bikarnakatte",
+    "kulashekara",
     "kudupu",
     "vamanjoor",
-    "moodushedde"
+    "mudushedde"
    ],
    "headwayText": "Unknown",
    "oneWay": false
@@ -1894,18 +1894,18 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "moodushedde",
+   "to": "mudushedde",
    "stopIds": [
     "state-bank",
     "jyothi",
-    "bendoorwell",
+    "bendoor",
     "mallikatte",
     "kadri",
-    "bikkarnakatta",
-    "kulshekar",
+    "bikarnakatte",
+    "kulashekara",
     "kudupu",
     "vamanjoor",
-    "moodushedde"
+    "mudushedde"
    ],
    "headwayMin": 15,
    "headwayText": "Every 15 mins",
@@ -1917,17 +1917,17 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "mangaladevi",
-   "to": "moodushedde",
+   "to": "mudushedde",
    "stopIds": [
     "mangaladevi",
     "kankanady",
     "mallikatte",
     "kadri",
-    "bikkarnakatta",
-    "kulshekar",
+    "bikarnakatte",
+    "kulashekara",
     "kudupu",
     "vamanjoor",
-    "moodushedde"
+    "mudushedde"
    ],
    "headwayMin": 15,
    "headwayText": "Every 15 mins",
@@ -1939,14 +1939,14 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "mangaladevi",
-   "to": "moodushedde",
+   "to": "mudushedde",
    "stopIds": [
     "mangaladevi",
     "valencia",
     "nanthoor",
     "kudupu",
     "mangala-jyothi",
-    "moodushedde"
+    "mudushedde"
    ],
    "headwayMin": 20,
    "headwayText": "Every 20 mins",
@@ -1975,16 +1975,16 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "kulshekar",
+   "to": "kulashekara",
    "stopIds": [
     "state-bank",
     "falnir",
     "kankanady",
-    "bendoorwell",
+    "bendoor",
     "mallikatte",
     "kadri",
-    "bikkarnakatta",
-    "kulshekar"
+    "bikarnakatte",
+    "kulashekara"
    ],
    "headwayText": "Unknown",
    "oneWay": false
@@ -2000,11 +2000,11 @@
     "state-bank",
     "falnir",
     "kankanady",
-    "bendoorwell",
+    "bendoor",
     "mallikatte",
     "kadri",
     "nanthoor",
-    "kulshekar",
+    "kulashekara",
     "neermarga",
     "merlapadavu"
    ],
@@ -2023,11 +2023,11 @@
     "state-bank",
     "falnir",
     "kankanady",
-    "bendoorwell",
+    "bendoor",
     "mallikatte",
     "kadri",
     "nanthoor",
-    "kulshekar",
+    "kulashekara",
     "neermarga"
    ],
    "headwayMin": 120,
@@ -2044,7 +2044,7 @@
    "stopIds": [
     "state-bank",
     "jyothi",
-    "bendoorwell",
+    "bendoor",
     "kankanady",
     "nandi-gudda",
     "marnamikatta",
@@ -2064,11 +2064,11 @@
    "stopIds": [
     "state-bank",
     "jyothi",
-    "bendoorwell",
+    "bendoor",
     "mallikatte",
     "kadri",
-    "bikkarnakatta",
-    "kulshekar",
+    "bikarnakatte",
+    "kulashekara",
     "shaktinagar"
    ],
    "headwayMin": 15,
@@ -2086,11 +2086,11 @@
     "state-bank",
     "falnir",
     "kankanady",
-    "bendoorwell",
+    "bendoor",
     "mallikatte",
     "kadri",
-    "bikkarnakatta",
-    "kulshekar",
+    "bikarnakatte",
+    "kulashekara",
     "shaktinagar"
    ],
    "headwayMin": 15,
@@ -2110,8 +2110,8 @@
     "bunts-hostel",
     "mallikatte",
     "kadri",
-    "bikkarnakatta",
-    "kulshekar",
+    "bikarnakatte",
+    "kulashekara",
     "shaktinagar"
    ],
    "headwayMin": 30,
@@ -2408,12 +2408,12 @@
     "bunts-hostel",
     "mallikatte",
     "kadri",
-    "bikkarnakatta",
-    "kulshekar",
+    "bikarnakatte",
+    "kulashekara",
     "kudupu",
     "vamanjoor",
     "gurupura",
-    "addoor",
+    "adduru",
     "polali"
    ],
    "headwayMin": 30,
@@ -2433,12 +2433,12 @@
     "bunts-hostel",
     "mallikatte",
     "kadri",
-    "bikkarnakatta",
-    "kulshekar",
+    "bikarnakatte",
+    "kulashekara",
     "kudupu",
     "vamanjoor",
     "gurupura",
-    "addoor",
+    "adduru",
     "polali"
    ],
    "headwayText": "Irregular",
@@ -2568,7 +2568,7 @@
    "to": "bondel",
    "stopIds": [
     "mangaladevi",
-    "bendoorwell",
+    "bendoor",
     "jyothi",
     "lalbagh",
     "ladyhill",
@@ -2600,7 +2600,7 @@
    "stopIds": [
     "state-bank",
     "jyothi",
-    "bendoorwell",
+    "bendoor",
     "mallikatte",
     "kadri",
     "nanthoor",
@@ -2632,7 +2632,7 @@
    "stopIds": [
     "state-bank",
     "falnir",
-    "bendoorwell",
+    "bendoor",
     "mallikatte",
     "kadri",
     "nanthoor",
@@ -2705,7 +2705,7 @@
     "akashavani",
     "bejai",
     "ksrtc-bus-stand",
-    "bharat-mall",
+    "bharath-mall",
     "lalbagh",
     "ladyhill",
     "kuloor",
@@ -2741,7 +2741,7 @@
     "akashavani",
     "bejai",
     "ksrtc-bus-stand",
-    "bharat-mall",
+    "bharath-mall",
     "lalbagh",
     "ladyhill",
     "kuloor",
@@ -2768,7 +2768,7 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "mangaladevi",
-   "to": "chelairpadavu",
+   "to": "chelairu",
    "stopIds": [
     "mangaladevi",
     "morgans-gate",
@@ -2779,7 +2779,7 @@
     "akashavani",
     "bejai",
     "ksrtc-bus-stand",
-    "bharat-mall",
+    "bharath-mall",
     "lalbagh",
     "ladyhill",
     "kuloor",
@@ -2787,7 +2787,7 @@
     "surathkal",
     "krishnapur",
     "katipalla",
-    "chelairpadavu"
+    "chelairu"
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
@@ -2871,11 +2871,11 @@
     "ballalbagh",
     "lalbagh",
     "saibeen-complex",
-    "bharat-mall",
+    "bharath-mall",
     "ksrtc-bus-stand",
     "kapikad",
     "kottara",
-    "kuntikana",
+    "kuntikan",
     "konchadi",
     "kavoor",
     "kunjathbail"
@@ -2919,11 +2919,11 @@
     "ballalbagh",
     "lalbagh",
     "saibeen-complex",
-    "bharat-mall",
+    "bharath-mall",
     "ksrtc-bus-stand",
     "kapikad",
     "kottara",
-    "kuntikana",
+    "kuntikan",
     "konchadi",
     "kavoor",
     "kunjathbail"
@@ -2966,11 +2966,11 @@
     "ballalbagh",
     "lalbagh",
     "saibeen-complex",
-    "bharat-mall",
+    "bharath-mall",
     "ksrtc-bus-stand",
     "kapikad",
     "kottara",
-    "kuntikana",
+    "kuntikan",
     "konchadi",
     "kavoor",
     "kunjathbail"
@@ -3033,7 +3033,7 @@
     "ballalbagh",
     "lalbagh",
     "saibeen-complex",
-    "bharat-mall",
+    "bharath-mall",
     "ksrtc-bus-stand",
     "bejai",
     "kpt",
@@ -3073,8 +3073,8 @@
     "mallikatte",
     "kadri",
     "nanthoor",
-    "bikkarnakatta",
-    "kulshekar",
+    "bikarnakatte",
+    "kulashekara",
     "neermarga"
    ],
    "headwayMin": 30,
@@ -3094,8 +3094,8 @@
     "bunts-hostel",
     "mallikatte",
     "nanthoor",
-    "bikkarnakatta",
-    "kulshekar",
+    "bikarnakatte",
+    "kulashekara",
     "vamanjoor",
     "gurupura"
    ],
@@ -3115,8 +3115,8 @@
     "bunts-hostel",
     "mallikatte",
     "nanthoor",
-    "bikkarnakatta",
-    "kulshekar",
+    "bikarnakatte",
+    "kulashekara",
     "vamanjoor",
     "gurupura"
    ],
@@ -3236,7 +3236,7 @@
     "mallikatte",
     "kadri",
     "nanthoor",
-    "bikkarnakatta",
+    "bikarnakatte",
     "maroli",
     "padil"
    ],
@@ -3259,7 +3259,7 @@
     "mallikatte",
     "kadri",
     "nanthoor",
-    "bikkarnakatta",
+    "bikarnakatte",
     "maroli",
     "padil",
     "adyar"
@@ -3291,7 +3291,7 @@
     "mallikatte",
     "kadri",
     "nanthoor",
-    "bikkarnakatta",
+    "bikarnakatte",
     "maroli",
     "padil",
     "adyar"
@@ -3370,14 +3370,14 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "dambel",
+   "to": "dombel",
    "stopIds": [
     "state-bank",
     "car-street",
     "mannagudda",
     "urwa-market",
     "ashoknagar",
-    "dambel"
+    "dombel"
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
@@ -3398,11 +3398,11 @@
     "ballalbagh",
     "lalbagh",
     "saibeen-complex",
-    "bharat-mall",
+    "bharath-mall",
     "ksrtc-bus-stand",
     "kapikad",
     "kottara",
-    "kuntikana",
+    "kuntikan",
     "derebail",
     "konchadi",
     "akashabhavan"
@@ -3434,7 +3434,7 @@
     "mallikatte",
     "kadri",
     "nanthoor",
-    "bikkarnakatta",
+    "bikarnakatte",
     "maroli",
     "padil"
    ],
@@ -3448,7 +3448,7 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "chelairpadavu",
+   "to": "chelairu",
    "stopIds": [
     "state-bank",
     "k-s-rao-road",
@@ -3462,7 +3462,7 @@
     "surathkal",
     "krishnapur",
     "katipalla",
-    "chelairpadavu"
+    "chelairu"
    ],
    "headwayText": "Irregular",
    "oneWay": false
@@ -3480,7 +3480,7 @@
     "jyothi",
     "kankanady",
     "pumpwell",
-    "moger",
+    "jeppinamogaru",
     "thokkottu",
     "kotekar",
     "beeri",
@@ -3503,7 +3503,7 @@
     "jyothi",
     "kankanady",
     "pumpwell",
-    "moger",
+    "jeppinamogaru",
     "thokkottu",
     "kotekar",
     "beeri",
@@ -3520,17 +3520,17 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "someshwar",
+   "to": "someshwara",
    "stopIds": [
     "state-bank",
     "balmatta",
     "jyothi",
     "kankanady",
     "pumpwell",
-    "moger",
+    "jeppinamogaru",
     "thokkottu",
     "ullal",
-    "someshwar"
+    "someshwara"
    ],
    "headwayMin": 20,
    "headwayText": "Every 20 mins",
@@ -3549,7 +3549,7 @@
     "jyothi",
     "kankanady",
     "pumpwell",
-    "moger",
+    "jeppinamogaru",
     "thokkottu",
     "kotekar"
    ],
@@ -3570,7 +3570,7 @@
     "jyothi",
     "kankanady",
     "pumpwell",
-    "moger",
+    "jeppinamogaru",
     "thokkottu",
     "ullal"
    ],
@@ -3599,7 +3599,7 @@
     "jyothi",
     "kankanady",
     "pumpwell",
-    "moger",
+    "jeppinamogaru",
     "thokkottu",
     "ullal",
     "kotepura"
@@ -3912,11 +3912,11 @@
     "ballalbagh",
     "lalbagh",
     "saibeen-complex",
-    "bharat-mall",
+    "bharath-mall",
     "ksrtc-bus-stand",
     "kapikad",
     "kottara",
-    "kuntikana",
+    "kuntikan",
     "kavoor"
    ],
    "headwayMin": 30,
@@ -3952,11 +3952,11 @@
     "ballalbagh",
     "lalbagh",
     "saibeen-complex",
-    "bharat-mall",
+    "bharath-mall",
     "ksrtc-bus-stand",
     "kapikad",
     "kottara",
-    "kuntikana",
+    "kuntikan",
     "kavoor"
    ],
    "headwayText": "Irregular",
@@ -3991,11 +3991,11 @@
     "ballalbagh",
     "lalbagh",
     "saibeen-complex",
-    "bharat-mall",
+    "bharath-mall",
     "ksrtc-bus-stand",
     "kapikad",
     "kottara",
-    "kuntikana",
+    "kuntikan",
     "kavoor"
    ],
    "headwayText": "Unknown",
@@ -4031,11 +4031,11 @@
     "ballalbagh",
     "lalbagh",
     "saibeen-complex",
-    "bharat-mall",
+    "bharath-mall",
     "ksrtc-bus-stand",
     "kapikad",
     "kottara",
-    "kuntikana",
+    "kuntikan",
     "kavoor"
    ],
    "headwayText": "Irregular",
@@ -4104,7 +4104,7 @@
     "ballalbagh",
     "lalbagh",
     "saibeen-complex",
-    "bharat-mall",
+    "bharath-mall",
     "ksrtc-bus-stand",
     "bejai",
     "bejai-church",
@@ -4137,7 +4137,7 @@
     "jyothi",
     "kankanady",
     "pumpwell",
-    "moger",
+    "jeppinamogaru",
     "thokkottu",
     "deralakatte",
     "mangalore-university",
@@ -4160,7 +4160,7 @@
     "jyothi",
     "kankanady",
     "pumpwell",
-    "moger",
+    "jeppinamogaru",
     "thokkottu",
     "deralakatte",
     "mangalore-university",
@@ -4184,7 +4184,7 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "soorinje",
+   "to": "surinje",
    "stopIds": [
     "state-bank",
     "k-s-rao-road",
@@ -4202,7 +4202,7 @@
     "kana",
     "krishnapur",
     "katipalla",
-    "soorinje"
+    "surinje"
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
@@ -4254,10 +4254,10 @@
     "jyothi",
     "kankanady",
     "pumpwell",
-    "moger",
+    "jeppinamogaru",
     "thokkottu",
     "beeri",
-    "maddur",
+    "maduru",
     "natekal",
     "manjanady",
     "thaudugoli"
@@ -4279,7 +4279,7 @@
     "jyothi",
     "kankanady",
     "pumpwell",
-    "moger",
+    "jeppinamogaru",
     "thokkottu",
     "deralakatte",
     "natekal",
@@ -4295,20 +4295,20 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "pavoor",
+   "to": "pavuru",
    "stopIds": [
     "state-bank",
     "balmatta",
     "jyothi",
     "kankanady",
     "pumpwell",
-    "moger",
+    "jeppinamogaru",
     "thokkottu",
     "deralakatte",
     "natekal",
     "konaje",
-    "harekal",
-    "pavoor"
+    "harekala",
+    "pavuru"
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
@@ -4360,7 +4360,7 @@
    "stopIds": [
     "ladyhill",
     "kadri-temple",
-    "mangalore-jn",
+    "mangalore",
     "valencia"
    ],
    "headwayText": "Unknown",
@@ -4392,14 +4392,14 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "kodikal",
-   "to": "mangalore-jn",
+   "to": "mangalore",
    "stopIds": [
     "kodikal",
     "ladyhill",
     "kadri-temple",
     "pumpwell",
     "padil",
-    "mangalore-jn"
+    "mangalore"
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
@@ -4465,7 +4465,7 @@
    "stopIds": [
     "state-bank",
     "falnir",
-    "bendoorwell",
+    "bendoor",
     "esi",
     "shivabagh",
     "nanthoor",
@@ -4489,11 +4489,11 @@
    "numberConfidence": "old",
    "operator": "private",
    "from": "ksrtc-bus-stand",
-   "to": "mangalore-jn",
+   "to": "mangalore",
    "stopIds": [
     "ksrtc-bus-stand",
     "kankanady",
-    "mangalore-jn"
+    "mangalore"
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
@@ -4509,7 +4509,7 @@
    "stopIds": [
     "ksrtc-bus-stand",
     "kankanady",
-    "mangalore-jn",
+    "mangalore",
     "bajal"
    ],
    "headwayMin": 60,
@@ -4544,13 +4544,13 @@
    "numberConfidence": "old",
    "operator": "private",
    "from": "kunjathbail",
-   "to": "chelairpadavu",
+   "to": "chelairu",
    "stopIds": [
     "kunjathbail",
     "kuloor",
     "panambur",
     "surathkal",
-    "chelairpadavu"
+    "chelairu"
    ],
    "headwayText": "Irregular",
    "oneWay": false
@@ -4561,12 +4561,12 @@
    "numberConfidence": "old",
    "operator": "private",
    "from": "kuloor",
-   "to": "chelairpadavu",
+   "to": "chelairu",
    "stopIds": [
     "kuloor",
     "panambur",
     "surathkal",
-    "chelairpadavu"
+    "chelairu"
    ],
    "headwayText": "Irregular",
    "oneWay": false
@@ -4577,13 +4577,13 @@
    "numberConfidence": "old",
    "operator": "private",
    "from": "mangaladevi",
-   "to": "someshwar",
+   "to": "someshwara",
    "stopIds": [
     "mangaladevi",
     "kankanady",
-    "moger",
+    "jeppinamogaru",
     "thokkottu",
-    "someshwar"
+    "someshwara"
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
@@ -4615,13 +4615,13 @@
    "numberConfidence": "old",
    "operator": "private",
    "from": "ksrtc-bus-stand",
-   "to": "someshwar",
+   "to": "someshwara",
    "stopIds": [
     "ksrtc-bus-stand",
     "kankanady",
-    "moger",
+    "jeppinamogaru",
     "thokkottu",
-    "someshwar"
+    "someshwara"
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
@@ -4637,7 +4637,7 @@
    "stopIds": [
     "state-bank",
     "kankanady",
-    "moger",
+    "jeppinamogaru",
     "thokkottu",
     "kumpala"
    ],
@@ -4655,7 +4655,7 @@
    "stopIds": [
     "kottara",
     "kankanady",
-    "moger",
+    "jeppinamogaru",
     "thokkottu",
     "kumpala"
    ],
@@ -4672,7 +4672,7 @@
    "to": "kumpala",
    "stopIds": [
     "kankanady",
-    "moger",
+    "jeppinamogaru",
     "thokkottu",
     "kumpala"
    ],
@@ -4689,7 +4689,7 @@
    "to": "thokkottu",
    "stopIds": [
     "kankanady",
-    "moger",
+    "jeppinamogaru",
     "thokkottu"
    ],
    "headwayMin": 120,
@@ -4714,7 +4714,7 @@
    "stopIds": [
     "ksrtc-bus-stand",
     "kankanady",
-    "moger",
+    "jeppinamogaru",
     "thokkottu"
    ],
    "headwayMin": 60,
@@ -4750,7 +4750,7 @@
    "to": "thokkottu",
    "stopIds": [
     "kankanady",
-    "moger",
+    "jeppinamogaru",
     "thokkottu"
    ],
    "headwayMin": 120,
@@ -4774,7 +4774,7 @@
    "to": "thokkottu",
    "stopIds": [
     "kankanady",
-    "moger",
+    "jeppinamogaru",
     "thokkottu"
    ],
    "headwayMin": 120,
@@ -4805,7 +4805,7 @@
    "stopIds": [
     "ksrtc-bus-stand",
     "kankanady",
-    "moger",
+    "jeppinamogaru",
     "thokkottu"
    ],
    "headwayMin": 60,
@@ -4818,13 +4818,13 @@
    "numberConfidence": "old",
    "operator": "private",
    "from": "mangaladevi",
-   "to": "dambel",
+   "to": "dombel",
    "stopIds": [
     "mangaladevi",
     "valencia",
     "nanthoor",
     "ladyhill",
-    "dambel"
+    "dombel"
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
@@ -4844,7 +4844,7 @@
    "numberConfidence": "old",
    "operator": "private",
    "from": "mangaladevi",
-   "to": "dambel",
+   "to": "dombel",
    "stopIds": [
     "mangaladevi",
     "valencia",
@@ -4858,7 +4858,7 @@
     "ladyhill",
     "urwa-store",
     "ashoknagar",
-    "dambel"
+    "dombel"
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
@@ -5079,11 +5079,11 @@
    "numberConfidence": "old",
    "operator": "private",
    "from": "kuloor",
-   "to": "moodushedde",
+   "to": "mudushedde",
    "stopIds": [
     "kuloor",
     "kavoor",
-    "moodushedde"
+    "mudushedde"
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
@@ -5127,13 +5127,13 @@
    "numberConfidence": "old",
    "operator": "private",
    "from": "katipalla-kaikamba",
-   "to": "sashihitlu",
+   "to": "sasihitlu",
    "stopIds": [
     "katipalla-kaikamba",
     "krishnapur",
     "surathkal",
     "mukka",
-    "sashihitlu"
+    "sasihitlu"
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
@@ -5225,10 +5225,10 @@
    "number": "62",
    "numberConfidence": "old",
    "operator": "private",
-   "from": "mangalore-jn",
+   "from": "mangalore",
    "to": "kavoor",
    "stopIds": [
-    "mangalore-jn",
+    "mangalore",
     "nanthoor",
     "kavoor"
    ],
@@ -5241,10 +5241,10 @@
    "number": "63",
    "numberConfidence": "old",
    "operator": "private",
-   "from": "mangalore-jn",
+   "from": "mangalore",
    "to": "kenjar-airport",
    "stopIds": [
-    "mangalore-jn",
+    "mangalore",
     "nanthoor",
     "kavoor",
     "kenjar-airport"
@@ -5258,10 +5258,10 @@
    "number": "3H",
    "numberConfidence": "old",
    "operator": "private",
-   "from": "moodushedde",
+   "from": "mudushedde",
    "to": "kavoor",
    "stopIds": [
-    "moodushedde",
+    "mudushedde",
     "vamanjoor",
     "kavoor"
    ],
@@ -5422,7 +5422,7 @@
    "to": "nanthoor",
    "stopIds": [
     "mangaladevi",
-    "bendoorwell",
+    "bendoor",
     "nanthoor"
    ],
    "headwayText": "Unknown",
@@ -5441,10 +5441,10 @@
    "number": "44K",
    "numberConfidence": "old",
    "operator": "private",
-   "from": "someshwar",
+   "from": "someshwara",
    "to": "konaje",
    "stopIds": [
-    "someshwar",
+    "someshwara",
     "thokkottu",
     "deralakatte",
     "assaigoli",
@@ -5489,10 +5489,10 @@
    "number": "44P",
    "numberConfidence": "old",
    "operator": "private",
-   "from": "someshwar",
+   "from": "someshwara",
    "to": "thokkottu",
    "stopIds": [
-    "someshwar",
+    "someshwara",
     "ullal",
     "thokkottu"
    ],
@@ -5593,10 +5593,10 @@
    "number": "Bokkapatna",
    "numberConfidence": "current",
    "operator": "ksrtc",
-   "from": "mangalore-jn",
+   "from": "mangalore",
    "to": "bokkapatna",
    "stopIds": [
-    "mangalore-jn",
+    "mangalore",
     "kankanady",
     "jyothi",
     "pvs",
@@ -5621,10 +5621,10 @@
    "number": "State Bank",
    "numberConfidence": "current",
    "operator": "ksrtc",
-   "from": "mangalore-jn",
+   "from": "mangalore",
    "to": "state-bank",
    "stopIds": [
-    "mangalore-jn",
+    "mangalore",
     "padil",
     "maroli",
     "nanthoor",
@@ -5640,10 +5640,10 @@
    "number": "Kodikal",
    "numberConfidence": "current",
    "operator": "ksrtc",
-   "from": "mangalore-jn",
+   "from": "mangalore",
    "to": "kodikal",
    "stopIds": [
-    "mangalore-jn",
+    "mangalore",
     "padil",
     "maroli",
     "kankanady",
@@ -5669,7 +5669,7 @@
     "pvs",
     "bunts-hostel",
     "nanthoor",
-    "bikkarnakatta",
+    "bikarnakatte",
     "kudupu",
     "vamanjoor",
     "tarigudde",
@@ -5760,7 +5760,7 @@
    "lat": 12.90125,
    "lon": 74.84618,
    "nearStopIds": [
-    "kuntikana",
+    "kuntikan",
     "kapikad"
    ]
   },
@@ -5769,7 +5769,7 @@
    "lat": 12.90107,
    "lon": 74.84728,
    "nearStopIds": [
-    "kuntikana",
+    "kuntikan",
     "kapikad"
    ]
   },
@@ -5778,7 +5778,7 @@
    "lat": 12.89939,
    "lon": 74.84572,
    "nearStopIds": [
-    "kuntikana",
+    "kuntikan",
     "kapikad"
    ]
   },
@@ -5787,7 +5787,7 @@
    "lat": 12.8996,
    "lon": 74.8464,
    "nearStopIds": [
-    "kuntikana",
+    "kuntikan",
     "kapikad"
    ]
   },
@@ -5796,7 +5796,7 @@
    "lat": 12.89971,
    "lon": 74.84875,
    "nearStopIds": [
-    "kuntikana",
+    "kuntikan",
     "kapikad"
    ]
   },
@@ -5805,7 +5805,7 @@
    "lat": 12.89853,
    "lon": 74.84628,
    "nearStopIds": [
-    "kuntikana",
+    "kuntikan",
     "kapikad"
    ]
   },
@@ -5814,7 +5814,7 @@
    "lat": 12.8498,
    "lon": 74.86837,
    "nearStopIds": [
-    "moger"
+    "jeppinamogaru"
    ]
   },
   {
@@ -5867,7 +5867,7 @@
    "lat": 13.01938,
    "lon": 74.84419,
    "nearStopIds": [
-    "soorinje"
+    "surinje"
    ]
   },
   {
@@ -5875,7 +5875,7 @@
    "lat": 12.8489,
    "lon": 74.86984,
    "nearStopIds": [
-    "moger"
+    "jeppinamogaru"
    ]
   },
   {
@@ -6078,7 +6078,7 @@
    "lat": 12.93158,
    "lon": 74.95325,
    "nearStopIds": [
-    "addoor"
+    "adduru"
    ]
   },
   {
@@ -6175,7 +6175,7 @@
    "lat": 12.85283,
    "lon": 74.87158,
    "nearStopIds": [
-    "moger",
+    "jeppinamogaru",
     "bajal-pakkaladka",
     "ekkur",
     "bajal"
@@ -6237,7 +6237,7 @@
    "lat": 12.86658,
    "lon": 74.87919,
    "nearStopIds": [
-    "mangalore-jn",
+    "mangalore",
     "nagori"
    ]
   },
@@ -6276,7 +6276,7 @@
     "balmatta",
     "jyothi",
     "hampankatta",
-    "bendoorwell"
+    "bendoor"
    ]
   },
   {
@@ -6306,7 +6306,7 @@
    "lat": 12.89302,
    "lon": 74.89368,
    "nearStopIds": [
-    "kulshekar"
+    "kulashekara"
    ]
   },
   {
@@ -6364,7 +6364,7 @@
     "saibeen-complex",
     "ladyhill",
     "ballalbagh",
-    "bharat-mall",
+    "bharath-mall",
     "ksrtc-bus-stand",
     "urwa-market",
     "empire-mall"
@@ -6449,7 +6449,7 @@
    "lon": 74.86787,
    "nearStopIds": [
     "ekkur",
-    "moger"
+    "jeppinamogaru"
    ]
   },
   {
@@ -6457,7 +6457,7 @@
    "lat": 12.84293,
    "lon": 74.92915,
    "nearStopIds": [
-    "pavoor"
+    "pavuru"
    ]
   },
   {
@@ -6573,7 +6573,7 @@
    "lat": 12.87268,
    "lon": 74.85651,
    "nearStopIds": [
-    "bendoorwell",
+    "bendoor",
     "mallikatte",
     "esi",
     "balmatta",
@@ -6604,7 +6604,7 @@
    "lon": 74.86503,
    "nearStopIds": [
     "ekkur",
-    "moger"
+    "jeppinamogaru"
    ]
   },
   {
@@ -6633,7 +6633,7 @@
    "lon": 74.88623,
    "nearStopIds": [
     "padil",
-    "mangalore-jn"
+    "mangalore"
    ]
   },
   {
@@ -6742,7 +6742,7 @@
     "kottara",
     "urwa-store",
     "derebail",
-    "kuntikana",
+    "kuntikan",
     "kapikad"
    ]
   },
@@ -6754,7 +6754,7 @@
     "esi",
     "mallikatte",
     "shivabagh",
-    "bendoorwell",
+    "bendoor",
     "pumpwell"
    ]
   },
@@ -6767,7 +6767,7 @@
     "urwa-store",
     "derebail",
     "kottara-chowki",
-    "kuntikana"
+    "kuntikan"
    ]
   },
   {
@@ -6787,7 +6787,7 @@
     "kottara",
     "urwa-store",
     "kapikad",
-    "kuntikana"
+    "kuntikan"
    ]
   },
   {
@@ -6809,7 +6809,7 @@
     "kankanady",
     "valencia",
     "pumpwell",
-    "bendoorwell"
+    "bendoor"
    ]
   },
   {
@@ -6821,7 +6821,7 @@
     "pumpwell",
     "valencia",
     "esi",
-    "bendoorwell"
+    "bendoor"
    ]
   },
   {
@@ -6870,7 +6870,7 @@
    "lon": 74.86666,
    "nearStopIds": [
     "ekkur",
-    "moger"
+    "jeppinamogaru"
    ]
   },
   {
@@ -7043,7 +7043,7 @@
     "jyothi",
     "bunts-hostel",
     "falnir",
-    "bendoorwell",
+    "bendoor",
     "hampankatta"
    ]
   },
@@ -7115,7 +7115,7 @@
    "lon": 74.87546,
    "nearStopIds": [
     "nagori",
-    "mangalore-jn"
+    "mangalore"
    ]
   },
   {
@@ -7124,7 +7124,7 @@
    "lon": 74.86334,
    "nearStopIds": [
     "ekkur",
-    "moger"
+    "jeppinamogaru"
    ]
   },
   {
@@ -7177,7 +7177,7 @@
    "nearStopIds": [
     "falnir",
     "kankanady",
-    "bendoorwell",
+    "bendoor",
     "valencia"
    ]
   },
@@ -7317,7 +7317,7 @@
    "lat": 12.87329,
    "lon": 74.8558,
    "nearStopIds": [
-    "bendoorwell",
+    "bendoor",
     "mallikatte",
     "esi",
     "balmatta",
@@ -7420,7 +7420,7 @@
    "lat": 12.89983,
    "lon": 74.8259,
    "nearStopIds": [
-    "dambel",
+    "dombel",
     "ashoknagar"
    ]
   },
@@ -7456,7 +7456,7 @@
    "lat": 12.87385,
    "lon": 74.85274,
    "nearStopIds": [
-    "bendoorwell",
+    "bendoor",
     "balmatta",
     "jyothi",
     "bunts-hostel",
@@ -7626,7 +7626,7 @@
     "balmatta",
     "jyothi",
     "hampankatta",
-    "bendoorwell"
+    "bendoor"
    ]
   },
   {
@@ -7634,7 +7634,7 @@
    "lat": 12.88234,
    "lon": 74.86903,
    "nearStopIds": [
-    "bikkarnakatta",
+    "bikarnakatte",
     "nanthoor"
    ]
   },
@@ -7643,7 +7643,7 @@
    "lat": 12.88174,
    "lon": 74.86747,
    "nearStopIds": [
-    "bikkarnakatta",
+    "bikarnakatte",
     "nanthoor"
    ]
   },
@@ -7664,7 +7664,7 @@
    "lat": 12.88339,
    "lon": 74.87084,
    "nearStopIds": [
-    "bikkarnakatta",
+    "bikarnakatte",
     "nanthoor"
    ]
   },
@@ -7718,7 +7718,7 @@
     "falnir",
     "hampankatta",
     "k-s-rao-road",
-    "bendoorwell"
+    "bendoor"
    ]
   },
   {
@@ -7731,7 +7731,7 @@
     "falnir",
     "bunts-hostel",
     "hampankatta",
-    "bendoorwell",
+    "bendoor",
     "k-s-rao-road"
    ]
   },
@@ -7821,7 +7821,7 @@
     "esi",
     "kankanady",
     "valencia",
-    "bendoorwell"
+    "bendoor"
    ]
   },
   {
@@ -7845,7 +7845,7 @@
    "lat": 12.88347,
    "lon": 74.87015,
    "nearStopIds": [
-    "bikkarnakatta",
+    "bikarnakatte",
     "nanthoor"
    ]
   },
@@ -7899,7 +7899,7 @@
    "lat": 12.85361,
    "lon": 74.87113,
    "nearStopIds": [
-    "moger",
+    "jeppinamogaru",
     "ekkur",
     "bajal-pakkaladka",
     "bajal"
@@ -8062,7 +8062,7 @@
    "lon": 74.8425,
    "nearStopIds": [
     "ksrtc-bus-stand",
-    "bharat-mall",
+    "bharath-mall",
     "saibeen-complex",
     "lalbagh",
     "bejai-church",
@@ -8131,7 +8131,7 @@
    "lon": 74.84371,
    "nearStopIds": [
     "kapikad",
-    "kuntikana",
+    "kuntikan",
     "bejai"
    ]
   },
@@ -8164,7 +8164,7 @@
    "nearStopIds": [
     "ladyhill",
     "lalbagh",
-    "bharat-mall",
+    "bharath-mall",
     "saibeen-complex",
     "bejai",
     "chilimbi",
@@ -8183,7 +8183,7 @@
     "chilimbi",
     "urwa-market",
     "saibeen-complex",
-    "bharat-mall",
+    "bharath-mall",
     "bejai",
     "ksrtc-bus-stand"
    ]
@@ -8294,7 +8294,7 @@
     "bunts-hostel",
     "jyothi",
     "balmatta",
-    "bendoorwell",
+    "bendoor",
     "shivabagh"
    ]
   },
@@ -8397,7 +8397,7 @@
    "lat": 12.87916,
    "lon": 74.86916,
    "nearStopIds": [
-    "bikkarnakatta",
+    "bikarnakatte",
     "nanthoor"
    ]
   },
@@ -8445,7 +8445,7 @@
    "lon": 74.85344,
    "nearStopIds": [
     "falnir",
-    "bendoorwell",
+    "bendoor",
     "balmatta",
     "kankanady"
    ]
@@ -8746,7 +8746,7 @@
     "bunts-hostel",
     "falnir",
     "hampankatta",
-    "bendoorwell"
+    "bendoor"
    ]
   },
   {
@@ -8798,7 +8798,7 @@
     "kadri-temple",
     "nanthoor",
     "akashavani",
-    "bikkarnakatta"
+    "bikarnakatte"
    ]
   },
   {
@@ -8836,7 +8836,7 @@
    "lon": 74.85288,
    "nearStopIds": [
     "falnir",
-    "bendoorwell",
+    "bendoor",
     "balmatta",
     "jyothi"
    ]
@@ -8896,7 +8896,7 @@
    "nearStopIds": [
     "lalbagh",
     "saibeen-complex",
-    "bharat-mall",
+    "bharath-mall",
     "ladyhill",
     "ksrtc-bus-stand",
     "ballalbagh",
@@ -8924,7 +8924,7 @@
     "balmatta",
     "jyothi",
     "bunts-hostel",
-    "bendoorwell",
+    "bendoor",
     "falnir",
     "mallikatte"
    ]
@@ -8934,7 +8934,7 @@
    "lat": 12.84808,
    "lon": 74.86336,
    "nearStopIds": [
-    "moger"
+    "jeppinamogaru"
    ]
   },
   {
@@ -8942,7 +8942,7 @@
    "lat": 12.84771,
    "lon": 74.86335,
    "nearStopIds": [
-    "moger"
+    "jeppinamogaru"
    ]
   },
   {
@@ -8957,7 +8957,7 @@
     "ksrtc-bus-stand",
     "pvs",
     "lalbagh",
-    "bharat-mall",
+    "bharath-mall",
     "bejai-church"
    ]
   },
@@ -8999,7 +8999,7 @@
    "lat": 12.86661,
    "lon": 74.87897,
    "nearStopIds": [
-    "mangalore-jn",
+    "mangalore",
     "nagori"
    ]
   },
@@ -9058,7 +9058,7 @@
    "lat": 12.87448,
    "lon": 74.85509,
    "nearStopIds": [
-    "bendoorwell",
+    "bendoor",
     "mallikatte",
     "balmatta",
     "esi",
@@ -9080,7 +9080,7 @@
     "lalbagh",
     "bejai-church",
     "bunts-hostel",
-    "bharat-mall"
+    "bharath-mall"
    ]
   },
   {
@@ -9105,7 +9105,7 @@
     "ksrtc-bus-stand",
     "lalbagh",
     "bejai-church",
-    "bharat-mall"
+    "bharath-mall"
    ]
   },
   {
@@ -9123,7 +9123,7 @@
    "lon": 74.83952,
    "nearStopIds": [
     "lalbagh",
-    "bharat-mall",
+    "bharath-mall",
     "saibeen-complex",
     "ksrtc-bus-stand",
     "ballalbagh",
@@ -9137,7 +9137,7 @@
    "lat": 12.85322,
    "lon": 74.87178,
    "nearStopIds": [
-    "moger",
+    "jeppinamogaru",
     "bajal-pakkaladka",
     "ekkur",
     "bajal"
@@ -9156,7 +9156,7 @@
    "lat": 12.88622,
    "lon": 74.88365,
    "nearStopIds": [
-    "kulshekar"
+    "kulashekara"
    ]
   },
   {
@@ -9209,7 +9209,7 @@
    "nearStopIds": [
     "mallikatte",
     "shivabagh",
-    "bendoorwell",
+    "bendoor",
     "esi"
    ]
   },
@@ -9255,7 +9255,7 @@
    "lon": 74.85666,
    "nearStopIds": [
     "mallikatte",
-    "bendoorwell",
+    "bendoor",
     "esi",
     "shivabagh"
    ]
@@ -9294,7 +9294,7 @@
    "lon": 74.85191,
    "nearStopIds": [
     "falnir",
-    "bendoorwell",
+    "bendoor",
     "balmatta",
     "jyothi"
    ]
@@ -9411,7 +9411,7 @@
     "pvs",
     "ksrtc-bus-stand",
     "lalbagh",
-    "bharat-mall",
+    "bharath-mall",
     "bejai-church"
    ]
   },
@@ -9579,7 +9579,7 @@
    "lat": 13.02432,
    "lon": 74.83921,
    "nearStopIds": [
-    "soorinje"
+    "surinje"
    ]
   },
   {
@@ -9599,7 +9599,7 @@
    "lat": 13.05312,
    "lon": 74.78186,
    "nearStopIds": [
-    "sashihitlu"
+    "sasihitlu"
    ]
   },
   {
@@ -9637,7 +9637,7 @@
     "lalbagh",
     "ksrtc-bus-stand",
     "empire-mall",
-    "bharat-mall",
+    "bharath-mall",
     "canara-college",
     "pvs",
     "ladyhill"
@@ -9786,7 +9786,7 @@
     "mallikatte",
     "esi",
     "shivabagh",
-    "bendoorwell"
+    "bendoor"
    ]
   },
   {
@@ -9831,7 +9831,7 @@
     "shivabagh",
     "mallikatte",
     "esi",
-    "bendoorwell",
+    "bendoor",
     "nanthoor"
    ]
   },
@@ -9860,7 +9860,7 @@
     "lalbagh",
     "saibeen-complex",
     "bejai",
-    "bharat-mall"
+    "bharath-mall"
    ]
   },
   {
@@ -9982,7 +9982,7 @@
     "mallikatte",
     "shivabagh",
     "esi",
-    "bendoorwell"
+    "bendoor"
    ]
   },
   {
@@ -10212,7 +10212,7 @@
    "lat": 12.85175,
    "lon": 74.86516,
    "nearStopIds": [
-    "moger",
+    "jeppinamogaru",
     "ekkur"
    ]
   },
@@ -10223,7 +10223,7 @@
    "nearStopIds": [
     "ksrtc-bus-stand",
     "saibeen-complex",
-    "bharat-mall",
+    "bharath-mall",
     "lalbagh",
     "ballalbagh",
     "empire-mall",
@@ -10241,7 +10241,7 @@
    "nearStopIds": [
     "bajal-pakkaladka",
     "bajal",
-    "moger",
+    "jeppinamogaru",
     "ekkur"
    ]
   },
@@ -10272,7 +10272,7 @@
    "lat": 12.86952,
    "lon": 74.85871,
    "nearStopIds": [
-    "bendoorwell",
+    "bendoor",
     "kankanady",
     "esi",
     "pumpwell",
@@ -10292,7 +10292,7 @@
    "lat": 12.79237,
    "lon": 74.85489,
    "nearStopIds": [
-    "someshwar"
+    "someshwara"
    ]
   },
   {
@@ -10311,7 +10311,7 @@
    "lon": 74.85421,
    "nearStopIds": [
     "falnir",
-    "bendoorwell",
+    "bendoor",
     "kankanady",
     "balmatta"
    ]
@@ -10345,7 +10345,7 @@
     "falnir",
     "bunts-hostel",
     "hampankatta",
-    "bendoorwell"
+    "bendoor"
    ]
   },
   {
@@ -10425,7 +10425,7 @@
     "canara-college",
     "lalbagh",
     "ksrtc-bus-stand",
-    "bharat-mall",
+    "bharath-mall",
     "mannagudda"
    ]
   },
@@ -10476,7 +10476,7 @@
    "lat": 12.88738,
    "lon": 74.88485,
    "nearStopIds": [
-    "kulshekar"
+    "kulashekara"
    ]
   },
   {
@@ -10564,7 +10564,7 @@
    "nearStopIds": [
     "bejai-church",
     "ksrtc-bus-stand",
-    "bharat-mall",
+    "bharath-mall",
     "canara-college",
     "ballalbagh",
     "saibeen-complex",
@@ -10614,7 +10614,7 @@
    "lat": 12.85228,
    "lon": 74.8655,
    "nearStopIds": [
-    "moger",
+    "jeppinamogaru",
     "ekkur"
    ]
   },
@@ -10728,7 +10728,7 @@
     "balmatta",
     "jyothi",
     "hampankatta",
-    "bendoorwell",
+    "bendoor",
     "attavar"
    ]
   },
@@ -10746,7 +10746,7 @@
  "searchIndex": {
   "k": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
   "ids": [
-   "addoor",
+   "adduru",
    "adyar",
    "akashabhavan",
    "akashavani",
@@ -10755,11 +10755,11 @@
    "assaigoli",
    "attavar",
    "azizzudin-road",
-   "bajal",
    "badakabailu",
    "badriyanagara",
    "baikampady",
    "baikampady-industrial-estate",
+   "bajal",
    "bajal-pakkaladka",
    "bajpe",
    "ballalbagh",
@@ -10767,10 +10767,10 @@
    "beeri",
    "bejai",
    "bejai-church",
-   "bendoorwell",
+   "bendoor",
    "bengare",
-   "bharat-mall",
-   "bikkarnakatta",
+   "bharath-mall",
+   "bikarnakatte",
    "bokkapatna",
    "bolar",
    "boloor",
@@ -10778,27 +10778,26 @@
    "bunts-hostel",
    "canara-college",
    "car-street",
-   "chelairpadavu",
+   "chelairu",
    "chilimbi",
    "chokkabettu",
-   "dambel",
    "deralakatte",
    "derebail",
-   "esi",
+   "dombel",
    "ekkur",
    "empire-mall",
+   "esi",
    "falnir",
    "gokarnath-temple",
    "gurupura",
    "hampankatta",
-   "harekal",
+   "harekala",
    "hoige-bazar",
+   "jeppinamogaru",
    "jeppu",
    "jokatte",
    "jyothi",
    "k-s-rao-road",
-   "kpt",
-   "ksrtc-bus-stand",
    "kadri",
    "kadri-temple",
    "kalavar",
@@ -10819,24 +10818,25 @@
    "kotepura",
    "kottara",
    "kottara-chowki",
+   "kpt",
    "krishnapur",
+   "ksrtc-bus-stand",
    "kudroli",
    "kudupu",
+   "kulashekara",
    "kuloor",
-   "kulshekar",
    "kumpala",
    "kunjathbail",
-   "kuntikana",
+   "kuntikan",
    "ladyhill",
    "lalbagh",
-   "mrpl",
-   "maddur",
    "madhya-padavu",
+   "maduru",
    "mallikatte",
    "mallur",
    "mangala-jyothi",
    "mangaladevi",
-   "mangalore-jn",
+   "mangalore",
    "mangalore-university",
    "mangalpete",
    "manjanady",
@@ -10846,35 +10846,35 @@
    "maroli",
    "maryhill",
    "merlapadavu",
-   "moger",
-   "moodushedde",
    "morgans-gate",
+   "mrpl",
+   "mudushedde",
    "mukka",
    "mulihitlu",
-   "nmpt",
    "nagori",
    "nandi-gudda",
    "nanthoor",
    "natekal",
    "neermarga",
-   "pvs",
+   "nmpt",
    "padil",
    "padil-railway-station",
    "panambur",
    "pandeshwar",
-   "pavoor",
+   "pavuru",
    "polali",
    "pumpwell",
+   "pvs",
    "saibeen-complex",
    "saripalla",
-   "sashihitlu",
+   "sasihitlu",
    "shaktinagar",
    "shivabagh",
-   "someshwar",
-   "soorinje",
+   "someshwara",
    "state-bank",
    "sulthan-battery",
    "surathkal",
+   "surinje",
    "talapady",
    "tannirbhavi-beach",
    "tarigudde",
@@ -11530,11 +11530,11 @@
    "assaigoli|ಆಸೈಗೋಳಿ|asaigoli",
    "attavar|ಅತ್ತವರ",
    "azizzudin road",
-   "bajal|ಬಜಾಲು",
    "badakabailu|ಬಡಕಬೈಲು",
    "badriyanagara|ಬದ್ರಿಯಾನಗರ|badriya nagara",
    "baikampady|ಬೈಕಂಪಾಡಿ",
    "baikampady industrial estate",
+   "bajal|ಬಜಾಲು",
    "bajal pakkaladka",
    "bajpe|ಬಜಪೆ",
    "ballalbagh",
@@ -11556,24 +11556,23 @@
    "chelairpadavu|ಚೇಳೈರು|chelair colony|chelairu",
    "chilimbi|ಚಿಲಿಂಬಿ",
    "chokkabettu|ಚೊಕ್ಕಬೆಟ್ಟು|chokkabetu",
-   "dambel|ಡೊಂಬೆಲ್|dombel",
    "deralakatte|ದೇರಳಕಟ್ಟೆ",
    "derebail|ದೇರೆಬೈಲು",
-   "esi",
+   "dambel|ಡೊಂಬೆಲ್|dombel",
    "ekkur|yekkur",
    "empire mall",
+   "esi",
    "falnir",
    "gokarnath temple",
    "gurupura|ಗುರುಪುರ",
    "hampankatta|ಹಂಪನಕಟ್ಟೆ",
    "harekal|ಹರೇಕಳ|harekala",
    "hoige bazar",
+   "moger|ಜೆಪ್ಪಿನಮೊಗರು|jeppinamogaru",
    "jeppu|jeppu market",
    "jokatte|ಜೋಕಟ್ಟೆ|jokatta|jokkatte",
    "jyothi",
    "k s rao road",
-   "kpt",
-   "ksrtc bus|ksrtc",
    "kadri|ಕದ್ರಿ",
    "kadri temple",
    "kalavar",
@@ -11594,19 +11593,20 @@
    "kotepura|ಕೋಟೆಪುರ",
    "kottara|kottara cross",
    "kottara chowki",
+   "kpt",
    "krishnapur|ಕೃಷ್ಣಾಪುರ|krishnapura",
+   "ksrtc bus|ksrtc",
    "kudroli|ಕುದ್ರೋಳಿ",
    "kudupu|ಕುಡುಪು|kudpu temple",
-   "kuloor",
    "kulshekar|ಕುಲಶೇಖರ|kulashekara|kulshekar chowki",
+   "kuloor",
    "kumpala",
    "kunjathbail|ಕುಂಜತ್ ಬೈಲು",
    "kuntikana|kuntikan",
    "ladyhill",
    "lalbagh",
-   "mrpl",
-   "maddur|ಮಾಡೂರು|madoor|maduru",
    "madhya padavu|ಮಧ್ಯ ಪದವು|madhyapadavu",
+   "maddur|ಮಾಡೂರು|madoor|maduru",
    "mallikatte|ಮಲ್ಲಿಕಟ್ಟೆ|mallikatta",
    "mallur|ಮಲ್ಲೂರು|malluru",
    "mangala jyothi|mangala jyoti",
@@ -11621,18 +11621,17 @@
    "maroli|ಮರೋಳಿ",
    "maryhill",
    "merlapadavu|merlapadav bustop",
-   "moger|ಜೆಪ್ಪಿನಮೊಗರು|jeppinamogaru",
-   "moodushedde|ಮೂಡುಶೆಡ್ಡೆ|moodshedde|mudushedde",
    "morgans gate|morgans gate rd",
+   "mrpl",
+   "moodushedde|ಮೂಡುಶೆಡ್ಡೆ|moodshedde|mudushedde",
    "mukka|ಮುಕ್ಕ",
    "mulihitlu|ಮುಳಿಹಿತ್ಲು",
-   "nmpt",
    "nagori|ನಗೋರಿ",
    "nandi gudda|ನಂದಿಗುಡ್ಡ|nandigudda",
    "nanthoor|ನಂತೂರು",
    "natekal|ನತೆಕಲ್",
    "neermarga",
-   "pvs",
+   "nmpt",
    "padil",
    "padil railway station",
    "panambur|ಪಣಂಬೂರು|panamboor",
@@ -11640,16 +11639,17 @@
    "pavoor|ಪಾವೂರು|pavuru",
    "polali",
    "pumpwell",
+   "pvs",
    "saibeen complex",
    "saripalla|ಸರಿಪಲ್ಲ",
    "sashihitlu|ಸಸಿಹಿತ್ಲು|sasihitlu",
    "shaktinagar|ಶಕ್ತಿನಗರ|shakthinagar",
    "shivabagh",
    "someshwar|ಸೋಮೇಶ್ವರ|someshwara|ullal someshwara",
-   "soorinje|ಸೂರಿಂಜೆ|katipalla soorinje|surinje",
    "state bank|private bus",
    "sulthan battery|ಸುಲ್ತನ್ ಬತ್ತೆರಿ|sulthan bathery",
    "surathkal|ಸುರತ್ಕಲ್",
+   "soorinje|ಸೂರಿಂಜೆ|katipalla soorinje|surinje",
    "talapady|ತಲಪಾಡಿ|talapadi",
    "tannirbhavi beach",
    "tarigudde|ತಾರಿಗುಡ್ಡೆ|tharigudde",
