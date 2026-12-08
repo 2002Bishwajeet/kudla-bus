@@ -182,7 +182,6 @@ export function TripCard({ option, data, toName, select, children }: TripCardPro
 
 interface WalkCardProps {
   metres: number;
-  /** Absent when the walk starts at my location. */
   from?: Stop;
   to: Stop;
   select?: Select;
