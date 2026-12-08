@@ -228,6 +228,30 @@ test.describe('stops without a known location', () => {
     });
   });
 
+  test.describe('with location allowed but no fix', () => {
+    test.use({ permissions: ['geolocation'] });
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript(() => {
+        const unavailable = (_ok: unknown, err?: (e: { code: number; message: string }) => void) => {
+          setTimeout(() => err?.({ code: 2, message: 'Position unavailable' }));
+          return 1;
+        };
+        Object.defineProperty(navigator, 'geolocation', {
+          configurable: true,
+          value: { watchPosition: unavailable, getCurrentPosition: unavailable, clearWatch() {} },
+        });
+      });
+    });
+
+    test('says it could not get a fix and offers Try again, without the turn-on steps', async ({ page }) => {
+      await page.goto(`./#/route/${gapRoute.id}`);
+      await imHere(page).click();
+      await expect(gapRow(page).getByRole('status')).toHaveText(en['here.off']);
+      await expect(gapRow(page).getByRole('button', { name: en['action.retry'] })).toBeVisible();
+      await expect(gapRow(page).getByText(en['location.howOn'])).toHaveCount(0);
+    });
+  });
+
   test.describe('with a rough fix', () => {
     test.use({ geolocation: { ...HERE, accuracy: 200 }, permissions: ['geolocation'] });
 

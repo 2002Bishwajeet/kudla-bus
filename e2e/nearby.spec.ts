@@ -211,7 +211,8 @@ test.describe('location allowed but no fix', () => {
     await page.goto('./');
     await expect.poll(() => geoErrors(page)).toBeGreaterThan(0);
     await expect(page.getByRole('region', { name: en['location.offTitle'] })).toHaveCount(0);
-    await expect(page.getByText(en['locating'])).toBeVisible();
+    await expect(page.getByText(en['here.off'])).toBeVisible();
+    await expect(page.getByText(en['locating'])).toHaveCount(0);
   });
 
   test('Plan says it could not get a fix, not that location is off', async ({ page }) => {
