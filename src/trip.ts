@@ -10,6 +10,7 @@ export interface ActiveTrip {
   option: TripOption;
   leg: number;
   phase: Phase;
+  boarded: number;
   passed: number;
 }
 
@@ -46,9 +47,11 @@ function nearestSegmentAhead(trip: ActiveTrip, p: LatLon, stops: Stops): { metre
 
 export const fromRoute = (trip: ActiveTrip, p: LatLon, stops: Stops): number => nearestSegmentAhead(trip, p, stops).metres;
 
+export const usable = (fix: { accuracy?: number }): boolean => (fix.accuracy ?? 0) <= WORST_ACCURACY_METRES;
+
 /** The trip after one location fix; returns `trip` itself when nothing changed. */
 export function advance(trip: ActiveTrip, fix: LatLon & { accuracy?: number }, stops: Stops): ActiveTrip {
-  if ((fix.accuracy ?? 0) > WORST_ACCURACY_METRES || trip.phase === 'arrived') return trip;
+  if (!usable(fix) || trip.phase === 'arrived') return trip;
   const all = rides(trip.option);
   const ids = all[trip.leg].stopIds;
   const last = ids.length - 1;
@@ -63,18 +66,21 @@ export function advance(trip: ActiveTrip, fix: LatLon & { accuracy?: number }, s
 
   if (trip.phase === 'toBoard') {
     const boarded = nearest(0, last - 1);
-    return boarded < 0 ? trip : next('onBoard', boarded);
+    return boarded < 0 ? trip : { ...trip, phase: 'onBoard', boarded, passed: boarded };
   }
+  const waiting = trip.passed === trip.boarded && away(trip.boarded) <= AT_STOP_METRES + (fix.accuracy ?? 0);
+  if (waiting) return trip;
   const { metres, seg } = nearestSegmentAhead(trip, fix, stops);
   let passed = Math.max(trip.passed, nearest(trip.passed, seg + 1));
   if (metres <= CORRIDOR_METRES && away(seg + 1) < away(seg)) passed = Math.max(passed, seg);
   if (trip.phase === 'onBoard') {
-    const leftStop = passed > trip.passed || away(trip.passed) > AT_STOP_METRES;
-    const soon = leftStop && (away(last) <= ALERT_METRES || (last > 1 && away(last - 1) <= ALERT_METRES));
+    const soon = away(last) <= ALERT_METRES || (last > 1 && away(last - 1) <= ALERT_METRES);
     return next(soon ? 'nearGetOff' : 'onBoard', passed);
   }
   if (passed < last) return next('nearGetOff', passed);
-  return trip.leg < all.length - 1 ? { ...trip, leg: trip.leg + 1, phase: 'toBoard', passed: -1 } : next('arrived', passed);
+  return trip.leg < all.length - 1
+    ? { ...trip, leg: trip.leg + 1, phase: 'toBoard', boarded: -1, passed: -1 }
+    : next('arrived', passed);
 }
 
 export const alertDue = (before: ActiveTrip, after: ActiveTrip): boolean =>
@@ -84,7 +90,7 @@ let inMemory: ActiveTrip | undefined;
 
 export function loadTrip(): ActiveTrip | undefined {
   const saved = read<ActiveTrip | null>(TRIP_KEY, null);
-  return inMemory || (typeof saved?.passed === 'number' ? saved : undefined);
+  return inMemory || (typeof saved?.boarded === 'number' ? saved : undefined);
 }
 
 export function saveTrip(trip: ActiveTrip): void {
@@ -99,7 +105,7 @@ export function endTrip(): void {
 
 export async function startTrip(option: TripOption): Promise<void> {
   if (typeof Notification !== 'undefined' && Notification.permission === 'default') await Notification.requestPermission();
-  saveTrip({ option, leg: 0, phase: 'toBoard', passed: -1 });
+  saveTrip({ option, leg: 0, phase: 'toBoard', boarded: -1, passed: -1 });
 }
 
 export function alertGetOff(title: string, body: string): void {

@@ -16,6 +16,7 @@ import {
   OFF_ROUTE_METRES,
   rides,
   saveTrip,
+  usable,
   type ActiveTrip,
   type Ride,
 } from '../trip';
@@ -88,7 +89,7 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
   const loc = useLocation();
   useWakeLock();
 
-  const fix = loc.status === 'fresh' ? loc.fix : undefined;
+  const fix = loc.status === 'fresh' && loc.fix && usable(loc.fix) ? loc.fix : undefined;
   const all = rides(trip.option);
   const { leg, phase, passed } = trip;
   const ride = all[leg];
@@ -101,7 +102,7 @@ function OnTrip({ trip, data, onUpdate, onEnd }: OnTripProps) {
   const away = fix ? fromRoute(trip, fix, data.stopById) : 0;
   const far = away > OFF_ROUTE_METRES;
   const meta = !fix
-    ? loc.status === 'locating' && t('locating')
+    ? (loc.status === 'locating' || loc.status === 'fresh') && t('locating')
     : phase === 'toBoard'
       ? far
         ? t('trip.fromRoute', { distance: distance(away, lang) })

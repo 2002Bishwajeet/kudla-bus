@@ -40,6 +40,10 @@ test('a trip started far from the route waits for boarding: nothing passed, no a
     await page.emulateMedia({ colorScheme });
     await page.screenshot({ path: testInfo.outputPath(`trip-far-${colorScheme}.png`), fullPage: true });
   }
+
+  await context.setGeolocation({ ...coords(ride.boardStopId), accuracy: 600 });
+  await expect(page.getByText(en.locating)).toBeVisible();
+  expect(await saved(page)).toMatchObject({ phase: 'toBoard', passed: -1 });
 });
 
 test('the get-off alert fires one stop before the exit, and only once', async ({ page, context }, testInfo) => {

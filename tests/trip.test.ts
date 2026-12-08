@@ -11,6 +11,7 @@ import {
   OFF_ROUTE_METRES,
   saveTrip,
   startTrip,
+  usable,
   type ActiveTrip,
 } from '../src/trip';
 import { toyNetwork } from './fixtures/toy-network';
@@ -35,7 +36,7 @@ const oneStop: TripOption = {
 };
 const [oneChange] = plan(toyNetwork, { stopId: 'a' }, { stopId: 'f' });
 
-const begin = (option: TripOption): ActiveTrip => ({ option, leg: 0, phase: 'toBoard', passed: -1 });
+const begin = (option: TripOption): ActiveTrip => ({ option, leg: 0, phase: 'toBoard', boarded: -1, passed: -1 });
 
 type Fix = LatLon & { accuracy?: number };
 
@@ -99,6 +100,7 @@ describe('on board (direct a → b → c → d)', () => {
   });
 
   it('ignores fixes less accurate than 200 m', () => {
+    expect([{}, { accuracy: 200 }, { accuracy: 201 }].map(usable)).toEqual([true, true, false]);
     const waiting = begin(direct);
     expect(advance(waiting, { ...at('a'), accuracy: 250 }, stops)).toBe(waiting);
     expect(final(direct, [at('a'), { ...at('b'), accuracy: 500 }])).toMatchObject({ passed: 0 });
@@ -144,6 +146,17 @@ describe('a ride whose second stop is under 300 m from the boarding stop', () =>
   ])('does not alert while waiting at the boarding stop (a → %s, %i m)', (stop, metres) => {
     expect(haversine(at('a'), at(stop))).toBeCloseTo(metres, -1);
     expect(final(via(stop), [at('a'), at('a'), at('a')])).toEqual({ leg: 0, phase: 'onBoard', passed: 0, alerts: 0 });
+  });
+
+  it.each([
+    [54, 'q', 30, 0.0005],
+    [160, 'p', 20, 0.00148],
+    [160, 'p', 200, 0.00148],
+  ])('does not alert on a fix %i m from the boarding stop towards %s with %i m accuracy', (metres, stop, accuracy, dLon) => {
+    const jitter = { ...at('a', 0, dLon), accuracy };
+    expect(haversine(at('a'), jitter)).toBeCloseTo(metres, -1);
+    expect(haversine(at(stop), jitter)).toBeLessThan(150);
+    expect(final(via(stop), [at('a'), at('a'), jitter, at('a'), jitter])).toEqual({ leg: 0, phase: 'onBoard', passed: 0, alerts: 0 });
   });
 
   it('alerts once after leaving the boarding stop', () => {
@@ -195,7 +208,7 @@ describe('the saved trip', () => {
   });
 
   it('is saved as mb:v1:trip with its phase and furthest stop, and cleared on end', () => {
-    const trip: ActiveTrip = { option: direct, leg: 0, phase: 'onBoard', passed: 2 };
+    const trip: ActiveTrip = { option: direct, leg: 0, phase: 'onBoard', boarded: 0, passed: 2 };
     saveTrip(trip);
     expect(JSON.parse(localStorage.getItem('mb:v1:trip')!)).toEqual(trip);
     expect(loadTrip()).toEqual(trip);
@@ -204,8 +217,10 @@ describe('the saved trip', () => {
     expect(loadTrip()).toBeUndefined();
   });
 
-  it('drops a trip saved before progress phases', () => {
+  it('drops a trip saved before progress phases or the boarding stop', () => {
     localStorage.setItem('mb:v1:trip', JSON.stringify({ option: direct, alerted: [0] }));
+    expect(loadTrip()).toBeUndefined();
+    localStorage.setItem('mb:v1:trip', JSON.stringify({ option: direct, leg: 0, phase: 'onBoard', passed: 0 }));
     expect(loadTrip()).toBeUndefined();
   });
 
