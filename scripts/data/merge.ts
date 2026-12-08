@@ -7,6 +7,7 @@ import type { SlimElement } from '../fetch-raw';
 import { jaroWinkler } from './jaro-winkler';
 import { createMatcher, FUZZY_MIN, isLandmark, SAME_STOP_M, TIERS, type Aliases, type ManualStop, type Match, type Tier } from './match';
 import { parseCsv, parseWikipedia, type CsvRoute, type WikiRoute } from './parse';
+import { snapStops } from './snap';
 
 /** Consecutive stops farther apart than this are a likely wrong match (spec → Testing → Data validation). */
 export const MAX_HOP_M = 5000;
@@ -63,6 +64,10 @@ export interface Report {
   fuzzy: { name: string; routes: number; osm: string[] }[];
   unconfirmed: { wiki: string; csv: string }[];
   wrongMatches: { route: string; stop: string; km: number }[];
+  /** Stops moved onto a real bus stop, platform or bus station (#76). */
+  snaps: { name: string; routes: number; from: string; to: string; metres: number; reason: string }[];
+  /** Stops left at the area or landmark they are named after. */
+  approx: { name: string; routes: number; from: string }[];
   dropped: { route: string; matched: number; total: number }[];
   partial: { route: string; missing: string[] }[];
 }
@@ -95,8 +100,10 @@ function claim(taken: Set<string>, base: string): string {
   taken.add(id);
   return id;
 }
-const osmLabel = (e: SlimElement) =>
-  `${e.type} ${e.id} "${e.tags.name ?? e.tags['name:en']}" (${e.lat?.toFixed(4)}, ${e.lon?.toFixed(4)})`;
+const osmLabel = (e: SlimElement) => {
+  const name = e.tags.name ?? e.tags['name:en'];
+  return `${e.type} ${e.id}${name ? ` "${name}"` : ''} (${e.lat?.toFixed(4)}, ${e.lon?.toFixed(4)})`;
+};
 
 /** Indexes of the longest in-order run of points whose consecutive hops are all ≤ MAX_HOP_M. */
 export function longestChain(pts: LatLon[]): number[] {
@@ -220,6 +227,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
   }
   const takenStops = new Set<string>();
   const stopIdByKey = new Map<string, string>();
+  const groupOf = new Map<string, { m: Matched; keys: string[] }>();
   const allStops: Stop[] = Array.from(groups.values())
     .map((g) => ({ ...g, names: commonest(g.keys) }))
     .map((g) => ({ ...g, en: g.m.manual?.name ?? g.names[0] }))
@@ -227,6 +235,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     .map(({ m, keys: ks, names, en }) => {
       const id = claim(takenStops, slug(en));
       for (const k of ks) stopIdByKey.set(k, id);
+      groupOf.set(id, { m, keys: ks });
       const tag = (t: string) => m.elements.find((e) => e.tags[t])?.tags[t];
       const [kn, hi] = [tag('name:kn'), tag('name:hi')];
       // OSM spellings first, so "Someshwara" wins over the source's "SOMESHWARA".
@@ -295,6 +304,19 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
   const used = new Set(routes.flatMap((r) => r.stopIds));
   const stops = allStops.filter((s) => used.has(s.id));
 
+  // Every stop not on a real stop yet moves to the bus stop its routes pass, or is marked approximate (#76).
+  const onStop = (id: string) => {
+    const { m } = groupOf.get(id)!;
+    return !m.approx && (!m.manual || !!m.manual.exact);
+  };
+  const snapStopInput = stops.map((s) => ({ id: s.id, lat: s.lat, lon: s.lon, keys: groupOf.get(s.id)!.keys, exact: onStop(s.id) }));
+  const snapOf = new Map(snapStops(snapStopInput, routes, raw.overpass.elements, key, MAX_HOP_M).map((x) => [x.stopId, x]));
+  for (const s of stops) {
+    const snap = snapOf.get(s.id);
+    if (snap) Object.assign(s, { lat: round5(snap.el.lat), lon: round5(snap.el.lon) });
+    else if (!onStop(s.id)) s.approx = true;
+  }
+
   // Places: named landmarks and place names within 800 m of a stop, minus the features already used as stops.
   const usedElements = new Set(Array.from(groups.values()).flatMap((g) => g.m.elements));
   const placeTags: Record<string, string>[] = [];
@@ -344,6 +366,12 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     unmatchedKeys.filter((k) => !unlocated.has(k)).map((k) => ({ ...named(k), spellings: commonest([k]), ambiguous: matches.get(k)!.kind === 'ambiguous' })),
   );
   const csvUnused = csv.filter((c) => oldNumbers.has(c.busNumber) && !usedCsv.has(c));
+  const locatedRefs = routes.flatMap((r) => routeKeys.get(r)!.map((k) => stopIdByKey.get(k) ?? '').filter((id) => r.stopIds.includes(id)));
+  const routesAt = (id: string) => routes.filter((r) => r.stopIds.includes(id)).length;
+  const origin = (id: string) => {
+    const { m } = groupOf.get(id)!;
+    return `${m.tier}: ${m.manual ? m.manual.source : m.elements.map(osmLabel).join('; ')}`;
+  };
   const report: Report = {
     version,
     counts: {
@@ -365,7 +393,10 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
       stopNamesApprox: located.filter((k) => matchedBy(k).approx).length,
       stopRefs: refs(keys),
       stopRefsMatched: refs(located),
-      stopRefsLocated: routes.reduce((n, r) => n + routeKeys.get(r)!.filter((k) => r.stopIds.includes(stopIdByKey.get(k) ?? '')).length, 0),
+      stopRefsLocated: locatedRefs.length,
+      stopRefsOnStopByName: locatedRefs.filter((id) => onStop(id) && !groupOf.get(id)!.m.manual).length,
+      stopRefsOnStopBefore: locatedRefs.filter(onStop).length,
+      stopRefsOnStop: locatedRefs.filter((id) => onStop(id) || snapOf.has(id)).length,
       routesFiveStops: routes.filter((r) => r.stopIds.length >= 5).length,
       stopsOut: stops.length,
       placesOut: places.length,
@@ -392,6 +423,15 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     wrongMatches,
     dropped,
     partial,
+    snaps: byImpact(
+      stops.flatMap((s) => {
+        const snap = snapOf.get(s.id);
+        if (!snap) return [];
+        const reason = snap.reason === 'name' ? 'same name' : `nearest on its routes, ${Math.round(snap.corridorM)} m off the line`;
+        return [{ name: s.name.en, routes: routesAt(s.id), from: origin(s.id), to: osmLabel(snap.el), metres: Math.round(snap.metres), reason }];
+      }),
+    ),
+    approx: byImpact(stops.filter((s) => s.approx).map((s) => ({ name: s.name.en, routes: routesAt(s.id), from: origin(s.id) }))),
   };
   return { network, report };
 }
