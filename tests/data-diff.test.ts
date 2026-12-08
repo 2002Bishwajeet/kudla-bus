@@ -181,7 +181,7 @@ describe('monthly-data workflow', () => {
     for (const k of ['name:', 'on:', 'permissions:', 'jobs:']) expect(wf).toMatch(new RegExp(`^${k}`, 'm'));
   });
 
-  // No YAML parser is a dependency, so this catches the usual hand-edit mistakes (actionlint is not run in CI).
+  // No YAML parser is a dependency; this catches hand-edit mistakes locally, and CI runs actionlint on every workflow.
   test('is well-formed: 2-space indentation, balanced expressions, steps are list items', () => {
     const lines = wf.split('\n');
     lines.forEach((l, i) => {
