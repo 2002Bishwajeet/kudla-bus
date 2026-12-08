@@ -11,11 +11,16 @@ export const tripActive = (): boolean => read<unknown>(TRIP_KEY, null) !== null
 let update: (() => Promise<void>) | undefined
 // Set once the new version controls the page (this tab's tap, or another tab's): only a reload is left.
 let activated = false
+// A new version is installed and waiting; without one, "Reload" has nothing to activate and just reloads.
+let waiting = false
 
 /** Registers the service worker; onUpdate runs when a new version is waiting. */
 export function startPwa(onUpdate: () => void): void {
   update = registerSW({
-    onNeedRefresh: onUpdate,
+    onNeedRefresh() {
+      waiting = true
+      onUpdate()
+    },
     onNeedReload() {
       activated = true
       if (!tripActive()) location.reload()
@@ -26,7 +31,7 @@ export function startPwa(onUpdate: () => void): void {
 /** The snackbar action: activate the waiting version, which then reloads the page via onNeedReload. */
 export function applyUpdate(): void {
   if (tripActive()) return
-  if (activated) location.reload()
+  if (activated || !waiting) location.reload()
   else void update?.()
 }
 

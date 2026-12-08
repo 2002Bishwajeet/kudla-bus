@@ -52,6 +52,14 @@ describe('update prompt', () => {
     expect(reload).toHaveBeenCalledOnce()
   })
 
+  it('reloads on tap when no new version is waiting yet', async () => {
+    const { startPwa, applyUpdate } = await load()
+    startPwa(() => {})
+    applyUpdate()
+    expect(reload).toHaveBeenCalledOnce()
+    expect(sw.update).not.toHaveBeenCalled()
+  })
+
   it('never reloads while a trip is active', async () => {
     const { startPwa, applyUpdate, tripActive } = await load()
     startPwa(() => {})

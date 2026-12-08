@@ -124,7 +124,7 @@
   "maps.open": "Open in Maps",
   "action.close": "ಮುಚ್ಚಿ",
   "map.show": "ನಕ್ಷೆ ತೋರಿಸಿ",
-  "map.noWebgl": "ನಕ್ಷೆಗೆ WebGL ಬೇಕು; ಮೇಲಿನ ಪಟ್ಟಿಯಲ್ಲಿ ಎಲ್ಲವೂ ಇದೆ.",
+  "map.noWebgl": "ನಕ್ಷೆಗೆ WebGL ಬೇಕು; ಪಟ್ಟಿಯಲ್ಲಿ ಎಲ್ಲವೂ ಇದೆ.",
   "map.failed": "ನಕ್ಷೆ ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಪಟ್ಟಿಯಲ್ಲಿ ಎಲ್ಲವೂ ಇದೆ.",
   "sheet.handle": "ವಿವರಗಳನ್ನು ತೋರಿಸಿ",
   "offlineMap.title": "ಆಫ್‌ಲೈನ್ ನಕ್ಷೆ",

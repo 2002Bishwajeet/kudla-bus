@@ -124,7 +124,7 @@
   "maps.open": "Open in Maps",
   "action.close": "Close",
   "map.show": "Show map",
-  "map.noWebgl": "Map needs WebGL; the list above has everything.",
+  "map.noWebgl": "Map needs WebGL; the list has everything.",
   "map.failed": "The map did not load. The list has everything.",
   "sheet.handle": "Show details",
   "offlineMap.title": "Offline map",
