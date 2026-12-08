@@ -146,6 +146,103 @@ test.describe('with WebGL', () => {
     });
   });
 
+  test.describe('centre on me', () => {
+    const control = (page: Page, key: string) => sheet(page).getByRole('button', { name: en[key], exact: true });
+    const prompts = (page: Page) => page.evaluate(() => (window as unknown as { prompts: { watch: number; motion: number } }).prompts);
+
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript(() => {
+        const calls = { watch: 0, motion: 0 };
+        Object.assign(window, { prompts: calls });
+        Object.assign(DeviceOrientationEvent, { requestPermission: () => (calls.motion++, Promise.resolve('granted')) });
+      });
+    });
+
+    async function fakeGeolocation(page: Page, deny: boolean) {
+      await page.addInitScript((deny) => {
+        const calls = (window as unknown as { prompts: { watch: number } }).prompts;
+        const watch = (_ok: unknown, err?: (e: { code: number; message: string }) => void) => {
+          calls.watch++;
+          if (deny) setTimeout(() => err?.({ code: 1, message: 'User denied Geolocation' }));
+          return 1;
+        };
+        Object.defineProperty(navigator, 'geolocation', {
+          configurable: true,
+          value: { watchPosition: watch, getCurrentPosition: watch, clearWatch() {} },
+        });
+      }, deny);
+    }
+
+    test('opening the map never asks; a tap asks for location and says why', async ({ page }, testInfo) => {
+      await fakeGeolocation(page, false);
+      await openRouteMap(page);
+      expect(await prompts(page)).toEqual({ watch: 0, motion: 0 });
+
+      await control(page, 'map.centre').click();
+      await expect(sheet(page).getByRole('status')).toHaveText(en['location.mapWhy']);
+      expect(await prompts(page)).toEqual({ watch: 1, motion: 0 });
+      if (testInfo.project.name === 'android-chromium') {
+        await page.screenshot({ path: testInfo.outputPath('map-locate-why-light.png') });
+      }
+    });
+
+    test('after a denial, a tap shows how to turn it on and Try again', async ({ page }, testInfo) => {
+      await fakeGeolocation(page, true);
+      await openRouteMap(page);
+      await control(page, 'map.centre').click();
+      const help = sheet(page).getByRole('region', { name: en['location.offTitle'] });
+      await expect(help).toBeVisible();
+      await expect(help.getByText(en['location.howOn'])).toBeVisible();
+      await expect(help.getByRole('button', { name: en['action.retry'] })).toBeVisible();
+      if (testInfo.project.name === 'android-chromium') {
+        await page.screenshot({ path: testInfo.outputPath('map-locate-off-light.png') });
+      }
+    });
+
+    test.describe('on a trip', () => {
+      test.use({ geolocation: { ...BUS_STAND, accuracy: 40 }, permissions: ['geolocation'] });
+
+      async function openTripMap(page: Page) {
+        await page.goto('./#/plan?to=stop:katipalla-kaikamba&from=stop:state-bank');
+        await main(page).getByRole('article').first().getByRole('button', { name: en['trip.start'] }).click();
+        await expect(page).toHaveURL(/#\/trip$/);
+        await showMap(page).click();
+        await expect(control(page, 'map.showDirection')).toBeVisible({ timeout: 20_000 });
+      }
+
+      test('the map follows me; a pan stops it, the button resumes it, and only its tap asks for motion', async ({ page }) => {
+        await openTripMap(page);
+        expect((await prompts(page)).motion).toBe(0);
+
+        const box = (await sheet(page).locator('canvas').boundingBox())!;
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 3);
+        await page.mouse.down();
+        await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 3 + 60, { steps: 8 });
+        await page.mouse.up();
+        await expect(control(page, 'map.centre')).toBeVisible();
+
+        await control(page, 'map.centre').click();
+        await control(page, 'map.showDirection').click();
+        await expect(control(page, 'map.hideDirection')).toBeVisible();
+        expect((await prompts(page)).motion).toBe(1);
+      });
+
+      test('evidence screenshots: dot, accuracy halo and centre-on-me on the trip map', async ({ page }, testInfo) => {
+        test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken at Pixel 5 only');
+        test.slow();
+        for (const colorScheme of ['light', 'dark'] as const) {
+          // Reduced motion makes the follow ease land at once, so the screenshot shows where it ends.
+          await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+          await openTripMap(page);
+          await page.screenshot({ path: testInfo.outputPath(`map-trip-follow-${colorScheme}.png`) });
+          await page.keyboard.press('Escape');
+          await expect(sheet(page)).toHaveCount(0);
+          await main(page).getByRole('button', { name: en['trip.end'] }).click();
+        }
+      });
+    });
+  });
+
   test('evidence screenshots: map sheet', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken at Pixel 5 only');
     test.slow();

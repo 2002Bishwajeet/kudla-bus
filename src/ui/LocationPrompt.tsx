@@ -1,4 +1,5 @@
 import type { ComponentChildren } from 'preact';
+import { useId } from 'preact/hooks';
 import { t } from '../i18n/t';
 import { locationHelp } from '../location';
 import { MyLocation } from './icons';
@@ -14,9 +15,10 @@ interface LocationPromptProps {
 const help = () => locationHelp(navigator.userAgent, matchMedia('(display-mode: standalone)').matches);
 
 export function LocationPrompt({ title, why, off, onUse, children }: LocationPromptProps) {
+  const id = useId();
   return (
-    <section class="card empty location-prompt" aria-labelledby="location-prompt">
-      <h2 id="location-prompt" class="card-title">
+    <section class="card empty location-prompt" aria-labelledby={id}>
+      <h2 id={id} class="card-title">
         {off ? t('location.offTitle') : title}
       </h2>
       {off ? (

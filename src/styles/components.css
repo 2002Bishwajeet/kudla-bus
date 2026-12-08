@@ -1243,6 +1243,25 @@ body[data-snackbar] .nearby-fab {
   font: var(--body-medium);
   text-align: center;
 }
+.map-locate {
+  position: absolute;
+  right: 16px;
+  bottom: 88px;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--corner-extra-large);
+}
+.map-float {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  left: 12px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+p.map-float {
+  font: var(--body-medium);
+}
 .sheet {
   position: relative;
   width: 100%;
