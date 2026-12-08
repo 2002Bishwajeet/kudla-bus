@@ -46,6 +46,7 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
     return next ? [{ from: group[0].fromStopId, ...next }] : [];
   });
   const fare = fareText(data.network.fares, route.operator);
+  const often = frequency(route);
 
   return (
     <article class="route-detail">
@@ -69,10 +70,12 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
       </header>
 
       <dl class="card facts">
-        <div>
-          <dt>{t('route.frequency')}</dt>
-          <dd>{frequency(route)}</dd>
-        </div>
+        {often && (
+          <div>
+            <dt>{t('route.frequency')}</dt>
+            <dd>{often}</dd>
+          </div>
+        )}
         {departures.length > 0 && (
           <div>
             <dt>{t('route.departures')}</dt>

@@ -6,6 +6,7 @@ import { ShowMap } from '../src/map/ShowMap';
 import { plan, type TripOption } from '../src/routing/plan';
 import { rides } from '../src/trip';
 import { RideStop } from '../src/ui/RideStrip';
+import { WrongBus } from '../src/ui/Report';
 import { RoutePlate } from '../src/ui/RoutePlate';
 import { aboutMinutes, RidePlates, steps, TripCard, tripName, WalkCard } from '../src/ui/TripCard';
 import { stop, toyNetwork } from './fixtures/toy-network';
@@ -156,5 +157,31 @@ describe('TripCard', () => {
   it('says "about" how far the walk is when it ends at an approximate stop, as search does', () => {
     expect(walkAside(true)).toBe('about 120 m · 2 min');
     expect(walkAside()).toBe('120 m · 2 min');
+  });
+});
+
+describe('TripCard with two buses', () => {
+  const fare = { operator: 'private', minimumInr: 13, studentDiscountPct: 60, studentNote: '', source: '', checked: '' } as const;
+  const data = indexNetwork({ ...toyNetwork, fares: [fare] });
+  const [trip] = plan(toyNetwork, { stopId: 'a' }, { stopId: 'f' });
+  const start = h('button', { class: 'trip-start' }, 'Start trip');
+  const card = TripCard({ option: trip, data, fromName: 'Stop A', toName: 'Stop F', children: start }) as Node;
+  const byClass = (cls: string) => nodes(card).find((n) => n.props.class === cls)!;
+
+  it('puts every bus fare on one line and the student discount once', () => {
+    const fares = byClass('trip-fares');
+    expect(nodes(fares).filter(is(RoutePlate)).map((p) => p.props.number)).toEqual(['1', '2']);
+    expect(text(fares)).toBe(' from ₹13 ·  from ₹13Students: 60% off');
+  });
+
+  it('says in its meta that the time is an estimate', () => {
+    expect(text(byClass('card-meta'))).toBe('1 change · Estimated time');
+  });
+
+  it('holds Start trip, then Show map and Wrong bus on one row', () => {
+    const parts = (card.props.children as ComponentChildren[]).flat().filter((c): c is Node => !!c && typeof c === 'object');
+    const actions = byClass('trip-actions');
+    expect(parts.findIndex((n) => n.props.class === 'trip-start')).toBeLessThan(parts.indexOf(actions));
+    expect(nodes(actions).map((n) => n.type)).toEqual(expect.arrayContaining([ShowMap, WrongBus]));
   });
 });
