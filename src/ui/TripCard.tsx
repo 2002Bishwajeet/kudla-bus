@@ -9,6 +9,7 @@ import type { TripOption } from '../routing/plan';
 import { labelOf } from '../screens/SearchView';
 import { rides, type Ride } from '../trip';
 import type { Route } from '../types';
+import { MapsLink } from './MapsLink';
 import { RideStop, RideStrip } from './RideStrip';
 import { RoutePlate } from './RoutePlate';
 
@@ -70,7 +71,13 @@ export function TripCard({ option, data, toName, children }: TripCardProps) {
     if (s.kind === 'walk') {
       const min = walkMinutes(s.metres);
       const away = distance(s.metres, lang);
-      const line = withBoldParts('plan.walkTo', { stop: s.stopId ? stop(s.stopId) : toName });
+      const name = s.stopId ? stop(s.stopId) : toName;
+      const line = (
+        <>
+          {withBoldParts('plan.walkTo', { stop: name })}
+          {s.stopId && <MapsLink mode="directions" stop={data.stopById.get(s.stopId)} name={name} />}
+        </>
+      );
       return [line, min ? `${away} · ${minutes(min, lang)}` : away] as const;
     }
     if (s.kind === 'board') {

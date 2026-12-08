@@ -118,5 +118,7 @@
   "filter.showAll": "ಎಲ್ಲಾ ಬಸ್‌ಗಳನ್ನು ತೋರಿಸಿ",
   "filter.noRoutes": "ಯಾವ {operator} ಬಸ್ಸೂ ಹೊಂದುವುದಿಲ್ಲ.",
   "filter.noTrip": "2 ಬದಲಾವಣೆಗಳೊಳಗೆ ಯಾವ {operator} ಬಸ್ಸೂ ಇವನ್ನು ಜೋಡಿಸುವುದಿಲ್ಲ.",
-  "filter.noStops": "ನಿಮ್ಮ ಹತ್ತಿರ ಯಾವ {operator} ಬಸ್ಸೂ ನಿಲ್ಲುವುದಿಲ್ಲ."
+  "filter.noStops": "ನಿಮ್ಮ ಹತ್ತಿರ ಯಾವ {operator} ಬಸ್ಸೂ ನಿಲ್ಲುವುದಿಲ್ಲ.",
+  "maps.directions": "Directions",
+  "maps.open": "Open in Maps"
 }

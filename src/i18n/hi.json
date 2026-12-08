@@ -118,5 +118,7 @@
   "filter.showAll": "सभी बसें दिखाएँ",
   "filter.noRoutes": "कोई {operator} बस मेल नहीं खाती।",
   "filter.noTrip": "2 बदलाव के भीतर कोई {operator} बस इन्हें नहीं जोड़ती।",
-  "filter.noStops": "आपके पास कोई {operator} बस नहीं रुकती।"
+  "filter.noStops": "आपके पास कोई {operator} बस नहीं रुकती।",
+  "maps.directions": "Directions",
+  "maps.open": "Open in Maps"
 }

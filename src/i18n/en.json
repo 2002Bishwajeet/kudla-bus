@@ -118,5 +118,7 @@
   "filter.showAll": "Show all buses",
   "filter.noRoutes": "No {operator} bus matches.",
   "filter.noTrip": "No {operator} bus connects these within 2 changes.",
-  "filter.noStops": "No {operator} bus stops near you."
+  "filter.noStops": "No {operator} bus stops near you.",
+  "maps.directions": "Directions",
+  "maps.open": "Open in Maps"
 }
