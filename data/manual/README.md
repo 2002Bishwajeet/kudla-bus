@@ -21,3 +21,7 @@ Every entry has a `type`, a `source` and a `date` (`YYYY-MM-DD`, the day the sou
 ```
 
 Then run `npm run data:build` and check the route in the app and in `data/report.md`.
+
+## Old ids
+
+`id-history.json` is written by `npm run data:build`: every stop, place and route id a build changed, old → new. Never edit it or remove an entry. A correction or timing may use an old id; the build follows the history to the current one, and so does the app for old links, pins and recents.
