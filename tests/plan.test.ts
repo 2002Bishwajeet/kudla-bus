@@ -67,6 +67,8 @@ describe('distance-aware ride time', () => {
 });
 
 describe('changes', () => {
+  const trip = (scoreMin: number, changes: number): TripOption => ({ legs: [], changes, walkMetres: 0, scoreMin });
+
   test('a direct bus ranks above a change that saves less than 10 min', () => {
     // a → f with a change is 1 to c, then 2 (~37 min). r8 runs straight from a to f, rarely.
     const direct = (headwayMin: number) => plan(withExtra([], [route('r8', '8', ['a', 'f'], headwayMin)]), s('a'), s('f'));
@@ -77,14 +79,12 @@ describe('changes', () => {
   });
 
   test('by score: direct 88.9 beats one change at 87.4 and direct 95 one at 87; one change at 85 beats direct 100', () => {
-    const trip = (scoreMin: number, changes: number): TripOption => ({ legs: [], changes, walkMetres: 0, scoreMin });
     expect(prune([trip(87.4, 1), trip(88.9, 0)]).map((o) => o.changes)).toEqual([0, 1]);
     expect(prune([trip(87, 1), trip(95, 0)]).map((o) => o.changes)).toEqual([0, 1]);
     expect(prune([trip(85, 1), trip(100, 0)]).map((o) => o.changes)).toEqual([1, 0]);
   });
 
   test('a change exactly 10 min faster ties, and the direct trip ranks first', () => {
-    const trip = (scoreMin: number, changes: number): TripOption => ({ legs: [], changes, walkMetres: 0, scoreMin });
     expect(prune([trip(80, 1), trip(90, 0)]).map((o) => o.changes)).toEqual([0, 1]);
   });
 });

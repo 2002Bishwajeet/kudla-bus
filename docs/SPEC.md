@@ -133,14 +133,14 @@ type Network = {
   version: string;          // e.g. "2026-12-08"
   sources: { name: string; url: string; licence: string; fetched: string }[];
   stops: {
-    id: string;             // stable slug, e.g. "urwa-store"
+    id: string;             // stable slug, e.g. "urwa-store": of its manual pin's name, else the source spelling that is its OSM feature's name, else that feature's name
     name: { en: string; kn?: string; hi?: string };
     lat: number; lon: number;
     aliases: string[];
     approx?: true;          // placed at the area or landmark it is named after, not on a known bus stop
   }[];
   routes: {
-    id: string;
+    id: string;             // slug of the number ("45c"); of number + from + to when routes share a number ("50-state-bank-surathkal"), so a refresh that adds a namesake renames the existing route; -2, -3 by stop sequence for the rest
     number: string;         // current number, e.g. "37A"
     numberConfidence: "current" | "old";
     operator: "private" | "ksrtc";

@@ -141,6 +141,8 @@ export function createMatcher(elements: SlimElement[], aliases: Aliases, manual:
       const facility = names.every((n) => FACILITY.test(n));
       const allowed = (tiers: [Tier, Candidate[]][]) => (facility ? tiers.filter(([tier]) => !PLACE_TIERS.includes(tier)) : tiers);
       const b = bare(k);
+      const notBare = (tiers: [Tier, Candidate[]][]) =>
+        facility && b ? tiers.map(([tier, cands]): [Tier, Candidate[]] => [tier, cands.filter((c) => !c.keys.some((ck) => b.startsWith(ck)))]) : tiers;
       const m = manualByKey.get(k);
       return (
         pin(m?.exact && m, 'manual', false) ??
@@ -148,7 +150,7 @@ export function createMatcher(elements: SlimElement[], aliases: Aliases, manual:
         pin(m, 'manual', false) ??
         locate(k, allowed(exactTiers), exact) ??
         (b ? pin(manualByKey.get(b), 'manual', true) : undefined) ??
-        locate(k, allowed(fuzzyTiers), fuzzy) ?? { kind: 'unmatched' }
+        locate(k, notBare(allowed(fuzzyTiers)), fuzzy) ?? { kind: 'unmatched' }
       );
     },
   };

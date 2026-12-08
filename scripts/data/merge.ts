@@ -175,22 +175,25 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
       .map(([n]) => n);
 
   type Matched = Extract<Match, { kind: 'matched' }>;
-  const groups = new Map<string, { m: Matched; keys: string[] }>();
+  const groups = new Map<string, { m: Matched; identity: string; keys: string[] }>();
   for (const [k, m] of matches) {
     if (m.kind !== 'matched') continue;
     const identity = m.manual ? `manual ${m.manual.name}` : m.elements.map((e) => `${e.type}/${e.id}`).join(',');
-    const g = groups.get(identity) ?? { m, keys: [] };
+    const g = groups.get(identity) ?? { m, identity, keys: [] };
     g.keys.push(k);
     groups.set(identity, g);
   }
   const idName = ({ m, keys: ks }: { m: Matched; keys: string[] }) =>
-    m.manual?.name ?? ks.find((k) => m.elements.some((e) => osmNames(e.tags).some((n) => key(n) === k))) ?? ks[0];
+    m.manual?.name ??
+    ks.find((k) => m.elements.some((e) => osmNames(e.tags).some((n) => key(n) === k))) ??
+    m.elements.map((e) => key(osmNames(e.tags)[0])).sort(byText)[0] ??
+    ks[0];
   const takenStops = new Set<string>();
   const stopIdByKey = new Map<string, string>();
   const groupOf = new Map<string, { m: Matched; keys: string[] }>();
   const allStops: Stop[] = Array.from(groups.values())
     .map((g) => ({ ...g, base: slug(idName(g)), names: commonest(g.keys) }))
-    .sort((a, b) => byText(a.base, b.base) || byText(a.keys[0], b.keys[0]))
+    .sort((a, b) => byText(a.base, b.base) || byText(a.identity, b.identity))
     .map(({ m, keys: ks, base, names }) => {
       const id = claim(takenStops, base);
       const en = m.manual?.name ?? names[0];
@@ -265,7 +268,9 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
   }
 
   const sharedNumbers = new Set(routes.map((r) => slug(r.number)).filter((n, i, all) => all.indexOf(n) !== i));
-  for (const r of routes) r.id = claim(takenRoutes, slug(sharedNumbers.has(slug(r.number)) ? `${r.number} ${r.from} ${r.to}` : r.number));
+  const idBase = (r: Route) => slug(sharedNumbers.has(slug(r.number)) ? `${r.number} ${r.from} ${r.to}` : r.number);
+  const byIdBase = (a: Route, b: Route) => byText(idBase(a), idBase(b)) || byText(a.stopIds.join(' '), b.stopIds.join(' '));
+  for (const r of [...routes].sort(byIdBase)) r.id = claim(takenRoutes, idBase(r));
 
   for (const { routeId, ...dep } of manual.timings) {
     const r = routes.find((x) => x.id === routeId);

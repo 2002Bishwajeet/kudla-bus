@@ -76,8 +76,8 @@ const route = (id: string) => network.routes.find((r) => r.id === id);
 describe('buildNetwork', () => {
   test('takes MangaluruBus routes under their own numbers, with their stops in order', () => {
     expect(network.routes.map((r) => r.id)).toEqual(['14', '43a', '45c', '7', '1', 'kaikamba']);
-    expect(route('14')).toMatchObject({ number: '14', numberConfidence: 'current', operator: 'private', stopIds: ['state-bank', 'urwa-store', 'bondel'], headwayText: UNKNOWN_HEADWAY, oneWay: false });
-    expect(route('45c')).toMatchObject({ number: '45C', numberConfidence: 'current', stopIds: ['state-bank', 'urwa-store', 'surathkal', 'kaikamba'] });
+    expect(route('14')).toMatchObject({ number: '14', numberConfidence: 'current', operator: 'private', stopIds: ['state-bank', 'urva-store', 'bondel'], headwayText: UNKNOWN_HEADWAY, oneWay: false });
+    expect(route('45c')).toMatchObject({ number: '45C', numberConfidence: 'current', stopIds: ['state-bank', 'urva-store', 'surathkal', 'kaikamba'] });
   });
 
   test('runs a government MangaluruBus route as KSRTC, and one not marked both ways as one-way', () => {
@@ -90,7 +90,7 @@ describe('buildNetwork', () => {
   });
 
   test('keeps a Wikipedia route MangaluruBus lacks under its old number, with its CSV sequence turned to Wikipedia’s direction', () => {
-    expect(route('7')).toMatchObject({ number: '7', numberConfidence: 'old', headwayMin: 15, stopIds: ['state-bank', 'ladyhill', 'urwa-store'] });
+    expect(route('7')).toMatchObject({ number: '7', numberConfidence: 'old', headwayMin: 15, stopIds: ['state-bank', 'ladyhill', 'urva-store'] });
   });
 
   test('keeps a CSV route with no Wikipedia or MangaluruBus match under its number', () => {
@@ -123,7 +123,7 @@ describe('buildNetwork', () => {
   test('fills a gap from gaps.json in whichever direction the route runs', () => {
     const gaps = [{ between: ['Ladyhill', 'State Bank'] as [string, string], via: ['Town Hall'], source: 'test' }];
     const bridged = buildNetwork(raw, { ...manual, gaps }).network;
-    expect(bridged.routes.find((r) => r.id === '7')!.stopIds).toEqual(['state-bank', 'town-hall', 'ladyhill', 'urwa-store']);
+    expect(bridged.routes.find((r) => r.id === '7')!.stopIds).toEqual(['state-bank', 'town-hall', 'ladyhill', 'urva-store']);
   });
 
   test('keeps the unlocated stop names of a route in their place, after the stop before them', () => {
@@ -141,7 +141,7 @@ describe('buildNetwork', () => {
     const correct = (stopIds: string[]) =>
       buildNetwork(raw, { ...manual, ksrtc, corrections: [{ routeId: 'k1', set: { stopIds } }] }).network.routes.find((r) => r.id === 'k1')!.missing;
     expect(correct(['state-bank', 'ladyhill', 'kunjathbail'])).toEqual([{ after: 2, names: ['Inoli'] }]);
-    expect(correct(['state-bank', 'ladyhill', 'urwa-store', 'kunjathbail'])).toEqual([{ after: 3, names: ['Inoli'] }]);
+    expect(correct(['state-bank', 'ladyhill', 'urva-store', 'kunjathbail'])).toEqual([{ after: 3, names: ['Inoli'] }]);
   });
 
   test('drops a stop more than 5 km from its neighbours and reports it as a likely wrong match', () => {
@@ -161,9 +161,9 @@ describe('buildNetwork', () => {
     expect(route('7')!.oneWay).toBe(true);
   });
 
-  test('names stops by their commonest source spelling, keeps OSM spellings as aliases and kn/hi from OSM only', () => {
-    const urwa = network.stops.find((s) => s.id === 'urwa-store')!;
-    expect(urwa).toEqual({ id: 'urwa-store', name: { en: 'Urwa Store' }, lat: 12.88, lon: 74.84, aliases: ['Urva Store'] });
+  test('names stops by their commonest source spelling and ids them by the OSM name, keeps OSM spellings as aliases and kn/hi from OSM only', () => {
+    const urwa = network.stops.find((s) => s.id === 'urva-store')!;
+    expect(urwa).toEqual({ id: 'urva-store', name: { en: 'Urwa Store' }, lat: 12.88, lon: 74.84, aliases: ['Urva Store'] });
     expect(network.stops.find((s) => s.id === 'ladyhill')!.name).toEqual({ en: 'Ladyhill', kn: 'ಲೇಡಿಹಿಲ್' });
   });
 
@@ -226,7 +226,7 @@ describe('buildNetwork', () => {
   });
 
   test('indexes stops, places (by index) and route numbers for live search', () => {
-    expect(search(network.searchIndex, 'urva')[0]).toMatchObject({ kind: 'stop', id: 'urwa-store' });
+    expect(search(network.searchIndex, 'urva')[0]).toMatchObject({ kind: 'stop', id: 'urva-store' });
     expect(search(network.searchIndex, 'ಪುರಭವನ')[0]).toMatchObject({ kind: 'place', id: '0' });
     expect(search(network.searchIndex, '45C')[0]).toMatchObject({ kind: 'route', id: '45c' });
   });
@@ -278,16 +278,29 @@ describe('stable ids', () => {
     keepsEveryId(after);
   });
 
+  test('a stop matched by a misspelling takes its id from the OSM name, so an earlier-sorting spelling does not rename it', () => {
+    const places = [
+      { id: 'p-hk', name: 'Hampankata', slug: 'hampankata' },
+      { id: 'p-hk2', name: 'Hampan Katta', slug: 'hampan-katta' },
+    ];
+    const elements = [node(22, 12.93, 74.84, { name: 'Hampankatta', highway: 'bus_stop' })];
+    const stopIds = (routes: MbusRoute[]) => withMbus(routes, places, elements).routes.flatMap((r) => (r.number.startsWith('H') ? r.stopIds : []));
+    const one = mbusRoute('H1', ['p-kai', 'p-hk'], { id: 'r-h1' });
+    expect(stopIds([one])).toEqual(['kaikamba', 'hampankatta']);
+    expect(stopIds([one, mbusRoute('H2', ['p-kai', 'p-hk2'], { id: 'r-h2' })])).toEqual(['kaikamba', 'hampankatta', 'kaikamba', 'hampankatta']);
+  });
+
   test('routes that share a number carry their ends in the id, whatever order the sources list them in', () => {
     const a = mbusRoute('50', ['p-bank', 'p-sur'], { id: 'r-50a' });
     const b = mbusRoute('50', ['p-urwa', 'p-kai'], { id: 'r-50b' });
+    const c = mbusRoute('50', ['p-bank', 'p-urwa', 'p-sur'], { id: 'r-50c' });
     const ids = (routes: MbusRoute[]) =>
       withMbus(routes)
         .routes.filter((r) => r.number === '50')
-        .map((r) => r.id)
+        .map((r) => `${r.id} ${r.stopIds.length}`)
         .sort();
-    expect(ids([a, b])).toEqual(['50-state-bank-surathkal', '50-urwa-store-kaikamba']);
-    expect(ids([b, a])).toEqual(ids([a, b]));
+    expect(ids([a, b, c])).toEqual(['50-state-bank-surathkal 2', '50-state-bank-surathkal-2 3', '50-urva-store-kaikamba 2']);
+    expect(ids([c, b, a])).toEqual(ids([a, b, c]));
   });
 });
 
