@@ -90,11 +90,38 @@ describe('buildNetwork', () => {
     expect(network.stops.find((s) => s.id === 'ladyhill')!.name).toEqual({ en: 'Ladyhill', kn: 'ಲೇಡಿಹಿಲ್' });
   });
 
+  test('matches a name to a place unless every spelling of it ends in a facility word', () => {
+    const unmatched = (csv: string) => buildNetwork({ ...raw, csv }, manual).report.unmatched.map((u) => u.name).filter((n) => n.startsWith('Ladyhill'));
+    expect(unmatched(raw.csv.replace('Urwa Store;Ladyhill', 'Urwa Store;Ladyhill Circle'))).toEqual([]);
+    expect(unmatched(raw.csv.replaceAll('Ladyhill', 'Ladyhill Circle'))).toEqual(['Ladyhill Circle']);
+  });
+
   test('lists unmatched names by the number of routes using them', () => {
     expect(report.unmatched.slice(0, 2)).toEqual([
       { name: 'Car Street', spellings: ['Car Street'], routes: 2, ambiguous: false },
       { name: 'Bajpe Adyapadi', spellings: ['Bajpe Adyapadi'], routes: 1, ambiguous: false },
     ]);
+  });
+
+  test('lists unmatched names that stops.json leaves without coordinates as needing a hand-collected location', () => {
+    expect(report.handCollect).toEqual([]);
+    const { report: r } = buildNetwork(raw, { ...manual, stops: [{ name: 'Car Street' }, { name: 'Surathkal' }] });
+    expect(r.handCollect).toEqual([{ name: 'Car Street', routes: 2 }]);
+    expect(r.unmatched.map((u) => u.name)).not.toContain('Car Street');
+    expect(r.counts).toMatchObject({ stopNames: report.counts.stopNames, stopNamesMatched: report.counts.stopNamesMatched });
+  });
+
+  test('counts located names and route-stop references per matching tier', () => {
+    expect(report.tiers.filter((t) => t.names)).toEqual([
+      { tier: 'bus stop', names: 4, routes: 11 },
+      { tier: 'place', names: 2, routes: 3 },
+      { tier: 'fuzzy stop', names: 1, routes: 1 },
+    ]);
+    expect(report.counts).toMatchObject({ stopRefs: 26, stopRefsMatched: 15, stopNamesApprox: 2, routesFiveStops: 0 });
+  });
+
+  test('counts a route-stop reference as located only when its stop stays in an output route', () => {
+    expect(report.counts.stopRefsLocated).toBe(12);
   });
 
   test('keeps places within 800 m of a stop, with their nearby stops', () => {

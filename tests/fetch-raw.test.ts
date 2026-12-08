@@ -63,6 +63,11 @@ describe('buildOverpassQuery', () => {
     expect(q).toContain('nwr["historic"]["name"]');
   });
 
+  test('asks for named junctions and keeps their junction tag', () => {
+    expect(q).toContain('nwr["junction"]["name"]');
+    expect(KEPT_TAGS).toContain('junction');
+  });
+
   test('returns JSON with centres for ways and relations', () => {
     expect(q).toMatch(/^\[out:json\]/);
     expect(q).toContain('out center;');

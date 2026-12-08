@@ -3,133 +3,511 @@
     "name": "State Bank",
     "lat": 12.8631698,
     "lon": 74.8373538,
-    "evidence": "osm way 258778496",
+    "source": "osm way 258778496",
     "comment": "Service bus stand: OSM way 258778496, amenity=bus_station \"State Bank Bus Stand\" (name:kn ಖಾಸಗಿ ಬಸ್ ನಿಲ್ದಾಣ, private bus stand). City buses start here since April 2023 (spec, merge rule 8)."
   },
   {
     "name": "Katipalla Kaikamba",
     "lat": 12.9939439,
     "lon": 74.8348033,
-    "evidence": "osm node 3357164088",
+    "source": "osm node 3357164088",
     "comment": "OSM node 3357164088 \"Kaikamba Bus stop\" beside Mangalapete: Wikipedia's 37A ends at Katipalla Kaikamba, its CSV sequence (old 45C) at Katipalla;Mangalpete;Kaikamba. aliases.json maps both names to this stop."
   },
   {
     "name": "Kuloor",
     "lat": 12.9230007,
     "lon": 74.831304,
-    "evidence": "osm node 2591685097",
+    "source": "osm node 2591685097",
     "comment": "OSM node 2591685097, place=suburb \"Kulur\". Its \"Kulur bus stop\" nodes 4771612222 and 4771612647 are 233 m apart, so name matching flags them. Without it 37A breaks at a 6 km gap between Urwa Store and Panambur."
   },
   {
     "name": "Kankanady",
     "lat": 12.8646481,
     "lon": 74.8600033,
-    "evidence": "osm node 1700577435",
+    "source": "osm node 1700577435",
     "comment": "place=suburb \"Kankanady\", the city junction. Pinned because the name also hits node 4069651916 \"Kankanadi\" (place=locality near Amblamogaru, ~4.5 km east), a different place; aliases.json keeps kankanady → kankanadi so both spellings land here."
   },
   {
     "name": "Mangaladevi",
     "lat": 12.8492173,
     "lon": 74.8452884,
-    "evidence": "osm way 319579311",
+    "source": "osm way 319579311",
     "comment": "amenity=place_of_worship \"Shri Mangaladevi Temple\", which the place and the terminus are named after. aliases.json maps Mangaldevi and Mangaldevi Temple here."
   },
   {
     "name": "KPT",
     "lat": 12.8917865,
     "lon": 74.8540862,
-    "evidence": "osm way 159456153",
+    "source": "osm way 159456153",
     "comment": "amenity=college \"Karnataka Polytechnic College, KPT\": KPT is the polytechnic's initials. Sits between Nanthoor/Akashavani and Yeyyadi, as in the CSV sequences."
   },
   {
     "name": "KSRTC Bus Stand",
     "lat": 12.8852444,
     "lon": 74.8416769,
-    "evidence": "osm way 159454799",
+    "source": "osm way 159454799",
     "comment": "amenity=bus_station \"KSRTC Mangalore Bus Stand\" at Bejai, between Bejai/Bharat Mall and Lalbagh in the CSV sequences. aliases.json maps KSRTC here."
   },
   {
     "name": "Ballalbagh",
     "lat": 12.8827016,
     "lon": 74.8394863,
-    "evidence": "nominatim node 298347528",
+    "source": "osm node 298347528",
     "comment": "junction=yes \"Ballal Bagh\" on M.G. Road, between Empire Mall and Lalbagh in the CSV sequences."
   },
   {
     "name": "Bunts Hostel",
     "lat": 12.8764943,
     "lon": 74.8479289,
-    "evidence": "nominatim way 322815727",
+    "source": "osm way 322815727",
     "comment": "junction=yes \"Bunts Hostel Circle\", next to Jyothi as in the CSV sequences."
   },
   {
     "name": "PVS",
     "lat": 12.877418,
     "lon": 74.8389137,
-    "evidence": "nominatim node 1948202584",
+    "source": "osm node 1948202584",
     "comment": "\"PVS Kalakunj\" (building=public) on PVS Kalakunja Road, the building the PVS junction is named after; between K.S. Rao Road and Empire Mall in the CSV sequences."
   },
   {
     "name": "Morgans Gate",
     "lat": 12.8456383,
     "lon": 74.8529483,
-    "evidence": "nominatim way 1493582858",
+    "source": "osm way 1493582858",
     "comment": "junction=roundabout \"Morgan Gate New Circle\" (a 76 m ring), between Mangaladevi/Jeppu and Kankanady/Jeppupatna in the CSV sequences."
   },
   {
     "name": "Valencia",
     "lat": 12.863795,
     "lon": 74.860663,
-    "evidence": "osm way 991175972",
+    "source": "osm way 991175972",
     "comment": "amenity=place_of_worship \"Valencia church\", which the locality is named after; between Mangaladevi and Kankanady/Nanthoor in the CSV sequences."
   },
   {
     "name": "Milagres",
     "lat": 12.8676905,
     "lon": 74.8434236,
-    "evidence": "osm node 4687117791",
+    "source": "osm node 4687117791",
     "comment": "highway=bus_stop \"Milagres Bus stop\", the one nearer Milagres Church (way 26564565). The other, node 4687120191 \"Milagres Bus Stop\", is 190 m north, too far apart to merge."
   },
   {
     "name": "Akashavani",
     "lat": 12.8893366,
     "lon": 74.854306,
-    "evidence": "nominatim way 160264053",
+    "source": "osm way 160264053",
     "comment": "amenity=public_building \"All India Radio\" (Akashavani is its Kannada name), between Nanthoor and KPT in the CSV sequences."
   },
   {
     "name": "Kottara Chowki",
     "lat": 12.910302,
     "lon": 74.8362434,
-    "evidence": "nominatim node 1449308697",
+    "source": "osm node 1449308697",
     "comment": "junction=yes \"Kottara Chowki\" on NH66, between Urwa Store and Kuloor in the CSV sequences."
   },
   {
     "name": "Adyar Padav",
     "lat": 12.8793823,
     "lon": 74.924508,
-    "evidence": "osm node 12993137178",
+    "source": "osm node 12993137178",
     "comment": "highway=bus_stop \"Adyarpadav Bustop\", 0.5 km from Merlapadav Bustop as in the CSV sequence Kullikola > Adyar Padav > Merlapadav."
   },
   {
     "name": "Merlapadav",
     "lat": 12.8788274,
     "lon": 74.9294333,
-    "evidence": "osm node 12993137181",
+    "source": "osm node 12993137181",
     "comment": "highway=bus_stop \"Merlapadav Bustop\". A second stop, node 12993137172 \"Merlapadav Bustop 2\", is 520 m north-east."
   },
   {
     "name": "Neermarga",
     "lat": 12.8937984,
     "lon": 74.9095125,
-    "evidence": "osm node 12993137182",
+    "source": "osm node 12993137182",
     "comment": "amenity=bus_station \"Neermarga Junction Bustop\" on the Mangaluru–Solapur highway."
   },
   {
     "name": "Markada",
     "lat": 12.9376203,
     "lon": 74.8560494,
-    "evidence": "osm way 354991377",
+    "source": "osm way 354991377",
     "comment": "amenity=school \"Marakada Government School\" (Marakada is the same name), between Kavoor and Kunjathbail as in the CSV sequences."
+  },
+  {
+    "name": "Lalbagh",
+    "lat": 12.8848555,
+    "lon": 74.8386406,
+    "source": "osm way 132060060",
+    "comment": "amenity=public_building \"Mangalore City Corporation\", the Lalbagh landmark; OSM node 11975082640 next to it has addr:street \"…, Lalbagh\". Between Ballalbagh and Saibeen Complex/Ladyhill, as in the CSV sequences."
+  },
+  {
+    "name": "Pumpwell",
+    "lat": 12.8684269,
+    "lon": 74.8639989,
+    "source": "osm node 8187964292",
+    "comment": "amenity=bank \"Canara Bank\" with addr:full \"Pumpwell Cir, Kankanady\" (no OSM feature is named Pumpwell). Between Kankanady and Thokkottu/Nagori, as in the CSV sequences."
+  },
+  {
+    "name": "Balmatta",
+    "lat": 12.8733543,
+    "lon": 74.8492359,
+    "source": "osm way 1573349073",
+    "comment": "amenity=college \"Government Pre University College For Women, Balmatta\", beside Jyothi, which the CSV sequences put next to Balmatta."
+  },
+  {
+    "name": "K.S. Rao Road",
+    "lat": 12.8712064,
+    "lon": 74.8411677,
+    "source": "osm way 1230261700",
+    "comment": "highway=primary \"KS Rao Road\" (centre of this segment), between Milagres/State Bank and PVS as in the CSV sequences."
+  },
+  {
+    "name": "Katipalla",
+    "lat": 13.0005004,
+    "lon": 74.8310385,
+    "source": "osm way 850140111",
+    "comment": "amenity=college \"Katipalla Government College\", in Katipalla between Krishnapura and Mangalapete as the CSV sequences go Krishnapura > Katipalla > Mangalpete > Kaikamba."
+  },
+  {
+    "name": "Car Street",
+    "lat": 12.870239,
+    "lon": 74.8366846,
+    "source": "osm way 132056615",
+    "comment": "highway=secondary \"Car Street\" (name:kn ರಥ ಬೀದಿ), centre of the segment between State Bank and Alake/Mannagudda, as in the CSV sequences."
+  },
+  {
+    "name": "Kottara",
+    "lat": 12.9026571,
+    "lon": 74.8357956,
+    "source": "osm node 1683107836",
+    "comment": "amenity=post_office \"Post Office Kottara\", between Urwa Store and Kuloor as in the CSV sequences. Kottara Chowki, the NH66 junction 850 m north, is its own stop."
+  },
+  {
+    "name": "Bejai",
+    "lat": 12.8909166,
+    "lon": 74.8412703,
+    "source": "osm node 1717550929",
+    "comment": "amenity=pharmacy \"MedPlus Bejai\" on Bejai Kavoor Road, next to the KSRTC stand that the CSV sequences put beside Bejai."
+  },
+  {
+    "name": "Falnir",
+    "lat": 12.8681411,
+    "lon": 74.850756,
+    "source": "osm node 14273151032",
+    "comment": "amenity=food_court \"falnir food street\" on Falnir Road, between State Bank and Kankanady/Bendoorwell as in the CSV sequences."
+  },
+  {
+    "name": "Kapikad",
+    "lat": 12.897311,
+    "lon": 74.8419919,
+    "source": "osm node 8187964125",
+    "comment": "amenity=bank \"Vijaya Bank\" with addr:full \"Kapikad, Bejai\"; the CSV sequences go KSRTC Bus Stand > Kapikad > Balebail > Kottara Cross > Kuntikana. Not the Kapikad by Thokkottu (OSM node 8188059257)."
+  },
+  {
+    "name": "Kotekar",
+    "lat": 12.7858257,
+    "lon": 74.8623026,
+    "source": "osm node 7202724019",
+    "comment": "healthcare=centre \"PHC Kotekar\" on NH66 by Beeri; the CSV sequences go Thokottu > Kotekar > Beeri. Two OSM banks with \"Kotekar\" in addr:full (nodes 8187930354, 8187964017) are on other roads."
+  },
+  {
+    "name": "Baikampady Industrial Estate",
+    "lat": 12.9490153,
+    "lon": 74.8218732,
+    "source": "osm way 130514071",
+    "comment": "landuse=industrial \"Baikampady Industrial Area\" (centre of the area), between Baikampady and Jokatte as in the CSV sequences."
+  },
+  {
+    "name": "NMPT",
+    "lat": 12.9433038,
+    "lon": 74.8147584,
+    "source": "osm way 230005032",
+    "comment": "amenity=hospital \"Port Hospital\" (alt_name \"NMPT Hospital\") at the New Mangalore Port Trust, Panambur; Wikipedia puts NMPT between Kuloor and Surathkal."
+  },
+  {
+    "name": "Bajal Pakkaladka",
+    "lat": 12.8564709,
+    "lon": 74.8754312,
+    "source": "osm way 881607865",
+    "comment": "leisure=park \"Yekkur KHB Pakkaladka Park\", 150 m from the Bajal suburb node, as the CSV sequences go Bajal > Jalligudde Cross > Bajal Pakkaladka."
+  },
+  {
+    "name": "Kumpala",
+    "lat": 12.8069967,
+    "lon": 74.8586213,
+    "source": "osm node 8187930356",
+    "comment": "amenity=atm \"Karnataka Bank ATM\" with addr:full \"Kumpala Village, Someshwara\" (no OSM feature is named Kumpala); Wikipedia's 47 runs Thokkottu > Kumpala."
+  },
+  {
+    "name": "MRPL",
+    "lat": 12.9858046,
+    "lon": 74.8442363,
+    "source": "osm way 62004860",
+    "comment": "landuse=industrial \"MRPL\" (Mangalore Refinery and Petrochemicals Limited), centre of the refinery; the CSV sequences reach it from Krishnapura and Mangalpete."
+  },
+  {
+    "name": "Yemmekere",
+    "lat": 12.8502135,
+    "lon": 74.8416641,
+    "source": "osm way 1369880287",
+    "comment": "landuse=recreation_ground \"Yemme Kere Ground\", between Pandeshwar and Bolar/Mangaladevi as in the CSV sequences."
+  },
+  {
+    "name": "Tannirbhavi Beach",
+    "lat": 12.9047496,
+    "lon": 74.8096719,
+    "source": "osm way 380543963",
+    "comment": "natural=beach \"Tannirbhavi Beach\" (centre of the beach), the end of the CSV's 1A after Kuloor."
+  },
+  {
+    "name": "Ashoknagar",
+    "lat": 12.8972129,
+    "lon": 74.8306489,
+    "source": "osm node 8187930240",
+    "comment": "amenity=atm \"Corporation Bank ATM\" with addr:full \"Ashok Nagar, Urwa\" (no OSM feature is named Ashoknagar); OSM nodes 6938986492 and 8196809933 within 250 m also have Ashok Nagar addresses. The CSV sequences go Urwa Store/Urwa Market > Ashoknagar > Dambel."
+  },
+  {
+    "name": "Maryhill",
+    "lat": 12.9075487,
+    "lon": 74.8631699,
+    "source": "osm way 1266488257",
+    "comment": "amenity=place_of_worship \"Maryhill Convent\", between KSRTC and Bondel as in the CSV sequence."
+  },
+  {
+    "name": "Kalavar",
+    "lat": 12.977702,
+    "lon": 74.853692,
+    "source": "osm node 8187963450",
+    "comment": "amenity=bank \"HDFC Bank\" with addr:full \"Kalavar Post, Kalavar\" (no OSM feature is named Kalavar), between Jokatte and Bajpe as in the CSV sequences."
+  },
+  {
+    "name": "Ulaibettu",
+    "lat": 12.9221274,
+    "lon": 74.9297619,
+    "source": "osm node 8187963952",
+    "comment": "amenity=bank \"Lakshmi Vilas Bank\" with addr:full \"PO Ulaibettu … Ulaibettu Main Rd\" (no OSM feature is named Ulaibettu), past Vamanjoor as in the CSV sequences."
+  },
+  {
+    "name": "Hoige Bazar",
+    "lat": 12.8563032,
+    "lon": 74.8360918,
+    "source": "osm node 8196804063",
+    "comment": "amenity=college \"St Annes Comp Pu College\" with addr:full \"Hoige Bazaar, Bunder\", between Pandeshwar and Bolar as in the CSV sequence."
+  },
+  {
+    "name": "Jeppu",
+    "lat": 12.8487599,
+    "lon": 74.8489361,
+    "source": "osm way 328303220",
+    "comment": "leisure=park \"Jeppu Park\", between Pandeshwar and Morgans Gate as in the CSV sequences."
+  },
+  {
+    "name": "Panambur Beach",
+    "lat": 12.9366152,
+    "lon": 74.8040505,
+    "source": "osm way 253205804",
+    "comment": "natural=beach \"Panambur Beach\" (centre of the beach), the end of Wikipedia's 6M after Kuloor."
+  },
+  {
+    "name": "Capitanio",
+    "lat": 12.8678192,
+    "lon": 74.8687861,
+    "source": "osm way 320044840",
+    "comment": "amenity=school \"Capitanio School\", after Falnir in the CSV sequence."
+  },
+  {
+    "name": "Padil Railway Station",
+    "lat": 12.8752966,
+    "lon": 74.894361,
+    "source": "osm node 300062249",
+    "comment": "railway=station \"Padil\", the station itself; the Padil suburb node is 900 m west. Before KPT in the CSV sequence."
+  },
+  {
+    "name": "Ganeshapura",
+    "lat": 13.001461,
+    "lon": 74.8346178,
+    "source": "osm node 8400091339",
+    "comment": "amenity=place_of_worship \"Ganeshpura Temple\" (name:kn ಗಣೇಶಪುರ ದೇವಸ್ಥಾನ) in Katipalla; the Kaikamba bus stop beside it (node 3357164088) has name:kn ಗಣೇಶಪುರ."
+  },
+  {
+    "name": "Akashabhavan",
+    "lat": 12.912735,
+    "lon": 74.8441486,
+    "source": "osm way 315595435",
+    "comment": "highway=tertiary \"Akashabhava road\" (centre of the segment), 1.4 km from Kottara and 1.9 km from Konchadi, the stops before it in the CSV sequences. aliases.json maps Akashbhavana here."
+  },
+  {
+    "name": "Azizzudin Road",
+    "lat": 12.8660017,
+    "lon": 74.8334982,
+    "source": "osm way 27189536",
+    "comment": "highway=tertiary \"Azizuddin Road\" (centre of the segment), between State Bank and Kandathpalli as in the CSV sequence."
+  },
+  {
+    "name": "Kandathpalli",
+    "lat": 12.8704158,
+    "lon": 74.8319132,
+    "source": "osm way 910871232",
+    "comment": "amenity=place_of_worship \"Kandath Palli Jumma Masjid\", between Azizzudin Road and Kudroli as in the CSV sequence."
+  },
+  {
+    "name": "Gokarnath Temple",
+    "lat": 12.8758763,
+    "lon": 74.8313831,
+    "source": "osm way 319705592",
+    "comment": "amenity=place_of_worship \"Sri Gokarnatheshwara Temple\" at Kudroli, the stop after it in the CSV sequence."
+  },
+  {
+    "name": "ESI",
+    "lat": 12.8741748,
+    "lon": 74.8611177,
+    "source": "osm way 184750305",
+    "comment": "amenity=hospital \"ESI Hospital\", between Bendoorwell and Nanthoor as in the CSV sequence."
+  },
+  {
+    "name": "Shivabagh",
+    "lat": 12.8792429,
+    "lon": 74.858863,
+    "source": "osm node 8187964221",
+    "comment": "amenity=bank \"State Bank of India\" with addr:full \"Shivabhag, … Shivabagh, Mallikatte, Kadri\" (no OSM feature is named Shivabagh), between ESI and Nanthoor as in the CSV sequence."
+  },
+  {
+    "name": "Kadri Temple",
+    "lat": 12.8858906,
+    "lon": 74.8553654,
+    "source": "osm way 143861136",
+    "comment": "amenity=place_of_worship \"Kadri Manjunatha Temple\", between Pumpwell and Bejai as in the CSV sequence."
+  },
+  {
+    "name": "RTO",
+    "lat": 12.8613454,
+    "lon": 74.839564,
+    "source": "osm way 143831531",
+    "comment": "amenity=public_building \"Regional Transport Office\", between State Bank and Pandeshwar as in the CSV sequence."
+  },
+  {
+    "name": "Bejai Church",
+    "lat": 12.8840049,
+    "lon": 74.846583,
+    "source": "osm way 1358318470",
+    "comment": "amenity=community_centre \"Bejai Church Hall\", between KPT and Lalbagh as in the CSV sequence."
+  },
+  {
+    "name": "Mangala Jyothi",
+    "lat": 12.9098055,
+    "lon": 74.8944697,
+    "source": "osm way 378249531",
+    "comment": "amenity=school \"SDM Mangala Jyothi Integrated School\", between Kudpu Temple (Kudupu) and Moodushedde as in the CSV sequence."
+  },
+  {
+    "name": "Balebail",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Maravoor",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "J.M. Road",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Jalligudde Cross",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Janatha Colony Kaikamba",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Faizalnagar",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Garodi",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Jalligudde",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Janatha Colony",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Mugeru",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Mullakadu",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Pachanady",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Padangady",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Padavinangadi",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Soorinje Shibaroor",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Adyar L. Jetty",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Inoli Padav",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Jeppupatna",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Kannagudde",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Kodikere",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Kulshekar Kaikamba",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Kuthethoor",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Shediguri",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Veeranagara",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Anandanagar",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Inoli",
+    "comment": "No OSM feature found by name, alt_name, name:en, addr:full or addr:street."
+  },
+  {
+    "name": "Kadri Market",
+    "comment": "No OSM feature carries this name, and a market name never matches the Kadri suburb (#50). MCC Market (osm way 318725570), between Mallikatte and Nanthoor, is not confirmed to be it."
+  },
+  {
+    "name": "Kodikal Cross",
+    "comment": "No OSM feature carries this name, and a cross name never matches the Kodikal suburb (#50). The Kodikal Katte bus stop (osm node 1573917302) is not confirmed to be it."
   }
 ]

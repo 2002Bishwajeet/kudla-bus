@@ -70,6 +70,7 @@ export const KEPT_TAGS = [
   'aeroway',
   'leisure',
   'historic',
+  'junction',
 ];
 
 export const LICENCES = {
@@ -93,6 +94,7 @@ export function buildOverpassQuery(b: Bbox = BBOX): string {
     `nwr["aeroway"="aerodrome"]["name"]${box};`,
     `nwr["leisure"~"^(park|stadium)$"]["name"]${box};`,
     `nwr["historic"]["name"]${box};`,
+    `nwr["junction"]["name"]${box};`,
   ];
   return `[out:json][timeout:180];\n(\n${lines.map((l) => `  ${l}`).join('\n')}\n);\nout center;`;
 }

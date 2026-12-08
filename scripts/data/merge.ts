@@ -5,7 +5,7 @@ import { buildSearchIndex, type SearchEntry } from '../../src/routing/search';
 import type { Departures, Fare, Network, Operator, Place, Route, Stop } from '../../src/types';
 import type { SlimElement } from '../fetch-raw';
 import { jaroWinkler } from './jaro-winkler';
-import { createMatcher, FUZZY_MIN, isLandmark, SAME_STOP_M, type Aliases, type ManualStop, type Match } from './match';
+import { createMatcher, FUZZY_MIN, isLandmark, SAME_STOP_M, TIERS, type Aliases, type ManualStop, type Match, type Tier } from './match';
 import { cleanNumber, parseCsv, parseWikipedia, type CsvRoute, type WikiRoute } from './parse';
 
 /** Consecutive stops farther apart than this are a likely wrong match (spec → Testing → Data validation). */
@@ -22,14 +22,20 @@ export interface ManualRoute {
   oneWay?: boolean;
 }
 export type Timing = Departures & { routeId: string };
+/** A stops.json entry without coordinates: a stop name no OSM feature carries, waiting for a hand-collected location. */
+export interface UnlocatedStop {
+  name: string;
+  comment?: string;
+}
 export interface Correction {
   routeId: string;
+  source?: string;
   drop?: boolean;
   set?: Partial<Omit<Route, 'id' | 'from' | 'to'>>;
 }
 export interface ManualData {
   aliases: Aliases;
-  stops: ManualStop[];
+  stops: (ManualStop | UnlocatedStop)[];
   ksrtc: ManualRoute[];
   corrections: Correction[];
   timings: Timing[];
@@ -45,8 +51,12 @@ export interface RawData {
 export interface Report {
   version: string;
   counts: Record<string, number>;
-  /** Names with no coordinates (ambiguous ones included), most routes first. */
+  /** Located stop names and the route-stop references they cover, per matching tier. */
+  tiers: { tier: Tier; names: number; routes: number }[];
+  /** Names with no coordinates (ambiguous ones included), most routes first, minus those in handCollect. */
   unmatched: { name: string; spellings: string[]; routes: number; ambiguous: boolean }[];
+  /** Unmatched names that stops.json lists without coordinates. */
+  handCollect: { name: string; routes: number }[];
   ambiguous: { name: string; routes: number; candidates: string[] }[];
   fuzzy: { name: string; routes: number; osm: string[] }[];
   unconfirmed: { wiki: string; csv: string }[];
@@ -103,8 +113,9 @@ export function longestChain(pts: LatLon[]): number[] {
 export function buildNetwork(raw: RawData, manual: ManualData): { network: Network; report: Report } {
   const wiki = parseWikipedia(raw.wikipedia);
   const csv = parseCsv(raw.csv);
-  const matcher = createMatcher(raw.overpass.elements, manual.aliases, manual.stops);
+  const matcher = createMatcher(raw.overpass.elements, manual.aliases, manual.stops.filter((s): s is ManualStop => 'lat' in s));
   const { key } = matcher;
+  const unlocated = new Set(manual.stops.filter((s) => !('lat' in s)).map((s) => key(s.name)));
 
   // Merge rule 3: endpoints "roughly match" when the shorter name is a run of words in the longer one ("Mukka" in
   // "NITK Mukka", "J.M. Road" in "Bajal J M Road"), or when the names are close ignoring spaces ("Eliyar Padavu").
@@ -189,7 +200,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     for (const k of new Set(d.names.map(key))) routesUsing.set(k, (routesUsing.get(k) ?? 0) + 1);
   }
   const keys = Array.from(spellings.keys()).sort(byText);
-  const matches = new Map(keys.map((k) => [k, matcher.match(k)]));
+  const matches = new Map(keys.map((k) => [k, matcher.match(k, Array.from(spellings.get(k)!.keys()))]));
   const commonest = (ks: string[]) =>
     ks
       .flatMap((k) => Array.from(spellings.get(k)!))
@@ -231,6 +242,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
   const partial: Report['partial'] = [];
   const dedupe = (ids: string[]) => ids.filter((id, i) => id !== ids[i - 1]);
   const takenRoutes = new Set<string>();
+  const routeKeys = new Map<Route, string[]>();
   let routes: Route[] = [];
   for (const d of unique) {
     const matchedIds = dedupe(d.names.map((n) => stopIdByKey.get(key(n))).filter((id): id is string => !!id));
@@ -248,7 +260,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     }
     const missing = Array.from(new Set(d.names.filter((n) => !stopIdByKey.has(key(n)))));
     if (missing.length) partial.push({ route: d.label, missing });
-    routes.push({
+    const route: Route = {
       id: claim(takenRoutes, slug(d.number)),
       number: d.number,
       ...(d.oldNumber ? { oldNumber: d.oldNumber } : {}),
@@ -260,7 +272,9 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
       ...(d.headwayMin ? { headwayMin: d.headwayMin } : {}),
       headwayText: d.headwayText,
       oneWay: d.oneWay,
-    });
+    };
+    routes.push(route);
+    routeKeys.set(route, Array.from(new Set(d.names.map(key))));
   }
 
   for (const { routeId, ...dep } of manual.timings) {
@@ -320,11 +334,12 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
 
   const byImpact = <T extends { routes: number; name: string }>(xs: T[]) => xs.sort((a, b) => b.routes - a.routes || byText(a.name, b.name));
   const named = (k: string) => ({ name: commonest([k])[0], routes: routesUsing.get(k)! });
+  const refs = (ks: string[]) => ks.reduce((n, k) => n + routesUsing.get(k)!, 0);
+  const located = keys.filter((k) => matches.get(k)!.kind === 'matched');
+  const matchedBy = (k: string) => matches.get(k) as Matched;
+  const unmatchedKeys = keys.filter((k) => matches.get(k)!.kind !== 'matched');
   const unmatched = byImpact(
-    keys.flatMap((k) => {
-      const m = matches.get(k)!;
-      return m.kind === 'matched' ? [] : [{ ...named(k), spellings: commonest([k]), ambiguous: m.kind === 'ambiguous' }];
-    }),
+    unmatchedKeys.filter((k) => !unlocated.has(k)).map((k) => ({ ...named(k), spellings: commonest([k]), ambiguous: matches.get(k)!.kind === 'ambiguous' })),
   );
   const csvUnused = csv.filter((c) => oldNumbers.has(c.busNumber) && !usedCsv.has(c));
   const report: Report = {
@@ -342,12 +357,22 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
       routesDropped: dropped.length,
       routesPartial: partial.length,
       stopNames: keys.length,
-      stopNamesMatched: keys.length - unmatched.length,
-      stopNamesAmbiguous: unmatched.filter((u) => u.ambiguous).length,
+      stopNamesMatched: located.length,
+      stopNamesAmbiguous: keys.filter((k) => matches.get(k)!.kind === 'ambiguous').length,
+      stopNamesApprox: located.filter((k) => matchedBy(k).approx).length,
+      stopRefs: refs(keys),
+      stopRefsMatched: refs(located),
+      stopRefsLocated: routes.reduce((n, r) => n + routeKeys.get(r)!.filter((k) => r.stopIds.includes(stopIdByKey.get(k) ?? '')).length, 0),
+      routesFiveStops: routes.filter((r) => r.stopIds.length >= 5).length,
       stopsOut: stops.length,
       placesOut: places.length,
     },
+    tiers: TIERS.map((tier) => {
+      const ks = located.filter((k) => matchedBy(k).tier === tier);
+      return { tier, names: ks.length, routes: refs(ks) };
+    }),
     unmatched,
+    handCollect: byImpact(unmatchedKeys.filter((k) => unlocated.has(k)).map(named)),
     ambiguous: byImpact(
       keys.flatMap((k) => {
         const m = matches.get(k)!;

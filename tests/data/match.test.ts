@@ -22,7 +22,7 @@ const elements: SlimElement[] = [
 ];
 
 const matcher = createMatcher(elements, { kankanady: 'kankanadi', 'urva stores': 'urwa store' }, []);
-const match = (name: string) => matcher.match(matcher.key(name));
+const match = (name: string) => matcher.match(matcher.key(name), [name]);
 const ids = (m: Match) => (m.kind === 'unmatched' ? [] : m.elements.map((e) => e.id));
 
 describe('makeKey', () => {
@@ -38,12 +38,19 @@ describe('makeKey', () => {
     expect(key('Urva Stores')).toBe('urwa store');
     expect(key('Urva Market')).toBe('urwa market');
   });
+
+  test('joins initials, so K.S. Rao Road and KS Rao Road are one name', () => {
+    expect(key('K.S. Rao Road')).toBe('ks rao road');
+    expect(key('KS Rao Road')).toBe('ks rao road');
+    expect(key('K P T')).toBe('kpt');
+    expect(key('Adyar L. Jetty')).toBe('adyar l jetty');
+  });
 });
 
 describe('createMatcher', () => {
   test('exact match on OSM stop names, merging same-name stops within 150 m into their centroid', () => {
     const m = match('Jyothi');
-    expect(m).toMatchObject({ kind: 'matched', tier: 'exact stop' });
+    expect(m).toMatchObject({ kind: 'matched', tier: 'bus stop', approx: false });
     expect(ids(m)).toEqual([3, 4]);
     if (m.kind === 'matched') {
       expect(m.lat).toBeCloseTo(12.87325, 5);
@@ -52,23 +59,23 @@ describe('createMatcher', () => {
   });
 
   test('flags same-name stops more than 150 m apart as ambiguous', () => {
-    expect(match('Milagres')).toMatchObject({ kind: 'ambiguous', tier: 'exact stop' });
+    expect(match('Milagres')).toMatchObject({ kind: 'ambiguous', tier: 'bus stop' });
   });
 
   test('an exact place name beats a fuzzy stop name', () => {
-    expect(match('Padil')).toMatchObject({ kind: 'matched', tier: 'exact place' });
+    expect(match('Padil')).toMatchObject({ kind: 'matched', tier: 'place' });
     expect(ids(match('Padil'))).toEqual([2]);
   });
 
   test('falls back to Jaro-Winkler ≥ 0.92 on stops, then places', () => {
     expect(match('Jyoti')).toMatchObject({ kind: 'matched', tier: 'fuzzy stop' });
     expect(ids(match('Jyoti'))).toEqual([3, 4]);
-    expect(match('Kankanadi')).toMatchObject({ kind: 'matched', tier: 'exact place' }); // via the alias on both sides
+    expect(match('Kankanadi')).toMatchObject({ kind: 'matched', tier: 'place' }); // via the alias on both sides
     expect(match('Kankanad')).toMatchObject({ kind: 'matched', tier: 'fuzzy place' });
   });
 
   test('matches landmarks exactly, never fuzzily', () => {
-    expect(match('Empire Mall')).toMatchObject({ kind: 'matched', tier: 'exact landmark' });
+    expect(match('Empire Mall')).toMatchObject({ kind: 'matched', tier: 'junction/landmark' });
     expect(match('Kadri Market')).toEqual({ kind: 'unmatched' });
   });
 
@@ -77,12 +84,84 @@ describe('createMatcher', () => {
   });
 
   test('an untagged platform away from any railway station is a bus stop', () => {
-    expect(match('Bendoor')).toMatchObject({ kind: 'matched', tier: 'exact stop' });
+    expect(match('Bendoor')).toMatchObject({ kind: 'matched', tier: 'platform' });
     expect(ids(match('Bendoor'))).toEqual([14]);
   });
 
   test('data/manual/stops.json overrides every OSM match', () => {
-    const manual = createMatcher(elements, {}, [{ name: 'Jyothi Circle', lat: 12.9, lon: 74.9 }]);
+    const manual = createMatcher(elements, {}, [{ name: 'Jyothi Circle', lat: 12.9, lon: 74.9, source: 'osm node 1' }]);
     expect(manual.match(manual.key('Jyothi'))).toMatchObject({ kind: 'matched', tier: 'manual', lat: 12.9, lon: 74.9, elements: [] });
+  });
+
+  test('a manual pin also locates its name with Cross, Market or Bus Stand, approximately', () => {
+    const manual = createMatcher(elements, {}, [{ name: 'Jeppu', lat: 12.85, lon: 74.85, source: 'osm way 1' }]);
+    const m = manual.match(manual.key('Jeppu Market'), ['Jeppu Market']);
+    expect(m).toMatchObject({ kind: 'matched', tier: 'manual', approx: true, lat: 12.85, lon: 74.85 });
+    if (m.kind === 'matched') expect(m.manual?.name).toBe('Jeppu');
+  });
+});
+
+describe('matching tiers', () => {
+  const ladyhill = [
+    node(21, 12.888, 74.835, { name: 'Ladyhill', highway: 'bus_stop' }),
+    node(22, 12.8884, 74.835, { name: 'Ladyhill', public_transport: 'platform', bus: 'yes' }),
+    node(23, 12.8888, 74.835, { name: 'Ladyhill Circle', junction: 'roundabout' }),
+    node(24, 12.8892, 74.835, { name: 'Ladyhill', place: 'neighbourhood' }),
+  ];
+  const tierOf = (els: SlimElement[]) => {
+    const m = createMatcher(els, {}, []);
+    return m.match(m.key('Ladyhill'));
+  };
+
+  test('tries bus stops, then platforms, then junctions and landmarks, then places', () => {
+    expect(tierOf(ladyhill)).toMatchObject({ kind: 'matched', tier: 'bus stop', approx: false });
+    expect(tierOf(ladyhill.slice(1))).toMatchObject({ kind: 'matched', tier: 'platform', approx: false });
+    expect(tierOf(ladyhill.slice(2))).toMatchObject({ kind: 'matched', tier: 'junction/landmark', approx: true });
+    expect(tierOf(ladyhill.slice(3))).toMatchObject({ kind: 'matched', tier: 'place', approx: true });
+  });
+
+  const areas = createMatcher(
+    [
+      node(31, 12.9, 74.83, { name: 'Bajal', place: 'suburb' }),
+      node(32, 12.905, 74.83, { name: 'Bajal', place: 'neighbourhood' }),
+      node(33, 12.88, 74.86, { name: 'Konaje', place: 'village' }),
+      node(34, 12.9, 74.86, { name: 'Konaje', place: 'hamlet' }),
+      node(35, 12.86, 74.85, { name: 'Kodikal', place: 'suburb' }),
+      node(36, 12.89, 74.82, { name: 'Urwa Market Bus Stop', highway: 'bus_stop' }),
+      node(37, 12.892, 74.82, { name: 'Urwa', place: 'suburb' }),
+      node(38, 12.95, 74.81, { name: 'Surathkal', railway: 'station' }),
+      node(39, 12.7924, 74.855, { name: 'Ullal', railway: 'station' }),
+      node(40, 12.8181, 74.8459, { name: 'Ullal', place: 'town' }), // 3 km from the station
+    ],
+    {},
+    [],
+  );
+  const area = (name: string) => areas.match(areas.key(name), [name]);
+
+  test('merges same-name places within 1.5 km into their centroid and flags them farther apart', () => {
+    const bajal = area('Bajal');
+    expect(bajal).toMatchObject({ kind: 'matched', tier: 'place' });
+    if (bajal.kind === 'matched') expect(bajal.lat).toBeCloseTo(12.9025, 5);
+    expect(area('Konaje')).toMatchObject({ kind: 'ambiguous', tier: 'place' });
+  });
+
+  test('never matches a name ending in Market, Circle, Cross, Junction or Stand to a place or to a feature of its bare name', () => {
+    for (const name of ['Kodikal Cross', 'Kodikal Bus Stand', 'Kodikal Junction', 'Bajal Circle', 'Bajal Cross Market']) expect(area(name), name).toEqual({ kind: 'unmatched' });
+    expect(match('Padi Cross')).toEqual({ kind: 'unmatched' });
+  });
+
+  test('matches a name ending in a facility word to a feature that carries the whole name', () => {
+    expect(area('Urwa Market')).toMatchObject({ kind: 'matched', tier: 'bus stop', approx: false });
+    expect(ids(area('Urwa Market'))).toEqual([36]);
+  });
+
+  test('matches a place when some spelling of the name has no facility word', () => {
+    expect(areas.match(areas.key('Bajal'), ['Bajal Circle', 'Bajal'])).toMatchObject({ kind: 'matched', tier: 'place' });
+  });
+
+  test('uses a railway station only when no place has the name', () => {
+    expect(area('Ullal')).toMatchObject({ kind: 'matched', tier: 'place', approx: true });
+    expect(ids(area('Ullal'))).toEqual([40]);
+    expect(area('Surathkal')).toMatchObject({ kind: 'matched', tier: 'railway station', approx: true });
   });
 });
