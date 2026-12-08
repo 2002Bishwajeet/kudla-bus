@@ -362,3 +362,96 @@ button.list-item:focus-visible::before {
 .banner > p {
   flex: 1 1 100%;
 }
+
+/* App shell: bar on top, screen grows, navigation bar pinned to the bottom of short screens. */
+#app {
+  display: flex;
+  flex-direction: column;
+}
+.shell-main {
+  flex: 1;
+  padding-bottom: 16px;
+}
+
+/* Placeholder and full-screen states: the roof field, one line, one action. */
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+/* Settings lists. */
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list-header {
+  padding: 16px 16px 8px;
+  color: var(--md-sys-color-primary);
+  font: var(--md-sys-typescale-label-large);
+  letter-spacing: 0.1px;
+}
+.list-note {
+  padding: 4px 16px;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: 0.25px;
+}
+/* A trailing icon button sits near the edge with its 48 px target intact. */
+.list-item-trailing {
+  padding-right: 4px;
+}
+
+/* Rows that wrap a radio: the whole 56 px row is the target. */
+label.list-item {
+  position: relative;
+  cursor: pointer;
+}
+label.list-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  label.list-item:hover::before {
+    opacity: 0.08;
+  }
+}
+label.list-item:active::before {
+  opacity: 0.1;
+}
+
+/* M3 radio: 20 px ring in on-surface-variant; primary ring and dot when selected. */
+.radio {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0 2px;
+  padding: 3px;
+  border: 2px solid var(--md-sys-color-on-surface-variant);
+  border-radius: 50%;
+  background-clip: content-box;
+  cursor: pointer;
+}
+.radio:checked {
+  border-color: var(--md-sys-color-primary);
+  background-color: var(--md-sys-color-primary);
+}

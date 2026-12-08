@@ -25,5 +25,18 @@
   "fareFrom": "₹{inr} से",
   "studentFare": "विद्यार्थी: ₹{inr}",
   "nextTimes": "अगली: {times}",
-  "everyMin": "लगभग हर {min} मिनट में"
+  "everyMin": "लगभग हर {min} मिनट में",
+  "nav.trip": "यात्रा",
+  "action.back": "वापस",
+  "action.retry": "फिर से कोशिश करें",
+  "action.undo": "पहले जैसा करें",
+  "settings.pinnedEmpty": "यहाँ देखने के लिए योजना या खोज से कोई स्थान पिन करें।",
+  "settings.unpin": "{name} हटाएँ",
+  "settings.recentsCleared": "हाल के हटा दिए गए",
+  "settings.codeLicence": "कोड लाइसेंस: MIT",
+  "settings.dataLicence": "डेटा लाइसेंस: ODbL और CC BY-SA",
+  "attr.osm": "© OpenStreetMap योगदानकर्ता",
+  "attr.routes": "रूट डेटा: Wikipedia योगदानकर्ता (CC BY-SA 4.0), Mangalore-Bus-Routes (MIT)",
+  "attr.map": "नक्शा: Protomaps",
+  "attr.icons": "आइकन: Google के Material Symbols (Apache 2.0)"
 }
