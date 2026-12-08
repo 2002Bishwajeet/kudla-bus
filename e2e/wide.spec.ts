@@ -110,6 +110,25 @@ for (const viewport of [
       expect(column.x + column.width / 2, 'Settings is centred in the content area').toBeCloseTo((264 + vw) / 2, 0);
     });
 
+    test('the rail search waits for the data and does not open on its own later', async ({ page }) => {
+      let release: (value: void) => void = () => {};
+      const held = new Promise<void>((r) => (release = r));
+      await page.route('**/data/network.json', async (r) => {
+        await held;
+        await r.continue();
+      });
+      await page.goto('./#/routes');
+      const search = rail(page).getByRole('button', { name: en['search.hint'] });
+      await expect(search).toBeDisabled();
+      await search.click({ force: true });
+
+      release();
+      await expect(listPane(page)).toBeVisible();
+      await expect(search).toBeEnabled();
+      await settle(page);
+      await expect(searchDialog(page)).toHaveCount(0);
+    });
+
     test('a route link opens Routes with that route beside the list', async ({ page }) => {
       await page.goto(ROUTE);
       await expect(nav(page).getByRole('link', { name: en['nav.routes'] })).toHaveAttribute('aria-current', 'page');
@@ -205,6 +224,18 @@ for (const viewport of [
 
       await page.keyboard.press('Escape');
       await expect(pick).toBeFocused();
+    });
+
+    test('a trip card in the list is one link; the chosen trip links its routes', async ({ page }) => {
+      await page.goto(PLAN);
+      const card = tripCard(listPane(page), '37A');
+      await expect(plateLink(card, '37A')).toHaveCount(0);
+      const box = (await card.getByRole('img', { name: plate('37A'), exact: true }).boundingBox())!;
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(page).toHaveURL(/#\/plan\?.*trip=.+$/);
+
+      await plateLink(detailPane(page), '37A').click();
+      await expect(page).toHaveURL(new RegExp(`#/route/${route.id}$`));
     });
 
     test('the From and To search draws over the chosen trip', async ({ page }) => {

@@ -154,7 +154,13 @@ export function App() {
       <Rail {...top} nav={wide && nav}>
         {(wide || nearbyData) && (
           <>
-            <button class="search-bar" type="button" ref={searchBar} onClick={openSearch}>
+            <button
+              class="search-bar"
+              type="button"
+              ref={searchBar}
+              disabled={net.status !== 'ready'}
+              onClick={openSearch}
+            >
               <Search />
               <span>{t('search.hint')}</span>
             </button>

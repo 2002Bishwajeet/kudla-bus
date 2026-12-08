@@ -79,7 +79,8 @@ button.list-item:focus-visible::before {
 .btn-text:disabled,
 .icon-btn:disabled,
 .chip:disabled,
-.fab:disabled {
+.fab:disabled,
+.search-bar:disabled {
   opacity: 0.38;
   cursor: default;
 }

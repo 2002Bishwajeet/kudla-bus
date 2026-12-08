@@ -103,14 +103,21 @@ export function TripCard({ option, data, toName, select, children }: TripCardPro
   const head = (
     <div class="trip-head">
       <p class="trip-routes">
-        {tripRides.map((r, i) => (
-          <Fragment key={rideKey(r)}>
-            {i > 0 && <span class="plate-more">{t('plan.then')}</span>}
-            <a class="plate-link" href={href({ name: 'route', params: { id: r.routeId } })}>
-              <RoutePlate number={routeOf(r.routeId).number} size="large" />
-            </a>
-          </Fragment>
-        ))}
+        {tripRides.map((r, i) => {
+          const plate = <RoutePlate number={routeOf(r.routeId).number} size="large" />;
+          return (
+            <Fragment key={rideKey(r)}>
+              {i > 0 && <span class="plate-more">{t('plan.then')}</span>}
+              {select ? (
+                plate
+              ) : (
+                <a class="plate-link" href={href({ name: 'route', params: { id: r.routeId } })}>
+                  {plate}
+                </a>
+              )}
+            </Fragment>
+          );
+        })}
       </p>
       <div class="trip-time">
         <h3 class="card-title">
