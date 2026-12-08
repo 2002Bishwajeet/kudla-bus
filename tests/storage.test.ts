@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { read, write, recents, pinned } from '../src/storage'
+import { read, write, recents, pinned, busFilter } from '../src/storage'
 
 const mem = () => {
   const m = new Map<string, string>()
@@ -55,5 +55,18 @@ describe('storage', () => {
     expect(pinned.get()).toHaveLength(4)
     pinned.clear()
     expect(pinned.get()).toEqual([])
+  })
+  it('bus filter: defaults to all, keeps a valid choice, ignores junk', () => {
+    expect(busFilter.get()).toBe('all')
+    busFilter.set('ksrtc')
+    expect(busFilter.get()).toBe('ksrtc')
+    expect(localStorage.getItem('mb:v1:operator')).toBe('"ksrtc"')
+    localStorage.setItem('mb:v1:operator', '"bullock-cart"')
+    expect(busFilter.get()).toBe('all')
+  })
+  it('bus filter: which routes show', () => {
+    expect(busFilter.shows('all', 'ksrtc')).toBe(true)
+    expect(busFilter.shows('private', 'private')).toBe(true)
+    expect(busFilter.shows('private', 'ksrtc')).toBe(false)
   })
 })

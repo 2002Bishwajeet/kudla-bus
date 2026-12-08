@@ -1,3 +1,5 @@
+import type { Operator } from './types'
+
 export type RecentKind = 'stop' | 'place' | 'route'
 export interface Recent {
   kind: RecentKind
@@ -14,6 +16,7 @@ export interface Pinned {
 
 const RECENTS = 'mb:v1:recents'
 const PINNED = 'mb:v1:pinned'
+const BUS_FILTER = 'mb:v1:operator'
 const MAX_RECENTS = 10
 const MAX_PINNED = 5
 
@@ -68,4 +71,15 @@ export const pinned = {
   clear(): void {
     write(PINNED, [])
   },
+}
+
+export type BusFilter = 'all' | Operator
+
+export const busFilter = {
+  get(): BusFilter {
+    const v = read<unknown>(BUS_FILTER, 'all')
+    return v === 'private' || v === 'ksrtc' ? v : 'all'
+  },
+  set: (v: BusFilter): void => write(BUS_FILTER, v),
+  shows: (filter: BusFilter, operator: Operator): boolean => filter === 'all' || filter === operator,
 }

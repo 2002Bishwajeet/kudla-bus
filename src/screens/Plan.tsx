@@ -9,6 +9,7 @@ import { pinned, recents } from '../storage';
 import { rides, startTrip } from '../trip';
 import { PushPin, SwapVert } from '../ui/icons';
 import { Loading } from '../ui/Loading';
+import { OperatorFilter, useBusFilter } from '../ui/OperatorFilter';
 import { TripCard, WalkCard } from '../ui/TripCard';
 import { labelOf, SearchView } from './SearchView';
 
@@ -41,6 +42,7 @@ function PlanScreen({ data }: { data: NetworkData }) {
   const [pinsFullAt, setPinsFullAt] = useState('');
   const [result, setResult] = useState<{ refs: string; options?: TripOption[] }>();
   const [attempt, setAttempt] = useState(0);
+  const [filter, setFilter] = useBusFilter();
   const fields = { from: useRef<HTMLButtonElement>(null), to: useRef<HTMLButtonElement>(null) };
 
   const name = (r: Ref) => labelOf(data, r.kind, r.id, lang);
@@ -56,13 +58,13 @@ function PlanScreen({ data }: { data: NetworkData }) {
   const point = (r: Ref): Endpoint => (r.kind === 'stop' ? { stopId: r.id } : data.network.places[+r.id]);
   const from = ends.from ? point(ends.from) : fix;
   const to = dest ? point(dest) : hereEnd === 'to' ? fix : undefined;
-  const refs = `${refKey(ends.from)}>${refKey(dest)}`;
+  const refs = `${refKey(ends.from)}>${refKey(dest)}|${filter}`;
   const near = hereEnd && fix ? `${fix.lat.toFixed(3)},${fix.lon.toFixed(3)}` : '';
 
   useEffect(() => {
     if (!from || !to) return;
     let live = true;
-    planTrip(from, to).then(
+    planTrip(from, to, filter === 'all' ? undefined : filter).then(
       (options) => {
         if (!live) return;
         setResult({ refs, options });
@@ -123,6 +125,8 @@ function PlanScreen({ data }: { data: NetworkData }) {
   else if (!from || !to) body = emptyState(noFix, t('nearby.search'), () => setSearching(hereEnd));
   else if (!current) body = <Loading />;
   else if (!options) body = emptyState(t('state.offlineFirst'), t('action.retry'), retry);
+  else if (!options.length && filter !== 'all')
+    body = emptyState(t('filter.noTrip', { operator: t(`operator.${filter}`) }), t('filter.showAll'), () => setFilter('all'));
   else if (!options.length) body = emptyState(t('state.noRoute'), t('plan.changeTo'), () => setSearching('to'));
   else
     body = (
@@ -196,6 +200,7 @@ function PlanScreen({ data }: { data: NetworkData }) {
           {t('locating')}
         </p>
       )}
+      <OperatorFilter value={filter} onChange={setFilter} />
       <p class="visually-hidden" aria-live="polite">
         {options?.length ? t('plan.count', { n: options.length }) : ''}
       </p>

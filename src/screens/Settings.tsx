@@ -4,6 +4,7 @@ import { t, type Lang } from '../i18n/t';
 import { pinned, read, recents, write } from '../storage';
 import { Close, History, PushPin } from '../ui/icons';
 import { showSnackbar } from '../ui/Snackbar';
+import { OperatorFilter, useBusFilter } from '../ui/OperatorFilter';
 
 type Theme = 'system' | 'light' | 'dark';
 // index.html reads the same key before first paint, so a saved theme never flashes.
@@ -38,6 +39,7 @@ function dataVersion(version: string | undefined, lang: Lang): string {
 
 export function Settings({ lang, onLang, net }: { lang: Lang; onLang: (l: Lang) => void; net: NetworkState }) {
   const [theme, setTheme] = useState(readTheme);
+  const [filter, setFilter] = useBusFilter();
   const [pins, setPins] = useState(pinned.get);
 
   const pickTheme = (v: Theme) => {
@@ -84,6 +86,8 @@ export function Settings({ lang, onLang, net }: { lang: Lang; onLang: (l: Lang) 
           ))}
         </div>
       </fieldset>
+
+      <OperatorFilter value={filter} onChange={setFilter} showLabel />
 
       <section>
         <h2 class="list-header">{t('settings.pinned')}</h2>

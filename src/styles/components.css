@@ -532,6 +532,61 @@ label.list-item:active::before {
   margin: 16px var(--margin) 0;
   padding-right: 2px;
 }
+
+.segmented {
+  display: flex;
+  margin: 0 var(--margin);
+  padding: 2px;
+  border: 1px solid var(--control);
+  border-radius: 999px;
+  background: var(--surface);
+}
+.page .segmented {
+  margin: 0;
+}
+.screen-search + .operator-filter {
+  margin-top: 12px;
+}
+.operator-filter + .list {
+  margin-top: var(--gap);
+}
+.segment {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.segment span {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  text-align: center;
+  transition: background-color var(--motion), color var(--motion);
+}
+.segment input:checked + span {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+@media (hover: hover) and (pointer: fine) {
+  .segment:hover input:not(:checked) + span {
+    background: var(--raised);
+  }
+}
+.segment input:focus-visible + span {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
 .badge {
   flex: none;
   padding: 1px 8px;
