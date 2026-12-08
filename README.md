@@ -29,6 +29,10 @@ What the app must do, and its hard limits, are in [`docs/SPEC.md`](docs/SPEC.md)
 
 Use **Report a problem** in the app, or [open an issue](https://github.com/2002Bishwajeet/kudla-bus/issues/new). Every confirmed field report becomes a golden trip in `tests/golden-trips.json` before it is fixed.
 
+## Data sources
+
+Routes and their stops come mainly from [MangaluruBus (mangaluru-bus.in)](https://mangaluru-bus.in/), used with its maintainer's permission. Wikipedia's *Mangaluru City Bus routes* and [Mangalore-Bus-Routes](https://github.com/mrkushalsm/Mangalore-Bus-Routes) add frequencies and the routes MangaluruBus lacks; stop positions come from MangaluruBus and OpenStreetMap contributors. `npm run data:fetch` and `npm run data:fetch:mbus` snapshot them into `data/raw/`.
+
 ## Licence
 
 Code: [MIT](LICENSE). Data: ODbL and CC BY-SA, see [DATA_LICENSE.md](DATA_LICENSE.md).

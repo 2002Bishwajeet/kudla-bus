@@ -12,6 +12,7 @@ type Theme = 'system' | 'light' | 'dark';
 // index.html reads the same key before first paint, so a saved theme never flashes.
 const THEME_KEY = 'mb:v1:theme';
 const REPO = 'https://github.com/2002Bishwajeet/kudla-bus/blob/main/';
+const MBUS = 'https://mangaluru-bus.in/';
 
 // Endonyms: each language is always shown in its own script.
 const LANGS: [Lang, string][] = [
@@ -50,6 +51,29 @@ function offlineMapNote(status: OfflineMap, lang: Lang): string {
   }
   const percent = new Intl.NumberFormat(lang, { style: 'percent' }).format(status.total ? status.done / status.total : 0);
   return t('offlineMap.downloading', { percent });
+}
+
+export function Credits() {
+  return (
+    <section>
+      <h2 class="list-header">{t('settings.attribution')}</h2>
+      <p class="list-note">{t('attr.osm')}</p>
+      <p class="list-note">{t('attr.routes')}</p>
+      <p class="list-note">{t('attr.map')}</p>
+      <p class="list-note">{t('attr.icons')}</p>
+      <div class="list">
+        <a class="list-item" href={MBUS} target="_blank" rel="noopener">
+          {t('attr.mbusSite')}
+        </a>
+        <a class="list-item" href={REPO + 'LICENSE'} target="_blank" rel="noopener">
+          {t('settings.codeLicence')}
+        </a>
+        <a class="list-item" href={REPO + 'DATA_LICENSE.md'} target="_blank" rel="noopener">
+          {t('settings.dataLicence')}
+        </a>
+      </div>
+    </section>
+  );
 }
 
 function OfflineMapSection({ lang }: { lang: Lang }) {
@@ -181,21 +205,7 @@ export function Settings({ lang, onLang, net, pins, onPins }: SettingsProps) {
 
       {mapSupported() && <OfflineMapSection lang={lang} />}
 
-      <section>
-        <h2 class="list-header">{t('settings.attribution')}</h2>
-        <p class="list-note">{t('attr.osm')}</p>
-        <p class="list-note">{t('attr.routes')}</p>
-        <p class="list-note">{t('attr.map')}</p>
-        <p class="list-note">{t('attr.icons')}</p>
-        <div class="list">
-          <a class="list-item" href={REPO + 'LICENSE'} target="_blank" rel="noopener">
-            {t('settings.codeLicence')}
-          </a>
-          <a class="list-item" href={REPO + 'DATA_LICENSE.md'} target="_blank" rel="noopener">
-            {t('settings.dataLicence')}
-          </a>
-        </div>
-      </section>
+      <Credits />
     </div>
   );
 }

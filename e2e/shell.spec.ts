@@ -217,8 +217,8 @@ test.describe('evidence screenshots', () => {
       await expect(main.getByRole('link').first()).toBeVisible();
       await themed('routes');
 
-      await page.goto('./#/route/37a');
-      await expect(page.getByRole('heading', { level: 1, name: 'Bus 37A' })).toBeVisible();
+      await page.goto('./#/route/45c');
+      await expect(page.getByRole('heading', { level: 1, name: 'Bus 45C' })).toBeVisible();
       await themed('route');
 
       await main.getByRole('button', { name: en['map.show'] }).click();
