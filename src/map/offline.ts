@@ -41,11 +41,14 @@ async function plan() {
   return { cache, files, missing: files.filter((_, i) => !cached[i]) };
 }
 
-async function download(): Promise<void> {
-  const { cache, files, missing } = await plan();
-  // The service worker answers map requests ignoring the query, so a stale revision left here would answer the fetch below.
+async function dropOtherRevisions(cache: Cache, files: MapFile[]) {
   const keep = new Set(files.map(key));
   for (const req of await cache.keys()) if (!keep.has(req.url)) await cache.delete(req);
+}
+
+async function download(): Promise<void> {
+  const { cache, files, missing } = await plan();
+  await dropOtherRevisions(cache, files);
   if (!missing.length) return;
   progress = { done: 0, total: sum(missing) };
   for (const f of missing) {

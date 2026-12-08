@@ -66,7 +66,6 @@ export default defineConfig({
             handler: 'CacheFirst',
             // MapLibre reads mangalore.pmtiles in byte ranges: only the whole file (200) is stored, and ranges are cut from it.
             // Servers may answer with `Vary: Origin`, and module imports send Origin while the download's fetch() does not.
-            // The download stores each file under `?v=<rev>` (src/map/offline.ts); MapLibre asks for the bare URL.
             options: {
               cacheName: MAP_CACHE,
               rangeRequests: true,
