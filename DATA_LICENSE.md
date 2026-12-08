@@ -13,6 +13,7 @@ The **code** in this repository is MIT licensed (see `LICENSE`). The **bus netwo
 
 - © OpenStreetMap contributors — https://www.openstreetmap.org/copyright
 - Route data: Wikipedia contributors (CC BY-SA 4.0), [Mangalore-Bus-Routes](https://github.com/mrkushalsm/Mangalore-Bus-Routes) (MIT)
+- KSRTC routes and departures (`data/manual/ksrtc.json`, `data/manual/timings.json`): entered by hand from KSRTC service announcements reported by [News Karnataka](https://newskarnataka.com) (13 Jun 2026, 4 Oct 2025); each entry cites its article. Nothing is taken from unofficial timetable mirrors such as kempubus.in.
 - Map: [Protomaps](https://protomaps.com) © OpenStreetMap
 
 If you reuse `network.json`, keep these notices and share your changes to the data under the same terms.

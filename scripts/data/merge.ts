@@ -6,7 +6,7 @@ import type { Departures, Fare, Network, Operator, Place, Route, Stop } from '..
 import type { SlimElement } from '../fetch-raw';
 import { jaroWinkler } from './jaro-winkler';
 import { createMatcher, FUZZY_MIN, isLandmark, SAME_STOP_M, TIERS, type Aliases, type ManualStop, type Match, type Tier } from './match';
-import { cleanNumber, parseCsv, parseWikipedia, type CsvRoute, type WikiRoute } from './parse';
+import { parseCsv, parseWikipedia, type CsvRoute, type WikiRoute } from './parse';
 
 /** Consecutive stops farther apart than this are a likely wrong match (spec → Testing → Data validation). */
 export const MAX_HOP_M = 5000;
@@ -15,8 +15,10 @@ export const NEAR_STOP_M = 800;
 export const UNKNOWN_HEADWAY = 'Unknown';
 
 export interface ManualRoute {
+  /** The route number, or KSRTC's destination name when it has none; kept as written. */
   number: string;
   stops: string[];
+  source: string;
   headwayText?: string;
   headwayMin?: number;
   oneWay?: boolean;
@@ -173,7 +175,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
   for (const k of manual.ksrtc) {
     drafts.push({
       label: `${k.number} (ksrtc.json)`,
-      number: cleanNumber(k.number),
+      number: k.number,
       numberConfidence: 'current',
       operator: 'ksrtc',
       names: k.stops,
@@ -354,6 +356,7 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
       csvSpare: csvUnused.filter(confirmsSome).length,
       duplicates: drafts.length - unique.length,
       routesOut: routes.length,
+      ksrtcRoutesOut: routes.filter((r) => r.operator === 'ksrtc').length,
       routesDropped: dropped.length,
       routesPartial: partial.length,
       stopNames: keys.length,

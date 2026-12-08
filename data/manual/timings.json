@@ -1,1 +1,42 @@
-[]
+[
+  {
+    "routeId": "bokkapatna",
+    "fromStopId": "mangalore-jn",
+    "times": ["08:45", "10:15", "11:45", "13:30", "15:20", "17:00", "18:30"],
+    "days": "daily",
+    "source": "KSRTC departures from Mangaluru Junction, News Karnataka, 13 Jun 2026: https://newskarnataka.com/mangaluru/ksrtc-launches-city-bus-services-from-mangaluru-junction-station/13062026/ (days not stated)",
+    "checked": "2026-06-13"
+  },
+  {
+    "routeId": "state-bank",
+    "fromStopId": "mangalore-jn",
+    "times": ["13:00", "13:25", "14:40", "15:00", "17:00"],
+    "days": "daily",
+    "source": "KSRTC departures from Mangaluru Junction, News Karnataka, 13 Jun 2026: https://newskarnataka.com/mangaluru/ksrtc-launches-city-bus-services-from-mangaluru-junction-station/13062026/ (days not stated)",
+    "checked": "2026-06-13"
+  },
+  {
+    "routeId": "kodikal",
+    "fromStopId": "mangalore-jn",
+    "times": ["08:00", "09:00", "09:50", "11:00", "12:15", "14:30", "15:30"],
+    "days": "daily",
+    "source": "KSRTC departures from Mangaluru Junction, News Karnataka, 13 Jun 2026: https://newskarnataka.com/mangaluru/ksrtc-launches-city-bus-services-from-mangaluru-junction-station/13062026/ (days not stated)",
+    "checked": "2026-06-13"
+  },
+  {
+    "routeId": "polali",
+    "fromStopId": "ksrtc-bus-stand",
+    "times": ["06:00", "08:45", "11:40", "15:30", "18:30"],
+    "days": "daily",
+    "source": "KSRTC departures from the Bejai terminal, News Karnataka, 4 Oct 2025: https://newskarnataka.com/karnataka/mangaluru/ksrtc-launches-new-mangaluru-polali-bus-service/04102025/",
+    "checked": "2025-10-04"
+  },
+  {
+    "routeId": "polali",
+    "fromStopId": "polali",
+    "times": ["06:55", "10:10", "13:50", "16:35", "20:00"],
+    "days": "daily",
+    "source": "KSRTC departures from Polali, News Karnataka, 4 Oct 2025: https://newskarnataka.com/karnataka/mangaluru/ksrtc-launches-new-mangaluru-polali-bus-service/04102025/",
+    "checked": "2025-10-04"
+  }
+]

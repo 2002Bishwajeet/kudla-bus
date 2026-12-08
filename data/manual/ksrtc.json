@@ -1,1 +1,46 @@
-[]
+[
+  {
+    "number": "Kateel",
+    "stops": ["Mangaluru Junction", "Kuloor", "Surathkal", "Chokkabettu", "Katipalla", "Shibaroor", "Balavinagudde", "Kateel"],
+    "source": "News Karnataka, 13 Jun 2026: https://newskarnataka.com/mangaluru/ksrtc-launches-city-bus-services-from-mangaluru-junction-station/13062026/ (Mangaluru-3 depot, from Mangaluru Junction railway station)"
+  },
+  {
+    "number": "Bokkapatna",
+    "stops": ["Mangaluru Junction", "Kankanady", "Jyothi", "PVS", "Lalbagh", "Sulthan Bathery", "Amrita Vidyalaya", "Boloor", "Bokkapatna"],
+    "source": "News Karnataka, 13 Jun 2026: https://newskarnataka.com/mangaluru/ksrtc-launches-city-bus-services-from-mangaluru-junction-station/13062026/ (the article's \"Bolar\" is Boloor, between Sultan Battery and Bokkapatna)"
+  },
+  {
+    "number": "State Bank",
+    "stops": ["Mangaluru Junction", "Padil", "Maroli", "Nanthoor", "Kadri", "Jyothi", "State Bank"],
+    "source": "News Karnataka, 13 Jun 2026: https://newskarnataka.com/mangaluru/ksrtc-launches-city-bus-services-from-mangaluru-junction-station/13062026/"
+  },
+  {
+    "number": "Kodikal",
+    "stops": ["Mangaluru Junction", "Padil", "Maroli", "Kankanady Market", "Mallikatte", "KPT", "Lalbagh", "Urwa Store", "Kottara", "Kodikal"],
+    "source": "News Karnataka, 13 Jun 2026: https://newskarnataka.com/mangaluru/ksrtc-launches-city-bus-services-from-mangaluru-junction-station/13062026/"
+  },
+  {
+    "number": "Polali",
+    "stops": [
+      "KSRTC Bus Stand",
+      "PVS",
+      "Bunts Hostel",
+      "Nanthoor",
+      "Bikarnakatte",
+      "Kulashekara Baithurli",
+      "Kudupu",
+      "Vamanjoor",
+      "Ketthikal",
+      "Bondanthila",
+      "Tarigudde",
+      "Badriyanagara",
+      "Mallur",
+      "Kalai",
+      "Ammunje",
+      "Badakabailu",
+      "Punchame",
+      "Polali"
+    ],
+    "source": "News Karnataka, 4 Oct 2025: https://newskarnataka.com/karnataka/mangaluru/ksrtc-launches-new-mangaluru-polali-bus-service/04102025/ (KSRTC Mangaluru division, from the Bejai terminal)"
+  }
+]
