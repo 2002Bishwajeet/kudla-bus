@@ -78,5 +78,6 @@
   "nearby.pinsFull": "आप अधिकतम 5 स्थान पिन कर सकते हैं। सेटिंग्स में एक हटाएँ।",
   "nearby.moreRoutes": "+{n} और",
   "nearby.shortcuts": "पिन किए और हाल के",
-  "nearby.routesAt": "{name} पर बसें"
+  "nearby.routesAt": "{name} पर बसें",
+  "route.plate": "बस {number}"
 }

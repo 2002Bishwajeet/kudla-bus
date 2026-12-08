@@ -5,7 +5,7 @@ import { href } from '../router';
 import { normalise } from '../routing/normalise';
 import type { Operator, Route, Stop } from '../types';
 import { Close, Search } from '../ui/icons';
-import { RoofEdge } from '../ui/RoofEdge';
+import { RoutePlate } from '../ui/RoutePlate';
 import { labelOf } from './SearchView';
 
 let lastQuery = '';
@@ -76,7 +76,7 @@ export function Routes({ data }: { data: NetworkData }) {
           {list.map((r) => (
             <li key={r.id}>
               <a class="list-item" href={href({ name: 'route', params: { id: r.id } })}>
-                <span class="route-number">{r.number}</span>
+                <RoutePlate number={r.number} />
                 <span class="list-item-text">
                   {labelOf(data, 'stop', r.from, lang) || r.from} → {labelOf(data, 'stop', r.to, lang) || r.to}
                 </span>
@@ -86,12 +86,13 @@ export function Routes({ data }: { data: NetworkData }) {
           ))}
         </ul>
       ) : (
-        <div class="placeholder">
-          <RoofEdge class="roof-field" />
-          <p>{t('routes.none', { q: query })}</p>
-          <button class="btn" type="button" onClick={clear}>
-            {t('routes.clear')}
-          </button>
+        <div class="page">
+          <div class="card empty">
+            <p>{t('routes.none', { q: query })}</p>
+            <button class="btn" type="button" onClick={clear}>
+              {t('routes.clear')}
+            </button>
+          </div>
         </div>
       )}
     </>

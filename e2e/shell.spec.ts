@@ -124,29 +124,61 @@ test('clear recents confirms with an undo snackbar', async ({ page }) => {
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('mb:v1:recents') || '[]'))).toHaveLength(1);
 });
 
-test('evidence screenshots: settings and navigation bar', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken at Pixel 5 only');
-  for (const colorScheme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme });
-    await page.goto('./#/settings');
-    await expect(page.getByRole('heading', { level: 1, name: en['nav.settings'] })).toBeVisible();
-    // Viewport captures: a full-page capture paints the sticky nav bar at its first-screen
-    // position, over the middle of the page.
-    await page.screenshot({ path: testInfo.outputPath(`settings-${colorScheme}.png`) });
+test('a route number in the app bar is a plate', async ({ page }) => {
+  await page.goto('./#/route/45f');
+  const plate = page.getByRole('banner').getByRole('img', { name: 'Bus 45F' });
+  await expect(plate).toHaveText('45F');
+  await expect(page.getByRole('heading', { level: 1, name: 'Bus 45F' })).toBeVisible();
+  await expect(page).toHaveTitle('45F · Kudla Bus');
+});
 
-    // Scrolled to the end, the last section clears the navigation bar.
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    const last = page.locator('main section').last();
-    await expect(last.getByRole('heading', { level: 2, name: en['settings.attribution'] })).toBeInViewport();
-    const lastBox = await last.boundingBox();
-    const navBox = await nav(page).boundingBox();
-    expect(lastBox, 'last section box').not.toBeNull();
-    expect(navBox, 'nav bar box').not.toBeNull();
-    expect(lastBox!.y + lastBox!.height, 'last section ends above the nav bar').toBeLessThanOrEqual(navBox!.y);
-    await page.screenshot({ path: testInfo.outputPath(`settings-${colorScheme}-end.png`) });
+test.describe('evidence screenshots', () => {
+  test.use({ geolocation: { latitude: 12.86317, longitude: 74.83735 }, permissions: ['geolocation'] });
 
-    await nav(page).getByRole('link', { name: en['nav.nearby'] }).click();
-    await expect(nav(page).getByRole('link', { name: en['nav.nearby'] })).toHaveAttribute('aria-current', 'page');
-    await page.screenshot({ path: testInfo.outputPath(`nav-bar-${colorScheme}.png`), fullPage: true });
-  }
+  test('yellow top field, plates, routes and settings in both themes', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken at Pixel 5 only');
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        'mb:v1:recents',
+        JSON.stringify([
+          { kind: 'stop', id: 'kankanady', label: 'Kankanady' },
+          { kind: 'route', id: '45f', label: '45F' },
+          { kind: 'stop', id: 'surathkal', label: 'Surathkal' },
+        ]),
+      ),
+    );
+
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+
+      await page.goto('./');
+      await expect(page.getByRole('heading', { level: 1, name: 'Kudla Bus' })).toBeVisible();
+      await expect(page.getByRole('search').getByRole('link')).toHaveCount(3);
+      await expect(page.getByRole('main').getByRole('img', { name: /^Bus / }).first()).toBeVisible();
+      await expect(page.getByText(en['locating'])).toHaveCount(0);
+      await page.screenshot({ path: testInfo.outputPath(`nearby-top-field-${colorScheme}.png`), fullPage: true });
+
+      await nav(page).getByRole('link', { name: en['nav.routes'] }).click();
+      await expect(nav(page).getByRole('link', { name: en['nav.routes'] })).toHaveAttribute('aria-current', 'page');
+      await page.screenshot({ path: testInfo.outputPath(`routes-${colorScheme}.png`), fullPage: true });
+
+      await page.goto('./#/route/45f');
+      await expect(page.getByRole('heading', { level: 1, name: 'Bus 45F' })).toBeVisible();
+      await page.screenshot({ path: testInfo.outputPath(`route-plate-${colorScheme}.png`), fullPage: true });
+
+      await page.goto('./#/settings');
+      await expect(page.getByRole('heading', { level: 1, name: en['nav.settings'] })).toBeVisible();
+      await page.screenshot({ path: testInfo.outputPath(`settings-${colorScheme}.png`) });
+
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      const last = page.locator('main section').last();
+      await expect(last.getByRole('heading', { level: 2, name: en['settings.attribution'] })).toBeInViewport();
+      const lastBox = await last.boundingBox();
+      const navBox = await nav(page).boundingBox();
+      expect(lastBox, 'last section box').not.toBeNull();
+      expect(navBox, 'nav bar box').not.toBeNull();
+      expect(lastBox!.y + lastBox!.height, 'last section ends above the nav bar').toBeLessThanOrEqual(navBox!.y);
+      await page.screenshot({ path: testInfo.outputPath(`settings-${colorScheme}-end.png`) });
+    }
+  });
 });

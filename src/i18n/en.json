@@ -78,5 +78,6 @@
   "nearby.pinsFull": "You can pin up to 5 places. Remove one in Settings.",
   "nearby.moreRoutes": "+{n} more",
   "nearby.shortcuts": "Pinned and recent",
-  "nearby.routesAt": "Buses at {name}"
+  "nearby.routesAt": "Buses at {name}",
+  "route.plate": "Bus {number}"
 }

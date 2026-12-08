@@ -7,7 +7,6 @@ import { reportMailto, reportIssueHref } from '../report';
 import { href } from '../router';
 import { recents } from '../storage';
 import type { Departures } from '../types';
-import { RoofEdge } from '../ui/RoofEdge';
 import { OperatorBadge } from './Routes';
 import { labelOf } from './SearchView';
 
@@ -41,12 +40,13 @@ export function RouteDetail({ id, data }: { id: string; data: NetworkData }) {
 
   if (!route) {
     return (
-      <div class="placeholder">
-        <RoofEdge class="roof-field" />
-        <p>{t('route.notFound')}</p>
-        <a class="btn" href={href({ name: 'routes', params: {} })}>
-          {t('route.all')}
-        </a>
+      <div class="page">
+        <div class="card empty">
+          <p>{t('route.notFound')}</p>
+          <a class="btn" href={href({ name: 'routes', params: {} })}>
+            {t('route.all')}
+          </a>
+        </div>
       </div>
     );
   }
@@ -68,7 +68,7 @@ export function RouteDetail({ id, data }: { id: string; data: NetworkData }) {
   return (
     <article class="route-detail">
       <header class="route-head">
-        <h2 class="headline-small">
+        <h2 class="title">
           {name(route.from)} → {name(route.to)}
         </h2>
         <p class="route-meta">
@@ -80,7 +80,7 @@ export function RouteDetail({ id, data }: { id: string; data: NetworkData }) {
         </p>
       </header>
 
-      <dl class="facts">
+      <dl class="card facts">
         <div>
           <dt>{t('route.frequency')}</dt>
           <dd>{route.headwayMin ? t('everyMin', { min: num.format(route.headwayMin) }) : route.headwayText}</dd>

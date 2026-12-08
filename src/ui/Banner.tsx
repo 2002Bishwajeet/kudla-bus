@@ -1,4 +1,4 @@
-// One-time M3 banner on iOS outside the home screen, where Safari may clear the offline copy.
+// One-time banner on iOS outside the home screen, where Safari may clear the offline copy.
 import { useState } from 'preact/hooks';
 import { t } from '../i18n/t';
 import { dismissIosBanner, wantsIosBanner } from '../pwa';

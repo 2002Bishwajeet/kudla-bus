@@ -18,14 +18,12 @@
     "e2e": "playwright test",
     "data:fetch": "tsx scripts/fetch-raw.ts",
     "map:fetch": "tsx scripts/fetch-map.ts",
-    "data:build": "tsx scripts/build-data.ts",
-    "tokens": "tsx scripts/gen-tokens.ts"
+    "data:build": "tsx scripts/build-data.ts"
   },
   "dependencies": {
     "preact": "^11.3.0"
   },
   "devDependencies": {
-    "@material/material-color-utilities": "^0.4.0",
     "@playwright/test": "^1.65.2",
     "@preact/preset-vite": "^2.10.6",
     "@protomaps/basemaps": "^5.7.2",

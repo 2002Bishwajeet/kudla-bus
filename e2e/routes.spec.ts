@@ -8,6 +8,7 @@ const en = read<Record<string, string>>('src/i18n/en.json');
 const net = read<Network>('public/data/network.json');
 const fill = (key: string, vars: Record<string, string | number>) =>
   en[key].replace(/\{(\w+)\}/g, (_, k) => String(vars[k]));
+const plate = (number: string) => fill('route.plate', { number });
 
 const route = net.routes.find((r) => r.number === '37A')!;
 const stopName = (id: string) => net.stops.find((s) => s.id === id)!.name.en;
@@ -17,7 +18,7 @@ const main = (page: Page) => page.getByRole('main');
 const rows = (page: Page) => main(page).getByRole('listitem');
 const search = (page: Page) => page.getByRole('searchbox', { name: en['routes.search'] });
 const routeLink = (page: Page, number: string) =>
-  main(page).getByRole('link').filter({ has: page.getByText(number, { exact: true }) });
+  main(page).getByRole('link').filter({ has: page.getByRole('img', { name: plate(number), exact: true }) });
 
 test('the list shows every route and the search narrows it by number', async ({ page }) => {
   await page.goto('./#/routes');
@@ -26,7 +27,7 @@ test('the list shows every route and the search narrows it by number', async ({ 
   await search(page).fill('37');
   const expected = net.routes.filter((r) => r.number.toLowerCase().startsWith('37'));
   await expect(rows(page)).toHaveCount(expected.length);
-  const numbers = await main(page).locator('.route-number').allTextContents();
+  const numbers = await main(page).locator('.plate').allTextContents();
   expect(numbers.every((n) => n.startsWith('37')), numbers.join(' ')).toBe(true);
 
   await search(page).fill('zzzz');
@@ -50,7 +51,7 @@ test('route detail shows stops, frequency, fare and a prefilled report link', as
   await routeLink(page, '37A').click();
 
   await expect(page).toHaveURL(new RegExp(`#/route/${route.id}$`));
-  await expect(page.getByRole('heading', { level: 1, name: '37A' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: plate('37A') })).toBeVisible();
   await expect(main(page).getByRole('heading', { level: 2 }).first()).toHaveText(
     `${stopName(route.from)} → ${stopName(route.to)}`,
   );
@@ -124,7 +125,7 @@ test('evidence screenshots: routes list and route detail', async ({ page }, test
     await page.screenshot({ path: testInfo.outputPath(`routes-list-${colorScheme}.png`), fullPage: true });
 
     await routeLink(page, '37A').click();
-    await expect(page.getByRole('heading', { level: 1, name: '37A' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: plate('37A') })).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath(`route-detail-${colorScheme}.png`), fullPage: true });
   }
 });
