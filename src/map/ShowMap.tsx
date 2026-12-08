@@ -70,12 +70,13 @@ interface ShowMapProps {
   title: ComponentChildren;
   /** Keep my location in view as it moves (the trip in progress). */
   follow?: boolean;
+  outlined?: boolean;
 }
 
-export function ShowMap({ answer, title, follow = false }: ShowMapProps) {
+export function ShowMap({ answer, title, follow = false, outlined = false }: ShowMapProps) {
   if (!mapSupported()) return <p class="map-note">{t('map.unsupported')}</p>;
   return (
-    <button class="btn-text map-toggle" type="button" aria-haspopup="dialog" onClick={() => openMap(answer, title, follow)}>
+    <button class={`${outlined ? 'btn-secondary' : 'btn-text'} map-toggle`} type="button" aria-haspopup="dialog" onClick={() => openMap(answer, title, follow)}>
       <MapIcon />
       {t('map.show')}
     </button>

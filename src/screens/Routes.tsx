@@ -2,6 +2,7 @@ import { useRef, useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
 import { stopLabel } from '../names';
+import { viaStops } from '../route-labels';
 import { href } from '../router';
 import { filterRoutes } from '../routes-filter';
 import { busFilter } from '../storage';
@@ -24,23 +25,28 @@ interface RouteListProps {
 
 export function RouteList({ routes, data, selected, label }: RouteListProps) {
   const lang = getLang();
+  const via = viaStops(data.network.routes);
   return (
-    <ul class="list" aria-label={label}>
-      {routes.map((r) => (
-        <li key={r.id}>
-          <a
-            class="list-item"
-            href={href({ name: 'route', params: { id: r.id } })}
-            aria-current={r.id === selected ? 'true' : undefined}
-          >
-            <RoutePlate number={r.number} />
-            <span class="list-item-text">
-              {stopLabel(data, r.from, lang)} → {stopLabel(data, r.to, lang)}
-            </span>
-            <OperatorBadge operator={r.operator} />
-          </a>
-        </li>
-      ))}
+    <ul class="list route-list" aria-label={label}>
+      {routes.map((r) => {
+        const through = via.get(r.id);
+        return (
+          <li key={r.id}>
+            <a
+              class="list-item"
+              href={href({ name: 'route', params: { id: r.id } })}
+              aria-current={r.id === selected ? 'true' : undefined}
+            >
+              <RoutePlate number={r.number} />
+              {r.operator === 'ksrtc' && <OperatorBadge operator={r.operator} />}
+              <span class="list-item-text">
+                {stopLabel(data, r.from, lang)} → {stopLabel(data, r.to, lang)}
+                {through && <span class="list-item-supporting">{t('routes.via', { stop: stopLabel(data, through, lang) })}</span>}
+              </span>
+            </a>
+          </li>
+        );
+      })}
     </ul>
   );
 }

@@ -264,9 +264,10 @@ test.describe('with WebGL', () => {
         await sheet(page).locator('.sheet-stops').getByRole('button', { name: stop.name.en, exact: true }).first().click();
         const explain = sheet(page).getByRole('region', { name: stop.name.en, exact: true });
         await expect(explain).toBeFocused();
-        await expect(explain).toContainText(en['here.privacy']);
-        await expect(explain.getByRole('button', { name: en['here.button'] })).toHaveAccessibleDescription(en['here.privacy']);
         await expect(explain.getByRole('link', { name: `${en['maps.find']}: ${stop.name.en}` })).toBeVisible();
+        await expect(explain).not.toContainText(en['here.privacy']);
+        await explain.getByRole('button', { name: en['here.button'] }).click();
+        await expect(explain).toContainText(en['here.privacy']);
       });
     });
 

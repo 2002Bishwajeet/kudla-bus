@@ -650,6 +650,16 @@ label.list-item {
   border-color: var(--outline);
   background: none;
 }
+.route-list .list-item {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.route-list .plate {
+  min-width: 56px;
+}
+.route-list .list-item-text {
+  flex: 1 1 10em;
+}
 
 .route-head {
   padding: 24px var(--margin) 8px;
@@ -665,26 +675,24 @@ label.list-item {
   margin-top: 8px;
   color: var(--on-surface-variant);
   font: var(--body-medium);
-}
-.facts {
-  display: grid;
-  gap: var(--gap);
-  margin: 8px var(--margin);
   font-variant-numeric: tabular-nums;
 }
-.facts dd {
+.route-meta .map-toggle {
+  margin: 0 0 0 auto;
+}
+.route-meta .map-note {
+  flex-basis: 100%;
   margin: 0;
 }
-.facts dd + dd {
-  margin-top: 8px;
-}
-.facts dt,
-.facts-note {
-  color: var(--on-surface-variant);
-  font: var(--body-medium);
+.departures {
+  display: grid;
+  gap: 8px;
+  margin: 8px var(--margin);
+  list-style: none;
+  font: var(--title-medium);
   font-variant-numeric: tabular-nums;
 }
-.facts-note {
+.departures .card-meta {
   display: block;
 }
 
@@ -705,6 +713,16 @@ label.list-item {
 }
 .stops .icon-btn {
   margin-right: 4px;
+  color: var(--on-surface-variant);
+}
+.stops > li.gap .stop-actions::after {
+  content: '';
+  width: 48px;
+  margin-right: 4px;
+}
+.here-btn[aria-expanded='true'] {
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
 }
 .stop-actions :focus-visible {
   outline-offset: -3px;
@@ -714,6 +732,9 @@ label.list-item {
   flex: 1 1 192px;
   min-width: 0;
   padding-left: 56px;
+}
+.stops .list-item:has(.list-item-supporting) {
+  flex-basis: 100%;
 }
 .stops > li.gap .list-item {
   color: var(--on-surface-variant);
@@ -751,23 +772,26 @@ label.list-item {
 }
 .stops > li.gap .list-item::after,
 .stops > li.approx .list-item::after {
-  border-style: dashed;
+  border-color: var(--on-surface-variant);
   background: var(--surface-container-high);
 }
-.stops > li.gap .list-item::after {
-  border-color: var(--on-surface-variant);
+.stops > li.approx:first-child .list-item::after,
+.stops > li.approx:last-child .list-item::after {
+  background: var(--on-surface-variant);
 }
 .here {
   display: flex;
   flex: 1 1 100%;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 8px;
-  padding: 0 16px 8px 44px;
+  gap: 4px 8px;
+  margin: 0 16px 8px 44px;
+  padding: 8px 4px 4px 12px;
+  border-radius: var(--corner-medium);
+  background: var(--surface-container-highest);
 }
 .here > p {
   flex: 1 1 100%;
-  padding: 0 12px;
   color: var(--on-surface-variant);
   font: var(--body-medium);
 }
@@ -1430,11 +1454,7 @@ p.map-float {
   margin-left: -12px;
 }
 .approx-stop .here {
-  margin-left: -12px;
-  padding: 0 0 4px;
-}
-.approx-stop .here > .btn {
-  margin-left: 12px;
+  margin: 4px 12px 4px 0;
 }
 .sheet {
   position: relative;

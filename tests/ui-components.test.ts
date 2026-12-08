@@ -162,7 +162,15 @@ test('MapsLink in place mode says "Find it in Google Maps" for an approximate st
 test('Maps text links lead with the open-in-new icon (#133)', () => {
   const stop = { id: 'kadri', name: { en: 'Kadri Temple' }, lat: 12.88, lon: 74.86, aliases: [] };
   const link = MapsLink({ stop, name: 'Kadri Temple', mode: 'directions' }) as Node;
-  expect(children(children(link)[0])[0].type).toBe(OpenInNew);
+  expect(children(link)[0].type).toBe(OpenInNew);
+});
+
+test("the route list's maps icon is open-in-new, not the Nearby tab's paper plane (#136)", () => {
+  const stop = { id: 'kadri', name: { en: 'Kadri Temple' }, lat: 12.88, lon: 74.86, aliases: [] };
+  const link = MapsIconLink({ stop, name: 'Kadri Temple' }) as Node;
+  expect(link.props.class).toBe('icon-btn');
+  expect(children(link)[0].type).toBe(OpenInNew);
+  expect(spoken(link.props.children as ComponentChildren)).toBe('');
 });
 
 test('the route list\'s maps icon says "Find it in Google Maps" for an approximate stop and "Open in Maps" for an exact one', () => {
