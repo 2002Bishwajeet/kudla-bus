@@ -7,7 +7,6 @@ import type { Operator, Route, Stop } from '../types';
 import { Close, Search } from '../ui/icons';
 import { RoofEdge } from '../ui/RoofEdge';
 
-// Outlives the screen, so coming back from a route shows the same filtered list.
 let lastQuery = '';
 
 const byNumber = (a: Route, b: Route) => a.number.localeCompare(b.number, 'en', { numeric: true });

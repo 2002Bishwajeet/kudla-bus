@@ -1,5 +1,3 @@
-// Scheduled departures (docs/SPEC.md → Timings). Times are Mangalore wall-clock times; India has one
-// zone at UTC+05:30 and no daylight saving, so a fixed offset is exact and needs no Intl time-zone data.
 import type { Departures } from './types'
 
 const IST_MS = 330 * 60_000

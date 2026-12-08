@@ -1,5 +1,3 @@
-// Fare display rules (docs/SPEC.md → Fares): "from ₹X" per operator until a conductor's stage table is
-// collected; an exact fare only from collected stages. Student concession as a percentage, never a computed amount.
 import { getLang, t } from './i18n/t'
 import type { Fare, Operator } from './types'
 

@@ -1,8 +1,4 @@
-// "Report a problem" (docs/SPEC.md → goal 8): a prefilled GitHub issue, or an email draft as a fallback.
-// Only what identifies the data goes in: route number, stop, data version. Nothing about the person.
-
 const NEW_ISSUE = 'https://github.com/2002Bishwajeet/kudla-bus/issues/new'
-/** Empty until the project has a public inbox; the mail app then asks who to send the draft to. */
 const EMAIL = ''
 
 export interface ReportContext {

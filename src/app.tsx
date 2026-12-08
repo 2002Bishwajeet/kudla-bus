@@ -55,7 +55,6 @@ export function App() {
     document.title = title === BRAND ? BRAND : `${title} · ${BRAND}`;
   }, [title]);
 
-  // Trip gets its screen in a later issue; until then only its app bar shows.
   const Screen = route.name === 'nearby' ? Nearby : route.name === 'plan' ? Plan : null;
   const body =
     route.name === 'settings' ? (

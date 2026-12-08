@@ -456,7 +456,6 @@ label.list-item:active::before {
   background-color: var(--md-sys-color-primary);
 }
 
-/* Search bar at the top of a list screen; the native clear button gives way to ours. */
 .screen-search {
   margin: 8px 16px;
 }
@@ -464,7 +463,6 @@ label.list-item:active::before {
   -webkit-appearance: none;
 }
 
-/* Route rows: number column, from → to, operator badge. */
 .route-number {
   flex: none;
   min-width: 48px;
@@ -486,7 +484,6 @@ label.list-item:active::before {
   color: var(--md-sys-color-on-tertiary-container);
 }
 
-/* Route detail */
 .route-head {
   padding: 16px 16px 8px;
 }
@@ -526,7 +523,6 @@ label.list-item:active::before {
   letter-spacing: 0.25px;
 }
 
-/* Ordered stops on a line: hollow dots between filled terminals. */
 .stops > li {
   position: relative;
 }
