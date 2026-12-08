@@ -166,7 +166,7 @@ test.describe('desktop', () => {
 
 test('no bus between the two says so and offers another destination', async ({ page }, testInfo) => {
   const pair = findPair((options) => options.length === 0);
-  test.skip(!pair, 'Every pair of stops connects within 2 changes');
+  test.skip(!pair, 'A bus goes between every pair of stops');
 
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });

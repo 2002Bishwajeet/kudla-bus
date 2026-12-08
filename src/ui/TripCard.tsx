@@ -142,7 +142,10 @@ export function TripCard({ option, data, fromName, toName, select, children }: T
     const label = tripRides.length > 1 ? <RoutePlate number={route.number} /> : <strong>{t('route.fare')}</strong>;
     return fare ? [{ key: rideKey(r), label, ...fare }] : [];
   });
-  const students = [...new Set(fares.flatMap((f) => (f.student ? [f.student] : [])))];
+  const studentTexts = [...new Set(fares.map((f) => f.student))];
+  const students = studentTexts.flatMap((student) =>
+    student ? [{ student, covers: studentTexts.length > 1 ? fares.filter((f) => f.student === student) : [] }] : [],
+  );
 
   const about = aboutText(option, lang);
   const head = (
@@ -179,9 +182,12 @@ export function TripCard({ option, data, fromName, toName, select, children }: T
               </Fragment>
             ))}
           </p>
-          {students.map((s) => (
-            <p key={s} class="card-meta">
-              {s}
+          {students.map(({ student, covers }) => (
+            <p key={student} class="card-meta">
+              {covers.map((f) => (
+                <Fragment key={f.key}>{f.label} </Fragment>
+              ))}
+              {student}
             </p>
           ))}
         </div>

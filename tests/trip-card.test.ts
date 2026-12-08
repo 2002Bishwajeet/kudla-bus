@@ -174,6 +174,18 @@ describe('TripCard with two buses', () => {
     expect(text(fares)).toBe(' from ₹13 ·  from ₹13Students: 60% off');
   });
 
+  it('names the bus the student discount is for when the other bus has none', () => {
+    const routes = toyNetwork.routes.map((r) => (r.id === 'r2' ? { ...r, operator: 'ksrtc' as const } : r));
+    const ksrtc = { ...fare, operator: 'ksrtc', minimumInr: 15, studentDiscountPct: 0 } as const;
+    const mixed = indexNetwork({ ...toyNetwork, routes, fares: [fare, ksrtc] });
+    const fares = nodes(TripCard({ option: trip, data: mixed, fromName: 'Stop A', toName: 'Stop F' }) as Node).find(
+      (n) => n.props.class === 'trip-fares',
+    )!;
+    const student = nodes(fares).find((n) => n.props.class === 'card-meta')!;
+    expect(nodes(student).filter(is(RoutePlate)).map((p) => p.props.number)).toEqual(['1']);
+    expect(text(student)).toBe(' Students: 60% off');
+  });
+
   it('says in its meta that the time is an estimate', () => {
     expect(text(byClass('card-meta'))).toBe('1 change · Estimated time');
   });
