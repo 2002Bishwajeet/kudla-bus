@@ -37,8 +37,11 @@ export function MapControls({ view, loc, follow: followFromStart, focus = {} }: 
   const [follow, setFollow] = useState(followFromStart);
   const [asked, setAsked] = useState(false);
   const [beam, setBeam] = useState(false);
-  const compass = useCompass(beam);
-  const heading = beam ? (compass ?? me?.heading) : undefined;
+  const lost = loc.status === 'unavailable';
+  const direction = follow && !lost && !!me && hasCompass;
+  const beamOn = beam && !lost;
+  const compass = useCompass(beamOn);
+  const heading = beamOn ? (compass ?? me?.heading) : undefined;
   const zoomIn = useRef(followFromStart);
 
   const { next, target, walkTo } = focus;
@@ -57,7 +60,6 @@ export function MapControls({ view, loc, follow: followFromStart, focus = {} }: 
     zoomIn.current = false;
   }, [me, target]);
 
-  const direction = follow && !!me && hasCompass;
   const showDirection = () => {
     const motion = DeviceOrientationEvent as MotionPermission;
     Promise.resolve(motion.requestPermission ? motion.requestPermission() : 'granted').then(
@@ -68,15 +70,22 @@ export function MapControls({ view, loc, follow: followFromStart, focus = {} }: 
   const onTap = () => {
     if (direction) return beam ? setBeam(false) : showDirection();
     if (me) aim(me, true);
-    else {
-      zoomIn.current = true;
+    else zoomIn.current = true;
+    if (!me || lost) {
       setAsked(true);
       if (loc.status !== 'locating') loc.request();
     }
     setFollow(true);
   };
 
-  const hint = approximate(me) ? t('map.approximate') : asked && !me && loc.status === 'locating' ? t('location.mapWhy') : '';
+  const hint =
+    lost && (asked || me)
+      ? t('here.off')
+      : approximate(me)
+        ? t('map.approximate')
+        : asked && !me && loc.status === 'locating'
+          ? t('location.mapWhy')
+          : '';
   return (
     <>
       {asked && loc.status === 'off' ? (

@@ -40,6 +40,17 @@ export const aboutMinutes = (scoreMin: number): number => Math.max(5, Math.round
 
 const num = (n: number) => new Intl.NumberFormat(getLang()).format(n);
 
+const aboutText = (option: TripOption) => t('aboutMin', { min: num(aboutMinutes(option.scoreMin)) });
+
+export const tripName = (option: TripOption, data: NetworkData): string =>
+  [
+    rides(option)
+      .map((r) => t('route.plate', { number: data.routeById.get(r.routeId)!.number }))
+      .join(` ${t('plan.then')} `),
+    aboutText(option),
+    t(`plan.changes.${option.changes}`),
+  ].join(', ');
+
 export function timing(route: Route, stopId: string, now: Date): string {
   const at = (route.departures || []).filter((d) => d.fromStopId === stopId);
   const times = nextDepartures(at, now);
@@ -60,9 +71,9 @@ interface Select {
   current: boolean;
 }
 
-const selectable = (text: string, select?: Select) =>
+const selectable = (text: string, label: string, select?: Select) =>
   select ? (
-    <a class="card-link" href={select.href} aria-current={select.current ? 'true' : undefined}>
+    <a class="card-link" href={select.href} aria-label={label} aria-current={select.current ? 'true' : undefined}>
       {text}
     </a>
   ) : (
@@ -141,12 +152,12 @@ export function TripCard({ option, data, fromName, toName, select, children }: T
     return fare ? [{ key: rideKey(r), label, ...fare }] : [];
   });
 
-  const about = t('aboutMin', { min: num(aboutMinutes(option.scoreMin)) });
+  const about = aboutText(option);
   const head = (
     <div class="trip-head">
       <RidePlates data={data} rides={tripRides} linked={!select} />
       <div class="trip-time">
-        <h3 class="card-title">{selectable(about, select)}</h3>
+        <h3 class="card-title">{selectable(about, tripName(option, data), select)}</h3>
         <p class="card-meta">{meta.join(' · ')}</p>
       </div>
     </div>
@@ -218,7 +229,7 @@ export function WalkCard({ metres, from, to, select, children }: WalkCardProps) 
         {t('plan.walk')}
       </p>
       <div class="trip-time">
-        <h3 class="card-title">{selectable(time, select)}</h3>
+        <h3 class="card-title">{selectable(time, `${t('plan.walk')}, ${time}`, select)}</h3>
         <p class="card-meta">{distance(metres, lang)}</p>
       </div>
     </div>

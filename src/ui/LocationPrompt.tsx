@@ -12,7 +12,7 @@ interface LocationPromptProps {
   children?: ComponentChildren;
 }
 
-const help = () => locationHelp(navigator.userAgent, matchMedia('(display-mode: standalone)').matches);
+const help = () => locationHelp(navigator.userAgent, navigator.maxTouchPoints, matchMedia('(display-mode: standalone)').matches);
 
 export function LocationHelp() {
   return (
