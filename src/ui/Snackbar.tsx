@@ -17,10 +17,6 @@ function setQueue(next: Item[]) {
 export const pickItem = (items: Item[], trip: boolean): Item | undefined =>
   items.find((i) => !i.sticky) ?? (trip ? undefined : items[0]);
 
-export function markSnackbar(el: { toggleAttribute(name: string, force: boolean): boolean }, visible: boolean): void {
-  el.toggleAttribute('data-snackbar', visible);
-}
-
 /** Queues a snackbar. Sticky ones wait for the user, show after timed ones, and stay hidden mid-trip. */
 export function showSnackbar(item: Omit<Item, 'id' | 'sticky'> & { sticky?: boolean }): void {
   setQueue([...queue, { sticky: false, ...item, id: nextId++ }]);
@@ -58,8 +54,8 @@ export function SnackbarHost() {
 
   const visible = item !== undefined;
   useEffect(() => {
-    markSnackbar(document.body, visible);
-    return () => markSnackbar(document.body, false);
+    document.body.toggleAttribute('data-snackbar', visible);
+    return () => void document.body.toggleAttribute('data-snackbar', false);
   }, [visible]);
 
   return (

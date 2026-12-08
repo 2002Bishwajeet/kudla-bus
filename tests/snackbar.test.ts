@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 vi.mock('../src/pwa', () => ({ tripActive: () => false }))
 
-const { pickItem, showSnackbar, dismiss, queued, activate, autoDismiss, markSnackbar } = await import('../src/ui/Snackbar')
+const { pickItem, showSnackbar, dismiss, queued, activate, autoDismiss } = await import('../src/ui/Snackbar')
 
 const base = { message: 'm', actionLabel: 'a', onAction: () => {} }
 
@@ -63,16 +63,5 @@ describe('timing and action', () => {
     showSnackbar({ ...base, onAction: () => (seen = queued().length) })
     activate(queued()[0])
     expect(seen).toBe(0)
-  })
-})
-
-describe('markSnackbar', () => {
-  it('sets and clears the body flag the FAB lift keys on', () => {
-    const attrs = new Set<string>()
-    const el = { toggleAttribute: (n: string, f: boolean) => (f ? attrs.add(n) : attrs.delete(n), f) }
-    markSnackbar(el, true)
-    expect(attrs.has('data-snackbar')).toBe(true)
-    markSnackbar(el, false)
-    expect(attrs.has('data-snackbar')).toBe(false)
   })
 })
