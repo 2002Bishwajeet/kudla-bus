@@ -161,10 +161,11 @@ test.describe('without WebGL', () => {
     });
   });
 
-  test('the toggle explains, the list stays, and the map chunk never loads', async ({ page }, testInfo) => {
+  test('the toggle explains, the list stays, and the map chunk never loads', async ({ page, context }, testInfo) => {
     const mapRequests: string[] = [];
-    page.on('request', (r) => {
-      if (!r.serviceWorker() && MAP_FILES.test(r.url())) mapRequests.push(r.url());
+    // Service-worker requests (the precache) are reported on the context, not the page.
+    context.on('request', (r) => {
+      if (MAP_FILES.test(r.url())) mapRequests.push(r.url());
     });
 
     for (const colorScheme of ['light', 'dark'] as const) {
@@ -179,6 +180,7 @@ test.describe('without WebGL', () => {
         await page.screenshot({ path: testInfo.outputPath(`map-no-webgl-${colorScheme}.png`), fullPage: true });
       }
     }
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
     expect(mapRequests).toEqual([]);
   });
 });
