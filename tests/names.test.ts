@@ -1,13 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { NetworkData } from '../src/data';
+import { indexNetwork } from '../src/data';
 import { labelOf, stopLabel } from '../src/names';
 import { toyNetwork } from './fixtures/toy-network';
 
-const data = {
-  network: toyNetwork,
-  stopById: new Map(toyNetwork.stops.map((s) => [s.id, s])),
-  routeById: new Map(toyNetwork.routes.map((r) => [r.id, r])),
-} as NetworkData;
+const data = indexNetwork(toyNetwork);
 
 describe('stopLabel', () => {
   it('names a stop, or falls back to its id', () => {

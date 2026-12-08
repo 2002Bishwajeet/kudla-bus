@@ -97,6 +97,7 @@
   "plan.walk": "Walk",
   "plan.then": "then",
   "plan.walkTo": "Walk to {stop}",
+  "plan.walkDirections": "Walking directions",
   "plan.board": "Board at {stop}",
   "plan.changeAt": "Change at {stop}",
   "plan.getOff": "Get off at {stop}",

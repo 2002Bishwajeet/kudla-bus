@@ -1,12 +1,14 @@
-import type { VNode } from 'preact';
+import { h, type ComponentChildren, type VNode } from 'preact';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { NetworkData } from '../src/data';
+import { indexNetwork } from '../src/data';
 import { setLang } from '../src/i18n/t';
+import { ShowMap } from '../src/map/ShowMap';
 import { plan, type TripOption } from '../src/routing/plan';
 import { rides } from '../src/trip';
+import { RideStop } from '../src/ui/RideStrip';
 import { RoutePlate } from '../src/ui/RoutePlate';
-import { aboutMinutes, RidePlates, steps, TripCard, tripName } from '../src/ui/TripCard';
-import { toyNetwork } from './fixtures/toy-network';
+import { aboutMinutes, RidePlates, steps, TripCard, tripName, WalkCard } from '../src/ui/TripCard';
+import { stop, toyNetwork } from './fixtures/toy-network';
 
 beforeAll(() => setLang('en'));
 
@@ -47,11 +49,7 @@ describe('steps', () => {
 });
 
 describe('tripName', () => {
-  const data = {
-    network: toyNetwork,
-    stopById: new Map(toyNetwork.stops.map((s) => [s.id, s])),
-    routeById: new Map(toyNetwork.routes.map((r) => [r.id, r])),
-  };
+  const data = indexNetwork(toyNetwork);
 
   it('names every bus, the time and the changes, so each select link reads differently', () => {
     const [trip] = plan(toyNetwork, { stopId: 'a' }, { stopId: 'f' });
@@ -71,14 +69,59 @@ describe('aboutMinutes', () => {
   });
 });
 
+type Node = VNode<Record<string, unknown>>;
+const is = (component: unknown) => (n: Node) => n.type === component;
+
+function nodes(tree: ComponentChildren): Node[] {
+  if (tree == null || typeof tree !== 'object') return [];
+  if (Array.isArray(tree)) return tree.flatMap(nodes);
+  const v = tree as Node;
+  return [v, ...nodes(v.props.children as ComponentChildren)];
+}
+
+function text(tree: ComponentChildren): string {
+  if (tree == null || typeof tree === 'boolean') return '';
+  if (typeof tree !== 'object') return String(tree);
+  if (Array.isArray(tree)) return tree.map(text).join('');
+  return text((tree as Node).props.children as ComponentChildren);
+}
+
+describe('WalkCard', () => {
+  const from = stop('a', 0, 0);
+  const to = stop('b', 0, 1);
+  const go = h('a', { href: '#go' }, 'Go');
+
+  it('in a list, links its time to the walk detail and holds nothing else', () => {
+    const card = WalkCard({ metres: 280, from, to, select: { href: '#/plan?trip=walk', current: true }, children: go });
+    const link = nodes(card).find((n) => n.props.class === 'card-link')!;
+    expect(link.props.href).toBe('#/plan?trip=walk');
+    expect(link.props['aria-current']).toBe('true');
+    expect(link.props['aria-label']).toBe(`Walk, ${text(link)}`);
+    expect(text(card)).toContain('Walk');
+    expect(nodes(card).some((n) => is(ShowMap)(n) || is(RideStop)(n) || n.props.href === '#go')).toBe(false);
+  });
+
+  it('in detail, names the destination with distance and time, maps both ends and holds the action', () => {
+    const card = WalkCard({ metres: 280, from, to, children: go });
+    const row = nodes(card).find(is(RideStop))!;
+    expect(row.props.kind).toBe('walk');
+    expect(text(row.props.children as ComponentChildren)).toBe('Walk to Stop B');
+    expect(text(card)).toContain('280 m');
+    expect(text(card)).toContain('4 min');
+    const map = nodes(card).find(is(ShowMap))!;
+    expect(map.props.answer).toEqual({ lines: [], stops: [from, to] });
+    expect(nodes(card).some((n) => n.props.href === '#go')).toBe(true);
+  });
+
+  it('maps only the destination when the walk starts at my location', () => {
+    const map = nodes(WalkCard({ metres: 280, to })).find(is(ShowMap))!;
+    expect(map.props.answer).toEqual({ lines: [], stops: [to] });
+  });
+});
+
 describe('RidePlates', () => {
-  const data: NetworkData = {
-    network: toyNetwork,
-    stopById: new Map(toyNetwork.stops.map((s) => [s.id, s])),
-    routeById: new Map(toyNetwork.routes.map((r) => [r.id, r])),
-  };
+  const data = indexNetwork(toyNetwork);
   const [trip] = plan(toyNetwork, { stopId: 'a' }, { stopId: 'f' });
-  type Node = VNode<Record<string, unknown>>;
   const parts = (linked?: boolean) =>
     ((RidePlates({ data, rides: rides(trip), linked }) as Node).props.children as Node[]).map((f) => f.props.children as [Node | false, Node]);
 
@@ -104,7 +147,7 @@ describe('TripCard', () => {
   type Node = VNode<Record<string, unknown>>;
   const walkAside = (approx?: true) => {
     const stops = toyNetwork.stops.map((s) => (s.id === 'a' ? { ...s, approx } : s));
-    const data = { network: toyNetwork, stopById: new Map(stops.map((s) => [s.id, s])), routeById: new Map(toyNetwork.routes.map((r) => [r.id, r])) };
+    const data = indexNetwork({ ...toyNetwork, stops });
     const trip = option([{ kind: 'walk', toStop: 'a', metres: 120 }, ride('r1', ['a', 'b'])]);
     const [, strip] = (TripCard({ option: trip, data, fromName: 'Stop A', toName: 'Stop B' }) as Node).props.children as Node[];
     return ((strip.props.children as Node[])[0]).props.aside;

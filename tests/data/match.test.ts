@@ -163,9 +163,27 @@ describe('matching tiers', () => {
     expect(area('Konaje')).toMatchObject({ kind: 'ambiguous', tier: 'place' });
   });
 
-  test('never matches a name ending in Market, Circle, Cross, Junction or Stand to a place or to a feature of its bare name', () => {
+  test('never matches a name ending in Market, Circle, Cross, Junction or Stand to a place', () => {
     for (const name of ['Kodikal Cross', 'Kodikal Bus Stand', 'Kodikal Junction', 'Bajal Circle', 'Bajal Cross Market']) expect(area(name), name).toEqual({ kind: 'unmatched' });
-    expect(match('Padi Cross')).toEqual({ kind: 'unmatched' });
+  });
+
+  test('matches a name ending in Cross, Market or Bus Stand to a stop of its bare name only through a manual pin', () => {
+    const stops = [node(41, 12.865, 74.843, { name: 'Hampankatta', highway: 'bus_stop' }), node(42, 12.86, 74.85, { name: 'Kodikal Cross', highway: 'bus_stop' })];
+    const using = (pins: ManualStop[]) => {
+      const m = createMatcher(stops, {}, pins);
+      return (name: string) => m.match(m.key(name), [name]);
+    };
+    const names = ['Hampankatta Cross', 'Hampankatta Market', 'Hampankatta Bus Stand'];
+    for (const name of names) expect(using([])(name), name).toEqual({ kind: 'unmatched' });
+    for (const name of ['Padi Cross', 'Padi Market', 'Padi Bus Stand']) expect(match(name), name).toEqual({ kind: 'unmatched' });
+    const pinned = using([{ name: 'Hampankatta', lat: 12.866, lon: 74.844, source: 'osm node 41' }]);
+    for (const name of names) expect(pinned(name), name).toMatchObject({ kind: 'matched', tier: 'manual', approx: true, lat: 12.866 });
+    expect(using([])('Kodical Cross')).toMatchObject({ kind: 'matched', tier: 'fuzzy stop' });
+  });
+
+  test('drops Circle and Junction from the key, so they match the stop of the bare name exactly', () => {
+    expect(match('Padi Circle')).toMatchObject({ kind: 'matched', tier: 'bus stop' });
+    expect(match('Padi Junction')).toMatchObject({ kind: 'matched', tier: 'bus stop' });
   });
 
   test('matches a name ending in a facility word to a feature that carries the whole name', () => {

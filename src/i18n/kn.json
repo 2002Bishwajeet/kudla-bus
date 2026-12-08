@@ -97,6 +97,7 @@
   "plan.walk": "ನಡಿಗೆ",
   "plan.then": "ನಂತರ",
   "plan.walkTo": "{stop} ಗೆ ನಡೆಯಿರಿ",
+  "plan.walkDirections": "ನಡಿಗೆಯ ದಾರಿ",
   "plan.board": "{stop} ನಲ್ಲಿ ಬಸ್ ಹತ್ತಿ",
   "plan.changeAt": "{stop} ನಲ್ಲಿ ಬಸ್ ಬದಲಿಸಿ",
   "plan.getOff": "{stop} ನಲ್ಲಿ ಇಳಿಯಿರಿ",

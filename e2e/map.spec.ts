@@ -195,10 +195,12 @@ test.describe('with WebGL', () => {
     const [lonely] = net.stops.filter((s) => s.approx).sort((a, b) => nearest(b) - nearest(a));
     const onRoute = net.routes.find((r) => r.stopIds.some((id) => !!net.stops.find((s) => s.id === id)!.approx))!;
     const EDGES = { top: 48, right: 80, bottom: 112, left: 48 };
-    test.use({ geolocation: { latitude: lonely.lat + 0.001, longitude: lonely.lon }, permissions: ['geolocation'] });
+    const near = (north: number) => ({ latitude: lonely.lat + north, longitude: lonely.lon });
+    test.use({ geolocation: near(0.001), permissions: ['geolocation'] });
 
-    test('Nearby says about how far; the map draws an area, and a tap on it explains, with Google Maps and I am here', async ({ page }, testInfo) => {
+    test('Nearby says about how far; the map draws an area, and a tap on it explains, with Google Maps and I am here', async ({ page, context }, testInfo) => {
       for (const colorScheme of ['light', 'dark'] as const) {
+        await context.setGeolocation(near(0.001));
         await page.emulateMedia({ colorScheme });
         await page.goto('./');
         const card = main(page).locator('.stop-card').filter({ hasText: lonely.name.en });
@@ -220,6 +222,8 @@ test.describe('with WebGL', () => {
         const here = explain.getByRole('button', { name: en['here.button'] });
         await here.click();
         await expect(here).toHaveAttribute('aria-expanded', 'true');
+        // Chromium gives a watchPosition started while Nearby's watch runs no fix until the position changes.
+        await context.setGeolocation(near(0.0011));
         await expect(explain.getByRole('link', { name: en['here.send'] })).toHaveAttribute('href', /template=stop-location\.yml/);
         await page.screenshot({ path: testInfo.outputPath(`map-approx-stop-${colorScheme}.png`) });
 

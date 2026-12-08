@@ -24,7 +24,6 @@ export interface Departures {
 export interface Route {
   id: string;
   number: string; // current number, e.g. "37A"
-  oldNumber?: string;
   numberConfidence: 'current' | 'old';
   operator: Operator;
   from: string; // stop id
@@ -50,6 +49,7 @@ export interface Fare {
 }
 
 export interface Place {
+  id: string; // slug of its name, e.g. "kadri-park"
   name: string;
   lat: number;
   lon: number;
@@ -58,6 +58,7 @@ export interface Place {
 
 /** Prebuilt by scripts/build-data.ts; consumed by src/routing/search.ts. Shape owned by search.ts. */
 export type SearchIndex = import('./routing/search').SearchIndex;
+type SearchKind = import('./routing/search').SearchKind;
 
 export interface Network {
   version: string; // e.g. "2026-12-08"
@@ -66,5 +67,7 @@ export interface Network {
   routes: Route[];
   fares: Fare[];
   places: Place[];
+  /** Ids a data refresh changed, old → current, from data/manual/id-history.json: old links, pins and recents still open (#97). */
+  moved: Record<SearchKind, Record<string, string>>;
   searchIndex: SearchIndex;
 }

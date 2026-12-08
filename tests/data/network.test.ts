@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { buildData, NETWORK_FILE, REPORT_FILE, ROOT } from '../../scripts/build-data';
+import { buildData, ID_HISTORY_FILE, NETWORK_FILE, REPORT_FILE, ROOT } from '../../scripts/build-data';
 import { createMatcher } from '../../scripts/data/match';
 import { BBOX, busStopFilter, type SlimElement } from '../../scripts/fetch-raw';
 import { haversine } from '../../src/routing/geo';
@@ -38,9 +38,18 @@ describe('network.json', () => {
     for (const r of network.routes) expect(r.stopIds.length, r.id).toBeGreaterThanOrEqual(2);
   });
 
-  test('stop and route ids are unique', () => {
+  test('stop, place and route ids are unique', () => {
     expect(stops.size).toBe(network.stops.length);
+    expect(new Set(network.places.map((p) => p.id)).size).toBe(network.places.length);
     expect(new Set(network.routes.map((r) => r.id)).size).toBe(network.routes.length);
+  });
+
+  test('every moved id leads from an id no longer in use to one in use', () => {
+    const ids = { stop: network.stops, place: network.places, route: network.routes };
+    for (const [kind, moved] of Object.entries(network.moved) as [keyof typeof ids, Record<string, string>][]) {
+      const current = new Set(ids[kind].map((x) => x.id));
+      for (const [from, to] of Object.entries(moved)) expect([current.has(from), current.has(to)], `${kind} ${from} → ${to}`).toEqual([false, true]);
+    }
   });
 
   test('every stop id resolves', () => {
@@ -97,10 +106,11 @@ describe('network.json', () => {
       }
   });
 
-  test('the committed network.json and report.md are what npm run data:build makes', () => {
+  test('the committed network.json, report.md and id history are what npm run data:build makes', () => {
     const fresh = buildData();
     expect(fresh.network === networkText, 'network.json is stale: run npm run data:build').toBe(true);
     expect(fresh.report === reportText, 'report.md is stale: run npm run data:build').toBe(true);
+    expect(fresh.idHistory === read(ID_HISTORY_FILE), 'id-history.json is stale: run npm run data:build').toBe(true);
   });
 });
 

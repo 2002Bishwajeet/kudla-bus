@@ -76,7 +76,7 @@ The app follows Material 3, implemented by hand with CSS custom properties. Do n
 | Plan | Search bar, cards | "From" defaults to my location once location is allowed; until then it is empty, with "My location" in its picker (owner decision 2026-12-08). "To" uses live search. Up to 3 trip cards: walk to stop → bus number chip → get off at stop → (change bus) → walk. Each card shows transfers, total walking, next departures or frequency, fare and student fare. A "Start trip" button turns on the get-off alert. |
 | Trip in progress | Card pinned at top, progress list | Stops passed, next stop, "Get off at X" in large type. Keeps the screen on (Wake Lock). Vibrates and notifies one stop before. "End trip" button. |
 | Routes | Search bar, list | All routes, searchable by number or place. Each row: number, from → to, operator badge (Private / KSRTC). |
-| Route detail | Top app bar with back, list | Ordered stop list, frequency, departure times if known, fare, operator, old number if renumbered, "Report a problem" text button. |
+| Route detail | Top app bar with back, list | Ordered stop list, frequency, departure times if known, fare, operator, "Report a problem" text button. |
 | Map (optional) | Bottom sheet over full-screen map | Opened from any card. Shows my location, the stops in the answer and the route line. Lazy-loaded. |
 | Settings | List with radio buttons | Language, theme (system/light/dark), pinned places, "Clear recents", data version and date, offline map status, attribution and licences. |
 
@@ -124,7 +124,7 @@ Data quality is the whole product. A Node script (scripts/build-data.ts, run wit
 4. data/manual/stops.json overrides everything: { "name": "Urwa Store", "lat": …, "lon": … }.
 5. The build writes data/report.md: unmatched stop names (with how many routes use each), ambiguous matches, unconfirmed route joins. Fix the top of that list by hand first; it is ordered by impact.
 
-Overpass bbox, to verify on a map before the first run: south 12.78, west 74.78, north 13.10, east 75.00 (Ullal to Mulki, coast to Bajpe and Vamanjoor).
+Overpass bbox (`BBOX` in scripts/fetch-raw.ts, also used for the offline map): south 12.70, west 74.78, north 13.15, east 75.10 (Talapady to Mulki, coast to Bajpe and Vamanjoor).
 
 **Output schema** (network.json, also precached gzipped):
 
@@ -133,15 +133,15 @@ type Network = {
   version: string;          // e.g. "2026-12-08"
   sources: { name: string; url: string; licence: string; fetched: string }[];
   stops: {
-    id: string;             // stable slug, e.g. "urwa-store"
+    id: string;             // slug of name.en, e.g. "urwa-store"; stops on a route claim theirs before stops only corrections use; see Id history
     name: { en: string; kn?: string; hi?: string };
     lat: number; lon: number;
     aliases: string[];
+    approx?: true;          // placed at the area or landmark it is named after, not on a known bus stop
   }[];
   routes: {
-    id: string;
+    id: string;             // slug of the number ("45c"); of number + from + to for every route that shares its number ("45c-state-bank-kaikamba"); -2, -3 by stop sequence for the rest, after those that keep theirs (see Id history); given after corrections.json, so added and renumbered routes follow it too
     number: string;         // current number, e.g. "37A"
-    oldNumber?: string;
     numberConfidence: "current" | "old";
     operator: "private" | "ksrtc";
     from: string; to: string;   // stop ids
@@ -165,10 +165,16 @@ type Network = {
     studentNote: string;          // e.g. "with student card"
     source: string; checked: string;
   }[];
-  places: { name: string; lat: number; lon: number; nearStopIds: string[] }[];
+  places: {
+    id: string;             // slug of the name, e.g. "kadri-park"; -2, -3 from south to north for namesakes more than 150 m apart; see Id history
+    name: string; lat: number; lon: number; nearStopIds: string[];
+  }[];
+  moved: Record<"stop" | "place" | "route", Record<string, string>>;  // old id → current id, see Id history
   searchIndex: unknown;       // prebuilt at build time, see Live search
 };
 ```
+
+**Id history:** ids end up in links, pins, recents and a saved trip, so a refresh must not break them. A stop or place keeps the id of the nearest one in the committed network.json within 800 m under the same slug, stops on a route first. A route keeps the id of a committed route it still runs (the same ends and 70% of its stops in order, likest first) while that id is still its number, or number + ends, with or without a -2, -3. So a new namesake takes a free -2, -3 suffix, never an id in use. The build compares its output with the committed network.json and appends every stop, place or route id that changed (old → new) to data/manual/id-history.json, which never loses an entry. A gone stop or place moved to the nearest new one within 800 m that shares one of its names; a gone route to the route with its number and ends, else to its renumbering (the same ends and 70% of its stops in order). network.json ships the history as `moved`, each old id resolved to the id in use now, and the app looks every id it reads up through it. corrections.json and timings.json may use an old id; the build resolves them the same way. Each correction names a route by its id after the corrections above it; timings apply after all corrections.
 
 **Monthly refresh:** a GitHub Action on the 1st of each month re-fetches data/raw/, rebuilds, and opens a pull request with the diff and the new report.md. It never deploys by itself, because a changed route list needs a human look. Merging the PR deploys.
 
@@ -202,7 +208,7 @@ Routing runs entirely in the browser, in a Web Worker so the UI never freezes. W
     - waiting: half the headway of each bus taken (headwayMin / 2, or 20 when irregular or unknown)
     - each change of bus: + 10
 
-6. **Return the top 3**, with no two using the same sequence of route numbers, ranked by score plus 5 per change: a trip with a change only goes above one without when it saves more than 5 min (owner decision 2026-12-08). Show the score only as words ("about 35 min") with a note that it is an estimate.
+6. **Return the top 3**, with no two using the same sequence of route numbers, ranked by score plus 10 per change: a trip with a change only goes above one without when it saves more than 10 min, and a tie goes to the trip with fewer changes (owner decision on #76). Show the score only as words ("about 35 min") with a note that it is an estimate.
 7. **Walking** (owner decision 2026-12-08). When the direct walk from start to destination is 2 km or less, it is an option too: one walk leg, scored metres ÷ 75, always among the 3 shown. Drop every bus trip that does not score better than walking, or that walks as far. A walk of 10 min or less goes first unless a bus ranks more than 5 min better. Its card says "Walk" with the minutes and distance: no plate, no fare, no "Start trip".
 
 Stop counts and straight lines between stops are a stand-in for ride time because there are no timetables. When routes get traced shapes later, switch the ridden distance to shape length ÷ 15 km/h.
@@ -216,7 +222,7 @@ Stop counts and straight lines between stops are a stand-in for ride time becaus
 - Precache (on first visit): app shell, network.json, i18n files, icons, manifest. This is everything needed for Nearby, Plan and Routes.
 - Map assets (map chunk, mangalore.pmtiles, style JSON, glyphs, sprites) download in the background right after the first visit when on Wi-Fi or when the user taps "Download offline map" in Settings. Show progress and size.
 - **PMTiles gotcha:** MapLibre reads .pmtiles with HTTP Range requests. Cache the full file once and serve ranges from it with Workbox's RangeRequestsPlugin (workbox-range-requests). Test this in airplane mode; it is the most likely thing to break.
-- Make the map file with the pmtiles CLI: pmtiles extract https://build.protomaps.com/<YYYYMMDD>.pmtiles public/map/mangalore.pmtiles --bbox=74.78,12.78,75.00,13.10 --maxzoom=15, using a current build date from maps.protomaps.com/builds. Lower maxzoom to 14 if the file exceeds 10 MB.
+- Make the map file with the pmtiles CLI: pmtiles extract https://build.protomaps.com/<YYYYMMDD>.pmtiles public/map/mangalore.pmtiles --bbox=74.78,12.70,75.10,13.15 --maxzoom=15, using a current build date from maps.protomaps.com/builds. Lower maxzoom to 14 if the file exceeds 10 MB.
 - Self-host the Protomaps style, sprites and only the Latin glyph ranges from protomaps/basemaps-assets. Map labels stay English; the app's lists carry the localised names.
 - New data or app version: check for one when the app opens and when it comes back to the foreground (at most every 30 minutes). With no trip active, apply it without asking at the next safe moment: right away if the app was just opened or brought back (no input in the first 3 s, no text field focused or filled), otherwise the next time the page is hidden. The reload keeps the current screen. During a trip, never reload on its own: show a snackbar "Updated, tap to reload", and apply it once the trip has ended and the page is hidden.
 - iOS Safari may clear a site's storage after about a week without a visit unless the app is on the home screen. Show a one-time M3 banner on iOS: "Add to Home Screen to keep it offline."
