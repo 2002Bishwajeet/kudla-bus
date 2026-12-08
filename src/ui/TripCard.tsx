@@ -1,4 +1,4 @@
-import { Fragment } from 'preact';
+import { Fragment, type ComponentChildren } from 'preact';
 import type { NetworkData } from '../data';
 import { mayHaveChanged, nextDepartures } from '../departures';
 import { fareText } from '../fares';
@@ -51,7 +51,14 @@ const withBoldParts = (key: string, parts: Record<string, string>) =>
 
 const rideKey = (r: Ride) => `${r.routeId}@${r.boardStopId}`;
 
-export function TripCard({ option, data, toName }: { option: TripOption; data: NetworkData; toName: string }) {
+interface TripCardProps {
+  option: TripOption;
+  data: NetworkData;
+  toName: string;
+  children?: ComponentChildren;
+}
+
+export function TripCard({ option, data, toName, children }: TripCardProps) {
   const lang = getLang();
   const now = new Date();
   const stop = (id: string) => labelOf(data, 'stop', id, lang) || id;
@@ -120,6 +127,7 @@ export function TripCard({ option, data, toName }: { option: TripOption; data: N
           ))}
         </ul>
       )}
+      {children}
     </article>
   );
 }

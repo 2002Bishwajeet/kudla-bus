@@ -100,5 +100,17 @@
   "plan.getOff": "Get off at {stop}",
   "plan.stop": "1 stop",
   "plan.stops": "{n} stops",
-  "route.plate": "Bus {number}"
+  "route.plate": "Bus {number}",
+  "trip.start": "Start trip",
+  "trip.end": "End trip",
+  "trip.keepOpen": "Keep the app open and the screen on for the alert.",
+  "trip.noLocation": "Turn on location for the get-off alert.",
+  "trip.none": "No trip in progress.",
+  "trip.plan": "Plan a trip",
+  "trip.progress": "Your stops",
+  "trip.stopLeft": "1 stop to go",
+  "trip.stopsLeft": "{n} stops to go",
+  "trip.next": "next",
+  "trip.passed": "passed",
+  "getOffSoon": "Get off at the next stop"
 }

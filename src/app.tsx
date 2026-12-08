@@ -7,6 +7,7 @@ import { Plan } from './screens/Plan';
 import { RouteDetail } from './screens/RouteDetail';
 import { Routes } from './screens/Routes';
 import { Settings } from './screens/Settings';
+import { Trip } from './screens/Trip';
 import { IosBanner } from './ui/Banner';
 import { BRAND, BrandMark } from './ui/BrandMark';
 import { ArrowBack, DirectionsBus, NearMe, Route, Settings as SettingsIcon } from './ui/icons';
@@ -69,7 +70,6 @@ export function App() {
     ),
   };
 
-  // Trip gets its screen in a later issue; until then only its app bar shows.
   const body =
     route.name === 'settings' ? (
       <Settings lang={lang} onLang={changeLang} net={net} />
@@ -83,13 +83,15 @@ export function App() {
         </div>
       </div>
     ) : net.status !== 'ready' ? (
-      route.name !== 'trip' && <Loading />
+      <Loading />
     ) : route.name === 'routes' ? (
       <Routes data={net.data} />
     ) : route.name === 'route' ? (
       <RouteDetail id={route.params.id} data={net.data} />
     ) : route.name === 'plan' ? (
       <Plan />
+    ) : route.name === 'trip' ? (
+      <Trip data={net.data} />
     ) : null;
 
   return (
