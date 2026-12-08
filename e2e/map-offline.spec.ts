@@ -6,7 +6,7 @@ import type { Network } from '../src/types';
 const read = <T>(path: string): T => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8'));
 const en = read<Record<string, string>>('src/i18n/en.json');
 const net = read<Network>('public/data/network.json');
-const route = net.routes.find((r) => r.number === '37A')!;
+const route = net.routes.find((r) => r.number === '45C')!;
 
 const MAP_FILES = /\/map\/|\/assets\/(map|maplibre-gl-worker)-/;
 const sheet = (page: Page) => page.getByRole('dialog');

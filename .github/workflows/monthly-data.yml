@@ -35,6 +35,7 @@ jobs:
 
       - run: npm ci
       - run: npm run data:fetch
+      - run: npm run data:fetch:mbus
       - run: npm run data:build
       - run: npm test
       - name: Check for changes

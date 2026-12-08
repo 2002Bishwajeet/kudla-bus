@@ -7,7 +7,7 @@ const read = <T>(path: string): T => JSON.parse(readFileSync(join(process.cwd(),
 const en = read<Record<string, string>>('src/i18n/en.json');
 const net = read<Network>('public/data/network.json');
 
-const route = net.routes.find((r) => r.number === '37A')!;
+const route = net.routes.find((r) => r.number === '45C')!;
 const stopName = (id: string) => net.stops.find((s) => s.id === id)!.name.en;
 const plate = en['route.plate'].replace('{number}', route.number);
 

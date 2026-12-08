@@ -20,7 +20,7 @@ export interface ManualStop {
   exact?: true;
 }
 
-export const TIERS = ['manual', 'bus stop', 'platform', 'junction/landmark', 'place', 'railway station', 'fuzzy stop', 'fuzzy place'] as const;
+export const TIERS = ['manual', 'MangaluruBus', 'bus stop', 'platform', 'junction/landmark', 'place', 'railway station', 'fuzzy stop', 'fuzzy place'] as const;
 export type Tier = (typeof TIERS)[number];
 const APPROX_TIERS: readonly Tier[] = ['junction/landmark', 'place', 'railway station', 'fuzzy place'];
 export type Match =
@@ -70,9 +70,11 @@ export interface Matcher {
   match: (key: string, names?: string[]) => Match;
 }
 
-export function createMatcher(elements: SlimElement[], aliases: Aliases, manual: ManualStop[]): Matcher {
+/** `mbus`: MangaluruBus bus stops, exact like a manual pin with `exact` (#83); an exact manual pin still wins. */
+export function createMatcher(elements: SlimElement[], aliases: Aliases, manual: ManualStop[], mbus: ManualStop[] = []): Matcher {
   const key = makeKey(aliases);
-  const manualByKey = new Map(manual.map((m) => [key(m.name), m]));
+  const byKey = (pins: ManualStop[]) => new Map(pins.map((m) => [key(m.name), m]));
+  const [manualByKey, mbusByKey] = [byKey(manual), byKey(mbus)];
   const isBusOrPlatform = busStopFilter(elements);
   const isBusStop = (el: SlimElement) => el.tags.amenity === 'bus_station' || el.tags.highway === 'bus_stop';
   const isPlatform = (el: SlimElement) => !isBusStop(el) && isBusOrPlatform(el);
@@ -130,10 +132,8 @@ export function createMatcher(elements: SlimElement[], aliases: Aliases, manual:
     }
   };
 
-  const pinned = (k: string, approx: boolean): Match | undefined => {
-    const m = manualByKey.get(k);
-    return m && { kind: 'matched', tier: 'manual', approx, lat: m.lat, lon: m.lon, elements: [], manual: m };
-  };
+  const pin = (m: ManualStop | undefined, tier: Tier, approx: boolean): Match | undefined =>
+    m && { kind: 'matched', tier, approx, lat: m.lat, lon: m.lon, elements: [], manual: m };
 
   return {
     key,
@@ -141,10 +141,13 @@ export function createMatcher(elements: SlimElement[], aliases: Aliases, manual:
       const facility = names.every((n) => FACILITY.test(n));
       const allowed = (tiers: [Tier, Candidate[]][]) => (facility ? tiers.filter(([tier]) => !PLACE_TIERS.includes(tier)) : tiers);
       const b = bare(k);
+      const m = manualByKey.get(k);
       return (
-        pinned(k, false) ??
+        pin(m?.exact && m, 'manual', false) ??
+        pin(mbusByKey.get(k), 'MangaluruBus', false) ??
+        pin(m, 'manual', false) ??
         locate(k, allowed(exactTiers), exact) ??
-        (b ? pinned(b, true) : undefined) ??
+        (b ? pin(manualByKey.get(b), 'manual', true) : undefined) ??
         locate(k, allowed(fuzzyTiers), fuzzy) ?? { kind: 'unmatched' }
       );
     },
