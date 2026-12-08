@@ -157,8 +157,11 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
   );
   const confirmsSome = (c: CsvRoute) => wiki.some((w) => w.oldNumber === c.busNumber && orient(c, w));
   const csvOnly = csv.filter((c) => !oldNumbers.has(c.busNumber));
-  for (const c of csvOnly)
-    secondary.push({ label: `${c.busNumber} (CSV row ${c.id})`, number: c.busNumber, numberConfidence: 'old', operator: 'private', names: c.stops, headwayText: UNKNOWN_HEADWAY, oneWay: false, searchNumbers: [] });
+  for (const c of csvOnly) {
+    const draft: Draft = { label: `${c.busNumber} (CSV row ${c.id})`, number: c.busNumber, numberConfidence: 'old', operator: 'private', names: c.stops, headwayText: UNKNOWN_HEADWAY, oneWay: false, searchNumbers: [] };
+    secondary.push(draft);
+    hasOldNumber.add(draft);
+  }
 
   const keys = (d: Draft) => d.names.map(key);
   const primaryKeys = primary.map(keys);
@@ -171,7 +174,7 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
   for (const d of secondary) {
     const k = keys(d);
     const same = primary.flatMap((p, i): Fit[] => {
-      const fit = [Number(sameEnds(k, primaryKeys[i], sameKey)), shareInOrder(k, primaryKeys[i], sameKey), Number(p.number === d.number)];
+      const fit = [Number(sameEnds(k, primaryKeys[i], sameKey)), shareInOrder(k, primaryKeys[i], sameKey), Number(hasOldNumber.has(d) && p.number === d.number)];
       return fit[0] || fit[1] >= SAME_ROUTE_SHARE ? [{ d, p, fit }] : [];
     });
     const into = best(same)[0]?.p;

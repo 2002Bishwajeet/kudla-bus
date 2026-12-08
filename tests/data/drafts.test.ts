@@ -202,6 +202,14 @@ describe('a Wikipedia frequency goes to the route the row is, not the route with
     expect(drafts.map((d) => [d.number, d.headwayText])).toEqual([['19', 'Unknown']]);
   });
 
+  test('a row with no old number that ties two routes never breaks the tie by its new number', () => {
+    const { oldNumber: _, ...noOld } = toBajpe('22', [], 'Every 30 mins', 30);
+    expect(frequencies([{ ...noOld, number: '22' }], [['47', viaKavoor], ['22', viaVamanjoor]]).drafts.map(([n, headway]) => [n, headway])).toEqual([
+      ['47', 'Unknown'],
+      ['22', 'Unknown'],
+    ]);
+  });
+
   test('a row with the route’s own ends is not a shorter trip', () => {
     const { drafts } = sourceDrafts([old19('12A', 'Pachanady', 'State Bank', 'Every hour', 60)], [], snapshot([['19', mb19]]), key);
     expect(drafts.map((d) => [d.headwayText, d.shorterTrip])).toEqual([['Every hour', undefined]]);
