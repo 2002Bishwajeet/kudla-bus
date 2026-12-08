@@ -133,7 +133,7 @@ type Network = {
   version: string;          // e.g. "2026-12-08"
   sources: { name: string; url: string; licence: string; fetched: string }[];
   stops: {
-    id: string;             // stable slug, e.g. "urwa-store": of its manual pin's name, else the source spelling that is its OSM feature's name, else that feature's name
+    id: string;             // stable slug, e.g. "urwa-store": of its manual or MangaluruBus pin's name, else its OSM feature's name minus a trailing "Bus Stop", so source spellings never rename it
     name: { en: string; kn?: string; hi?: string };
     lat: number; lon: number;
     aliases: string[];

@@ -9,6 +9,6 @@
     "expect": { "firstRoute": "15", "changes": 0 }, "verified": "2026-12-08", "by": "spec" },
   { "name": "Thokkottu to Konaje", "from": [12.81708, 74.86058], "to": "konaje",
     "expect": { "firstRoute": "51", "changes": 0 }, "verified": "2026-12-08", "by": "spec" },
-  { "name": "Mangalore Jn to Kenjar Airport", "from": [12.86663, 74.87923], "to": "kenjar-airport",
+  { "name": "Mangalore Jn to Kenjar Airport", "from": [12.86663, 74.87923], "to": "mangalore-international-airport",
     "expect": { "firstRoute": "63", "changes": 0 }, "verified": "2026-12-08", "by": "spec" }
 ]

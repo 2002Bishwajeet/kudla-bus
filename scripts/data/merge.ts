@@ -88,6 +88,7 @@ export const slug = (s: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
+const BUS_STOP_SUFFIX = /\s+bus\s*s?top$/i;
 function claim(taken: Set<string>, base: string): string {
   let id = base;
   for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
@@ -150,11 +151,9 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
     ),
   ].map((d) => ({ ...d, names: bridge(d.names) }));
   // Identical drafts (two Wikipedia rows joined to one CSV row, repeated CSV rows) become one route.
+  const signature = (d: Draft) => [d.number, d.operator, d.numberConfidence, ...d.names].join('|');
   const signatures = new Set<string>();
-  const unique = drafts.filter((d) => {
-    const signature = [d.number, d.operator, d.numberConfidence, ...d.names].join('|');
-    return !signatures.has(signature) && !!signatures.add(signature);
-  });
+  const unique = drafts.filter((d) => !signatures.has(signature(d)) && !!signatures.add(signature(d)));
 
   // Stop matching: one lookup per normalised name; names that land on the same OSM feature(s) become one stop.
   const spellings = new Map<string, Map<string, number>>(); // key → raw spelling → routes using it
@@ -185,8 +184,10 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
   }
   const idName = ({ m, keys: ks }: { m: Matched; keys: string[] }) =>
     m.manual?.name ??
-    ks.find((k) => m.elements.some((e) => osmNames(e.tags).some((n) => key(n) === k))) ??
-    m.elements.map((e) => key(osmNames(e.tags)[0])).sort(byText)[0] ??
+    m.elements
+      .map((e) => osmNames(e.tags)[0]?.replace(BUS_STOP_SUFFIX, ''))
+      .filter(Boolean)
+      .sort(byText)[0] ??
     ks[0];
   const takenStops = new Set<string>();
   const stopIdByKey = new Map<string, string>();
@@ -269,7 +270,8 @@ export function buildNetwork(raw: RawData, manual: ManualData): { network: Netwo
 
   const sharedNumbers = new Set(routes.map((r) => slug(r.number)).filter((n, i, all) => all.indexOf(n) !== i));
   const idBase = (r: Route) => slug(sharedNumbers.has(slug(r.number)) ? `${r.number} ${r.from} ${r.to}` : r.number);
-  const byIdBase = (a: Route, b: Route) => byText(idBase(a), idBase(b)) || byText(a.stopIds.join(' '), b.stopIds.join(' '));
+  const byIdBase = (a: Route, b: Route) =>
+    byText(idBase(a), idBase(b)) || byText(a.stopIds.join(' '), b.stopIds.join(' ')) || byText(signature(draftOf.get(a)!), signature(draftOf.get(b)!));
   for (const r of [...routes].sort(byIdBase)) r.id = claim(takenRoutes, idBase(r));
 
   for (const { routeId, ...dep } of manual.timings) {

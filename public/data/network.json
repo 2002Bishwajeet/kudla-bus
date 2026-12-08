@@ -721,19 +721,6 @@
    "approx": true
   },
   {
-   "id": "kenjar-airport",
-   "name": {
-    "en": "Kenjar Airport",
-    "kn": "ಮಂಗಳೂರು ಅಂತಾರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣ"
-   },
-   "lat": 12.95485,
-   "lon": 74.88384,
-   "aliases": [
-    "Mangalore International Airport"
-   ],
-   "approx": true
-  },
-  {
    "id": "kinya",
    "name": {
     "en": "Kinya",
@@ -921,7 +908,7 @@
    "aliases": []
   },
   {
-   "id": "kuntikan",
+   "id": "kuntikan-junction",
    "name": {
     "en": "Kuntikana"
    },
@@ -933,7 +920,7 @@
    "approx": true
   },
   {
-   "id": "ladyhill",
+   "id": "ladyhill-circle",
    "name": {
     "en": "Ladyhill"
    },
@@ -1040,17 +1027,15 @@
    "approx": true
   },
   {
-   "id": "mangalore",
+   "id": "mangalore-international-airport",
    "name": {
-    "en": "Mangalore Jn",
-    "kn": "ಮಂಗಳೂರು ಜಂಕ್ಷನ್",
-    "hi": "मंगलुरु जंक्शन"
+    "en": "Kenjar Airport",
+    "kn": "ಮಂಗಳೂರು ಅಂತಾರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣ"
    },
-   "lat": 12.86663,
-   "lon": 74.87923,
+   "lat": 12.95485,
+   "lon": 74.88384,
    "aliases": [
-    "Mangalore Junction",
-    "Mangaluru Junction"
+    "Mangalore International Airport"
    ],
    "approx": true
   },
@@ -1064,6 +1049,21 @@
    "lat": 12.8168,
    "lon": 74.92423,
    "aliases": [],
+   "approx": true
+  },
+  {
+   "id": "mangaluru-junction",
+   "name": {
+    "en": "Mangalore Jn",
+    "kn": "ಮಂಗಳೂರು ಜಂಕ್ಷನ್",
+    "hi": "मंगलुरु जंक्शन"
+   },
+   "lat": 12.86663,
+   "lon": 74.87923,
+   "aliases": [
+    "Mangalore Junction",
+    "Mangaluru Junction"
+   ],
    "approx": true
   },
   {
@@ -1132,7 +1132,7 @@
    "approx": true
   },
   {
-   "id": "merlapadav-bustop",
+   "id": "merlapadav-2",
    "name": {
     "en": "Merlapadavu"
    },
@@ -1620,7 +1620,7 @@
    "stopIds": [
     "car-street",
     "manna-gudda",
-    "ladyhill",
+    "ladyhill-circle",
     "chilimbi",
     "urwa-store",
     "kavoor",
@@ -1667,7 +1667,7 @@
     "state-bank",
     "car-street",
     "manna-gudda",
-    "ladyhill",
+    "ladyhill-circle",
     "chilimbi",
     "urwa-store",
     "kodikal"
@@ -1687,7 +1687,7 @@
     "state-bank",
     "hampankatta",
     "lalbagh",
-    "ladyhill",
+    "ladyhill-circle",
     "kodikal"
    ],
    "headwayText": "Unknown",
@@ -1995,7 +1995,7 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "merlapadav-bustop",
+   "to": "merlapadav-2",
    "stopIds": [
     "state-bank",
     "falnir",
@@ -2006,7 +2006,7 @@
     "nanthoor",
     "kulashekara",
     "neermarga",
-    "merlapadav-bustop"
+    "merlapadav-2"
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
@@ -2130,7 +2130,7 @@
     "car-street",
     "alake",
     "manna-gudda",
-    "ladyhill",
+    "ladyhill-circle",
     "chilimbi",
     "urwa-store"
    ],
@@ -2463,7 +2463,7 @@
     "state-bank",
     "car-street",
     "manna-gudda",
-    "ladyhill",
+    "ladyhill-circle",
     "chilimbi",
     "urwa-store"
    ],
@@ -2481,7 +2481,7 @@
     "state-bank",
     "car-street",
     "manna-gudda",
-    "ladyhill",
+    "ladyhill-circle",
     "chilimbi",
     "urwa-store",
     "kottara"
@@ -2501,7 +2501,7 @@
     "state-bank",
     "k-s-rao-road",
     "lalbagh",
-    "ladyhill",
+    "ladyhill-circle",
     "kuloor",
     "kavoor",
     "bondel"
@@ -2532,7 +2532,7 @@
     "state-bank",
     "k-s-rao-road",
     "lalbagh",
-    "ladyhill",
+    "ladyhill-circle",
     "kuloor",
     "kavoor",
     "bondel"
@@ -2571,7 +2571,7 @@
     "bendoor",
     "jyothi",
     "lalbagh",
-    "ladyhill",
+    "ladyhill-circle",
     "kuloor",
     "kavoor",
     "bondel"
@@ -2707,7 +2707,7 @@
     "ksrtc-bus-stand",
     "bharath-mall",
     "lalbagh",
-    "ladyhill",
+    "ladyhill-circle",
     "kuloor",
     "baikampady",
     "surathkal"
@@ -2743,7 +2743,7 @@
     "ksrtc-bus-stand",
     "bharath-mall",
     "lalbagh",
-    "ladyhill",
+    "ladyhill-circle",
     "kuloor",
     "baikampady",
     "surathkal",
@@ -2781,7 +2781,7 @@
     "ksrtc-bus-stand",
     "bharath-mall",
     "lalbagh",
-    "ladyhill",
+    "ladyhill-circle",
     "kuloor",
     "baikampady",
     "surathkal",
@@ -2875,7 +2875,7 @@
     "ksrtc-bus-stand",
     "kapikad",
     "kottara",
-    "kuntikan",
+    "kuntikan-junction",
     "konchady",
     "kavoor",
     "kunjathbail"
@@ -2923,7 +2923,7 @@
     "ksrtc-bus-stand",
     "kapikad",
     "kottara",
-    "kuntikan",
+    "kuntikan-junction",
     "konchady",
     "kavoor",
     "kunjathbail"
@@ -2970,7 +2970,7 @@
     "ksrtc-bus-stand",
     "kapikad",
     "kottara",
-    "kuntikan",
+    "kuntikan-junction",
     "konchady",
     "kavoor",
     "kunjathbail"
@@ -3357,7 +3357,7 @@
     "empire-mall",
     "ballalbagh",
     "lalbagh",
-    "ladyhill",
+    "ladyhill-circle",
     "urwa-market",
     "ashoknagar"
    ],
@@ -3402,7 +3402,7 @@
     "ksrtc-bus-stand",
     "kapikad",
     "kottara",
-    "kuntikan",
+    "kuntikan-junction",
     "derebail",
     "konchady",
     "akashabhavan"
@@ -3456,7 +3456,7 @@
     "empire-mall",
     "ballalbagh",
     "lalbagh",
-    "ladyhill",
+    "ladyhill-circle",
     "kuloor",
     "baikampady",
     "surathkal",
@@ -3622,7 +3622,7 @@
     "empire-mall",
     "ballalbagh",
     "lalbagh",
-    "ladyhill",
+    "ladyhill-circle",
     "chilimbi",
     "urwa-store",
     "kottara-chowki",
@@ -3651,7 +3651,7 @@
     "empire-mall",
     "ballalbagh",
     "lalbagh",
-    "ladyhill",
+    "ladyhill-circle",
     "chilimbi",
     "urwa-store",
     "kottara-chowki",
@@ -3680,7 +3680,7 @@
     "empire-mall",
     "ballalbagh",
     "lalbagh",
-    "ladyhill",
+    "ladyhill-circle",
     "chilimbi",
     "urwa-store",
     "kottara-chowki",
@@ -3710,7 +3710,7 @@
     "empire-mall",
     "ballalbagh",
     "lalbagh",
-    "ladyhill",
+    "ladyhill-circle",
     "chilimbi",
     "urwa-store",
     "kottara-chowki",
@@ -3741,7 +3741,7 @@
     "empire-mall",
     "ballalbagh",
     "lalbagh",
-    "ladyhill",
+    "ladyhill-circle",
     "chilimbi",
     "urwa-store",
     "kottara-chowki",
@@ -3780,7 +3780,7 @@
     "empire-mall",
     "ballalbagh",
     "lalbagh",
-    "ladyhill",
+    "ladyhill-circle",
     "chilimbi",
     "urwa-store",
     "kottara-chowki",
@@ -3818,7 +3818,7 @@
     "empire-mall",
     "ballalbagh",
     "lalbagh",
-    "ladyhill",
+    "ladyhill-circle",
     "chilimbi",
     "urwa-store",
     "kottara-chowki",
@@ -3847,7 +3847,7 @@
     "empire-mall",
     "ballalbagh",
     "lalbagh",
-    "ladyhill",
+    "ladyhill-circle",
     "chilimbi",
     "urwa-store",
     "kottara-chowki",
@@ -3882,7 +3882,7 @@
     "empire-mall",
     "ballalbagh",
     "lalbagh",
-    "ladyhill",
+    "ladyhill-circle",
     "chilimbi",
     "urwa-store",
     "kottara-chowki",
@@ -3916,7 +3916,7 @@
     "ksrtc-bus-stand",
     "kapikad",
     "kottara",
-    "kuntikan",
+    "kuntikan-junction",
     "kavoor"
    ],
    "headwayMin": 30,
@@ -3956,7 +3956,7 @@
     "ksrtc-bus-stand",
     "kapikad",
     "kottara",
-    "kuntikan",
+    "kuntikan-junction",
     "kavoor"
    ],
    "headwayText": "Irregular",
@@ -3995,7 +3995,7 @@
     "ksrtc-bus-stand",
     "kapikad",
     "kottara",
-    "kuntikan",
+    "kuntikan-junction",
     "kavoor"
    ],
    "headwayText": "Unknown",
@@ -4035,7 +4035,7 @@
     "ksrtc-bus-stand",
     "kapikad",
     "kottara",
-    "kuntikan",
+    "kuntikan-junction",
     "kavoor"
    ],
    "headwayText": "Irregular",
@@ -4192,7 +4192,7 @@
     "empire-mall",
     "ballalbagh",
     "lalbagh",
-    "ladyhill",
+    "ladyhill-circle",
     "chilimbi",
     "urwa-store",
     "kottara-chowki",
@@ -4342,7 +4342,7 @@
     "empire-mall",
     "ballalbagh",
     "lalbagh",
-    "ladyhill",
+    "ladyhill-circle",
     "kuloor",
     "baikampady",
     "surathkal"
@@ -4355,12 +4355,12 @@
    "number": "60",
    "numberConfidence": "current",
    "operator": "private",
-   "from": "ladyhill",
+   "from": "ladyhill-circle",
    "to": "valencia",
    "stopIds": [
-    "ladyhill",
+    "ladyhill-circle",
     "kadri-temple",
-    "mangalore",
+    "mangaluru-junction",
     "valencia"
    ],
    "headwayText": "Unknown",
@@ -4392,14 +4392,14 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "kodikal",
-   "to": "mangalore",
+   "to": "mangaluru-junction",
    "stopIds": [
     "kodikal",
-    "ladyhill",
+    "ladyhill-circle",
     "kadri-temple",
     "pumpwell",
     "padil",
-    "mangalore"
+    "mangaluru-junction"
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
@@ -4489,11 +4489,11 @@
    "numberConfidence": "old",
    "operator": "private",
    "from": "ksrtc-bus-stand",
-   "to": "mangalore",
+   "to": "mangaluru-junction",
    "stopIds": [
     "ksrtc-bus-stand",
     "kankanady",
-    "mangalore"
+    "mangaluru-junction"
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
@@ -4509,7 +4509,7 @@
    "stopIds": [
     "ksrtc-bus-stand",
     "kankanady",
-    "mangalore",
+    "mangaluru-junction",
     "bajal"
    ],
    "headwayMin": 60,
@@ -4731,7 +4731,7 @@
    "stopIds": [
     "kottara",
     "urwa-store",
-    "ladyhill",
+    "ladyhill-circle",
     "pvs",
     "jyothi",
     "kankanady",
@@ -4823,7 +4823,7 @@
     "mangaladevi",
     "valencia",
     "nanthoor",
-    "ladyhill",
+    "ladyhill-circle",
     "dombel"
    ],
    "headwayMin": 120,
@@ -4855,7 +4855,7 @@
     "bejai",
     "ksrtc-bus-stand",
     "lalbagh",
-    "ladyhill",
+    "ladyhill-circle",
     "urwa-store",
     "ashoknagar",
     "dombel"
@@ -5103,11 +5103,11 @@
    "numberConfidence": "old",
    "operator": "private",
    "from": "kunjathbail",
-   "to": "ladyhill",
+   "to": "ladyhill-circle",
    "stopIds": [
     "kunjathbail",
     "kavoor",
-    "ladyhill"
+    "ladyhill-circle"
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
@@ -5225,10 +5225,10 @@
    "number": "62",
    "numberConfidence": "old",
    "operator": "private",
-   "from": "mangalore",
+   "from": "mangaluru-junction",
    "to": "kavoor",
    "stopIds": [
-    "mangalore",
+    "mangaluru-junction",
     "nanthoor",
     "kavoor"
    ],
@@ -5241,13 +5241,13 @@
    "number": "63",
    "numberConfidence": "old",
    "operator": "private",
-   "from": "mangalore",
-   "to": "kenjar-airport",
+   "from": "mangaluru-junction",
+   "to": "mangalore-international-airport",
    "stopIds": [
-    "mangalore",
+    "mangaluru-junction",
     "nanthoor",
     "kavoor",
-    "kenjar-airport"
+    "mangalore-international-airport"
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
@@ -5352,7 +5352,7 @@
     "kankanady",
     "valencia",
     "nanthoor",
-    "ladyhill",
+    "ladyhill-circle",
     "lalbagh",
     "kuloor"
    ],
@@ -5365,14 +5365,14 @@
    "numberConfidence": "old",
    "operator": "private",
    "from": "mangaladevi",
-   "to": "ladyhill",
+   "to": "ladyhill-circle",
    "stopIds": [
     "mangaladevi",
     "valencia",
     "kankanady",
     "jyothi",
     "pvs",
-    "ladyhill"
+    "ladyhill-circle"
    ],
    "headwayText": "Unknown",
    "oneWay": false,
@@ -5391,7 +5391,7 @@
    "numberConfidence": "old",
    "operator": "private",
    "from": "mangaladevi",
-   "to": "ladyhill",
+   "to": "ladyhill-circle",
    "stopIds": [
     "mangaladevi",
     "valencia",
@@ -5400,7 +5400,7 @@
     "bejai",
     "ksrtc-bus-stand",
     "lalbagh",
-    "ladyhill"
+    "ladyhill-circle"
    ],
    "headwayText": "Unknown",
    "oneWay": false,
@@ -5520,7 +5520,7 @@
     "valencia",
     "jyothi",
     "pvs",
-    "ladyhill",
+    "ladyhill-circle",
     "kavoor",
     "markada",
     "kenjar",
@@ -5542,10 +5542,10 @@
    "number": "60B",
    "numberConfidence": "old",
    "operator": "private",
-   "from": "ladyhill",
+   "from": "ladyhill-circle",
    "to": "akashabhavan",
    "stopIds": [
-    "ladyhill",
+    "ladyhill-circle",
     "kottara",
     "akashabhavan"
    ],
@@ -5593,10 +5593,10 @@
    "number": "Bokkapatna",
    "numberConfidence": "current",
    "operator": "ksrtc",
-   "from": "mangalore",
+   "from": "mangaluru-junction",
    "to": "bokkapatna",
    "stopIds": [
-    "mangalore",
+    "mangaluru-junction",
     "kankanady",
     "jyothi",
     "pvs",
@@ -5621,10 +5621,10 @@
    "number": "State Bank",
    "numberConfidence": "current",
    "operator": "ksrtc",
-   "from": "mangalore",
+   "from": "mangaluru-junction",
    "to": "state-bank",
    "stopIds": [
-    "mangalore",
+    "mangaluru-junction",
     "padil",
     "maroli",
     "nanthoor",
@@ -5640,10 +5640,10 @@
    "number": "Kodikal",
    "numberConfidence": "current",
    "operator": "ksrtc",
-   "from": "mangalore",
+   "from": "mangaluru-junction",
    "to": "kodikal",
    "stopIds": [
-    "mangalore",
+    "mangaluru-junction",
     "padil",
     "maroli",
     "kankanady",
@@ -5760,7 +5760,7 @@
    "lat": 12.90125,
    "lon": 74.84618,
    "nearStopIds": [
-    "kuntikan",
+    "kuntikan-junction",
     "kapikad"
    ]
   },
@@ -5769,7 +5769,7 @@
    "lat": 12.90107,
    "lon": 74.84728,
    "nearStopIds": [
-    "kuntikan",
+    "kuntikan-junction",
     "kapikad"
    ]
   },
@@ -5778,7 +5778,7 @@
    "lat": 12.89939,
    "lon": 74.84572,
    "nearStopIds": [
-    "kuntikan",
+    "kuntikan-junction",
     "kapikad"
    ]
   },
@@ -5787,7 +5787,7 @@
    "lat": 12.8996,
    "lon": 74.8464,
    "nearStopIds": [
-    "kuntikan",
+    "kuntikan-junction",
     "kapikad"
    ]
   },
@@ -5796,7 +5796,7 @@
    "lat": 12.89971,
    "lon": 74.84875,
    "nearStopIds": [
-    "kuntikan",
+    "kuntikan-junction",
     "kapikad"
    ]
   },
@@ -5805,7 +5805,7 @@
    "lat": 12.89853,
    "lon": 74.84628,
    "nearStopIds": [
-    "kuntikan",
+    "kuntikan-junction",
     "kapikad"
    ]
   },
@@ -5883,7 +5883,7 @@
    "lat": 12.94902,
    "lon": 74.88416,
    "nearStopIds": [
-    "kenjar-airport"
+    "mangalore-international-airport"
    ]
   },
   {
@@ -6237,7 +6237,7 @@
    "lat": 12.86658,
    "lon": 74.87919,
    "nearStopIds": [
-    "mangalore",
+    "mangaluru-junction",
     "nagori"
    ]
   },
@@ -6362,7 +6362,7 @@
    "nearStopIds": [
     "lalbagh",
     "saibeen-complex",
-    "ladyhill",
+    "ladyhill-circle",
     "ballalbagh",
     "bharath-mall",
     "ksrtc-bus-stand",
@@ -6633,7 +6633,7 @@
    "lon": 74.88623,
    "nearStopIds": [
     "padil",
-    "mangalore"
+    "mangaluru-junction"
    ]
   },
   {
@@ -6742,7 +6742,7 @@
     "kottara",
     "urwa-store",
     "derebail",
-    "kuntikan",
+    "kuntikan-junction",
     "kapikad"
    ]
   },
@@ -6767,7 +6767,7 @@
     "urwa-store",
     "derebail",
     "kottara-chowki",
-    "kuntikan"
+    "kuntikan-junction"
    ]
   },
   {
@@ -6787,7 +6787,7 @@
     "kottara",
     "urwa-store",
     "kapikad",
-    "kuntikan"
+    "kuntikan-junction"
    ]
   },
   {
@@ -6935,7 +6935,7 @@
    "lat": 12.88751,
    "lon": 74.83292,
    "nearStopIds": [
-    "ladyhill",
+    "ladyhill-circle",
     "urwa-market",
     "lalbagh",
     "saibeen-complex"
@@ -6955,7 +6955,7 @@
    "lon": 74.83101,
    "nearStopIds": [
     "urwa-market",
-    "ladyhill",
+    "ladyhill-circle",
     "boloor"
    ]
   },
@@ -7115,7 +7115,7 @@
    "lon": 74.87546,
    "nearStopIds": [
     "nagori",
-    "mangalore"
+    "mangaluru-junction"
    ]
   },
   {
@@ -7600,7 +7600,7 @@
    "lat": 12.88995,
    "lon": 74.83404,
    "nearStopIds": [
-    "ladyhill",
+    "ladyhill-circle",
     "urwa-market",
     "chilimbi",
     "lalbagh",
@@ -8131,7 +8131,7 @@
    "lon": 74.84371,
    "nearStopIds": [
     "kapikad",
-    "kuntikan",
+    "kuntikan-junction",
     "bejai"
    ]
   },
@@ -8162,7 +8162,7 @@
    "lat": 12.88837,
    "lon": 74.83737,
    "nearStopIds": [
-    "ladyhill",
+    "ladyhill-circle",
     "lalbagh",
     "bharath-mall",
     "saibeen-complex",
@@ -8178,7 +8178,7 @@
    "lat": 12.88898,
    "lon": 74.83565,
    "nearStopIds": [
-    "ladyhill",
+    "ladyhill-circle",
     "lalbagh",
     "chilimbi",
     "urwa-market",
@@ -8271,7 +8271,7 @@
    "lat": 12.8867,
    "lon": 74.83264,
    "nearStopIds": [
-    "ladyhill",
+    "ladyhill-circle",
     "urwa-market",
     "lalbagh",
     "saibeen-complex"
@@ -8897,7 +8897,7 @@
     "lalbagh",
     "saibeen-complex",
     "bharath-mall",
-    "ladyhill",
+    "ladyhill-circle",
     "ksrtc-bus-stand",
     "ballalbagh",
     "bejai",
@@ -8999,7 +8999,7 @@
    "lat": 12.86661,
    "lon": 74.87897,
    "nearStopIds": [
-    "mangalore",
+    "mangaluru-junction",
     "nagori"
    ]
   },
@@ -9127,7 +9127,7 @@
     "saibeen-complex",
     "ksrtc-bus-stand",
     "ballalbagh",
-    "ladyhill",
+    "ladyhill-circle",
     "bejai",
     "empire-mall"
    ]
@@ -9180,7 +9180,7 @@
    "lat": 12.8911,
    "lon": 74.83474,
    "nearStopIds": [
-    "ladyhill",
+    "ladyhill-circle",
     "chilimbi",
     "urwa-market",
     "bejai",
@@ -9640,7 +9640,7 @@
     "bharath-mall",
     "canara-college",
     "pvs",
-    "ladyhill"
+    "ladyhill-circle"
    ]
   },
   {
@@ -9812,7 +9812,7 @@
    "lat": 12.8798,
    "lon": 74.92584,
    "nearStopIds": [
-    "merlapadav-bustop"
+    "merlapadav-2"
    ]
   },
   {
@@ -9854,7 +9854,7 @@
    "lat": 12.88931,
    "lon": 74.83482,
    "nearStopIds": [
-    "ladyhill",
+    "ladyhill-circle",
     "urwa-market",
     "chilimbi",
     "lalbagh",
@@ -10228,7 +10228,7 @@
     "ballalbagh",
     "empire-mall",
     "bejai",
-    "ladyhill",
+    "ladyhill-circle",
     "bejai-church",
     "canara-college",
     "pvs"
@@ -10388,7 +10388,7 @@
    "lon": 74.83108,
    "nearStopIds": [
     "urwa-market",
-    "ladyhill",
+    "ladyhill-circle",
     "ashoknagar",
     "chilimbi"
    ]
@@ -10399,7 +10399,7 @@
    "lon": 74.82984,
    "nearStopIds": [
     "urwa-market",
-    "ladyhill",
+    "ladyhill-circle",
     "boloor"
    ]
   },
@@ -10808,7 +10808,6 @@
    "katipalla-kaikamba",
    "kavoor",
    "kenjar",
-   "kenjar-airport",
    "kinya",
    "kodikal",
    "konaje",
@@ -10826,8 +10825,8 @@
    "kuloor",
    "kumpala",
    "kunjathbail",
-   "kuntikan",
-   "ladyhill",
+   "kuntikan-junction",
+   "ladyhill-circle",
    "lalbagh",
    "madhya-padavu",
    "maduru",
@@ -10836,15 +10835,16 @@
    "mangala-jyothi",
    "mangaladevi",
    "mangalapete",
-   "mangalore",
+   "mangalore-international-airport",
    "mangalore-university",
+   "mangaluru-junction",
    "manjanadi",
    "manna-gudda",
    "markada",
    "marnamikatta",
    "maroli",
    "maryhill",
-   "merlapadav-bustop",
+   "merlapadav-2",
    "morgans-gate",
    "mrpl",
    "mudushedde",
@@ -11583,7 +11583,6 @@
    "katipalla kaikamba|kaikamba",
    "kavoor|ಕಾವೂರು",
    "kenjaru|ಕೇಂಜರ|kenjar",
-   "kenjar airport|ಮಂಗಳೂರು ಅಂತಾರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣ|mangalore international airport",
    "kinya|ಕಿನ್ಯ",
    "kodikal|ಕೋಡಿಕಲ್",
    "konaje|ಕೋಣಾಜೆ",
@@ -11611,8 +11610,9 @@
    "mangala jyothi|mangala jyoti",
    "mangaladevi|mangaldevi",
    "mangalpete|ಮಂಗಲಪೇಟೆ|mangalapete",
-   "mangalore jn|ಮಂಗಳೂರು ಜಂಕ್ಷನ್|मंगलुरु जंक्शन|mangalore|mangaluru",
+   "kenjar airport|ಮಂಗಳೂರು ಅಂತಾರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣ|mangalore international airport",
    "mangalore university|ಮಂಗಳೂರು ವಿಶ್ವವಿದ್ಯಾಲಯ|मंगलौर विश्वविद्यालय",
+   "mangalore jn|ಮಂಗಳೂರು ಜಂಕ್ಷನ್|मंगलुरु जंक्शन|mangalore|mangaluru",
    "manjanady|ಮಂಜನಾಡಿ|manjanadi",
    "mannagudda|ಮಣ್ಣಗುಡ್ಡ|manna gudda",
    "markada",

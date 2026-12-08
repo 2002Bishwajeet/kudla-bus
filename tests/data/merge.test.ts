@@ -290,6 +290,33 @@ describe('stable ids', () => {
     expect(stopIds([one, mbusRoute('H2', ['p-kai', 'p-hk2'], { id: 'r-h2' })])).toEqual(['kaikamba', 'hampankatta', 'kaikamba', 'hampankatta']);
   });
 
+  test('a stop id keeps the facility word of its OSM name and drops a trailing "Bus stop"', () => {
+    const places = [{ id: 'p-pw', name: 'Pumpwell', slug: 'pumpwell' }];
+    const elements = [node(23, 12.93, 74.84, { name: 'Pumpwell Circle', highway: 'bus_stop' })];
+    const after = withMbus([mbusRoute('P1', ['p-kai', 'p-pw'], { id: 'r-p1' })], places, elements);
+    expect(after.routes.find((r) => r.number === 'P1')!.stopIds).toEqual(['kaikamba', 'pumpwell-circle']);
+  });
+
+  test('a stop keeps its id when the sources switch from its alt_name to its name', () => {
+    const elements = [node(24, 12.93, 74.84, { name: 'Mangaluru Junction', alt_name: 'Mangalore Junction', highway: 'bus_stop' })];
+    const stopIds = (spelling: string) =>
+      withMbus([mbusRoute('J1', ['p-kai', 'p-j'], { id: 'r-j1' })], [{ id: 'p-j', name: spelling, slug: 'j' }], elements).routes.find((r) => r.number === 'J1')!.stopIds;
+    expect(stopIds('Mangalore Junction')).toEqual(['kaikamba', 'mangaluru-junction']);
+    expect(stopIds('Mangaluru Junction')).toEqual(stopIds('Mangalore Junction'));
+  });
+
+  test('namesake routes on the same stops take their suffix by operator, not by source order', () => {
+    const a = mbusRoute('60', ['p-bondel', 'p-kai'], { id: 'r-60a' });
+    const b = mbusRoute('60', ['p-bondel', 'p-kai'], { id: 'r-60b', govt: true });
+    const ids = (routes: MbusRoute[]) =>
+      withMbus(routes)
+        .routes.filter((r) => r.number === '60')
+        .map((r) => `${r.id} ${r.operator}`)
+        .sort();
+    expect(ids([a, b])).toHaveLength(2);
+    expect(ids([b, a])).toEqual(ids([a, b]));
+  });
+
   test('routes that share a number carry their ends in the id, whatever order the sources list them in', () => {
     const a = mbusRoute('50', ['p-bank', 'p-sur'], { id: 'r-50a' });
     const b = mbusRoute('50', ['p-urwa', 'p-kai'], { id: 'r-50b' });
