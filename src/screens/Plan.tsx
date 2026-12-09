@@ -16,7 +16,6 @@ import { EmptyState } from '../ui/EmptyState';
 import { PushPin, SwapVert } from '../ui/icons';
 import { Loading } from '../ui/Loading';
 import { OperatorFilter, useBusFilter } from '../ui/OperatorFilter';
-import { DataNotice } from '../ui/Report';
 import { TripCard, WalkCard } from '../ui/TripCard';
 import { TwoPane } from '../ui/TwoPane';
 import { walkEnds } from '../walk-ends';
@@ -213,7 +212,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
           ))}
         </ol>
         <p class="plan-note">
-          <DataNotice version={data.network.version} />
+          {t('notice.data')}
         </p>
       </section>
     );

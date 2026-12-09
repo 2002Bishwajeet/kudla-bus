@@ -7,6 +7,7 @@ import { longDate, number, unit } from '../format';
 import { t, type Lang } from '../i18n/t';
 import { downloadOfflineMap, removeOfflineMap, watchOfflineMap, type OfflineMap } from '../map/offline';
 import { mapSupported } from '../map/support';
+import { PRIVACY_HREF } from '../router';
 import { pinned, read, recents, write, type Pinned } from '../storage';
 import { Close, History, PushPin } from '../ui/icons';
 import { showSnackbar } from '../ui/Snackbar';
@@ -256,6 +257,12 @@ export function Settings({ wide, lang, onLang, net, pins, onPins }: SettingsProp
             <Sub class="list-header">{t('settings.dataVersion')}</Sub>
             <VersionNote version={net.status === 'ready' ? net.data.network.version : undefined} lang={lang} />
           </section>
+
+          <div class="list">
+            <a class="list-item" href={PRIVACY_HREF}>
+              {t('legal.title')}
+            </a>
+          </div>
 
           <Credits sources={net.status === 'ready' ? net.data.network.sources : []} heading={Sub} />
         </Group>

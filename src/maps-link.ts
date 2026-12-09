@@ -1,11 +1,10 @@
 import type { LatLon } from './routing/geo';
+import { GOOGLE_MAPS as MAPS } from './privacy-hosts';
 import type { Stop } from './types';
 
 export type MapsMode = 'directions' | 'place';
 
 type Spot = LatLon & Partial<Pick<Stop, 'name' | 'approx'>>;
-
-const MAPS = 'https://www.google.com/maps';
 
 const at = (spot: Spot) =>
   spot.approx && spot.name

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { backTarget, href, nextDepth, parseRoute } from '../src/router'
+import { backTarget, href, nextDepth, parseRoute, PRIVACY_HREF } from '../src/router'
 import { targetOf } from '../src/names'
 
 describe('parseRoute', () => {
@@ -13,6 +13,7 @@ describe('parseRoute', () => {
     expect(parseRoute('#/routes')).toEqual({ name: 'routes', params: {} })
     expect(parseRoute('#/settings')).toEqual({ name: 'settings', params: {} })
     expect(parseRoute('#/trip')).toEqual({ name: 'trip', params: {} })
+    expect(parseRoute(PRIVACY_HREF)).toEqual({ name: 'privacy', params: {} })
     expect(parseRoute('#/plan')).toEqual({ name: 'plan', params: {} })
   })
 

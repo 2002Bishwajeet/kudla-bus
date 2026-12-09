@@ -277,12 +277,15 @@ test.describe('Routes', () => {
     test.describe('with a good fix', () => {
       test.use({ geolocation: { ...HERE, accuracy: 12 }, permissions: ['geolocation'] });
 
-      test('offline, it cannot send', async ({ context, page }, testInfo) => {
+      test('offline, it still sends, and the mark waits on the phone', async ({ context, page }, testInfo) => {
         await page.goto(`./#/route/${gapRoute.id}`);
         await context.setOffline(true);
         await imHere(page).click();
-        await expect(gapRow(page).getByText(en['report.offline'])).toBeVisible();
+        const send = gapRow(page).getByRole('button', { name: en['here.send'] });
+        await expect(send).toBeVisible();
         await shootGapRow(page, testInfo, 'here-offline');
+        await send.click();
+        await expect(page.getByText(en['report.queued'])).toBeVisible();
       });
     });
   });

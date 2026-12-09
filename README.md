@@ -64,3 +64,7 @@ Routes and their stops come mainly from [MangaluruBus (mangaluru-bus.in)](https:
 ## Licence
 
 Code: [MIT](LICENSE). Data: ODbL and CC BY-SA, see [DATA_LICENSE.md](DATA_LICENSE.md).
+
+## Privacy and terms
+
+[Privacy policy](PRIVACY.md) and [terms of use](TERMS.md). The app shows both under Settings → About.

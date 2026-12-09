@@ -21,6 +21,7 @@ src/app.tsx          shell + router: Nearby, Plan, Routes tabs; RouteDetail; Set
 src/screens/         one file per screen
 src/routing/         worker.ts (Web Worker), plan.ts, search.ts, score.ts — pure functions, unit-tested
 src/i18n/            en.json kn.json hi.json (flat keys) + t.ts (~20 lines)
+src/i18n/legal/      privacy and terms text, loaded with the lazy Privacy screen (never from the shell)
 src/styles/          tokens.css (generated), base.css, components.css
 src/map/             lazy MapView (never imported from the shell)
 tests/               Vitest: unit + data validation; fixtures/ holds the 5-route toy network
@@ -66,7 +67,9 @@ The spec wins over a skill when they disagree (for example: no web fonts, no sha
 | Size budgets | `npm run size` (after build) | `.size-limit.json` |
 | End to end | `npm run e2e` — **CI only for agents** | `e2e/`, Pixel 5 Chromium + iPhone 13 WebKit |
 
-`worker/` is the report worker (spec: Report worker), the app's only backend: a plain `fetch` handler in `worker/src/index.ts` with a D1 table from `worker/schema.sql`. It has its own `package.json` (only `wrangler`, never imported by the app), `tsconfig.json` (`npx tsc -p worker`) and `wrangler.toml`; `.github/workflows/worker.yml` deploys it on pushes to main that touch `worker/` and skips when the Cloudflare secrets are missing. Test it with `npx vitest run tests/worker.test.ts`: the tests call the handler directly with a fake D1 binding over an in-memory `node:sqlite` database loaded from `schema.sql`, so no Miniflare, wrangler or network is needed.
+`worker/` is the report worker (spec: Report worker), the app's only backend: a plain `fetch` handler in `worker/src/index.ts` with a D1 table from `worker/schema.sql`. It has its own `package.json` (only `wrangler`, never imported by the app), `tsconfig.json` (`npx tsc -p worker`) and `wrangler.toml`; `.github/workflows/worker.yml` deploys it on pushes to main that touch `worker/` and skips when the Cloudflare secrets are missing. Test it with `npx vitest run tests/worker.test.ts`: the tests call the handler directly with a fake D1 binding over an in-memory `node:sqlite` database loaded from `schema.sql`, and a stubbed `fetch` for the GitHub API, so no Miniflare, wrangler or network is needed. `worker/src/issues.ts` writes and files the GitHub issues for rider reports. A schema change goes in `schema.sql` and as a numbered file in `worker/migrations/` for the existing database.
+
+Owner step (once, also on the #30 checklist): create a fine-grained GitHub token with Issues read/write on `2002Bishwajeet/mangalore-bus` only, then in `worker/` run `npx wrangler secret put GITHUB_TOKEN`, `npx wrangler d1 migrations apply DB --remote` and `npx wrangler deploy`. Until `GITHUB_TOKEN` is set, rider reports are stored but no issues are opened.
 
 E2E specs that the issue wants as evidence save screenshots with `page.screenshot({ path: test.info().outputPath('<what>.png') })`; CI uploads them as the `e2e-evidence` artifact.
 

@@ -15,7 +15,7 @@ import type { Stop } from '../types';
 import { ApproxMark } from './ApproxMark';
 import { DirectionsWalk } from './icons';
 import { MapsLink } from './MapsLink';
-import { shownRide, WrongBus } from './Report';
+import { WrongBus } from './Report';
 import { RideStop, RideStrip } from './RideStrip';
 import { RoutePlate } from './RoutePlate';
 
@@ -226,7 +226,8 @@ export function TripCard({ option, data, fromName, toName, select, inPane, child
         {!inPane && map}
         <WrongBus
           report={{
-            shown: tripRides.map((r) => shownRide(data, routeOf(r.routeId).number, r.stopIds)),
+            route: tripRides[0].routeId,
+            routes: tripRides.map((r) => routeOf(r.routeId).number),
             trip: { from: fromName, to: toName },
             version: data.network.version,
           }}

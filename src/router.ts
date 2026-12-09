@@ -1,5 +1,5 @@
 // Hash router: #/nearby?stop=<id> (default), #/plan?to=<kind>:<id>&from=<kind>:<id>&trip=<key>, #/routes,
-// #/route/<id>, #/settings, #/trip. stop and trip select the detail shown beside the list on wide screens.
+// #/route/<id>, #/settings, #/privacy, #/trip. stop and trip select the detail shown beside the list on wide screens.
 import { useEffect, useState } from 'preact/hooks'
 
 export interface Ref {
@@ -8,12 +8,14 @@ export interface Ref {
 }
 
 export type AppRoute =
-  | { name: 'routes' | 'settings' | 'trip'; params: {} }
+  | { name: 'routes' | 'settings' | 'privacy' | 'trip'; params: {} }
   | { name: 'nearby'; params: { stop?: string } }
   | { name: 'route'; params: { id: string } }
   | { name: 'plan'; params: { to?: Ref; from?: Ref; trip?: string } }
 
 const HOME: AppRoute = { name: 'nearby', params: {} }
+
+export const PRIVACY_HREF = '#/privacy'
 
 function ref(s: string | null): Ref | undefined {
   const m = s ? /^(stop|place):(.+)$/.exec(s) : null
@@ -27,6 +29,7 @@ export function parseRoute(hash: string): AppRoute {
   switch (name) {
     case 'routes':
     case 'settings':
+    case 'privacy':
     case 'trip':
       return { name, params: {} }
     case 'route':

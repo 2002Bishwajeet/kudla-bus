@@ -5,14 +5,15 @@ import { number } from '../format';
 import { getLang, t } from '../i18n/t';
 import { askOnNextScreen, routesAt, useLocation } from '../location';
 import { stopLabel } from '../names';
-import { canEmail, isRough, stopLocationHref, stopLocationMailto, stopMark, towards } from '../report';
-import { clientId, firstStopMark, REPORTS_URL } from '../report-queue';
+import { PRIVACY_HREF } from '../router';
+import { isRough, stopMark, towards } from '../report';
+import { clientId, firstStopMark } from '../report-queue';
 import type { Route } from '../types';
 import { AllBusesToggle, BUS_FOLD } from '../ui/AllBuses';
 import { ChipGroup } from '../ui/ChipGroup';
 import { LocationOn } from '../ui/icons';
 import { LocationHelp } from '../ui/LocationPrompt';
-import { deliver, useOnline, useToggleFocus } from '../ui/Report';
+import { deliver, useToggleFocus } from '../ui/Report';
 import { RoutePlate } from '../ui/RoutePlate';
 
 interface HereReportProps {
@@ -27,7 +28,6 @@ interface HereReportProps {
 type Located = { lat: number; lon: number; accuracy: number };
 
 export function HereReport({ stopId, name, route, toward: next, data, onSent }: HereReportProps) {
-  const online = useOnline();
   const id = useId();
   const [bus, setBus] = useState(route?.id);
   const [toward, setToward] = useState(next);
@@ -42,45 +42,16 @@ export function HereReport({ stopId, name, route, toward: next, data, onSent }: 
     setToward(undefined);
   };
 
-  const toWorker = (fix: Located, label: string, cls: string) => (
-    <button
-      class={cls}
-      type="button"
-      onClick={() => {
-        deliver(stopMark({ stopId, stop: name, route: picked?.id, toward, ...fix }, clientId()));
-        onSent();
-      }}
-    >
-      {label}
-    </button>
-  );
-
-  const toGitHub = (fix: Located, label: string, cls: string) => {
-    const draft = { stop: name, route: picked?.number, toward: toward && stopLabel(data, toward, 'en'), ...fix, version: data.network.version };
-    return (
-      <>
-        {online ? (
-          <>
-            <a class={cls} href={stopLocationHref(draft)} target="_blank" rel="noopener">
-              {label}
-            </a>
-            <span class="card-meta">{t('here.sendNote')}</span>
-          </>
-        ) : (
-          <p>{t('report.offline')}</p>
-        )}
-        {canEmail && (
-          <a class="btn-text" href={stopLocationMailto(draft)}>
-            {t('report.email')}
-          </a>
-        )}
-      </>
-    );
-  };
-
   return (
     <div class="here">
-      {REPORTS_URL ? firstStopMark() && <p>{t('mark.privacy')}</p> : <p>{t('here.privacy')}</p>}
+      {firstStopMark() && (
+        <>
+          <p>{t('mark.privacy')}</p>
+          <a class="btn-text" href={PRIVACY_HREF}>
+            {t('legal.read')}
+          </a>
+        </>
+      )}
       {routes.length > 0 && (
         <ChipGroup
           name={`${id}-bus`}
@@ -103,7 +74,18 @@ export function HereReport({ stopId, name, route, toward: next, data, onSent }: 
         />
       )}
       <HereFix>
-        {(fix, rough) => (REPORTS_URL ? toWorker : toGitHub)(fix, t(rough ? 'here.sendAnyway' : 'here.send'), rough ? 'btn-text' : 'btn')}
+        {(fix, rough) => (
+          <button
+            class={rough ? 'btn-text' : 'btn'}
+            type="button"
+            onClick={() => {
+              deliver(stopMark({ stopId, stop: name, route: picked?.id, toward, ...fix }, clientId()));
+              onSent();
+            }}
+          >
+            {t(rough ? 'here.sendAnyway' : 'here.send')}
+          </button>
+        )}
       </HereFix>
     </div>
   );
