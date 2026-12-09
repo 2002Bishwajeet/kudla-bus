@@ -52,10 +52,14 @@ describe('RoutePlate', () => {
   });
 });
 
-test('BrandMark reads as the app name, the MB plate is decoration', () => {
+test('BrandMark reads as the app name; the plate is a decorative bus glyph with no letters (#195)', () => {
   const mark = BrandMark() as Node;
   expect(spoken(mark)).toBe('Mangalore Bus');
-  expect(children(mark)[0].props).toMatchObject({ class: 'plate brand-plate', 'aria-hidden': 'true', children: 'MB' });
+  const plate = children(mark)[0];
+  expect(plate.props).toMatchObject({ class: 'plate brand-plate', 'aria-hidden': 'true' });
+  const glyph = plate.props.children as Node;
+  expect(glyph.type).toBe('svg');
+  expect(children(glyph).map((c) => c.type)).toEqual(['path']);
 });
 
 describe('TopArea', () => {

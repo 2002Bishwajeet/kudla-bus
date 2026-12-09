@@ -3,19 +3,12 @@ import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { files, srcDir } from './helpers/files';
 
-const THIRTEEN_PX_OK = new Set(['.brand-plate']);
-
-function selectorAt(css: string, at: number): string {
-  const open = css.lastIndexOf('{', at);
-  return open > css.lastIndexOf('}', at) ? css.slice(0, open).replace(/^[\s\S]*[{}]/, '').trim() : '';
-}
-
 function violations(text: string): string[] {
   const out: string[] = [];
   for (const [, v] of text.matchAll(/box-?shadow\s*:\s*['"]?([^;}\n,'"]*)/gi)) {
     if (v.trim() !== 'none') out.push(`box-shadow: ${v.trim()}`);
   }
-  if (/-gradient\(/i.test(text)) out.push('gradient');
+  if (/-gradient\(/i.test(text.replace(/(?:-webkit-)?mask\s*:[^;}]*/gi, ''))) out.push('gradient');
   if (/url\(\s*(?!['"]?#)(?!['"]?data:image\/svg)/i.test(text)) out.push('url()');
   if (/@font-face/i.test(text)) out.push('@font-face');
   if (/@import\s+url/i.test(text)) out.push('@import url');
@@ -23,7 +16,7 @@ function violations(text: string): string[] {
   for (const m of uncommented.matchAll(/(?:font(?:-size)?\s*:\s*(?:\d{3}\s+)?|--[\w-]+:\s*\d{3}\s+)([\d.]+)(px|rem)\b/gi)) {
     const [, n, unit] = m;
     const px = unit === 'px' ? Number(n) : Number(n) * 16;
-    if (px < 14 && !(px === 13 && THIRTEEN_PX_OK.has(selectorAt(uncommented, m.index)))) out.push(`font-size ${n}${unit}`);
+    if (px < 14) out.push(`font-size ${n}${unit}`);
   }
   for (const [, n, unit = ''] of text.matchAll(/fontSize\s*:\s*['"]?([\d.]+)(px)?(?![\w.%])/g)) {
     if (Number(n) < 14) out.push(`fontSize ${n}${unit}`);
@@ -42,6 +35,8 @@ describe('theme rules in src', () => {
     expect(violations('a{box-shadow: 0 1px 2px #000}')).toHaveLength(1);
     expect(violations('a{box-shadow: none}')).toEqual([]);
     expect(violations('a{background: linear-gradient(red, blue)}')).toHaveLength(1);
+    expect(violations('a{mask: radial-gradient(black 7px, transparent 8px); -webkit-mask: radial-gradient(black 7px, transparent 8px)}')).toEqual([]);
+    expect(violations('a{mask: none; background: radial-gradient(black, transparent)}')).toHaveLength(1);
     expect(violations('a{background: url(x.png)}')).toHaveLength(1);
     expect(violations('@font-face{font-family:x}')).toHaveLength(1);
     expect(violations('@import url(x.css);')).not.toEqual([]);
@@ -49,12 +44,8 @@ describe('theme rules in src', () => {
     expect(violations('a{font-size: 0.75rem}')).toHaveLength(1);
     expect(violations('a{font-size: 0.875rem}')).toEqual([]);
     expect(violations('a{font: 600 12px/16px x}')).toHaveLength(1);
-    expect(violations('.brand-plate{font-size: 13px}')).toEqual([]);
-    expect(violations('.brand-plate{font-size: 12px}')).toHaveLength(1);
     expect(violations('.nav-item{font-size: 13px}')).toHaveLength(1);
-    expect(violations('@media (x){.brand-plate{font-size: 13px}}')).toEqual([]);
     expect(violations('<i style="font-size: 12px">{x}</i>')).toHaveLength(1);
-    expect(violations('.brand-plate{x}<i style="font-size: 13px">{x}</i>')).toHaveLength(1);
     expect(violations('<i style={{ fontSize: 12 }} />')).toHaveLength(1);
     expect(violations("<i style={{ fontSize: '12px' }} />")).toHaveLength(1);
     expect(violations("<i style={{ fontSize: '1rem' }} />")).toEqual([]);
@@ -110,7 +101,7 @@ function rawMotion(text: string): string[] {
   );
 }
 
-const PLATES = /^\.(plate|plate-large|plate-small|brand-plate)$/;
+const PLATES = /^\.(plate|plate-large|plate-small)$/;
 
 function rawType(css: string): string[] {
   return [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]*)\{([^{}]*)\}/g)].flatMap(([, s, body]) => {
@@ -149,7 +140,7 @@ describe('design tokens (docs/DESIGN.md): colour, shape, motion and type come fr
     expect(rawMotion('a{animation: pulse 1.2s ease-in-out infinite alternate}')).toEqual([]);
     expect(rawType('a p{font-size: 15px; line-height: 22px}b,\nstrong{font-weight: 600}c{font: 500 14px/20px x}')).toHaveLength(4);
     expect(rawType('a{font: var(--body-medium)}button{font: inherit}/* iOS */\ninput{font-size: 16px}')).toEqual([]);
-    expect(rawType('.plate{font-size: 16px; font-weight: 700}@media (x){.brand-plate{line-height: 13px}}')).toEqual([]);
+    expect(rawType('.plate{font-size: 16px; font-weight: 700}@media (x){.plate-small{line-height: 14px}}')).toEqual([]);
     expect(rawType('input{font-size: 14px}.chip{font-weight: 700}')).toHaveLength(2);
     expect(usedVars("a{color: var(--muted)}b{margin: var( --gap)} ink('--surface')")).toEqual(['--muted', '--gap', '--surface']);
   });
@@ -190,13 +181,26 @@ describe('layout rules in components.css', () => {
     expect(plate).not.toMatch(/outline/);
   });
 
+  test('the yellow field ends in tile scallops that hang outside the layout and ignore taps (#195)', () => {
+    const edge = ruleBodies(components, /\.top-area::after/).join();
+    expect(edge).toMatch(/position:\s*absolute/);
+    expect(edge).toMatch(/top:\s*100%/);
+    expect(edge).toMatch(/height:\s*8px/);
+    expect(edge).toMatch(/background:\s*var\(--primary-container\)/);
+    expect(edge).toMatch(/-webkit-mask:\s*radial-gradient/);
+    expect(edge).toMatch(/\smask:\s*radial-gradient/);
+    expect(edge).toMatch(/pointer-events:\s*none/);
+    expect(ruleBodies(components, /\.top-field::after/).join()).toBe(edge);
+    expect(ruleBodies(components, /^\s*\.top-field\s*$/).join()).toMatch(/position:\s*relative/);
+  });
+
   test('a stop row clips its overflow, so the focus ring on its I am here and maps buttons sits inside them', () => {
     expect(ruleBodies(components, /^\s*\.stop-actions :focus-visible\s*$/).join()).toMatch(/outline-offset:\s*-3px/);
   });
 });
 
 describe('design rules in src (docs/DESIGN.md)', () => {
-  test('no --md-sys-* token names and no tile-roof motif left', () => {
+  test('no --md-sys-* token names and no RoofEdge component left', () => {
     const left = files(srcDir, /\.(css|ts|tsx)$/).filter((f) => /md-sys|RoofEdge/.test(readFileSync(f, 'utf8')));
     expect(left).toEqual([]);
   });

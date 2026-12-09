@@ -155,10 +155,24 @@ button.list-item:focus-visible::before {
   padding-left: 4px;
 }
 .top-field {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 12px;
   padding: 4px max(var(--margin), calc(50% - 360px + var(--margin))) 12px;
+}
+.top-area::after,
+.top-field::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: var(--primary-container);
+  -webkit-mask: radial-gradient(circle at 50% 0, black 7.5px, transparent 8px) 0 0 / 16px 8px repeat-x;
+  mask: radial-gradient(circle at 50% 0, black 7.5px, transparent 8px) 0 0 / 16px 8px repeat-x;
+  pointer-events: none;
 }
 .top-field .chip {
   border-color: transparent;
@@ -200,9 +214,10 @@ button.list-item:focus-visible::before {
 }
 .brand-plate {
   min-width: 0;
-  padding: 5px;
-  font-size: 13px;
-  line-height: 13px;
+  padding: 4px 9px;
+}
+.brand-plate svg {
+  display: block;
 }
 
 .btn,
