@@ -30,6 +30,11 @@ export function setLang(l: Lang): void {
   }
 }
 
+/** Adds the strings a lazily loaded screen brings with it, so they stay out of the shell. */
+export function addStrings(more: Record<Lang, Record<string, string>>): void {
+  for (const l of Object.keys(dicts) as Lang[]) Object.assign(dicts[l], more[l])
+}
+
 export function t(key: string, vars?: Record<string, string | number>): string {
   const s = dicts[lang][key] ?? dicts.en[key] ?? key
   return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : s

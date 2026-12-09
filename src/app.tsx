@@ -10,6 +10,7 @@ import { back, useRoute, type AppRoute } from './router';
 import type { LatLon } from './routing/geo';
 import { Nearby } from './screens/Nearby';
 import { Plan } from './screens/Plan';
+import { LazyPrivacy } from './screens/LazyPrivacy';
 import { RouteDetail } from './screens/RouteDetail';
 import { Routes } from './screens/Routes';
 import { SearchView } from './screens/SearchView';
@@ -34,6 +35,7 @@ const PARENT: Partial<Record<AppRoute['name'], AppRoute>> = {
   route: { name: 'routes', params: {} },
   trip: { name: 'plan', params: {} },
   settings: { name: 'nearby', params: {} },
+  privacy: { name: 'settings', params: {} },
 };
 
 export function App() {
@@ -72,7 +74,15 @@ export function App() {
   const parent = PARENT[route.name];
   const tab = parent && route.name !== 'settings' ? parent.name : route.name;
   const routeNumber = (route.name === 'route' && net.status === 'ready' && net.data.routeById.get(route.params.id)?.number) || '';
-  const heading = route.name === 'settings' ? t('nav.settings') : route.name === 'trip' ? t('nav.trip') : routeNumber;
+  const needsNoData = route.name === 'settings' || route.name === 'privacy';
+  const heading =
+    route.name === 'settings'
+      ? t('nav.settings')
+      : route.name === 'privacy'
+        ? t('legal.title')
+        : route.name === 'trip'
+          ? t('nav.trip')
+          : routeNumber;
 
   useEffect(() => {
     document.title = heading ? `${heading} · ${BRAND}` : HOME_TITLE;
@@ -110,6 +120,8 @@ export function App() {
   const body =
     route.name === 'settings' ? (
       <Settings wide={wide} lang={lang} onLang={changeLang} net={net} pins={pins} onPins={setPins} />
+    ) : route.name === 'privacy' ? (
+      <LazyPrivacy wide={wide} lang={lang} />
     ) : net.status === 'error' ? (
       <div class="page">
         <EmptyState message={t('state.offlineFirst')} action={t('action.retry')} onAction={net.retry} />
@@ -172,7 +184,7 @@ export function App() {
           </>
         )}
       </Rail>
-      <main class="shell-main" aria-busy={net.status === 'loading' && route.name !== 'settings'}>
+      <main class="shell-main" aria-busy={net.status === 'loading' && !needsNoData}>
         <IosBanner />
         {body}
       </main>
