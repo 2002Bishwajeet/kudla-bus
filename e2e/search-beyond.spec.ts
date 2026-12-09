@@ -103,6 +103,7 @@ test('a failed online search says so and offers Search online again, and Photon 
 test('offline, only Paste a location and Choose on map show', async ({ page, context }, testInfo) => {
   await page.addInitScript(() => localStorage.setItem('mb:v1:offlineMap', JSON.stringify(Date.now())));
   await page.goto(`./#/plan?from=stop:${STATE_BANK}`);
+  await expect(planEnd(page, 'plan.to')).toBeVisible();
   await context.setOffline(true);
   await planEnd(page, 'plan.to').click();
   await box(page).fill(NOTHING);
