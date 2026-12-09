@@ -17,6 +17,7 @@
   "settings.clearRecents": "हाल के हटाएँ",
   "settings.dataVersion": "डेटा संस्करण",
   "settings.dataUpdated": "अपडेट: {date}",
+  "settings.appVersion": "ऐप {version}",
   "settings.busesNote": "आस-पास, योजना और रूट में इस्तेमाल होता है",
   "settings.attribution": "श्रेय और लाइसेंस",
   "locating": "आपको खोज रहे हैं…",

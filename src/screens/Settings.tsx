@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { version as appVersion } from '../../package.json';
 import type { NetworkState } from '../data';
 import type { Network } from '../types';
 import { longDate, number, unit } from '../format';
@@ -39,6 +40,16 @@ export function dataVersion(version: string | undefined, lang: Lang): string {
   const d = /^\d{4}-\d{2}-\d{2}/.test(version) ? new Date(version.slice(0, 10)) : null;
   if (!d || isNaN(+d)) return version;
   return t('settings.dataUpdated', { date: longDate(d, lang, 'UTC') });
+}
+
+export function VersionNote({ version, lang }: { version: string | undefined; lang: Lang }) {
+  return (
+    <p class="list-note">
+      {dataVersion(version, lang)}
+      <span aria-hidden="true"> · </span>
+      {t('settings.appVersion', { version: appVersion })}
+    </p>
+  );
 }
 
 const megabytes = (bytes: number, lang: Lang) => unit(bytes / 1e6, 'megabyte', lang, 1, 0);
@@ -212,7 +223,7 @@ export function Settings({ lang, onLang, net, pins, onPins }: SettingsProps) {
 
       <section>
         <h2 class="list-header">{t('settings.dataVersion')}</h2>
-        <p class="list-note">{dataVersion(net.status === 'ready' ? net.data.network.version : undefined, lang)}</p>
+        <VersionNote version={net.status === 'ready' ? net.data.network.version : undefined} lang={lang} />
       </section>
 
       <Credits sources={net.status === 'ready' ? net.data.network.sources : []} />

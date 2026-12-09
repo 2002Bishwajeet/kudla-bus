@@ -103,7 +103,7 @@ export async function evidence(page: Page, testInfo: TestInfo, name: string) {
   await scrollTo(false);
 }
 
-async function bothSchemes(page: Page, prepare: (() => Promise<void>) | undefined, shoot: (colorScheme: 'light' | 'dark') => Promise<unknown>) {
+export async function bothSchemes(page: Page, prepare: (() => Promise<unknown>) | undefined, shoot: (colorScheme: 'light' | 'dark') => Promise<unknown>) {
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
     await prepare?.();

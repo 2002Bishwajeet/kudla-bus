@@ -1,16 +1,42 @@
 # Kudla Bus
 
+**Open it: https://2002bishwajeet.github.io/kudla-bus/**
+
 Which bus do I take from here to there in Mangalore, and where do I catch it?
 
 Kudla Bus is a tiny, offline-first web app for Mangalore (Kudla) city buses. No install, no account, no server: open the link once on any phone and it keeps working in airplane mode.
 
-- **Nearby** — the 3 closest stops and the buses that stop there.
-- **Plan** — up to 3 trip options: which stop, which bus, where to get off, any change.
-- **Routes** — every route with its stops, operator, frequency, timings where known, and fare.
-- **Live search** in English, ಕನ್ನಡ and हिन्दी, tolerant of spelling variants.
-- **Get-off alert** — your phone buzzes one stop before yours.
+<p>
+  <img src="docs/screenshots/nearby.png" alt="Nearby: the closest stops with their bus numbers" width="200">
+  <img src="docs/screenshots/plan.png" alt="Plan: a direct 45C from State Bank to Katipalla Kaikamba with fare" width="200">
+  <img src="docs/screenshots/route.png" alt="Route 45C with its stops in order" width="200">
+  <img src="docs/screenshots/trip.png" alt="Trip on the map: 2 stops to go, get off at Katipalla Kaikamba" width="200">
+</p>
 
-> Status: early development. Kannada (`kn.json`) and Hindi (`hi.json`) strings **need review** by native speakers before the link is shared widely.
+## Install it
+
+- **Android (Chrome):** open the link, tap the ⋮ menu, then **Add to Home screen**.
+- **iPhone (Safari):** open the link, tap **Share**, then **Add to Home Screen**. This also keeps the app working offline: iOS may clear a site's saved data after a week unless it is on the Home Screen.
+
+## What it does
+
+- **Nearby:** the 3 closest stops, the walk, and the buses that stop there. Location is asked for only when you tap.
+- **Plan:** up to 3 trip options: which stop, which bus, where to get off, any change, or just walk when that is quicker.
+- **Frequencies and fares:** how often each bus comes ("about every 10 min"), departure times where known, and the fare with the student concession.
+- **Routes:** every route with its stops in order and its operator; filter by private or KSRTC buses.
+- **Approximate stops:** stops we only know roughly are marked as such and drawn as an area on the map, and riders can send the real spot with **I'm here**.
+- **Wrong bus?** reports: one tap opens a prefilled report for a wrong stop, number or fare.
+- **Get-off alert:** during a trip your phone buzzes one stop before yours.
+- **Live search** in English, ಕನ್ನಡ and हिन्दी, tolerant of spelling variants.
+- **Maps:** a lazy map with an offline download; every answer still works as a list without it.
+- **Desktop layout:** on a computer, the list and the route, trip or map sit side by side.
+
+What changed in each release is in [`CHANGELOG.md`](CHANGELOG.md).
+
+## Still needs a human
+
+- Kannada (`kn.json`) and Hindi (`hi.json`) strings **need review** by native speakers before the link is shared widely.
+- About 100 stops are only approximate: help map them in OpenStreetMap ([#106](https://github.com/2002Bishwajeet/kudla-bus/issues/106)).
 
 ## Develop
 
@@ -31,7 +57,7 @@ Use **Report a problem** in the app, or [open an issue](https://github.com/2002B
 
 ## Data sources
 
-Routes and their stops come mainly from [MangaluruBus (mangaluru-bus.in)](https://mangaluru-bus.in/), used with its maintainer's permission. Wikipedia's *Mangaluru City Bus routes* and [Mangalore-Bus-Routes](https://github.com/mrkushalsm/Mangalore-Bus-Routes) add frequencies and the routes MangaluruBus lacks; stop positions come from MangaluruBus and OpenStreetMap contributors. `npm run data:fetch` and `npm run data:fetch:mbus` snapshot them into `data/raw/`.
+Routes and their stops come mainly from [MangaluruBus (mangaluru-bus.in)](https://mangaluru-bus.in/), used with its maintainer's permission. Wikipedia's *Mangaluru City Bus routes* and [Mangalore-Bus-Routes](https://github.com/mrkushalsm/Mangalore-Bus-Routes) add frequencies and the routes MangaluruBus lacks; stop positions come from MangaluruBus and OpenStreetMap contributors. KSRTC timetable (when permission is granted): departure times from KSRTC's official timetable, switched off until then. `npm run data:fetch` and `npm run data:fetch:mbus` snapshot them into `data/raw/`.
 
 ## Licence
 

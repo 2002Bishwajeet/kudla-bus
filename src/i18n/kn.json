@@ -17,6 +17,7 @@
   "settings.clearRecents": "ಇತ್ತೀಚಿನವುಗಳನ್ನು ಅಳಿಸಿ",
   "settings.dataVersion": "ಡೇಟಾ ಆವೃತ್ತಿ",
   "settings.dataUpdated": "ನವೀಕರಿಸಿದ್ದು {date}",
+  "settings.appVersion": "ಆ್ಯಪ್ {version}",
   "settings.busesNote": "ಹತ್ತಿರ, ಯೋಜನೆ ಮತ್ತು ಮಾರ್ಗಗಳಲ್ಲಿ ಬಳಕೆ",
   "settings.attribution": "ಮನ್ನಣೆ ಮತ್ತು ಪರವಾನಗಿಗಳು",
   "locating": "ನಿಮ್ಮನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…",
