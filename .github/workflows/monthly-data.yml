@@ -21,6 +21,7 @@ jobs:
       # Set the DATA_PR_TOKEN secret (PAT or GitHub App token) so typecheck, e2e and size run on the PR.
       GH_TOKEN: ${{ secrets.DATA_PR_TOKEN || github.token }}
       CI_WILL_RUN: ${{ secrets.DATA_PR_TOKEN != '' }}
+      HAS_REPORTS: ${{ secrets.REPORTS_URL != '' && secrets.ADMIN_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -37,12 +38,18 @@ jobs:
       - run: npm run data:fetch
       - run: npm run data:fetch:mbus
       - run: npm run data:build
+      - name: Import rider marks
+        if: env.HAS_REPORTS == 'true'
+        env:
+          REPORTS_URL: ${{ secrets.REPORTS_URL }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+        run: npm run data:crowd
       - run: npm test
       - name: Check for changes
         id: changes
         run: |
-          if [ -z "$(git status --porcelain -- data/raw ':!data/raw/manifest.json')" ]; then
-            echo "Source data unchanged; nothing to do."
+          if [ -z "$(git status --porcelain -- data/raw ':!data/raw/manifest.json' data/manual/boarding.json)" ]; then
+            echo "Source data and boarding points unchanged; nothing to do."
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"

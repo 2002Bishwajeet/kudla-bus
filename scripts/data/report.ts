@@ -5,7 +5,7 @@ import type { Report } from './merge';
 import { CORRIDOR_M, SNAP_RADIUS_M } from './snap';
 
 const cell = (s: string | number) => String(s).replace(/\|/g, '\\|');
-function table(head: string[], rows: (string | number)[][], empty: string): string {
+export function table(head: string[], rows: (string | number)[][], empty: string): string {
   if (!rows.length) return `_${empty}_\n`;
   return [head, head.map((_, i) => (i && typeof rows[0][i] === 'number' ? '---:' : '---')), ...rows].map((r) => `| ${r.map(cell).join(' | ')} |`).join('\n') + '\n';
 }

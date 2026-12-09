@@ -4,7 +4,7 @@ import type { Network } from '../../src/types';
 import { BBOX } from '../fetch-raw';
 import { ISO_DATE, MAX_HOP_M } from './merge';
 
-const MAX_POINT_M = 300;
+export const MAX_POINT_M = 300;
 const inBbox = (p: { lat: number; lon: number }) => p.lat >= BBOX.south && p.lat <= BBOX.north && p.lon >= BBOX.west && p.lon <= BBOX.east;
 const dated = (x: { source?: string; checked?: string }) => !!x.source && ISO_DATE.test(x.checked ?? '');
 
