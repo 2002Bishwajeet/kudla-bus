@@ -2,7 +2,7 @@
 
 # Mangalore Bus
 
-**Open it: https://2002bishwajeet.github.io/mangalore-bus/**
+**Open it: https://mangalorebus.in/**
 
 **Ride Mangalore like a local.**
 

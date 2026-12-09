@@ -1,7 +1,7 @@
 import { medianPoint } from '../../src/routing/geo'
 
 const API = 'https://api.github.com/repos/'
-const APP_URL = 'https://2002bishwajeet.github.io/mangalore-bus/'
+const APP_URL = 'https://mangalorebus.in/'
 const LABEL = 'rider-report'
 const DIGEST_TITLE = 'Rider stop marks'
 const MAX_BODY_CHARS = 65_000

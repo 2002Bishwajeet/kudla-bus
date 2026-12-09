@@ -7,9 +7,8 @@ import preact from '@preact/preset-vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { MAP_CACHE } from './src/map/offline';
 
-// GitHub Pages serves the repo under /<repo name>/ (the deploy sets BASE) until the custom domain is set; then BASE=/.
-const base = process.env.BASE ?? '/mangalore-bus/';
-const siteUrl = new URL(base, process.env.ORIGIN ?? 'https://2002bishwajeet.github.io').href;
+const base = process.env.BASE ?? '/';
+const siteUrl = new URL(base, process.env.ORIGIN ?? 'https://mangalorebus.in').href;
 const MAP_CHUNKS = ['map', 'maplibre-gl-worker'].map((name) => `assets/${name}-`);
 const MAP_PUBLIC = 'public/map';
 
