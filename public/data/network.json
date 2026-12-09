@@ -506,6 +506,17 @@
    "approx": true
   },
   {
+   "id": "farangipete",
+   "name": {
+    "en": "Farangipete",
+    "kn": "ಫರಂಗಿಪೇಟೆ"
+   },
+   "lat": 12.87332,
+   "lon": 74.95702,
+   "aliases": [],
+   "approx": true
+  },
+  {
    "id": "gokarnath-temple",
    "name": {
     "en": "Gokarnath Temple"
@@ -1196,6 +1207,17 @@
    "approx": true
   },
   {
+   "id": "mudipu",
+   "name": {
+    "en": "Mudipu",
+    "kn": "ಮುಡಿಪು"
+   },
+   "lat": 12.80365,
+   "lon": 74.96171,
+   "aliases": [],
+   "approx": true
+  },
+  {
    "id": "mukka",
    "name": {
     "en": "Mukka",
@@ -1600,6 +1622,17 @@
    },
    "lat": 12.85021,
    "lon": 74.84166,
+   "aliases": [],
+   "approx": true
+  },
+  {
+   "id": "yenepoya-hospital",
+   "name": {
+    "en": "Yenepoya Hospital",
+    "kn": "ಯೆನೆಪೋಯ ಆಸ್ಪತ್ರೆ"
+   },
+   "lat": 12.81165,
+   "lon": 74.88126,
    "aliases": [],
    "approx": true
   },
@@ -5742,6 +5775,295 @@
      ]
     }
    ]
+  },
+  {
+   "id": "kasaragod",
+   "number": "Kasaragod",
+   "numberConfidence": "current",
+   "operator": "ksrtc",
+   "from": "ksrtc-bus-stand",
+   "to": "talapady",
+   "stopIds": [
+    "ksrtc-bus-stand",
+    "kankanady",
+    "moger",
+    "thokkottu",
+    "kotekar",
+    "beeri",
+    "talapady"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false,
+   "departures": [
+    {
+     "fromStopId": "ksrtc-bus-stand",
+     "times": [
+      "05:55",
+      "06:04",
+      "06:08",
+      "06:12",
+      "06:16",
+      "06:20",
+      "06:24",
+      "06:28",
+      "06:32",
+      "06:36",
+      "06:40",
+      "06:44",
+      "06:48",
+      "06:52",
+      "06:56",
+      "07:00",
+      "07:04",
+      "07:08",
+      "07:12",
+      "07:16",
+      "07:20",
+      "07:24",
+      "07:27",
+      "07:30",
+      "07:33",
+      "07:36",
+      "07:39",
+      "07:42",
+      "07:45",
+      "07:48",
+      "07:51",
+      "07:54",
+      "09:57",
+      "10:00",
+      "10:03",
+      "10:06",
+      "10:09",
+      "10:12",
+      "10:15",
+      "10:18",
+      "10:21",
+      "10:24",
+      "10:27",
+      "10:30",
+      "10:33",
+      "10:36",
+      "10:39",
+      "10:42",
+      "10:45",
+      "10:48",
+      "10:51",
+      "10:54",
+      "10:57",
+      "11:00",
+      "11:03",
+      "11:06",
+      "11:09",
+      "11:12",
+      "11:15",
+      "11:18",
+      "11:21",
+      "11:24",
+      "11:27",
+      "11:30",
+      "11:34",
+      "11:38",
+      "11:42",
+      "11:46",
+      "11:50",
+      "11:55",
+      "13:57",
+      "14:00",
+      "14:03",
+      "14:06",
+      "14:09",
+      "14:12",
+      "14:15",
+      "14:18",
+      "14:21",
+      "14:24",
+      "14:27",
+      "14:30",
+      "14:33",
+      "14:36",
+      "14:39",
+      "14:42",
+      "14:45",
+      "14:48",
+      "14:51",
+      "14:54",
+      "14:57",
+      "15:00",
+      "15:03",
+      "15:06",
+      "15:09",
+      "15:12",
+      "15:15",
+      "15:18",
+      "15:21",
+      "15:24",
+      "15:27",
+      "15:31",
+      "15:35",
+      "15:39",
+      "15:43",
+      "15:47",
+      "15:51",
+      "15:55",
+      "18:00",
+      "18:05",
+      "18:10",
+      "18:15",
+      "18:20",
+      "18:25",
+      "18:30",
+      "18:35",
+      "18:40",
+      "18:45",
+      "18:50",
+      "18:55",
+      "19:00",
+      "19:08",
+      "19:16",
+      "19:24",
+      "19:32",
+      "19:40"
+     ],
+     "days": "daily",
+     "source": "KSRTC Mangaluru bus stand timetable: https://ksrtc.karnataka.gov.in/storage/pdf-files/Time%20Table/Mangaluru.pdf",
+     "checked": "2025-06-25"
+    }
+   ]
+  },
+  {
+   "id": "mudipu",
+   "number": "Mudipu",
+   "numberConfidence": "current",
+   "operator": "ksrtc",
+   "from": "ksrtc-bus-stand",
+   "to": "mudipu",
+   "stopIds": [
+    "ksrtc-bus-stand",
+    "kankanady",
+    "moger",
+    "thokkottu",
+    "deralakatte",
+    "mangalore-university",
+    "konaje",
+    "mudipu"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false,
+   "departures": [
+    {
+     "fromStopId": "ksrtc-bus-stand",
+     "times": [
+      "05:00",
+      "06:00",
+      "06:10",
+      "06:30",
+      "06:45",
+      "07:15",
+      "08:00",
+      "08:30",
+      "09:00",
+      "09:20",
+      "09:50",
+      "09:55",
+      "10:10",
+      "10:20",
+      "10:50",
+      "11:20",
+      "11:30",
+      "12:15",
+      "12:30",
+      "12:50",
+      "13:30",
+      "14:00",
+      "14:35",
+      "15:15",
+      "16:10",
+      "16:20",
+      "16:40",
+      "17:00",
+      "17:55",
+      "18:25",
+      "18:55",
+      "19:20"
+     ],
+     "days": "daily",
+     "source": "KSRTC Mangaluru bus stand timetable: https://ksrtc.karnataka.gov.in/storage/pdf-files/Time%20Table/Mangaluru.pdf",
+     "checked": "2025-06-25"
+    }
+   ]
+  },
+  {
+   "id": "yenepoya",
+   "number": "Yenepoya",
+   "numberConfidence": "current",
+   "operator": "ksrtc",
+   "from": "ksrtc-bus-stand",
+   "to": "yenepoya-hospital",
+   "stopIds": [
+    "ksrtc-bus-stand",
+    "kankanady",
+    "moger",
+    "thokkottu",
+    "yenepoya-hospital"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false,
+   "departures": [
+    {
+     "fromStopId": "ksrtc-bus-stand",
+     "times": [
+      "05:00",
+      "05:30",
+      "06:00",
+      "06:15",
+      "07:00",
+      "07:10"
+     ],
+     "days": "daily",
+     "source": "KSRTC Mangaluru bus stand timetable: https://ksrtc.karnataka.gov.in/storage/pdf-files/Time%20Table/Mangaluru.pdf",
+     "checked": "2025-06-25"
+    }
+   ]
+  },
+  {
+   "id": "b-c-road",
+   "number": "B.C. Road",
+   "numberConfidence": "current",
+   "operator": "ksrtc",
+   "from": "ksrtc-bus-stand",
+   "to": "farangipete",
+   "stopIds": [
+    "ksrtc-bus-stand",
+    "kankanady",
+    "pumpwell",
+    "nagori",
+    "padil",
+    "adyar",
+    "farangipete"
+   ],
+   "headwayText": "Unknown",
+   "oneWay": false,
+   "departures": [
+    {
+     "fromStopId": "ksrtc-bus-stand",
+     "times": [
+      "11:15",
+      "15:00",
+      "16:00",
+      "16:05",
+      "16:15",
+      "16:30",
+      "17:00",
+      "18:00",
+      "18:25",
+      "19:00"
+     ],
+     "days": "daily",
+     "source": "KSRTC Mangaluru bus stand timetable: https://ksrtc.karnataka.gov.in/storage/pdf-files/Time%20Table/Mangaluru.pdf",
+     "checked": "2025-06-25"
+    }
+   ]
   }
  ],
  "fares": [
@@ -5994,6 +6316,15 @@
     "attavar",
     "hampankatta",
     "falnir"
+   ]
+  },
+  {
+   "id": "amemar",
+   "name": "Amemar",
+   "lat": 12.87677,
+   "lon": 74.96156,
+   "nearStopIds": [
+    "farangipete"
    ]
   },
   {
@@ -7918,6 +8249,24 @@
    ]
   },
   {
+   "id": "k-s-hegde-medical-academy",
+   "name": "K S Hegde Medical Academy",
+   "lat": 12.8089,
+   "lon": 74.88545,
+   "nearStopIds": [
+    "yenepoya-hospital"
+   ]
+  },
+  {
+   "id": "k-s-hegde-medical-college",
+   "name": "K S Hegde Medical College",
+   "lat": 12.80981,
+   "lon": 74.88348,
+   "nearStopIds": [
+    "yenepoya-hospital"
+   ]
+  },
+  {
    "id": "k-m-c-hospital",
    "name": "K. M. C. Hospital",
    "lat": 12.87172,
@@ -8494,6 +8843,15 @@
    "nearStopIds": [
     "mangalpete",
     "katipalla-kaikamba"
+   ]
+  },
+  {
+   "id": "madaninagara",
+   "name": "Madaninagara",
+   "lat": 12.81748,
+   "lon": 74.88119,
+   "nearStopIds": [
+    "yenepoya-hospital"
    ]
   },
   {
@@ -9260,6 +9618,15 @@
    ]
   },
   {
+   "id": "primary-health-centre",
+   "name": "Primary Health Centre",
+   "lat": 12.80511,
+   "lon": 74.96333,
+   "nearStopIds": [
+    "mudipu"
+   ]
+  },
+  {
    "id": "rk-hostel",
    "name": "RK Hostel",
    "lat": 12.88196,
@@ -9754,6 +10121,15 @@
    "nearStopIds": [
     "chokkabettu",
     "surathkal"
+   ]
+  },
+  {
+   "id": "shree-aanjaneya-temple",
+   "name": "Shree Aanjaneya Temple",
+   "lat": 12.87646,
+   "lon": 74.95744,
+   "nearStopIds": [
+    "farangipete"
    ]
   },
   {
@@ -11080,6 +11456,33 @@
    ]
   },
   {
+   "id": "yenepoya-gents-hostel",
+   "name": "Yenepoya Gents Hostel",
+   "lat": 12.80734,
+   "lon": 74.87886,
+   "nearStopIds": [
+    "yenepoya-hospital"
+   ]
+  },
+  {
+   "id": "yenepoya-masjid",
+   "name": "Yenepoya Masjid",
+   "lat": 12.80776,
+   "lon": 74.8785,
+   "nearStopIds": [
+    "yenepoya-hospital"
+   ]
+  },
+  {
+   "id": "yenepoya-medical-and-dental-college-and-hospital",
+   "name": "Yenepoya Medical and Dental College and Hospital",
+   "lat": 12.81015,
+   "lon": 74.87897,
+   "nearStopIds": [
+    "yenepoya-hospital"
+   ]
+  },
+  {
    "id": "yenepoya-pre-university-college",
    "name": "Yenepoya Pre University College",
    "lat": 12.85228,
@@ -11087,6 +11490,15 @@
    "nearStopIds": [
     "moger",
     "ekkur"
+   ]
+  },
+  {
+   "id": "yenopaya-medical-college-hospital",
+   "name": "Yenopaya Medical College Hospital",
+   "lat": 12.81223,
+   "lon": 74.88057,
+   "nearStopIds": [
+    "yenepoya-hospital"
    ]
   },
   {
@@ -11109,6 +11521,24 @@
     "kottara",
     "urwa-store",
     "kottara-chowki"
+   ]
+  },
+  {
+   "id": "zulekha-girls-masjid",
+   "name": "Zulekha Girls Masjid",
+   "lat": 12.80953,
+   "lon": 74.87876,
+   "nearStopIds": [
+    "yenepoya-hospital"
+   ]
+  },
+  {
+   "id": "zulekha-ladies-hostel",
+   "name": "Zulekha Ladies Hostel",
+   "lat": 12.80922,
+   "lon": 74.87918,
+   "nearStopIds": [
+    "yenepoya-hospital"
    ]
   },
   {
@@ -11707,7 +12137,7 @@
   "route": {}
  },
  "searchIndex": {
-  "k": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+  "k": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
   "ids": [
    "addoor",
    "adyar",
@@ -11751,6 +12181,7 @@
    "ekkur",
    "empire-mall",
    "falnir",
+   "farangipete",
    "gokarnath-temple",
    "gurupura",
    "hampankatta",
@@ -11812,6 +12243,7 @@
    "moger",
    "moodushedde",
    "morgans-gate",
+   "mudipu",
    "mukka",
    "mulihitlu",
    "nmpt",
@@ -11849,6 +12281,7 @@
    "valencia",
    "vamanjoor",
    "yemmekere",
+   "yenepoya-hospital",
    "yeyyadi",
    "a-j-ladies-hostel",
    "a-j-mens-hostel",
@@ -11872,6 +12305,7 @@
    "al-vana",
    "aloysius-girls-hostel",
    "amantran",
+   "amemar",
    "amruthandamayi-vidyanilayam",
    "arise-awake-park",
    "asthal-jamia-masjid",
@@ -12039,6 +12473,8 @@
    "jumma-masjid",
    "junior-college-campus-ground",
    "jyothi-talkies",
+   "k-s-hegde-medical-academy",
+   "k-s-hegde-medical-college",
    "k-m-c-hospital",
    "kvk-ground",
    "kadri-government-school",
@@ -12089,6 +12525,7 @@
    "mcc-market",
    "mio-hospital",
    "mj-masjid",
+   "madaninagara",
    "madeena-jumma-masjid-kalai",
    "mahalingeshwara-high-school",
    "mahatma-gandhi-statue",
@@ -12157,6 +12594,7 @@
    "presidency-avenue-park",
    "prestige-international-school",
    "prestige-international-school-pre-university-college",
+   "primary-health-centre",
    "rk-hostel",
    "rahman-masjid-padil-alape",
    "rama-sakti-mission-charitable-hospital",
@@ -12200,6 +12638,7 @@
    "sharavu-temple",
    "shirdi-sai-baba-mandir",
    "shivani-enclave",
+   "shree-aanjaneya-temple",
    "shree-devi-college-shalini-enclave-building",
    "shree-gokarnanatha-kshetra",
    "shree-krishna-bhajana-mandira",
@@ -12313,9 +12752,15 @@
    "women-s-polytechnic-college",
    "woodlands",
    "yekkur-khb-pakkaladka-park",
+   "yenepoya-gents-hostel",
+   "yenepoya-masjid",
+   "yenepoya-medical-and-dental-college-and-hospital",
    "yenepoya-pre-university-college",
+   "yenopaya-medical-college-hospital",
    "yogachethana-college-of-yoga-and-research",
    "zilla-panchayat-office",
+   "zulekha-girls-masjid",
+   "zulekha-ladies-hostel",
    "hotel-bhagavathi",
    "kmc-falnir-pg-intern-ladis-hostel",
    "kmc-mens-hostel",
@@ -12481,7 +12926,11 @@
    "bokkapatna",
    "state-bank",
    "kodikal",
-   "polali"
+   "polali",
+   "kasaragod",
+   "mudipu",
+   "yenepoya",
+   "b-c-road"
   ],
   "t": [
    "addoor|ಅಡ್ಡೂರು|adduru",
@@ -12526,6 +12975,7 @@
    "ekkur|yekkur",
    "empire mall",
    "falnir",
+   "farangipete|ಫರಂಗಿಪೇಟೆ",
    "gokarnath temple",
    "gurupura|ಗುರುಪುರ",
    "hampankatta|ಹಂಪನಕಟ್ಟೆ",
@@ -12587,6 +13037,7 @@
    "moger|ಜೆಪ್ಪಿನಮೊಗರು|jeppinamogaru",
    "moodushedde|ಮೂಡುಶೆಡ್ಡೆ|moodshedde|mudushedde",
    "morgans gate|morgans gate rd",
+   "mudipu|ಮುಡಿಪು",
    "mukka|ಮುಕ್ಕ",
    "mulihitlu|ಮುಳಿಹಿತ್ಲು",
    "nmpt",
@@ -12624,6 +13075,7 @@
    "valencia",
    "vamanjoor|ವಾಮಂಜೂರು",
    "yemmekere",
+   "yenepoya hospital|ಯೆನೆಪೋಯ ಆಸ್ಪತ್ರೆ",
    "yeyyadi|ಯಯ್ಯಾಡಿ",
    "a j ladies hostel",
    "a j mens hostel",
@@ -12647,6 +13099,7 @@
    "al vana",
    "aloysius girls hostel",
    "amantran",
+   "amemar|ಅಮೆಮಾರು",
    "amruthandamayi vidyanilayam|ಅಮೃತಾನಂದಮಯಿ ವಿದ್ಯಾನಿಲಯ",
    "arise awake park",
    "asthal jamia masjid",
@@ -12814,6 +13267,8 @@
    "jumma masjid|ಜಮ್ಮ ಮಸೀದಿ",
    "junior college campus ground",
    "jyothi talkies",
+   "k s hegde medical academy|ಹೆಗಡೆ ವೈದ್ಯಕೀಯ ಅಕಾಡೆಮಿ",
+   "k s hegde medical college|ಹೆಗ್ಡೆ ವೈದ್ಯಕೀಯ ಕಾಲೇಜು",
    "k m c hospital",
    "kvk ground",
    "kadri government school|ಕದ್ರಿ ಸರ್ಕಾರಿ ಶಾಲೆ",
@@ -12864,6 +13319,7 @@
    "mcc market",
    "mio hospital",
    "mj masjid",
+   "madaninagara|ಮದನಿನಗರ",
    "madeena jumma masjid kalai",
    "mahalingeshwara high school|ಮಹಾಲಿಂಗೇಶ್ವರ ಪ್ರೌಡಶಾಲೆ",
    "mahatma gandhi statue|ಮಹಾತ್ಮ ಗಾಂಧಿ ಪ್ರತಿಮ",
@@ -12932,6 +13388,7 @@
    "presidency avenue park",
    "prestige international school",
    "prestige international school pre university college",
+   "primary health centre|ಪ್ರಾಥಮಿಕ ಆರೋಗ್ಯ ಕೇಂದ್ರ",
    "rk hostel",
    "rahman masjid padil alape",
    "rama sakti mission charitable hospital",
@@ -12975,6 +13432,7 @@
    "sharavu temple|ಶಾರಾವು ದೇವಸ್ಥಾನ",
    "shirdi sai baba mandir|ಶಿರಡಿ ಸಾಯಿಬಾಬಾ ಮಂದಿರ",
    "shivani enclave",
+   "shree aanjaneya temple",
    "shree devi college shalini enclave building",
    "shree gokarnanatha kshetra",
    "shree krishna bhajana mandira|ಶ್ರೀ ಕೃಷ್ಣ ಭಜನ ಮಂದಿರ",
@@ -13088,9 +13546,15 @@
    "women s polytechnic college|ಮಹಿಳಾ ಪಾಲಿಟೆಕ್ನಿಕ್",
    "woodlands",
    "yekkur khb pakkaladka park",
+   "yenepoya gents hostel",
+   "yenepoya masjid|ಯನೆಪೋಯ ಮಸೀದಿ",
+   "yenepoya medical and dental college and hospital",
    "yenepoya pre university college|ಯೆನೆಪೋಯ ಪದವಿ ಪೂರ್ವ ಕಾಲೇಜು",
+   "yenopaya medical college hospital",
    "yogachethana college of yoga and research|ಯೋಗಚೇತನ",
    "zilla panchayat office|ಜಿಲ್ಲಾ ಪಂಚಾಯಿತಿ ಕಛೇರಿ",
+   "zulekha girls masjid",
+   "zulekha ladies hostel",
    "hotel bhagavathi|ಭಗವತ್",
    "kmc falnir pg intern ladis hostel",
    "kmc mens hostel",
@@ -13256,7 +13720,11 @@
    "bokkapatna",
    "state bank",
    "kodikal",
-   "polali"
+   "polali",
+   "kasaragod",
+   "mudipu",
+   "yenepoya",
+   "b c road"
   ]
  }
 }

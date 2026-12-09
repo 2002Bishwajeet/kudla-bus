@@ -19,8 +19,10 @@ const route = (id: string, stopIds: string[], operator: Route['operator'] = 'ksr
   headwayText: 'Unknown',
   oneWay: false,
 });
-const ids: Record<string, string> = { 'KSRTC Bus Stand': 'ksrtc-bus-stand', 'Urwa Store': 'urwa-store', Bondel: 'bondel', Surathkal: 'surathkal', Kaikamba: 'kaikamba' };
+const ids: Record<string, string> = { 'KSRTC Bus Stand': 'ksrtc-bus-stand', 'Urwa Store': 'urwa-store', Bondel: 'bondel', Surathkal: 'surathkal', Kaikamba: 'kaikamba', Thokkottu: 'thokkottu' };
 const stopOf = (name: string) => ids[name];
+const key = (name: string) => name.toLowerCase();
+const match = (rs: Route[]) => matchTimetable(parseTimetable(text), rs, stopOf, key);
 const bondel = route('bondel', ['ksrtc-bus-stand', 'urwa-store', 'bondel']);
 const routes = [route('14', ['ksrtc-bus-stand', 'urwa-store', 'bondel'], 'private'), bondel, route('kaikamba', ['surathkal', 'kaikamba'])];
 
@@ -40,33 +42,40 @@ describe('parseTimetable', () => {
 });
 
 describe('matchTimetable', () => {
-  test('gives a KSRTC route from the stand the rows to its far end via its stops, once per time, and groups the rest for the report', () => {
-    const m = matchTimetable(parseTimetable(text), routes, stopOf);
+  test('gives a KSRTC route from the stand the rows to the destination it is named for via its stops, once per time, and groups the rest for the report', () => {
+    const m = match(routes);
     expect(m.timed).toEqual([
       { route: bondel, departures: { fromStopId: 'ksrtc-bus-stand', times: ['05:20', '09:47', '17:00'], days: 'daily', source: TIMETABLE_SOURCE, checked: '2025-06-25' } },
     ]);
     expect([m.rows, m.matched]).toEqual([8, 4]);
     expect(m.unmatched).toEqual([
       { to: 'Bondel', via: 'Thokkottu', departures: 1, why: 'not via Thokkottu' },
-      { to: 'Dharmasthala', via: 'BC Road,Belthangadi', departures: 1, why: 'no KSRTC route from the stand ends there' },
-      { to: 'Kaikamba', via: 'Surathkal', departures: 1, why: 'no KSRTC route from the stand ends there' },
-      { to: 'Kundapura', via: 'Udupi', departures: 1, why: 'no KSRTC route from the stand ends there' },
+      { to: 'Dharmasthala', via: 'BC Road,Belthangadi', departures: 1, why: 'no KSRTC route from the stand goes there' },
+      { to: 'Kaikamba', via: 'Surathkal', departures: 1, why: 'no KSRTC route from the stand goes there' },
+      { to: 'Kundapura', via: 'Udupi', departures: 1, why: 'no KSRTC route from the stand goes there' },
     ]);
   });
 
   test('matches a route that ends at the stand, and leaves a row two routes fit to the report', () => {
-    const back = route('bondel-back', ['bondel', 'urwa-store', 'ksrtc-bus-stand']);
-    expect(matchTimetable(parseTimetable(text), [back], stopOf).timed.map((t) => t.route.id)).toEqual(['bondel-back']);
-    const m = matchTimetable(parseTimetable(text), [bondel, back], stopOf);
+    const back = { ...route('bondel-back', ['bondel', 'urwa-store', 'ksrtc-bus-stand']), number: 'Bondel' };
+    expect(match([back]).timed.map((t) => t.route.id)).toEqual(['bondel-back']);
+    const m = match([bondel, back]);
     expect(m.timed).toEqual([]);
     expect(m.unmatched[0]).toEqual({ to: 'Bondel', via: 'Urwa Store', departures: 4, why: 'several routes: bondel, bondel-back' });
   });
 
+  test('times the city segment of a route named for a destination outside the network, never one that misses a via stop we have', () => {
+    const segment = { ...route('dharmasthala', ['ksrtc-bus-stand', 'urwa-store']), number: 'Dharmasthala' };
+    expect(match([segment]).timed.map((t) => [t.route.id, t.departures.times])).toEqual([['dharmasthala', ['13:05']]]);
+    const m = match([bondel, { ...route('bondel-2', ['ksrtc-bus-stand', 'surathkal', 'bondel']), number: 'Bondel' }]);
+    expect(m.unmatched.find((u) => u.via === 'Thokkottu')).toEqual({ to: 'Bondel', via: 'Thokkottu', departures: 1, why: 'not via Thokkottu' });
+  });
+
   test('never times a one-way route at the stand it only arrives at', () => {
-    const inbound = { ...route('bondel-in', ['bondel', 'urwa-store', 'ksrtc-bus-stand']), oneWay: true };
-    const m = matchTimetable(parseTimetable(text), [inbound], stopOf);
+    const inbound = { ...route('bondel-in', ['bondel', 'urwa-store', 'ksrtc-bus-stand']), number: 'Bondel', oneWay: true };
+    const m = match([inbound]);
     expect(m.timed).toEqual([]);
-    expect(m.unmatched[0]).toEqual({ to: 'Bondel', via: 'Urwa Store', departures: 4, why: 'no KSRTC route from the stand ends there' });
+    expect(m.unmatched[0]).toEqual({ to: 'Bondel', via: 'Urwa Store', departures: 4, why: 'no KSRTC route from the stand goes there' });
   });
 });
 
@@ -116,6 +125,11 @@ describe('newerTimings', () => {
     expect(newerTimings([newWeekdays, newSundays], [table]).conflicts).toEqual([
       row(tableLabel, 'weekday board (2025-10-04): 09:00; sunday board (2025-10-04): 09:00'),
     ]);
+  });
+
+  test('drops timetable times only for the route and stop a hand entry times', () => {
+    const other: Timed = { route: route('14', ['ksrtc-bus-stand', 'urwa-store', 'bondel'], 'private'), departures: { ...table.departures, source: 'board', checked: '2026-01-01' } };
+    expect(newerTimings([other], [table])).toEqual({ kept: [other, table], conflicts: [] });
   });
 
   test('a tie keeps the hand-entered timings, and no timetable changes nothing', () => {

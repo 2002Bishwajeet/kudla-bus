@@ -37,5 +37,25 @@
       "Polali"
     ],
     "source": "News Karnataka, 4 Oct 2025: https://newskarnataka.com/karnataka/mangaluru/ksrtc-launches-new-mangaluru-polali-bus-service/04102025/ (KSRTC Mangaluru division, from the Bejai terminal)"
+  },
+  {
+    "number": "Kasaragod",
+    "stops": ["KSRTC Bus Stand", "Kankanady", "Moger", "Thokkottu", "Kotekar", "Beeri", "Talapady"],
+    "source": "KSRTC Mangaluru bus stand timetable, exported 25 Jun 2025: https://ksrtc.karnataka.gov.in/storage/pdf-files/Time%20Table/Mangaluru.pdf (rows To Kasaragod, Via Thokkottu, Kumble). City segment only: the stand to Thokkottu as 42M, 44S and 51S (KSRTC > Kankanady > Moger > Thokkottu), then NH66 on to Talapady, the last stop in our network on that road, as 42 (Thokkottu > Kotekar > Beeri > Talapady)"
+  },
+  {
+    "number": "Mudipu",
+    "stops": ["KSRTC Bus Stand", "Kankanady", "Moger", "Thokkottu", "Deralakatte", "Mangalore University", "Konaje", "Mudipu"],
+    "source": "KSRTC Mangaluru bus stand timetable, exported 25 Jun 2025: https://ksrtc.karnataka.gov.in/storage/pdf-files/Time%20Table/Mangaluru.pdf (rows To Mudipu, Via Thokkottu). The stand to Thokkottu as 42M, 44S and 51S (KSRTC > Kankanady > Moger > Thokkottu), Thokkottu to Konaje as 51 (Thokkottu > Deralakatte > Mangalore University > Konaje), then Mudipu past Konaje as Wikipedia 51C (State Bank > Konaje Mudipu)"
+  },
+  {
+    "number": "Yenepoya",
+    "stops": ["KSRTC Bus Stand", "Kankanady", "Moger", "Thokkottu", "Yenepoya Hospital"],
+    "source": "KSRTC Mangaluru bus stand timetable, exported 25 Jun 2025: https://ksrtc.karnataka.gov.in/storage/pdf-files/Time%20Table/Mangaluru.pdf (rows To Yenopaya, Via Thokkottu). The stand to Thokkottu as 42M, 44S and 51S (KSRTC > Kankanady > Moger > Thokkottu), then Yenepoya Hospital at Deralakatte, past Thokkottu"
+  },
+  {
+    "number": "B.C. Road",
+    "stops": ["KSRTC Bus Stand", "Kankanady", "Pumpwell", "Nagori", "Padil", "Adyar", "Farangipete"],
+    "source": "KSRTC Mangaluru bus stand timetable, exported 25 Jun 2025: https://ksrtc.karnataka.gov.in/storage/pdf-files/Time%20Table/Mangaluru.pdf (rows To B.C.Road, Via Farangipete). City segment only: the stand to Kankanady as 10K and 42M, Kankanady to Adyar as 10A (Kankanady > Pumpwell > Nagori > Padil > Adyar), then Farangipete, the last stop in our network on NH75 before B.C. Road"
   }
 ]

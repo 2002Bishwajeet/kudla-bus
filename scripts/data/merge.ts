@@ -349,7 +349,7 @@ export function buildNetwork(
     if (!route) throw new Error(`timings.json: no route "${routeId}"`);
     return { route, departures: { ...dep, fromStopId: stopNow(dep.fromStopId), times: [...dep.times].sort() } };
   });
-  const timetable = raw.ksrtcTimetable === undefined ? undefined : matchTimetable(parseTimetable(raw.ksrtcTimetable), routes, (n) => stopIdByKey.get(key(n)));
+  const timetable = raw.ksrtcTimetable === undefined ? undefined : matchTimetable(parseTimetable(raw.ksrtcTimetable), routes, (n) => stopIdByKey.get(key(n)), key);
   const timings = newerTimings(handTimed, timetable?.timed ?? []);
   for (const { route, departures } of timings.kept) (route.departures ??= []).push(departures);
   for (const r of routes) {
