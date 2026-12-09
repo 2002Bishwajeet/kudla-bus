@@ -14,6 +14,7 @@ export interface Env {
   DB: { prepare(sql: string): Statement }
   IP_LIMIT: { limit(options: { key: string }): Promise<{ success: boolean }> }
   ADMIN_TOKEN: string
+  RIDER_SALT: string
   APP_ORIGINS?: string
 }
 
@@ -34,12 +35,12 @@ type Reply = [status: number, body: unknown]
 
 const ago = (span: string) => `strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '${span}')`
 
-const INSERT_UNDER_LIMIT = `INSERT INTO reports (kind, app_version, client_id, lat, lon, accuracy, stop_id, route, toward, text)
-  SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10
+const INSERT_UNDER_LIMIT = `INSERT INTO reports (kind, app_version, client_id, lat, lon, accuracy, stop_id, route, toward, text, rider)
+  SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11
   WHERE (SELECT COUNT(*) FROM reports WHERE client_id = ?3 AND created_at > ${ago('-1 hour')}) < ${REPORTS_PER_CLIENT_HOUR}
   RETURNING id`
 const EXPORT = `SELECT id, created_at AS createdAt, kind, app_version AS appVersion, lat, lon, accuracy,
-  stop_id AS stopId, route, toward, text, status FROM reports WHERE created_at > ?1 ORDER BY id`
+  stop_id AS stopId, route, toward, text, rider, status FROM reports WHERE created_at > ?1 ORDER BY id`
 
 const isText = (v: unknown, max: number) => typeof v === 'string' && v.length > 0 && v.length <= max
 const inRange = (v: unknown, [min, max]: readonly [number, number]) => typeof v === 'number' && v >= min && v <= max
@@ -60,6 +61,13 @@ function parseReport(body: unknown): Report | null {
   return valid ? (r as unknown as Report) : null
 }
 
+async function riderKey(salt: string, clientId: string): Promise<string> {
+  const encode = (s: string) => new TextEncoder().encode(s)
+  const key = await crypto.subtle.importKey('raw', encode(salt), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, encode(clientId)))
+  return Array.from(mac.subarray(0, 8), (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
 async function readJson(request: Request): Promise<unknown> {
   const body = await request.text()
   if (body.length > MAX_BODY_CHARS) return null
@@ -76,8 +84,9 @@ async function receive(request: Request, env: Env): Promise<Reply> {
   const report = parseReport(await readJson(request))
   if (!report) return [400, { error: 'invalid report' }]
   const { kind, appVersion, clientId, lat, lon, accuracy, stopId, route, toward, text } = report
+  const rider = await riderKey(env.RIDER_SALT, clientId)
   const row = await env.DB.prepare(INSERT_UNDER_LIMIT)
-    .bind(...[kind, appVersion, clientId, lat, lon, accuracy, stopId, route, toward, text].map((v) => v ?? null))
+    .bind(...[kind, appVersion, clientId, lat, lon, accuracy, stopId, route, toward, text, rider].map((v) => v ?? null))
     .first<{ id: number }>()
   return row ? [201, { id: row.id }] : [429, { error: 'too many reports' }]
 }

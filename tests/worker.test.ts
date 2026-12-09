@@ -35,6 +35,7 @@ function setup({ ipAllowed = true, origins = '' } = {}) {
       },
     },
     ADMIN_TOKEN: 'secret-token',
+    RIDER_SALT: 'rider-salt',
     APP_ORIGINS: origins,
   };
   const call = (path: string, init: RequestInit = {}) => worker.fetch(new Request(API + path, init), env);
@@ -141,6 +142,20 @@ describe('GET /reports', () => {
     expect(reports[0]).not.toHaveProperty('client_id');
   });
 
+  it('exports one anonymous rider key per clientId, never the clientId', async () => {
+    const { call, post } = setup();
+    await post(mark);
+    await post({ ...mark, stopId: 'pumpwell' });
+    await post({ ...mark, clientId: 'c-another-phone' });
+    const res = await call('/reports', { headers: { Authorization: 'Bearer secret-token' } });
+    const reports = (await res.json()) as { rider: string }[];
+    expect(reports[0].rider).toMatch(/^[0-9a-f]{16}$/);
+    expect(reports[1].rider).toBe(reports[0].rider);
+    expect(reports[2].rider).not.toBe(reports[0].rider);
+    expect(JSON.stringify(reports)).not.toContain(mark.clientId);
+    expect(JSON.stringify(reports)).not.toContain('c-another-phone');
+  });
+
   it('rejects a since that is not a date with 400', async () => {
     const { call } = setup();
     expect((await call('/reports?since=yesterday', { headers: { Authorization: 'Bearer secret-token' } })).status).toBe(400);
@@ -186,9 +201,10 @@ describe('routing and retention', () => {
     db.exec("UPDATE reports SET created_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-181 days') WHERE id = 1");
     db.exec("UPDATE reports SET created_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-2 days') WHERE id = 2");
     await worker.scheduled(undefined, env);
-    expect(db.prepare('SELECT id, client_id AS clientId FROM reports ORDER BY id').all().map((r) => ({ ...r }))).toEqual([
-      { id: 2, clientId: null },
-      { id: 3, clientId: mark.clientId },
+    const rows = db.prepare('SELECT id, client_id AS clientId, rider FROM reports ORDER BY id').all().map((r) => ({ ...r }));
+    expect(rows).toEqual([
+      { id: 2, clientId: null, rider: expect.stringMatching(/^[0-9a-f]{16}$/) },
+      { id: 3, clientId: mark.clientId, rider: rows[0].rider },
     ]);
   });
 });

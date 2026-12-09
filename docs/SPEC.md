@@ -290,10 +290,11 @@ The app's only backend: a Cloudflare Worker with a D1 database in `worker/`, dep
 
 - `POST /reports`: JSON `{ kind: "stop-mark" | "problem", appVersion, lat?, lon?, accuracy?, stopId?, route?, toward?, text?, clientId }`. A stop mark needs `lat`/`lon` inside Mangaluru (lat 12.6–13.2, lon 74.7–75.2); a problem report may leave them out. `text` is at most 1000 characters. Answers 201 `{ id }`, 400 for an invalid report, 429 past the rate limit.
 - Rate limits: 30 reports an hour per `clientId` (a random id the app makes and keeps on the phone), and a per-IP limit from Cloudflare's rate-limiting binding keyed by `CF-Connecting-IP`. The IP is never written to the database.
-- `GET /reports?since=<iso>`: the reports as JSON for the import script, without `clientId`. Needs `Authorization: Bearer <ADMIN_TOKEN>` (a Worker secret); 401 otherwise.
+- `GET /reports?since=<iso>`: the reports as JSON for the import script, with `rider` and without `clientId`. Needs `Authorization: Bearer <ADMIN_TOKEN>` (a Worker secret); 401 otherwise.
 - CORS: only `https://2002bishwajeet.github.io`, `http://localhost:5173` and the comma-separated `APP_ORIGINS` var.
-- Stored: one `reports` table (`worker/schema.sql`) with id, created_at, the fields above and `status` (`new` | `accepted` | `rejected`). No IP, no account, no personal data. A rider's location is stored only when they send a report themselves.
+- Stored: one `reports` table (`worker/schema.sql`) with id, created_at, the fields above, `rider` and `status` (`new` | `accepted` | `rejected`). No IP, no account, no personal data. A rider's location is stored only when they send a report themselves.
 - Retention: a daily cron clears `clientId` from reports older than a day (it is only needed for the hourly limit) and deletes reports older than 180 days.
+- Rider key (#194): `rider` is HMAC-SHA256 of `clientId` keyed by `RIDER_SALT` (a Worker secret), hex, first 16 characters. It is a one-way keyed hash: it can't be reversed to the phone's id, and it is used only to count how many different riders agree on a spot (#186). It is kept as long as the report.
 
 ## Build order
 
