@@ -205,7 +205,7 @@ export function Settings({ wide, lang, onLang, net, pins, onPins }: SettingsProp
         </Group>
 
         <Group title={title('settings.about')}>
-          <About data={net.status === 'ready' ? net.data : undefined} lang={lang} heading={Sub} />
+          <About data={net.status === 'ready' ? net.data : undefined} lang={lang} wide={wide} heading={Sub} />
         </Group>
       </div>
     </div>
