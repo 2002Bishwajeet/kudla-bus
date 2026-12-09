@@ -57,7 +57,7 @@ Use **Report a problem** in the app, or [open an issue](https://github.com/2002B
 
 ## Data sources
 
-Routes and their stops come mainly from [MangaluruBus (mangaluru-bus.in)](https://mangaluru-bus.in/), used with its maintainer's permission. Wikipedia's *Mangaluru City Bus routes* and [Mangalore-Bus-Routes](https://github.com/mrkushalsm/Mangalore-Bus-Routes) add frequencies and the routes MangaluruBus lacks; stop positions come from MangaluruBus and OpenStreetMap contributors. KSRTC timetable (when permission is granted): departure times from KSRTC's official timetable, switched off until then. `npm run data:fetch` and `npm run data:fetch:mbus` snapshot them into `data/raw/`.
+Routes and their stops come mainly from [MangaluruBus (mangaluru-bus.in)](https://mangaluru-bus.in/), used with its maintainer's permission. Wikipedia's *Mangaluru City Bus routes* and [Mangalore-Bus-Routes](https://github.com/mrkushalsm/Mangalore-Bus-Routes) add frequencies and the routes MangaluruBus lacks; stop positions come from MangaluruBus and OpenStreetMap contributors. Departure times for KSRTC routes come from KSRTC's public Mangaluru bus stand timetable. Timings: KSRTC (ksrtc.karnataka.gov.in). `npm run data:fetch`, `npm run data:fetch:mbus` and `npm run data:fetch:ksrtc` snapshot them into `data/raw/`.
 
 ## Licence
 

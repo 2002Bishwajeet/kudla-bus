@@ -1,5 +1,5 @@
 {
- "version": "2026-12-08",
+ "version": "2026-12-09",
  "sources": [
   {
    "name": "Wikipedia: Mangaluru City Bus routes",
@@ -36,6 +36,12 @@
    "url": "https://mangaluru-bus.in/",
    "licence": "Used with its maintainer's permission (December 2026), with credit",
    "fetched": "2026-12-08"
+  },
+  {
+   "name": "KSRTC: Mangaluru bus stand departure details",
+   "url": "https://ksrtc.karnataka.gov.in/storage/pdf-files/Time%20Table/Mangaluru.pdf",
+   "licence": "Timings: KSRTC (ksrtc.karnataka.gov.in)",
+   "fetched": "2026-12-09"
   }
  ],
  "stops": [

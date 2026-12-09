@@ -11,6 +11,8 @@ import { MBUS_FILE, MBUS_SOURCE, type MbusSnapshot } from '../scripts/fetch-mang
 import { busStopFilter, sha256, type SlimElement } from '../scripts/fetch-raw';
 import { haversine, type LatLon } from '../src/routing/geo';
 import { plan } from '../src/routing/plan';
+import { timing } from '../src/departures';
+import { setLang } from '../src/i18n/t';
 
 const read = (file: string) => JSON.parse(readFileSync(path.join(ROOT, file), 'utf8'));
 const manualStops = read('data/manual/stops.json') as ManualData['stops'];
@@ -171,15 +173,29 @@ describe('npm run data:build', () => {
     expect(numbers).not.toContain('48');
   });
 
-  test.runIf(!(read('data/manual/sources.json') as ManualSources).ksrtcTimetable.permitted)(
-    'leaves the KSRTC timetable out while KSRTC has not permitted it: network.json is the committed one (#142)',
-    () => {
-      const { network } = buildData();
-      expect(network).toBe(readFileSync(path.join(ROOT, NETWORK_FILE), 'utf8'));
-      expect(network).not.toContain(TIMETABLE_SOURCE);
-      expect(build().report.timetable).toBeUndefined();
-    },
-  );
+  test('carries the switched-on KSRTC timetable in the committed network.json, credited to KSRTC (#176)', () => {
+    expect((read('data/manual/sources.json') as ManualSources).ksrtcTimetable.permitted).toBe(true);
+    expect(buildData().network).toBe(readFileSync(path.join(ROOT, NETWORK_FILE), 'utf8'));
+    const { network, report } = build();
+    expect(network.sources).toContainEqual(expect.objectContaining({ url: TIMETABLE_URL, licence: 'Timings: KSRTC (ksrtc.karnataka.gov.in)' }));
+    expect(report.timetable?.rows).toBe(542);
+  });
+
+  test('shows the timetable times as "Next:" on a route a timetable row matches and no newer hand timing covers (#176)', () => {
+    const root = mkdtempSync(path.join(os.tmpdir(), 'kb-ksrtc-'));
+    try {
+      cpSync(path.join(ROOT, 'data'), path.join(root, 'data'), { recursive: true });
+      cpSync(path.join(ROOT, NETWORK_FILE), path.join(root, NETWORK_FILE));
+      writeFileSync(path.join(root, 'data/manual/aliases.json'), JSON.stringify({ ...read('data/manual/aliases.json'), nanthur: 'nanthoor' }));
+      writeFileSync(path.join(root, 'data/manual/timings.json'), '[]');
+      const timed = build(root).network.routes.filter((r) => r.departures?.some((d) => d.source === TIMETABLE_SOURCE));
+      expect(timed.map((r) => r.to)).toEqual(['polali']);
+      setLang('en');
+      expect(timing(timed[0], 'ksrtc-bus-stand', new Date('2026-12-09T10:00:00+05:30'))).toMatch(/^Next: 17:00/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
 
   test('leaves a fetched KSRTC timetable out of sources and version while the flag is false (#142)', () => {
     const root = mkdtempSync(path.join(os.tmpdir(), 'kb-ksrtc-'));
@@ -188,7 +204,7 @@ describe('npm run data:build', () => {
       cpSync(path.join(ROOT, NETWORK_FILE), path.join(root, NETWORK_FILE));
       writeFileSync(path.join(root, 'data/manual/sources.json'), JSON.stringify({ ksrtcTimetable: { permitted: false } }));
       const before = buildData(root).network;
-      const withEntry = { sources: [...manifest.sources, { name: 'KSRTC', url: TIMETABLE_URL, licence: 'used with permission', fetched: '2099-01-01', sha256: '0', file: KSRTC_FILE }] };
+      const withEntry = { sources: [...manifest.sources, { name: 'KSRTC', url: TIMETABLE_URL, licence: 'Timings: KSRTC (ksrtc.karnataka.gov.in)', fetched: '2099-01-01', sha256: '0', file: KSRTC_FILE }] };
       writeFileSync(path.join(root, 'data/raw/manifest.json'), JSON.stringify(withEntry));
       expect(buildData(root).network).toBe(before);
     } finally {
