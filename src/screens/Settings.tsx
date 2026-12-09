@@ -65,10 +65,12 @@ function offlineMapNote(status: OfflineMap, lang: Lang): string {
   return t('offlineMap.downloading', { percent });
 }
 
-export function Credits({ sources }: { sources: Network['sources'] }) {
+type Heading = 'h2' | 'h3';
+
+export function Credits({ sources, heading: H = 'h2' }: { sources: Network['sources']; heading?: Heading }) {
   return (
     <section>
-      <h2 class="list-header">{t('settings.attribution')}</h2>
+      <H class="list-header">{t('settings.attribution')}</H>
       <p class="list-note">{t('attr.osm')}</p>
       <p class="list-note">{t('attr.routes')}</p>
       {sources.some((s) => s.url.startsWith(KSRTC)) && <p class="list-note">{t('attr.ksrtcTimings')}</p>}
@@ -154,6 +156,7 @@ export function Settings({ wide, lang, onLang, net, pins, onPins }: SettingsProp
   const [theme, setTheme] = useState(readTheme);
   const [filter, setFilter] = useBusFilter();
   const title = (key: string) => wide && t(key);
+  const Sub: Heading = wide ? 'h3' : 'h2';
 
   const pickTheme = (v: Theme) => {
     setTheme(v);
@@ -215,7 +218,7 @@ export function Settings({ wide, lang, onLang, net, pins, onPins }: SettingsProp
       <div>
         <Group title={title('settings.yourData')}>
           <section>
-            <h2 class="list-header">{t('settings.pinned')}</h2>
+            <Sub class="list-header">{t('settings.pinned')}</Sub>
             {pins.length ? (
               <ul class="list">
                 {pins.map((p) => (
@@ -250,11 +253,11 @@ export function Settings({ wide, lang, onLang, net, pins, onPins }: SettingsProp
 
         <Group title={title('settings.about')}>
           <section>
-            <h2 class="list-header">{t('settings.dataVersion')}</h2>
+            <Sub class="list-header">{t('settings.dataVersion')}</Sub>
             <VersionNote version={net.status === 'ready' ? net.data.network.version : undefined} lang={lang} />
           </section>
 
-          <Credits sources={net.status === 'ready' ? net.data.network.sources : []} />
+          <Credits sources={net.status === 'ready' ? net.data.network.sources : []} heading={Sub} />
         </Group>
       </div>
     </div>
