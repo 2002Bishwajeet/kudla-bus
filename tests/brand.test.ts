@@ -17,9 +17,11 @@ test.each(RIDER_FACING)('%s no longer says Kudla Bus', (path) => {
   expect(read(path)).not.toMatch(/Kudla Bus/i);
 });
 
-test('the manifest short name fits under an app icon', () => {
+test('the manifest and iOS home-screen names match and fit under an app icon', () => {
   const shortName = /short_name: '([^']+)'/.exec(read('vite.config.ts'))![1];
+  const iosName = /name="apple-mobile-web-app-title" content="([^"]+)"/.exec(read('index.html'))![1];
   expect(shortName.length).toBeLessThanOrEqual(12);
+  expect(iosName).toBe(shortName);
 });
 
 test('saved places, recents and the offline map survive the rename (#187)', () => {
