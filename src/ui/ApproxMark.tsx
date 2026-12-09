@@ -12,7 +12,6 @@ interface ApproxMarkProps {
   end: 'board' | 'alight';
 }
 
-/** Says the ride's board or get-off stop is only roughly placed and lets a rider standing there mark it; nothing when it is placed. */
 export function ApproxMark({ data, ride, end }: ApproxMarkProps) {
   const [open, setOpen] = useState(false);
   const route = data.routeById.get(ride.routeId)!;

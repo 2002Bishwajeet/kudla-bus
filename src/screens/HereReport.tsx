@@ -19,7 +19,6 @@ interface HereReportProps {
   stopId?: string;
   name: string;
   route?: Route;
-  /** The next stop of the bus the rider is on, when the screen knows it. */
   toward?: string;
   data: NetworkData;
   onSent: () => void;

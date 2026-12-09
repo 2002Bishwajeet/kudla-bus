@@ -11,7 +11,6 @@ import { RideStop, RideStrip } from '../ui/RideStrip';
 interface TripStopsProps {
   option: TripOption;
   gone?: number;
-  /** The ride whose get-off stop the rider is near, offered to mark when only roughly placed. */
   near?: Ride;
   data: NetworkData;
 }

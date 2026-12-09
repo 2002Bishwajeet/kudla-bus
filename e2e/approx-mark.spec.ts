@@ -1,7 +1,6 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { cards, DESKTOP, en, evidence, planUrl, stillMap, stop, stopName } from './helpers';
 
-// Kankanady has no OSM bus stop: it sits at the place centroid, approximate (#222).
 const BOARD = 'kankanady';
 const OFF = 'pumpwell';
 const markButton = (page: Page) => page.getByRole('main').getByRole('button', { name: `${en['approx.mark']}: ${stopName(BOARD)}`, exact: true }).first();

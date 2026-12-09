@@ -122,8 +122,7 @@ const POLYGON: FilterSpecification = ['==', ['geometry-type'], 'Polygon'];
 const PIN: FilterSpecification = ['!', ['has', 'approx']];
 const POINT: FilterSpecification = ['==', ['geometry-type'], 'Point'];
 const APPROX_PIN: FilterSpecification = ['all', ['has', 'approx'], POINT];
-/** English like every map label: the map's glyphs are Latin only (tests/map-assets.test.ts). */
-const APPROX_LABEL = '\nApproximate';
+const APPROX_LABEL_ENGLISH = '\nApproximate';
 
 export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined, ink: Ink, dark = false): Style {
   const round = { 'line-cap': 'round', 'line-join': 'round' } as const;
@@ -132,7 +131,7 @@ export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined,
     type: 'symbol',
     source,
     layout: {
-      'text-field': ['format', ['get', 'name'], {}, ['case', ['has', 'approx'], APPROX_LABEL, ''], { 'font-scale': 0.8 }],
+      'text-field': ['format', ['get', 'name'], {}, ['case', ['has', 'approx'], APPROX_LABEL_ENGLISH, ''], { 'font-scale': 0.8 }],
       'text-font': ['Noto Sans Medium'],
       'text-size': size,
       'text-variable-anchor': ['top', 'bottom', 'left', 'right'],
