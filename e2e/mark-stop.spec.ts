@@ -12,9 +12,14 @@ test.describe('Mark this stop', () => {
     await expect(sheet.getByRole('group', { name: en['mark.bus'] })).toHaveCount(0);
 
     await sheet.getByRole('button', { name: fixStrings['fix.here'], exact: true }).click();
-    // Chromium gives a watchPosition started while Nearby's watch runs no fix until the position changes.
-    await context.setGeolocation({ ...STATE_BANK_BUS_STAND, latitude: STATE_BANK_BUS_STAND.latitude + 0.00001, accuracy: 12 });
-    await expect(sheet.getByRole('status')).toHaveText(fill('here.found', { m: 12 }));
+    // A watchPosition started while Nearby's watch runs gets no fix until the position changes, and the sheet's
+    // watch can start after a single nudge (seen in WebKit), so nudge until it reports.
+    let nudge = 0;
+    await expect(async () => {
+      nudge++;
+      await context.setGeolocation({ ...STATE_BANK_BUS_STAND, latitude: STATE_BANK_BUS_STAND.latitude + 0.00001 * (nudge % 2 ? 1 : 2), accuracy: 12 });
+      await expect(sheet.getByRole('status')).toHaveText(fill('here.found', { m: 12 }), { timeout: 1_000 });
+    }).toPass({ timeout: 10_000 });
 
     const buses = sheet.getByRole('group', { name: en['mark.bus'] });
     await expect(buses.getByRole('radio')).toHaveCount(8);
