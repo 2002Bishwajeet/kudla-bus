@@ -1,10 +1,10 @@
-# Kudla Bus
+# Mangalore Bus
 
 **Open it: https://2002bishwajeet.github.io/kudla-bus/**
 
-Which bus do I take from here to there in Mangalore, and where do I catch it?
+**Ride Mangalore like a local.**
 
-Kudla Bus is a tiny, offline-first web app for Mangalore (Kudla) city buses. No install, no account, no server: open the link once on any phone and it keeps working in airplane mode.
+Mangalore Bus is a tiny, offline-first web app for Mangalore city buses: it finds your bus, the stop to catch it and when to get off. No install, no account, no server: open the link once on any phone and it keeps working in airplane mode.
 
 <p>
   <img src="docs/screenshots/nearby.png" alt="Nearby: the closest stops with their bus numbers" width="200">

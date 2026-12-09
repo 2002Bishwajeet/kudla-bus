@@ -148,7 +148,7 @@ test('an unknown route says so and links back to the list', async ({ page }, tes
   await expect(main(page)).toContainText(en['route.notFound']);
   if (testInfo.project.name === 'android-chromium') await evidenceBoth(page, testInfo, 'route-not-found');
   await expect(page.getByRole('img', { name: plate('no-such-route') })).toHaveCount(0);
-  await expect(page).toHaveTitle('Kudla Bus');
+  await expect(page).toHaveTitle('Mangalore Bus: city bus routes, stops & timings');
   await main(page).getByRole('link', { name: en['route.all'] }).click();
   await expect(page).toHaveURL(/#\/routes$/);
 });

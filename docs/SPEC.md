@@ -1,6 +1,6 @@
-# Kudla Bus — product spec
+# Mangalore Bus — product spec
 
-Source of truth for what the app does. Mirrored from the owner's handoff doc (2026-12-08). The spec calls the app "Mangalore Bus"; the product name is **Kudla Bus** and the repo is `kudla-bus`. Change this file only through a PR the owner approves.
+Source of truth for what the app does. Mirrored from the owner's handoff doc (2026-12-08). The product name is **Mangalore Bus** (renamed from Kudla Bus, #187); the repo, the GitHub Pages path and storage keys keep `kudla-bus`/`mb:v1:`. Route data comes from a separate site, MangaluruBus (mangaluru-bus.in). Change this file only through a PR the owner approves.
 
 ## Goal and scope
 

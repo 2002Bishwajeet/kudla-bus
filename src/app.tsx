@@ -18,7 +18,7 @@ import { Shortcuts } from './screens/Shortcuts';
 import { Trip } from './screens/Trip';
 import { pinned } from './storage';
 import { IosBanner } from './ui/Banner';
-import { BRAND, BrandMark } from './ui/BrandMark';
+import { BRAND, BrandMark, HOME_TITLE } from './ui/BrandMark';
 import { EmptyState } from './ui/EmptyState';
 import { ArrowBack, Search, Settings as SettingsIcon } from './ui/icons';
 import { Loading } from './ui/Loading';
@@ -64,7 +64,7 @@ export function App() {
   const heading = route.name === 'settings' ? t('nav.settings') : route.name === 'trip' ? t('nav.trip') : routeNumber;
 
   useEffect(() => {
-    document.title = heading ? `${heading} · ${BRAND}` : BRAND;
+    document.title = heading ? `${heading} · ${BRAND}` : HOME_TITLE;
   }, [heading]);
 
   const top: TopBar = wide

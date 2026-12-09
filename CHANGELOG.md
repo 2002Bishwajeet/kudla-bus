@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The app is now called Mangalore Bus. Your saved places, recent searches and offline map stay as they are.
+
 ## 1.0.0
 
 The first release: Mangalore city buses on any phone, in English, ಕನ್ನಡ and हिन्दी, with no install, no account and no server.

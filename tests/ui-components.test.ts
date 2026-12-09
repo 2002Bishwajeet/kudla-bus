@@ -52,10 +52,10 @@ describe('RoutePlate', () => {
   });
 });
 
-test('BrandMark reads as the app name, the KB plate is decoration', () => {
+test('BrandMark reads as the app name, the MB plate is decoration', () => {
   const mark = BrandMark() as Node;
-  expect(spoken(mark)).toBe('Kudla Bus');
-  expect(children(mark)[0].props).toMatchObject({ class: 'plate brand-plate', 'aria-hidden': 'true', children: 'KB' });
+  expect(spoken(mark)).toBe('Mangalore Bus');
+  expect(children(mark)[0].props).toMatchObject({ class: 'plate brand-plate', 'aria-hidden': 'true', children: 'MB' });
 });
 
 describe('TopArea', () => {

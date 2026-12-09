@@ -49,7 +49,22 @@ test('tabs navigate and mark the current destination', async ({ page }) => {
 
   await page.getByRole('button', { name: en['action.back'] }).click();
   await expect(page).toHaveURL(/#\/nearby$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Kudla Bus' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Mangalore Bus' })).toBeVisible();
+});
+
+test('the header and Settings say Mangalore Bus, in light and dark (#187)', async ({ page }, testInfo) => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('./');
+    await expect(page.getByRole('heading', { level: 1, name: 'Mangalore Bus' })).toBeVisible();
+    await expect(page).toHaveTitle('Mangalore Bus: city bus routes, stops & timings');
+    await evidence(page, testInfo, `brand-header-${colorScheme}`);
+
+    await page.goto('./#/settings');
+    await expect(page.getByRole('heading', { level: 1, name: en['nav.settings'] })).toBeVisible();
+    await expect(page).toHaveTitle(`${en['nav.settings']} · Mangalore Bus`);
+    await evidence(page, testInfo, `brand-settings-${colorScheme}`);
+  }
 });
 
 test('back from a cold deep link stays in the app', async ({ page }) => {
@@ -141,7 +156,7 @@ test('a route number in the app bar is a plate', async ({ page }) => {
   const appBarPlate = page.getByRole('banner').getByRole('img', { name: 'Bus 45F' });
   await expect(appBarPlate).toHaveText('45F');
   await expect(page.getByRole('heading', { level: 1, name: 'Bus 45F' })).toBeVisible();
-  await expect(page).toHaveTitle('45F · Kudla Bus');
+  await expect(page).toHaveTitle('45F · Mangalore Bus');
 });
 
 test.describe('evidence screenshots', () => {
@@ -178,7 +193,7 @@ test.describe('evidence screenshots', () => {
       const themed = (screen: string) => shot(`${screen}-${colorScheme}`);
 
       await page.goto('./');
-      await expect(page.getByRole('heading', { level: 1, name: 'Kudla Bus' })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: 'Mangalore Bus' })).toBeVisible();
       await expect(page.getByRole('search').getByRole('link')).toHaveCount(3);
       await expect(main.getByRole('list', { name: prefix('nearby.routesAt') })).toHaveCount(3);
       await expect(page.getByText(en['locating'])).toHaveCount(0);

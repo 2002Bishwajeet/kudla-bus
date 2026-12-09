@@ -41,9 +41,9 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
       manifest: {
-        name: 'Kudla Bus',
-        short_name: 'Kudla Bus',
-        description: 'Which bus do I take in Mangalore, and where do I catch it? Works offline.',
+        name: 'Mangalore Bus',
+        short_name: 'MangaloreBus',
+        description: 'Ride Mangalore like a local. Find your bus, the stop to catch it and when to get off. Works offline and is free.',
         theme_color: '#ffc928',
         background_color: '#f5f3f1',
         display: 'standalone',
