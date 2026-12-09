@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { currentId, indexNetwork, placeOf } from '../src/data';
-import { isShortLink, parseLocation, resolveShortLink, searchOnline, spotId, spotPlace } from '../src/geocode';
+import { directionsTo, isShortLink, parseLocation, resolveShortLink, searchOnline, spotId, spotPlace } from '../src/geocode';
 import en from '../src/i18n/en.json';
 import kn from '../src/i18n/kn.json';
 import { setLang } from '../src/i18n/t';
@@ -85,6 +85,41 @@ describe('a pasted location', () => {
     'https://maps.app.goo.gl/AbCd',
   ])('%s is not a location', (text) => expect(parseLocation(text)).toBeUndefined());
 
+  const DIR = 'https://www.google.com/maps/dir/Valencia,+Mangaluru,+Karnataka/Anmol,+Kapikad,+Mangaluru,+Karnataka+575001';
+  const VALENCIA = '!1m5!1m1!1s0x3ba35a4c37bf488f:0x827bd6f6a0e2a2b0!2m2!1d74.8580685!2d12.8642589';
+  const ANMOL = '!1m5!1m1!1s0x3ba35b0f8a6d3c2d:0x1d2c5f0e6a7b8c9d!2m2!1d74.8655213!2d12.8853791';
+
+  test('a directions link with waypoints goes to the last one, not to its viewport', () => {
+    expect(parseLocation(`${DIR}/@12.8700,74.8600,15z/data=!3m1!4b1!4m14!4m13${VALENCIA}${ANMOL}!3e0?entry=ttu`)).toEqual({
+      lat: 12.8853791,
+      lon: 74.8655213,
+    });
+  });
+
+  test.each([
+    [`${DIR}/`, 'Anmol, Kapikad, Mangaluru, Karnataka 575001'],
+    [`${DIR}/@12.8700,74.8600,15z?entry=ttu`, 'Anmol, Kapikad, Mangaluru, Karnataka 575001'],
+    [`${DIR}/@12.8700,74.8600,15z/data=!3m1!4b1!4m14!4m13${VALENCIA}!1m5!1m1!1s0x0:0x0!2m2!1d77.5946!2d12.9716!3e0`, 'Anmol, Kapikad, Mangaluru, Karnataka 575001'],
+    ['https://www.google.com/maps/dir/My+Location/Kadri+Park/', 'Kadri Park'],
+    ['https://www.google.com/maps/dir//Kadri+Park', 'Kadri Park'],
+    ['https://www.google.com/maps/dir/Kadri+Park/My+Location/', ''],
+    ['https://www.google.com/maps/dir/Kadri+Park//@12.87,74.86,15z', ''],
+  ])('directions link %s has no usable point but names its destination', (link, name) => {
+    expect(parseLocation(link)).toBeUndefined();
+    expect(directionsTo(link)).toBe(name);
+  });
+
+  test('a directions link to dropped pins goes to the last pin', () => {
+    expect(parseLocation('https://www.google.com/maps/dir/12.8642,74.8580/12.8853,74.8655/@12.87,74.86,15z')).toEqual({
+      lat: 12.8853,
+      lon: 74.8655,
+    });
+  });
+
+  test('a single-place link is not a directions link', () => {
+    expect(directionsTo('https://www.google.com/maps/place/Kadri+Park/@12.88,74.85,17z')).toBeUndefined();
+  });
+
   test('only Google Maps short links go to the worker', () => {
     expect(isShortLink('https://maps.app.goo.gl/AbCd123 ')).toBe(true);
     expect(isShortLink('https://goo.gl/maps/AbCd123')).toBe(true);
@@ -99,6 +134,11 @@ describe('a pasted location', () => {
       lon: 74.8475,
     });
     expect(get.mock.calls[0][0]).toBe('https://reports.example/resolve?url=https%3A%2F%2Fmaps.app.goo.gl%2FAbCd');
+  });
+
+  test('a directions short link gives the place name its destination starts with', async () => {
+    fakeFetch({ name: 'Anmol, Kapikad, Mangaluru, Karnataka 575001' });
+    expect(await resolveShortLink('https://maps.app.goo.gl/AbCd', 'https://reports.example/reports')).toEqual({ name: 'Anmol' });
   });
 });
 

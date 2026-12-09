@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { lookUpLater, type OnlineAnswer } from '../src/online-search';
+import { findNamed, lookUpLater, type OnlineAnswer } from '../src/online-search';
+import type { SearchResult } from '../src/routing/search';
 
 const TEMPLE = { geometry: { coordinates: [74.8561, 12.8889] }, properties: { name: 'Kadri Temple' } };
 
@@ -81,5 +82,55 @@ describe('lookUpLater', () => {
     await vi.advanceTimersByTimeAsync(400);
     await settle();
     expect(answer).toHaveBeenCalledExactlyOnceWith('failed');
+  });
+});
+
+describe('findNamed: the place a directions link names', () => {
+  const offline = (results: SearchResult[]) => () => results;
+  const photon = (names: string[]) => {
+    const get = vi.fn(async () =>
+      Response.json({ features: names.map((name, i) => ({ geometry: { coordinates: [74.86 + i / 100, 12.88] }, properties: { name } })) }),
+    );
+    vi.stubGlobal('fetch', get);
+    return get;
+  };
+
+  test('one exact offline match is used without asking Photon', async () => {
+    const get = photon(['Kadri Park']);
+    const found = offline([
+      { kind: 'place', id: 'kadri-park', score: 3 },
+      { kind: 'stop', id: 'kadri', score: 2 },
+    ]);
+    expect(await findNamed('Kadri Park', found)).toEqual({ kind: 'place', id: 'kadri-park' });
+    expect(get).not.toHaveBeenCalled();
+  });
+
+  test('two exact offline matches leave the choice to the rider', async () => {
+    const get = photon(['Valencia']);
+    const found = offline([
+      { kind: 'stop', id: 'valencia', score: 3 },
+      { kind: 'place', id: 'valencia-church', score: 3 },
+    ]);
+    expect(await findNamed('Valencia', found)).toBeUndefined();
+    expect(get).not.toHaveBeenCalled();
+  });
+
+  test('a route number is not a destination', async () => {
+    photon([]);
+    expect(await findNamed('15', offline([{ kind: 'route', id: '15', score: 3 }]))).toBeUndefined();
+  });
+
+  test('with nothing offline, one place Photon names exactly becomes a spot', async () => {
+    photon(['Anmol', 'Anmol Residency']);
+    expect(await findNamed('anmol', offline([]))).toEqual({ kind: 'place', id: '@12.88000,74.86000,Anmol' });
+  });
+
+  test('Photon with no exact match, two, or no answer finds nothing', async () => {
+    photon(['Anmol Residency']);
+    expect(await findNamed('Anmol', offline([]))).toBeUndefined();
+    photon(['Anmol', 'Anmol']);
+    expect(await findNamed('Anmol', offline([]))).toBeUndefined();
+    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('offline'))));
+    expect(await findNamed('Anmol', offline([]))).toBeUndefined();
   });
 });

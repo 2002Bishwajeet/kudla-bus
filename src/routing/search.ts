@@ -32,7 +32,7 @@ export interface SearchIndex {
 }
 
 const KINDS: Record<string, SearchKind> = { s: 'stop', p: 'place', r: 'route' };
-const EXACT = 3;
+export const EXACT = 3;
 const PREFIX = 2;
 const VARIANT = 1;
 const MIN_OVERLAP = 0.6; // share of the query's trigrams a fuzzy match must contain
