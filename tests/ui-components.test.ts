@@ -159,6 +159,17 @@ test('MapsLink in place mode says "Find it in Google Maps" for an approximate st
   expect(label(link('directions', true))).toBe('Directions');
 });
 
+test('MapsLink label override gives Walk there with the walking directions URL (#185)', () => {
+  const stop = { id: 'kadri', name: { en: 'Kadri Temple' }, lat: 12.88, lon: 74.86, aliases: [] };
+  const link = MapsLink({ stop, name: 'Kadri Temple', mode: 'directions', label: 'maps.walk' }) as Node;
+  expect(link.props).toMatchObject({
+    href: 'https://www.google.com/maps/dir/?api=1&destination=12.880000,74.860000&travelmode=walking',
+    target: '_blank',
+    rel: 'noopener',
+    'aria-label': 'Walk there: Kadri Temple',
+  });
+});
+
 test('Maps text links lead with the open-in-new icon (#133)', () => {
   const stop = { id: 'kadri', name: { en: 'Kadri Temple' }, lat: 12.88, lon: 74.86, aliases: [] };
   const link = MapsLink({ stop, name: 'Kadri Temple', mode: 'directions' }) as Node;
