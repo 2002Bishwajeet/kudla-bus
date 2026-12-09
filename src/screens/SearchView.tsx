@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { withCurrentIds, type NetworkData } from '../data';
+import { hasRef, withCurrentIds, type NetworkData } from '../data';
 import { distance } from '../format';
 import { isShortLink, parseLocation, spotId } from '../geocode';
 import { getLang, t } from '../i18n/t';
@@ -11,10 +11,12 @@ import { REPORTS_URL } from '../report-queue';
 import { href, type Ref } from '../router';
 import { walkMetres, type LatLon } from '../routing/geo';
 import { searchAll, type SearchKind } from '../routing/search';
-import { recents } from '../storage';
-import { ArrowBack, Close, DirectionsBus, History, LocationOn, MyLocation, Route as RouteIcon } from '../ui/icons';
+import { pinned, recents } from '../storage';
+import { ArrowBack, Close, DirectionsBus, History, LocationOn, MyLocation, PushPin, Route as RouteIcon } from '../ui/icons';
 import { RoutePlate } from '../ui/RoutePlate';
 import { trapFocus } from '../ui/focusTrap';
+import { arrowStep } from '../ui/searchKeys';
+import { useWide } from '../ui/TwoPane';
 import { SearchBeyond, SearchRow } from './SearchBeyond';
 
 const DEBOUNCE_MS = 80;
@@ -57,6 +59,8 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
   const [saved] = useState(() => withCurrentIds(data, recents.get()));
+  const [pins] = useState<Item[]>(() => withCurrentIds(data, pinned.get()).map(({ kind, id, name }) => ({ kind, id, label: name })));
+  const wide = useWide();
   const [near] = useState(nearOnOpen);
   const placesFile = usePlaces(data);
   const places = placesFile.status === 'ready' ? placesFile.data : undefined;
@@ -65,6 +69,7 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const [picking, setPicking] = useState(false);
+  const pressedScrim = useRef(false);
   const pickingNow = useRef(picking);
   pickingNow.current = picking;
 
@@ -114,9 +119,10 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
   const at = pasted ?? (typeof linked === 'object' ? linked : undefined);
   const spot: Item | undefined = at && { kind: 'place', id: spotId(at) };
 
-  const isRecent = (r: Item) => saved.some((s) => s.kind === r.kind && s.id === r.id);
+  const isRecent = (r: Item) => hasRef(saved, r);
   const known = (s: Item) => labelOf(data, s.kind, s.id, lang) || (s.kind === 'place' && !places);
-  const recent: Item[] = query ? results.filter(isRecent) : saved.filter(known);
+  const pinnedNow: Item[] = wide && !query ? pins : [];
+    const recent: Item[] = query ? results.filter(isRecent) : saved.filter((s) => known(s) && !hasRef(pinnedNow, s));
   const groups = GROUPS.map(([kind, title]) => [title, results.filter((r) => r.kind === kind && !isRecent(r))] as const);
 
   const close = () => history.back();
@@ -174,6 +180,15 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
     );
   };
 
+  const onArrow = (e: KeyboardEvent) => {
+    if (picking) return;
+    const rows = [...dialog.current!.querySelectorAll<HTMLElement>('.search-results .list-item')];
+    const next = arrowStep(e.key, rows.indexOf(document.activeElement as HTMLElement), rows.length);
+    if (next === undefined) return;
+    e.preventDefault();
+    (rows[next] ?? input.current)?.focus();
+  };
+
   const section = (title: string, items: Item[], icon?: typeof History) =>
     items.length > 0 && (
       <section key={title} aria-label={t(title)}>
@@ -183,73 +198,87 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
     );
 
   return (
-    <div ref={dialog} class="search-view" role="dialog" aria-modal="true" aria-label={t('search.hint')}>
-      <form
-        hidden={picking}
-        class="search-view-bar"
-        role="search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const first = spot ?? (query ? results[0] : recent[0]);
-          if (first) pick(first);
-        }}
+    <div
+      class="search-view"
+      onPointerDown={(e) => (pressedScrim.current = e.target === e.currentTarget)}
+      onClick={(e) => pressedScrim.current && e.target === e.currentTarget && close()}
+    >
+      <div
+        ref={dialog}
+        class={picking ? 'search-panel search-picking' : 'search-panel'}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('search.hint')}
+        onKeyDown={onArrow}
       >
-        <div class="search-bar">
-          <button class="icon-btn" type="button" aria-label={t('action.back')} onClick={close}>
-            <ArrowBack />
-          </button>
-          <input
-            ref={input}
-            type="search"
-            enterKeyHint="search"
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="off"
-            spellcheck={false}
-            placeholder={t('search.hint')}
-            aria-label={t('search.hint')}
-            value={text}
-            onInput={(e) => setText(e.currentTarget.value)}
-          />
-          {text && (
-            <button class="icon-btn" type="button" aria-label={t('search.clear')} onClick={clear}>
-              <Close />
+        <form
+          hidden={picking}
+          class="search-view-bar"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const first = spot ?? (query ? results[0] : (pinnedNow[0] ?? recent[0]));
+            if (first) pick(first);
+          }}
+        >
+          <div class="search-bar">
+            <button class="icon-btn" type="button" aria-label={t('action.back')} onClick={close}>
+              <ArrowBack />
             </button>
+            <input
+              ref={input}
+              type="search"
+              enterKeyHint="search"
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellcheck={false}
+              placeholder={t('search.hint')}
+              aria-label={t('search.hint')}
+              value={text}
+              onInput={(e) => setText(e.currentTarget.value)}
+            />
+            {text && (
+              <button class="icon-btn" type="button" aria-label={t('search.clear')} onClick={clear}>
+                <Close />
+              </button>
+            )}
+          </div>
+        </form>
+        <div class="search-results" hidden={picking}>
+          <p class="visually-hidden" aria-live="polite">
+            {query && t('search.count', { n: results.length })}
+          </p>
+          {onHere && !query && (
+            <ul class="list">
+              <SearchRow
+                icon={MyLocation}
+                label={t('plan.here')}
+                note={t('location.onPhone')}
+                onClick={() => {
+                  onHere();
+                  location.replace(href({ name: 'plan', params: {} }));
+                }}
+              />
+            </ul>
+          )}
+          {spot && <ul class="list">{row(spot, LocationOn)}</ul>}
+          {section('settings.pinned', pinnedNow, PushPin)}
+          {section('search.recent', recent, History)}
+          {groups.map(([title, items]) => section(title, items))}
+          {query && few && !spot && (
+            <SearchBeyond
+              query={query}
+              noneOffline={!results.length}
+              link={typeof linked === 'string' ? linked : undefined}
+              section={section}
+              onPaste={paste}
+              onMap={() => setPicking(true)}
+            />
           )}
         </div>
-      </form>
-      <div class="search-results" hidden={picking}>
-        <p class="visually-hidden" aria-live="polite">
-          {query && t('search.count', { n: results.length })}
-        </p>
-        {onHere && !query && (
-          <ul class="list">
-            <SearchRow
-              icon={MyLocation}
-              label={t('plan.here')}
-              note={t('location.onPhone')}
-              onClick={() => {
-                onHere();
-                location.replace(href({ name: 'plan', params: {} }));
-              }}
-            />
-          </ul>
-        )}
-        {spot && <ul class="list">{row(spot, LocationOn)}</ul>}
-        {section('search.recent', recent, History)}
-        {groups.map(([title, items]) => section(title, items))}
-        {query && few && !spot && (
-          <SearchBeyond
-            query={query}
-            noneOffline={!results.length}
-            link={typeof linked === 'string' ? linked : undefined}
-            section={section}
-            onPaste={paste}
-            onMap={() => setPicking(true)}
-          />
-        )}
+        {picking && <MapPick onPick={pickSpot} onBack={() => setPicking(false)} />}
       </div>
-      {picking && <MapPick onPick={pickSpot} onBack={() => setPicking(false)} />}
     </div>
   );
 }

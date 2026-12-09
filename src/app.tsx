@@ -24,6 +24,7 @@ import { ArrowBack, Search, Settings as SettingsIcon } from './ui/icons';
 import { Loading } from './ui/Loading';
 import { NavBar, Rail } from './ui/Rail';
 import { RoutePlate } from './ui/RoutePlate';
+import { opensSearch } from './ui/searchKeys';
 import { SnackbarHost, showUpdateSnackbar } from './ui/Snackbar';
 import type { TopBar } from './ui/TopArea';
 import { TwoPane, useWide } from './ui/TwoPane';
@@ -52,6 +53,16 @@ export function App() {
   useEffect(autoDownloadOfflineMap, []);
   useEffect(() => startPwa(showUpdateSnackbar), []);
   useEffect(startReportQueue, []);
+  useEffect(() => {
+    const onSlash = (e: KeyboardEvent) => {
+      const bar = searchBar.current;
+      if (!bar || bar.disabled || !opensSearch(e)) return;
+      e.preventDefault();
+      bar.click();
+    };
+    addEventListener('keydown', onSlash);
+    return () => removeEventListener('keydown', onSlash);
+  }, []);
 
   const changeLang = (l: Lang) => {
     setLang(l);
@@ -149,6 +160,7 @@ export function App() {
               class="search-bar"
               type="button"
               ref={searchBar}
+              aria-keyshortcuts="/"
               disabled={net.status !== 'ready'}
               onClick={openSearch}
             >

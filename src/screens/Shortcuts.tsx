@@ -1,4 +1,4 @@
-import { withCurrentIds, type NetworkData } from '../data';
+import { hasRef, withCurrentIds, type NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
 import { pinName, targetOf } from '../names';
 import { recents, type Pinned } from '../storage';
@@ -10,7 +10,7 @@ export function Shortcuts({ data, pins, recent }: { data: NetworkData; pins: Pin
   const shortcuts = [
     ...pins.map((p) => ({ ...p, label: pinName(data, p, lang) || p.name, pin: true })),
     ...withCurrentIds(data, recent ? recents.get() : [])
-      .filter((r) => !pins.some((p) => p.kind === r.kind && p.id === r.id))
+      .filter((r) => !hasRef(pins, r))
       .map((r) => ({ ...r, label: pinName(data, r, lang) || r.label, pin: false })),
   ];
   if (!shortcuts.length) return null;

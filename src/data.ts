@@ -54,6 +54,11 @@ export function withCurrentIds<T extends { kind: SearchKind; id: string }>(data:
     .filter((x) => !seen.has(`${x.kind}:${x.id}`) && !!seen.add(`${x.kind}:${x.id}`))
 }
 
+type Ref = { kind: string; id: string }
+
+/** Whether `list` holds the stop, place or route `item`, matched on kind and id. */
+export const hasRef = (list: Ref[], item: Ref): boolean => list.some((x) => x.kind === item.kind && x.id === item.id)
+
 export function fetchDataOnce<T>(file: string): Promise<T> {
   let pending = fetched.get(file)
   if (!pending) {
