@@ -692,13 +692,12 @@
    "name": {
     "en": "Kankanady"
    },
-   "lat": 12.86465,
-   "lon": 74.86,
+   "lat": 12.86793,
+   "lon": 74.85769,
    "aliases": [
     "Kankanadi",
     "Kankanady Market"
-   ],
-   "approx": true
+   ]
   },
   {
    "id": "kapikad",
@@ -6994,6 +6993,7 @@
     "bendoorwell",
     "mallikatte",
     "esi",
+    "kankanady",
     "balmatta",
     "shivabagh"
    ]
@@ -7190,7 +7190,8 @@
     "mallikatte",
     "shivabagh",
     "bendoorwell",
-    "pumpwell"
+    "pumpwell",
+    "kankanady"
    ]
   },
   {
@@ -7235,8 +7236,8 @@
    "lon": 74.8616,
    "nearStopIds": [
     "pumpwell",
-    "kankanady",
     "valencia",
+    "kankanady",
     "esi"
    ]
   },
@@ -7272,8 +7273,8 @@
    "lon": 74.86239,
    "nearStopIds": [
     "pumpwell",
-    "kankanady",
     "valencia",
+    "kankanady",
     "esi"
    ]
   },
@@ -7651,8 +7652,8 @@
    "lat": 12.8664,
    "lon": 74.85466,
    "nearStopIds": [
-    "falnir",
     "kankanady",
+    "falnir",
     "bendoorwell",
     "valencia"
    ]
@@ -7810,6 +7811,7 @@
     "bendoorwell",
     "mallikatte",
     "esi",
+    "kankanady",
     "balmatta",
     "shivabagh",
     "jyothi",
@@ -8131,8 +8133,7 @@
    "lon": 74.86642,
    "nearStopIds": [
     "pumpwell",
-    "valencia",
-    "kankanady"
+    "valencia"
    ]
   },
   {
@@ -8428,8 +8429,8 @@
    "lat": 12.86465,
    "lon": 74.86,
    "nearStopIds": [
-    "kankanady",
     "valencia",
+    "kankanady",
     "pumpwell"
    ]
   },
@@ -9070,9 +9071,9 @@
    "lon": 74.85344,
    "nearStopIds": [
     "falnir",
+    "kankanady",
     "bendoorwell",
-    "balmatta",
-    "kankanady"
+    "balmatta"
    ]
   },
   {
@@ -9499,6 +9500,7 @@
    "lon": 74.85288,
    "nearStopIds": [
     "falnir",
+    "kankanady",
     "bendoorwell",
     "balmatta",
     "jyothi"
@@ -9757,7 +9759,8 @@
     "balmatta",
     "esi",
     "shivabagh",
-    "jyothi"
+    "jyothi",
+    "kankanady"
    ]
   },
   {
@@ -9969,7 +9972,8 @@
     "mallikatte",
     "bendoorwell",
     "esi",
-    "shivabagh"
+    "shivabagh",
+    "kankanady"
    ]
   },
   {
@@ -10010,6 +10014,7 @@
    "lon": 74.85191,
    "nearStopIds": [
     "falnir",
+    "kankanady",
     "bendoorwell",
     "balmatta",
     "jyothi"
@@ -10041,8 +10046,8 @@
    "lat": 12.86226,
    "lon": 74.85613,
    "nearStopIds": [
-    "kankanady",
-    "valencia"
+    "valencia",
+    "kankanady"
    ]
   },
   {
@@ -10371,7 +10376,8 @@
    "lon": 74.8631,
    "nearStopIds": [
     "esi",
-    "pumpwell"
+    "pumpwell",
+    "kankanady"
    ]
   },
   {
@@ -10727,8 +10733,8 @@
    "lon": 74.85598,
    "nearStopIds": [
     "valencia",
-    "kankanady",
-    "nandi-gudda"
+    "nandi-gudda",
+    "kankanady"
    ]
   },
   {
@@ -11088,8 +11094,8 @@
    "lat": 12.86952,
    "lon": 74.85871,
    "nearStopIds": [
-    "bendoorwell",
     "kankanady",
+    "bendoorwell",
     "esi",
     "pumpwell",
     "valencia"
@@ -11131,8 +11137,8 @@
    "lon": 74.85421,
    "nearStopIds": [
     "falnir",
-    "bendoorwell",
     "kankanady",
+    "bendoorwell",
     "balmatta"
    ]
   },
@@ -11277,8 +11283,8 @@
    "lat": 12.86442,
    "lon": 74.85832,
    "nearStopIds": [
-    "kankanady",
     "valencia",
+    "kankanady",
     "pumpwell"
    ]
   },
@@ -11612,7 +11618,6 @@
    "nearStopIds": [
     "pumpwell",
     "valencia",
-    "kankanady",
     "ekkur"
    ]
   },
@@ -11652,7 +11657,8 @@
    "nearStopIds": [
     "falnir",
     "attavar",
-    "balmatta"
+    "balmatta",
+    "kankanady"
    ]
   }
  ],
