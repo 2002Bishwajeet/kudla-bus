@@ -69,6 +69,18 @@ test('a place from places.json is found offline after the first visit (#203)', a
   await expect(toField(page)).toBeVisible();
 });
 
+test('Enter on an exact place name picks the place, not a fuzzy stop listed above it (#203)', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: en['search.hint'] }).click();
+  const dialog = searchDialog(page);
+  const box = dialog.getByRole('searchbox', { name: en['search.hint'] });
+  await box.fill('Nodu temple');
+  await expect(dialog.getByRole('region', { name: en['search.places'] }).getByRole('button', { name: /^nodu temple/i })).toBeVisible();
+  await expect(dialog.getByRole('region', { name: en['search.stops'] })).toBeVisible();
+  await box.press('Enter');
+  await expect(page).toHaveURL(/#\/plan\?to=place:n13506027962$/);
+});
+
 test('a plan link to a place that places.json cannot load says so, not an empty planner (#203)', async ({ page }) => {
   await page.route('**/data/places.json', (route) => route.abort());
   await page.goto(`./#/plan?to=place:${SHETTY_LUNCH_HOME}`);

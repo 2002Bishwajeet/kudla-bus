@@ -153,7 +153,7 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
         role="search"
         onSubmit={(e) => {
           e.preventDefault();
-          const first = recent[0] || groups.map(([, g]) => g[0]).find(Boolean);
+          const first = query ? results[0] : recent[0];
           if (first) pick(first);
         }}
       >
