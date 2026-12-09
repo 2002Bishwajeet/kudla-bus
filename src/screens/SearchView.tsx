@@ -141,6 +141,11 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
     recents.add({ kind, id, label: labelFor(item) || id });
     location.replace(targetOf(kind, id, from));
   };
+  const pickSpot = (at: LatLon) => {
+    pickingNow.current = false;
+    setPicking(false);
+    pick({ kind: 'place', id: spotId(at) });
+  };
 
   const supporting = ({ kind, id, detail }: Item): string | undefined => {
     if (kind === 'route') {
@@ -244,7 +249,7 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
           />
         )}
       </div>
-      {picking && <MapPick onPick={(to) => pick({ kind: 'place', id: spotId(to) })} onBack={() => setPicking(false)} />}
+      {picking && <MapPick onPick={pickSpot} onBack={() => setPicking(false)} />}
     </div>
   );
 }

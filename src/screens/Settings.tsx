@@ -193,7 +193,7 @@ export function Settings({ lang, onLang, net, pins, onPins }: SettingsProps) {
         {pins.length ? (
           <ul class="list">
             {pins.map((p) => (
-              <li class="list-item list-item-trailing" key={p.name}>
+              <li class="list-item list-item-trailing" key={`${p.kind}:${p.id}`}>
                 <PushPin />
                 <span class="list-item-text">{p.name}</span>
                 <button
@@ -201,7 +201,7 @@ export function Settings({ lang, onLang, net, pins, onPins }: SettingsProps) {
                   type="button"
                   aria-label={t('settings.unpin', { name: p.name })}
                   onClick={() => {
-                    pinned.remove(p.name);
+                    pinned.remove(p);
                     onPins(pinned.get());
                   }}
                 >

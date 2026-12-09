@@ -60,4 +60,29 @@ describe('pinName (#204)', () => {
     expect(pin({ lat: 12.9, lon: 74.86 })).toBe(true);
     expect(pinned.get().map((p) => p.name)).toEqual(['Pinned location (12.87070, 74.84750)', 'Pinned location (12.90000, 74.86000)']);
   });
+
+  const pinOf = (r: { kind: 'stop' | 'place'; id: string }, at: { lat: number; lon: number }) =>
+    pinned.toggle({ name: pinName(data, r, 'en'), ...r, lat: at.lat, lon: at.lon });
+
+  it('keeps a stop and an OpenStreetMap place with the same name both pinned', () => {
+    const stopA = data.stopById.get('a')!;
+    const osm = { lat: 12.871, lon: 74.843 };
+    expect(pinOf({ kind: 'stop', id: 'a' }, stopA)).toBe(true);
+    expect(pinOf({ kind: 'place', id: spotId(osm, 'Stop A') }, osm)).toBe(true);
+    expect(pinned.get().map((p) => [p.kind, p.name])).toEqual([
+      ['stop', 'Stop A'],
+      ['place', 'Stop A'],
+    ]);
+  });
+
+  it('keeps two OpenStreetMap branches with the same name both pinned, and unpins only the one asked', () => {
+    const hampankatta = { lat: 12.8697, lon: 74.8436 };
+    const kankanady = { lat: 12.8752, lon: 74.8631 };
+    const branch = (at: typeof hampankatta) => ({ kind: 'place' as const, id: spotId(at, 'Canara Bank') });
+    expect(pinOf(branch(hampankatta), hampankatta)).toBe(true);
+    expect(pinOf(branch(kankanady), kankanady)).toBe(true);
+    expect(pinned.get().map((p) => p.id)).toEqual([branch(hampankatta).id, branch(kankanady).id]);
+    expect(pinOf(branch(hampankatta), hampankatta)).toBe(true);
+    expect(pinned.get().map((p) => p.id)).toEqual([branch(kankanady).id]);
+  });
 });

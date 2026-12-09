@@ -1,5 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
-import { cards, en, evidence, planEnd, searchDialog, STATE_BANK, stillMap } from './helpers';
+import {
+  cards,
+  DESKTOP,
+  en,
+  evidence,
+  planEnd,
+  searchDialog,
+  STATE_BANK,
+  STATE_BANK_BUS_STAND,
+  stillMap,
+  stopName,
+} from './helpers';
 
 const NOTHING = 'zzzzqq';
 const TEMPLE = 'Kadri Manjunath Temple';
@@ -15,9 +26,23 @@ const PHOTON = {
 };
 
 const FRAMED_CITY_CENTRE = { lat: 12.88, lon: 74.86 };
+const SPOT = /place:%4012\.\d{5}%2C74\.\d{5}/;
 
 const box = (page: Page) => searchDialog(page).getByRole('searchbox', { name: en['search.hint'] });
 const action = (page: Page, key: string) => searchDialog(page).getByRole('button', { name: new RegExp(`^${en[key]}`) });
+
+async function openMapPick(page: Page) {
+  await action(page, 'search.onMap').click();
+  await expect(searchDialog(page).getByRole('heading', { name: en['search.onMap'] })).toBeVisible();
+  await stillMap(searchDialog(page));
+}
+
+async function useThisSpot(page: Page) {
+  const entries = await page.evaluate(() => history.length);
+  await searchDialog(page).getByRole('button', { name: en['search.useSpot'] }).click();
+  await expect(searchDialog(page)).toBeHidden();
+  expect(await page.evaluate(() => history.length)).toBe(entries);
+}
 
 async function searchTo(page: Page, text: string) {
   await page.goto(`./#/plan?from=stop:${STATE_BANK}`);
@@ -118,25 +143,53 @@ test.describe('in Chromium', () => {
     await expect(searchDialog(page)).toBeHidden();
   });
 
-  test("Choose on map plans a trip to the pin's position", async ({ page }, testInfo) => {
+  test("Choose on map plans a trip to the pin's position, closing search and keeping the From end", async ({ page }, testInfo) => {
     test.slow();
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });
       await searchTo(page, NOTHING);
-      await action(page, 'search.onMap').click();
-      await expect(searchDialog(page).getByRole('heading', { name: en['search.onMap'] })).toBeVisible();
-      await stillMap(searchDialog(page));
+      await openMapPick(page);
       if (testInfo.project.name === 'android-chromium') await evidence(page, testInfo, `search-map-pick-${colorScheme}`);
       const pin = (await searchDialog(page).locator('.map-pick-pin').boundingBox())!;
       const map = (await searchDialog(page).locator('.maplibregl-canvas').boundingBox())!;
       expect(Math.abs(pin.x + pin.width / 2 - (map.x + map.width / 2))).toBeLessThan(2);
       expect(Math.abs(pin.y + pin.height * 0.92 - (map.y + map.height / 2))).toBeLessThan(2);
-      await searchDialog(page).getByRole('button', { name: en['search.useSpot'] }).click();
-      await expect(page).toHaveURL(/to=place:%4012\.\d{5}%2C74\.\d{5}/);
+      await useThisSpot(page);
+      await expect(page).toHaveURL(new RegExp(`#/plan\\?to=${SPOT.source}&from=stop:${STATE_BANK}$`));
       const [lat, lon] = /to=place:%40([\d.]+)%2C([\d.]+)/.exec(page.url())!.slice(1).map(Number);
       expect(Math.abs(lon - FRAMED_CITY_CENTRE.lon)).toBeLessThan(0.005);
       expect(Math.abs(lat - FRAMED_CITY_CENTRE.lat)).toBeLessThan(0.02);
       await expect(planEnd(page, 'plan.to')).toContainText(en['search.pinned']);
+      await expect(planEnd(page, 'plan.from')).toContainText(stopName(STATE_BANK));
     }
+  });
+
+  test('Choose on map from the search bar plans a trip to the pin', async ({ page }) => {
+    test.slow();
+    await page.goto('./');
+    await page.getByRole('button', { name: en['search.hint'] }).click();
+    await box(page).fill(NOTHING);
+    await openMapPick(page);
+    await useThisSpot(page);
+    await expect(page).toHaveURL(new RegExp(`#/plan\\?to=${SPOT.source}$`));
+    await expect(planEnd(page, 'plan.to')).toContainText(en['search.pinned']);
+  });
+
+  test.describe('beside the list', () => {
+    test.use({ ...DESKTOP, geolocation: STATE_BANK_BUS_STAND, permissions: ['geolocation'] });
+
+    test('Plan from here, then Choose on map, plans from the stop to the pin', async ({ page }) => {
+      test.slow();
+      await page.goto('./');
+      const card = page.locator('.pane-list').getByRole('link').filter({ has: page.getByRole('heading', { level: 2 }) }).first();
+      const stop = new URLSearchParams((await card.getAttribute('href'))!.split('?')[1]).get('stop')!;
+      await card.click();
+      await page.locator('.pane-detail').getByRole('button', { name: en['nearby.planFrom'] }).click();
+      await box(page).fill(NOTHING);
+      await openMapPick(page);
+      await useThisSpot(page);
+      await expect(page).toHaveURL(new RegExp(`#/plan\\?to=${SPOT.source}&from=stop:${stop}$`));
+      await expect(planEnd(page, 'plan.from')).toContainText(stopName(stop));
+    });
   });
 });

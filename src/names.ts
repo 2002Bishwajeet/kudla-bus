@@ -20,7 +20,7 @@ export function labelOf(data: NetworkData, kind: SearchKind, id: string, lang: L
   return data.routeById.get(id)?.number;
 }
 
-/** The name a pin is stored under. Pins are told apart by name, so an unnamed spot's carries its point. */
+/** The name a pin is listed under; an unnamed spot's carries its point, so two pinned spots read apart. */
 export function pinName(data: NetworkData, r: Ref, lang: Lang): string {
   const label = labelOf(data, r.kind, r.id, lang)!;
   const spot = r.kind === 'place' ? placeOf(data, r.id) : undefined;

@@ -56,23 +56,26 @@ export const recents = {
   },
 }
 
+const samePlace = (a: Pinned, b: Pinned) => a.kind === b.kind && a.name === b.name && a.lat === b.lat && a.lon === b.lon
+
 export const pinned = {
   get: (): Pinned[] => list<Pinned>(PINNED),
-  /** Replaces a pin with the same name; returns false if full. */
+  /** Replaces a pin with the same kind and id; returns false if full. */
   add(p: Pinned): boolean {
-    const rest = pinned.get().filter((x) => x.name !== p.name)
+    const rest = pinned.get().filter((x) => !(x.kind === p.kind && x.id === p.id))
     if (rest.length >= MAX_PINNED) return false
     write(PINNED, [...rest, p])
     return true
   },
-  remove(name: string): void {
-    write(PINNED, pinned.get().filter((x) => x.name !== name))
+  /** Removes `p`, matched on everything but its id, so a pin shown under its current id still finds the stored one. */
+  remove(p: Pinned): void {
+    write(PINNED, pinned.get().filter((x) => !samePlace(x, p)))
   },
-  /** Unpins the pin with p's kind and id among `shown` (pins under their current ids keep their stored name), else pins p; false when the pins are full. */
+  /** Unpins the pin with p's kind and id among `shown` (pins under their current ids), else pins p; false when the pins are full. */
   toggle(p: Pinned, shown: Pinned[] = pinned.get()): boolean {
     const pin = shown.find((x) => x.kind === p.kind && x.id === p.id)
     if (!pin) return pinned.add(p)
-    pinned.remove(pin.name)
+    pinned.remove(pin)
     return true
   },
   clear(): void {
