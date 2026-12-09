@@ -38,19 +38,30 @@ test('a sheet renders in its own host under body, and closing it unmounts and re
   expect(body.size).toBe(0);
 });
 
+test('a second open while a sheet is up does nothing, so a double tap shows one sheet; once closed, it opens again (#262)', () => {
+  let close = () => {};
+  openSheet((c) => ((close = c), h('dialog', null)));
+  openSheet(() => h('dialog', null));
+  expect(body.size).toBe(1);
+  expect(roots.size).toBe(1);
+
+  close();
+  openSheet(() => h('dialog', null));
+  expect(body.size).toBe(1);
+  routeChange.dispatchEvent(new Event('hashchange'));
+});
+
 test('a route change closes the open sheet, as leaving its screen would, and only once (#262)', () => {
   openSheet(() => h('dialog', null));
-  openSheet(() => h('dialog', null));
-  expect(body.size).toBe(2);
-
+  const [host] = body;
   routeChange.dispatchEvent(new Event('hashchange'));
   expect(body.size).toBe(0);
-  expect([...roots.values()]).toEqual([null, null]);
+  expect([...roots]).toEqual([[host, null]]);
 
   openSheet(() => h('dialog', null));
-  const [host] = body;
+  const [next] = body;
   roots.clear();
   routeChange.dispatchEvent(new Event('hashchange'));
   routeChange.dispatchEvent(new Event('hashchange'));
-  expect([...roots]).toEqual([[host, null]]);
+  expect([...roots]).toEqual([[next, null]]);
 });

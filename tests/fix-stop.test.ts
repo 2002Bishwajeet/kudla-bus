@@ -162,7 +162,7 @@ describe('where Fix this stop is found (#244)', () => {
     expect(text(fixRow.props.children)).toBe('Wrong place or name? Fix this stop');
   });
 
-  it('the Nearby card icon is named Fix this stop, shows the words on wide screens, and opens the sheet in its own root, out of the card (#262)', async () => {
+  it('the Nearby card icon is named Fix this stop, shows the words on wide screens, and opens one sheet in its own root, out of the card, even on a double tap (#262)', async () => {
     const fixIn = (wide: boolean) => {
       hooks = [];
       hook = 0;
@@ -182,8 +182,10 @@ describe('where Fix this stop is found (#244)', () => {
     vi.stubGlobal('document', { body: { appendChild: (el: object) => (body.add(el), el) }, createElement: () => ({ remove: () => body.clear() }) });
     vi.stubGlobal('addEventListener', () => {});
     vi.stubGlobal('removeEventListener', () => {});
-    await (icon.props.onClick as () => Promise<void>)();
+    const tap = icon.props.onClick as () => Promise<void>;
+    await Promise.all([tap(), tap()]);
     expect(ofType(draw(FixStopButton, phone.props as unknown as FixStopButtonProps), FixStop)).toBeUndefined();
+    expect(roots.size).toBe(1);
     const [[host, sheet]] = roots;
     expect([...body]).toEqual([host]);
     expect((sheet as Node).type).toBe(FixStop);

@@ -4,6 +4,8 @@ import type { ComponentChildren } from 'preact';
 import { afterEach, expect, test } from 'vitest';
 import appEn from '../src/i18n/en.json';
 import fix from '../src/i18n/fix.json';
+import appHi from '../src/i18n/hi.json';
+import appKn from '../src/i18n/kn.json';
 import en from '../src/i18n/legal/en.json';
 import hi from '../src/i18n/legal/hi.json';
 import kn from '../src/i18n/legal/kn.json';
@@ -71,6 +73,17 @@ test('the policy and README name the controls that send reports, not the removed
   }
   expect(md('README.md')).toContain(`**${appEn['fix.button']}**`);
   for (const doc of [privacyEn, md('README.md')]) expect(doc).not.toContain('Mark this stop');
+});
+
+test.each([
+  ['kn', kn, appKn, 'ಈ ನಿಲ್ದಾಣ ಗುರುತಿಸಿ'],
+  ['hi', hi, appHi, 'यह स्टॉप मार्क करें'],
+] as const)('the %s policy names the same report controls as the app, not the removed Mark this stop (#262)', (lang, legal, app, removed) => {
+  const policy = keys(PRIVACY).map((k) => (legal as Record<string, string>)[k]).join('\n');
+  for (const control of [app['fix.button'], app['approx.mark'], app['report.wrongBus'], app['report.problem'], fix[lang]['fix.other']]) {
+    expect(policy).toContain(control);
+  }
+  expect(policy).not.toContain(removed);
 });
 
 test.each(['en', 'kn', 'hi'] as Lang[])('the privacy screen shows both documents, every paragraph and the date (%s)', (lang) => {
