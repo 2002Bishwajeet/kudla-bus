@@ -1018,6 +1018,12 @@ button.search-bar:focus-visible {
   background: var(--surface-container-low);
   color: var(--on-surface);
 }
+.search-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
 .search-view-bar {
   width: 100%;
   max-width: 600px;
@@ -1885,6 +1891,78 @@ p.map-float {
   .snackbar {
     left: 280px;
     bottom: 24px;
+  }
+
+  .search-view {
+    --docked-top: calc(64px + 4px);
+    align-items: flex-start;
+    background: none;
+  }
+  .search-view::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: var(--plate);
+    opacity: 0.32;
+  }
+  .search-panel {
+    position: relative;
+    flex: none;
+    width: min(640px, 100% - 2 * var(--margin));
+    max-height: calc(100% - var(--docked-top) - 24px);
+    margin: var(--docked-top) 0 0 var(--margin);
+    overflow: hidden;
+    border-radius: var(--corner-extra-large);
+    background: var(--surface-container-high);
+  }
+  .search-picking {
+    height: calc(100% - var(--docked-top) - 24px);
+  }
+  .search-view-bar {
+    max-width: none;
+    padding: 0;
+    border-bottom: 1px solid var(--outline-variant);
+  }
+  .map-pick-bar {
+    padding: 4px;
+  }
+  .search-results {
+    flex: 0 1 auto;
+    padding-bottom: 8px;
+  }
+  .search-results > * {
+    max-width: none;
+  }
+  .search-panel .list {
+    gap: 0;
+    margin: 0;
+    border-radius: 0;
+  }
+  .search-panel .list > * {
+    background: none;
+  }
+  .search-panel .list-header {
+    padding: 12px var(--margin) 4px;
+  }
+  .search-panel .list-item {
+    min-height: 48px;
+    padding: 4px var(--margin);
+  }
+  .search-panel .list-item-text {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .search-panel .list-item-supporting {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 

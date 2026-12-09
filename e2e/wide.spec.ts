@@ -28,6 +28,11 @@ const PLAN = planUrl(STATE_BANK, KAIKAMBA);
 const route = net.routes.find((r) => r.number === '45C')!;
 const ROUTE = `./#/route/${route.id}`;
 const DESKTOP = { isMobile: false, hasTouch: false, deviceScaleFactor: 1 };
+const SEARCH_RECENTS = [
+  { kind: 'stop', id: KAIKAMBA, label: stopName(KAIKAMBA) },
+  { kind: 'route', id: route.id, label: route.number },
+  { kind: 'stop', id: STATE_BANK, label: stopName(STATE_BANK) },
+];
 
 const rail = (page: Page) => page.locator('.rail');
 const nav = (page: Page) => page.getByRole('navigation');
@@ -164,6 +169,62 @@ for (const viewport of [
       await expect(search).toBeEnabled();
       await settle(page);
       await expect(searchDialog(page)).toHaveCount(0);
+    });
+
+    test('search docks over the rail field under a scrim: / opens it, arrows and Enter pick, Esc closes (#210)', async ({ page }) => {
+      await page.goto('./#/routes');
+      const field = rail(page).getByRole('button', { name: en['search.hint'] });
+      await expect(field).toBeEnabled();
+      const fieldBox = (await field.boundingBox())!;
+
+      await page.keyboard.press('/');
+      const input = searchDialog(page).getByRole('searchbox', { name: en['search.hint'] });
+      await expect(input).toBeFocused();
+      await expect(input).toHaveValue('');
+      const panel = (await searchDialog(page).boundingBox())!;
+      expect(panel.width).toBeGreaterThanOrEqual(560);
+      expect(panel.width).toBeLessThanOrEqual(720);
+      expect(panel.x, 'opens where the rail field is').toBeCloseTo(fieldBox.x, -1);
+      expect(panel.y, 'opens where the rail field is').toBeCloseTo(fieldBox.y, -1);
+      const corners = [
+        [viewport.width - 8, 8],
+        [viewport.width - 8, viewport.height - 8],
+        [8, viewport.height - 8],
+      ];
+      for (const at of corners) {
+        const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.className, at);
+        expect(hit, `the scrim covers the page at ${at}`).toBe('search-view');
+      }
+
+      await input.fill(stopName(KAIKAMBA));
+      const first = searchDialog(page).getByRole('region', { name: en['search.stops'] }).getByRole('button').first();
+      await expect(first).toBeVisible();
+      expect((await first.boundingBox())!.height, 'one-line rows').toBeLessThanOrEqual(52);
+      await page.keyboard.press('ArrowDown');
+      await expect(first).toBeFocused();
+      await page.keyboard.press('ArrowDown');
+      await expect(first).not.toBeFocused();
+      await page.keyboard.press('ArrowUp');
+      await expect(first).toBeFocused();
+      await page.keyboard.press('ArrowUp');
+      await expect(input).toBeFocused();
+
+      await page.keyboard.press('Escape');
+      await expect(searchDialog(page)).toHaveCount(0);
+      await expect(field).toBeFocused();
+
+      await field.click();
+      await expect(input).toBeFocused();
+      await page.mouse.click(viewport.width - 8, viewport.height - 8);
+      await expect(searchDialog(page)).toHaveCount(0);
+      await expect(field).toBeFocused();
+
+      await page.keyboard.press('/');
+      await input.fill(stopName(KAIKAMBA));
+      await expect(first).toBeVisible();
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(/#\/plan\?to=stop:.+$/);
     });
 
     test('a route link opens Routes with that route beside the list', async ({ page }) => {
@@ -495,6 +556,12 @@ test.describe('phone 390 px', () => {
     await expectNavKeepsFocus(page, browserName);
   });
 
+  test('search stays a full-screen view with no scrim (#210)', async ({ page }) => {
+    await page.goto('./');
+    await page.getByRole('button', { name: en['search.hint'] }).click();
+    expect(await searchDialog(page).boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
+  });
+
   test('search on Nearby measures from the live fix with storage blocked', async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(window, 'localStorage', {
@@ -683,10 +750,26 @@ test.describe('evidence screenshots', () => {
           await stillMap(detailPane(page));
           await shot(`nearby-stop-${colorScheme}`);
 
+          await page.evaluate((r) => localStorage.setItem('mb:v1:recents', JSON.stringify(r)), SEARCH_RECENTS);
           await rail(page).getByRole('button', { name: en['search.hint'] }).click();
-          await searchDialog(page).getByRole('searchbox', { name: en['search.hint'] }).fill('kank');
-          await expect(searchDialog(page).getByRole('region', { name: en['search.stops'] }).getByRole('button').first()).toBeVisible();
-          await shot(`search-${colorScheme}`);
+          const input = searchDialog(page).getByRole('searchbox', { name: en['search.hint'] });
+          const stops = searchDialog(page).getByRole('region', { name: en['search.stops'] }).getByRole('button').first();
+          await expect(searchDialog(page).getByRole('region', { name: en['search.recent'] })).toBeVisible();
+          await shot(`search-empty-${colorScheme}`);
+          await input.fill('kan');
+          await expect(stops).toBeVisible();
+          await shot(`search-typing-${colorScheme}`);
+          await input.fill('kankanady');
+          await expect(stops).toBeVisible();
+          await page.keyboard.press('ArrowDown');
+          await expect(stops).toBeFocused();
+          await shot(`search-results-${colorScheme}`);
+          await input.fill('zqxjv');
+          await expect(searchDialog(page).getByText(en['search.none'])).toBeVisible();
+          await shot(`search-none-${colorScheme}`);
+          await page.keyboard.press('Escape');
+          await expect(searchDialog(page)).toHaveCount(0);
+          await page.evaluate(() => localStorage.removeItem('mb:v1:recents'));
         }
 
         await page.goto(PLAN);

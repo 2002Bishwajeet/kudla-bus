@@ -15,6 +15,7 @@ import { recents } from '../storage';
 import { ArrowBack, Close, DirectionsBus, History, LocationOn, MyLocation, Route as RouteIcon } from '../ui/icons';
 import { RoutePlate } from '../ui/RoutePlate';
 import { trapFocus } from '../ui/focusTrap';
+import { arrowStep } from '../ui/searchKeys';
 import { SearchBeyond, SearchRow } from './SearchBeyond';
 
 const DEBOUNCE_MS = 80;
@@ -174,6 +175,15 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
     );
   };
 
+  const onArrow = (e: KeyboardEvent) => {
+    if (picking) return;
+    const rows = [...dialog.current!.querySelectorAll<HTMLElement>('.search-results .list-item')];
+    const next = arrowStep(e.key, rows.indexOf(document.activeElement as HTMLElement), rows.length);
+    if (next === undefined) return;
+    e.preventDefault();
+    (rows[next] ?? input.current)?.focus();
+  };
+
   const section = (title: string, items: Item[], icon?: typeof History) =>
     items.length > 0 && (
       <section key={title} aria-label={t(title)}>
@@ -183,73 +193,82 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
     );
 
   return (
-    <div ref={dialog} class="search-view" role="dialog" aria-modal="true" aria-label={t('search.hint')}>
-      <form
-        hidden={picking}
-        class="search-view-bar"
-        role="search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const first = spot ?? (query ? results[0] : recent[0]);
-          if (first) pick(first);
-        }}
+    <div class="search-view" onClick={(e) => e.target === e.currentTarget && close()}>
+      <div
+        ref={dialog}
+        class={picking ? 'search-panel search-picking' : 'search-panel'}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('search.hint')}
+        onKeyDown={onArrow}
       >
-        <div class="search-bar">
-          <button class="icon-btn" type="button" aria-label={t('action.back')} onClick={close}>
-            <ArrowBack />
-          </button>
-          <input
-            ref={input}
-            type="search"
-            enterKeyHint="search"
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="off"
-            spellcheck={false}
-            placeholder={t('search.hint')}
-            aria-label={t('search.hint')}
-            value={text}
-            onInput={(e) => setText(e.currentTarget.value)}
-          />
-          {text && (
-            <button class="icon-btn" type="button" aria-label={t('search.clear')} onClick={clear}>
-              <Close />
+        <form
+          hidden={picking}
+          class="search-view-bar"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const first = spot ?? (query ? results[0] : recent[0]);
+            if (first) pick(first);
+          }}
+        >
+          <div class="search-bar">
+            <button class="icon-btn" type="button" aria-label={t('action.back')} onClick={close}>
+              <ArrowBack />
             </button>
+            <input
+              ref={input}
+              type="search"
+              enterKeyHint="search"
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellcheck={false}
+              placeholder={t('search.hint')}
+              aria-label={t('search.hint')}
+              value={text}
+              onInput={(e) => setText(e.currentTarget.value)}
+            />
+            {text && (
+              <button class="icon-btn" type="button" aria-label={t('search.clear')} onClick={clear}>
+                <Close />
+              </button>
+            )}
+          </div>
+        </form>
+        <div class="search-results" hidden={picking}>
+          <p class="visually-hidden" aria-live="polite">
+            {query && t('search.count', { n: results.length })}
+          </p>
+          {onHere && !query && (
+            <ul class="list">
+              <SearchRow
+                icon={MyLocation}
+                label={t('plan.here')}
+                note={t('location.onPhone')}
+                onClick={() => {
+                  onHere();
+                  location.replace(href({ name: 'plan', params: {} }));
+                }}
+              />
+            </ul>
+          )}
+          {spot && <ul class="list">{row(spot, LocationOn)}</ul>}
+          {section('search.recent', recent, History)}
+          {groups.map(([title, items]) => section(title, items))}
+          {query && few && !spot && (
+            <SearchBeyond
+              query={query}
+              noneOffline={!results.length}
+              link={typeof linked === 'string' ? linked : undefined}
+              section={section}
+              onPaste={paste}
+              onMap={() => setPicking(true)}
+            />
           )}
         </div>
-      </form>
-      <div class="search-results" hidden={picking}>
-        <p class="visually-hidden" aria-live="polite">
-          {query && t('search.count', { n: results.length })}
-        </p>
-        {onHere && !query && (
-          <ul class="list">
-            <SearchRow
-              icon={MyLocation}
-              label={t('plan.here')}
-              note={t('location.onPhone')}
-              onClick={() => {
-                onHere();
-                location.replace(href({ name: 'plan', params: {} }));
-              }}
-            />
-          </ul>
-        )}
-        {spot && <ul class="list">{row(spot, LocationOn)}</ul>}
-        {section('search.recent', recent, History)}
-        {groups.map(([title, items]) => section(title, items))}
-        {query && few && !spot && (
-          <SearchBeyond
-            query={query}
-            noneOffline={!results.length}
-            link={typeof linked === 'string' ? linked : undefined}
-            section={section}
-            onPaste={paste}
-            onMap={() => setPicking(true)}
-          />
-        )}
+        {picking && <MapPick onPick={pickSpot} onBack={() => setPicking(false)} />}
       </div>
-      {picking && <MapPick onPick={pickSpot} onBack={() => setPicking(false)} />}
     </div>
   );
 }
