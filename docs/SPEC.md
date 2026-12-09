@@ -192,7 +192,7 @@ type Network = {
 ]
 ```
 
-`stopId`, `toward` and `routes` are ids from network.json; old ids follow the Id history. The build stops on a stop it does not have, and validation on a point with no source, more than 300 m from its stop, or toward a stop or for a route the network lacks. For a bus on a route heading for a next stop, the app takes the point that lists the route and that `toward`, then one with that `toward`, then one that lists the route and names no other direction, then the stop's own point. Plan's walks, the walking-directions link, the Trip map's board and exit markers and the get-off alert use it; stop lists, search and Nearby keep the stop's own point and name.
+`stopId`, `toward` and `routes` are ids from network.json; old ids follow the Id history. The build stops on a stop it does not have, and validation on a point with no source, more than 300 m from its stop, or toward a stop or for a route the network lacks. For a bus on a route heading for a next stop, the app takes the point that lists the route and that `toward`, then one with that `toward` that lists no routes, then one that lists the route and names no other direction, then the stop's own point. Plan's walks, the walking-directions link, the Trip map's board and exit markers and the get-off alert use it; stop lists, search and Nearby keep the stop's own point and name.
 
 **Monthly refresh:** a GitHub Action on the 1st of each month re-fetches data/raw/, rebuilds, and opens a pull request with the diff and the new report.md. It never deploys by itself, because a changed route list needs a human look. Merging the PR deploys.
 

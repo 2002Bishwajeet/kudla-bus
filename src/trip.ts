@@ -1,10 +1,10 @@
 // docs/SPEC.md → Get-off alert
 import type { NetworkData } from './data';
-import { rideEnds } from './routing/boarding';
+import { rideEnds, type Spot } from './routing/boarding';
 import { haversine, type LatLon } from './routing/geo';
 import type { Leg, TripOption } from './routing/plan';
 import { read, write } from './storage';
-import type { Route, Stop } from './types';
+import type { Route } from './types';
 
 export type Ride = Extract<Leg, { kind: 'ride' }>;
 export type Phase = 'toBoard' | 'onBoard' | 'nearGetOff' | 'arrived';
@@ -17,7 +17,7 @@ export interface ActiveTrip {
   passed: number;
 }
 
-type Stops = Map<string, LatLon & Pick<Stop, 'points'>>;
+type Stops = Map<string, Spot>;
 type Routes = Map<string, Route>;
 
 export const ALERT_METRES = 300;

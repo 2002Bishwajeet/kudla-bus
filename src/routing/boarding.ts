@@ -1,14 +1,14 @@
 // docs/SPEC.md → Boarding points.
+import type { Ride } from '../trip';
 import type { BoardingPoint, Route, Stop } from '../types';
 import type { LatLon } from './geo';
-import type { Leg } from './plan';
 
-type Spot = LatLon & Pick<Stop, 'points'>;
-type Ride = Extract<Leg, { kind: 'ride' }>;
+export type Spot = LatLon & Pick<Stop, 'points'>;
 
 /**
  * Where a bus on `routeId` heading for `nextStopId` stops at `stop`: a point for the route and that direction, else
- * one for that direction, else one for the route that names no other direction, else the stop itself.
+ * one for that direction that names no other route, else one for the route that names no other direction, else the
+ * stop itself.
  */
 export function boardingPoint(stop: Spot, routeId: string, nextStopId?: string): LatLon {
   const points = stop.points ?? [];
@@ -16,7 +16,7 @@ export function boardingPoint(stop: Spot, routeId: string, nextStopId?: string):
   const serves = (p: BoardingPoint) => !!p.routes?.includes(routeId);
   return (
     points.find((p) => serves(p) && toward(p)) ??
-    points.find(toward) ??
+    points.find((p) => toward(p) && !p.routes) ??
     points.find((p) => serves(p) && !(nextStopId && p.toward)) ??
     stop
   );

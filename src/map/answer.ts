@@ -26,7 +26,8 @@ export interface TripFocus {
 const ON_BOARD_MIN_ZOOM = 13;
 
 const stopsOf = (data: NetworkData, ids: string[]): Stop[] => ids.flatMap((id) => data.stopById.get(id) || []);
-const unique = (stops: Stop[]) => stops.filter((s, i) => stops.findIndex((x) => x.id === s.id) === i);
+const samePlace = (a: Stop, b: Stop) => a.id === b.id && a.lat === b.lat && a.lon === b.lon;
+const unique = (stops: Stop[]) => stops.filter((s, i) => stops.findIndex((x) => samePlace(x, s)) === i);
 
 function rideLine(data: NetworkData, ride: Ride): Stop[] {
   const { board, alight } = rideEnds(data.stopById, ride, data.routeById.get(ride.routeId));

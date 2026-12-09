@@ -61,6 +61,13 @@ describe('boardingPoint', () => {
     const stop = { ...kankanady, points: [forRoute(['r3'], 'pumpwell')] };
     expect(boardingPoint(stop, 'r3', 'falnir')).toBe(stop);
   });
+
+  it('never sends a bus to a point in its direction for other routes', () => {
+    const ksrtcOnly = forRoute(['ksrtc-1'], 'falnir');
+    expect(boardingPoint({ ...kankanady, points: [ksrtcOnly, towardFalnir] }, 'r3', 'falnir')).toBe(towardFalnir);
+    const ksrtcStop = { ...kankanady, points: [ksrtcOnly] };
+    expect(boardingPoint(ksrtcStop, 'r3', 'falnir')).toBe(ksrtcStop);
+  });
 });
 
 describe('towardAfter', () => {
@@ -133,6 +140,24 @@ describe('Trip with a two-sided Kankanady (#183)', () => {
     const answer = tripAnswer(data, option);
     expect(answer.lines[0][1]).toMatchObject({ lat: towardPumpwell.lat });
     expect(answer.stops.map((s) => s.lat)).toEqual([falnir.lat, towardPumpwell.lat]);
+  });
+
+  it('marks both sides at a change at Kankanady: where one bus lets you off and where the next one boards', () => {
+    const bejai = place('bejai', 12.88, 74.85);
+    const corner: BoardingPoint = { lat: 12.8705, lon: 74.8502, toward: 'bejai', source: 'test' };
+    const change = indexNetwork({
+      ...net,
+      stops: [pumpwell, { ...kankanady, points: [towardPumpwell, towardFalnir, corner] }, falnir, bejai],
+      routes: [...net.routes, route('r4', '4', ['kankanady', 'bejai'], 10)],
+    });
+    const twoRides = plan(change.network, { stopId: 'pumpwell' }, { stopId: 'bejai' })[0];
+    expect(rides(twoRides).map((r) => r.routeId)).toEqual(['r3', 'r4']);
+    expect(tripAnswer(change, twoRides).stops.map((s) => [s.id, s.lat])).toEqual([
+      ['pumpwell', pumpwell.lat],
+      ['kankanady', towardFalnir.lat],
+      ['kankanady', corner.lat],
+      ['bejai', bejai.lat],
+    ]);
   });
 
   it('times the get-off alert from that side', () => {
