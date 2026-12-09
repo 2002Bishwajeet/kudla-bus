@@ -211,6 +211,8 @@
   "mark.bus": "Which bus stops here?",
   "mark.toward": "Going toward",
   "mark.privacy": "Sends your location, this stop and the bus you pick. Nothing in it identifies you.",
+  "approx.note": "Approximate spot: the bus may stop nearby",
+  "approx.mark": "Mark the real stop",
   "report.what": "What is wrong?",
   "report.send": "Send",
   "report.sent": "Thanks, sent",

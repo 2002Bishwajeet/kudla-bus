@@ -12,6 +12,7 @@ import { placed, rideEnds } from '../routing/boarding';
 import type { TripOption } from '../routing/plan';
 import { rides, type Ride } from '../trip';
 import type { Stop } from '../types';
+import { ApproxMark } from './ApproxMark';
 import { DirectionsWalk } from './icons';
 import { MapsLink } from './MapsLink';
 import { shownRide, WrongBus } from './Report';
@@ -133,10 +134,20 @@ export function TripCard({ option, data, fromName, toName, select, inPane, child
       return [line, min ? `${away} · ${minutes(min, lang)}` : away] as const;
     }
     if (s.kind === 'board') {
-      const route = routeOf(s.routeId);
-      return [withBoldParts('plan.board', { stop: stop(s.stopId) }), timing(route, s.stopId, now)] as const;
+      const line = (
+        <>
+          {withBoldParts('plan.board', { stop: stop(s.stopId) })}
+          <ApproxMark data={data} ride={tripRides.find((r) => r.boardStopId === s.stopId)!} end="board" />
+        </>
+      );
+      return [line, timing(routeOf(s.routeId), s.stopId, now)] as const;
     }
-    const line = withBoldParts(s.kind === 'change' ? 'plan.changeAt' : 'plan.getOff', { stop: stop(s.stopId) });
+    const line = (
+      <>
+        {withBoldParts(s.kind === 'change' ? 'plan.changeAt' : 'plan.getOff', { stop: stop(s.stopId) })}
+        <ApproxMark data={data} ride={tripRides.find((r) => r.alightStopId === s.stopId)!} end="alight" />
+      </>
+    );
     return [line, s.stops === 1 ? t('plan.stop') : t('plan.stops', { n: number(s.stops, lang) })] as const;
   };
 

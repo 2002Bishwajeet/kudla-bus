@@ -17,7 +17,7 @@ export function RideStop({
 }) {
   return (
     <li class={kind ? `ride-stop ride-${kind}` : 'ride-stop'} aria-current={current ? 'step' : undefined}>
-      <span>{children}</span>
+      <div>{children}</div>
       {aside && <span class="ride-aside">{aside}</span>}
     </li>
   );
