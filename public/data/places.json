@@ -258,6 +258,7 @@
     "kankanady",
     "bendoorwell",
     "balmatta",
+    "valencia",
     "jyothi"
    ],
    "kn": "ಆರೋಗ್ಯ ಮೆಡಿಕಲ್ಸ್"
@@ -273,6 +274,7 @@
     "kankanady",
     "bendoorwell",
     "balmatta",
+    "valencia",
     "jyothi"
    ]
   },
@@ -376,6 +378,7 @@
     "kankanady",
     "bendoorwell",
     "balmatta",
+    "valencia",
     "jyothi"
    ],
    "kn": "ಆಕ್ಸಿಸ್ ಬ್ಯಾಂಕ್"
@@ -686,7 +689,8 @@
     "balmatta",
     "bendoorwell",
     "kankanady",
-    "jyothi"
+    "jyothi",
+    "valencia"
    ],
    "kn": "ಭಾರತ್ ಪೆಟ್ರೋಲಿಯಂ"
   },
@@ -1114,9 +1118,9 @@
    "lon": 74.864,
    "nearStopIds": [
     "pumpwell",
-    "valencia",
     "kankanady",
-    "esi"
+    "esi",
+    "valencia"
    ],
    "kn": "ಕೆನರಾ ಬ್ಯಾಂಕ್"
   },
@@ -1433,6 +1437,7 @@
     "kankanady",
     "bendoorwell",
     "balmatta",
+    "valencia",
     "jyothi"
    ]
   },
@@ -1674,8 +1679,8 @@
     "kankanady",
     "bendoorwell",
     "pumpwell",
-    "esi",
-    "valencia"
+    "valencia",
+    "esi"
    ],
    "kn": "ಕಾರ್ಪರೇಷನ್ ಬ್ಯಾಂಕ್"
   },
@@ -2142,7 +2147,8 @@
     "kankanady",
     "esi",
     "mallikatte",
-    "falnir"
+    "falnir",
+    "valencia"
    ],
    "kn": "ಡಾಮಿನೋಸ್"
   },
@@ -2392,7 +2398,8 @@
     "bendoorwell",
     "kankanady",
     "balmatta",
-    "jyothi"
+    "jyothi",
+    "valencia"
    ]
   },
   {
@@ -2588,6 +2595,7 @@
     "kankanady",
     "falnir",
     "esi",
+    "valencia",
     "mallikatte",
     "balmatta"
    ]
@@ -2686,6 +2694,7 @@
     "bendoorwell",
     "kankanady",
     "esi",
+    "valencia",
     "falnir",
     "mallikatte"
    ],
@@ -3104,9 +3113,9 @@
    "lon": 74.85483,
    "nearStopIds": [
     "kankanady",
+    "valencia",
     "falnir",
-    "bendoorwell",
-    "valencia"
+    "bendoorwell"
    ]
   },
   {
@@ -5113,8 +5122,8 @@
    "nearStopIds": [
     "kankanady",
     "bendoorwell",
-    "pumpwell",
     "valencia",
+    "pumpwell",
     "esi"
    ]
   },
@@ -5458,6 +5467,7 @@
     "kankanady",
     "bendoorwell",
     "balmatta",
+    "valencia",
     "jyothi"
    ]
   },
@@ -5968,7 +5978,6 @@
    "nearStopIds": [
     "pumpwell",
     "esi",
-    "valencia",
     "kankanady"
    ]
   },
@@ -7230,8 +7239,8 @@
    "lat": 12.86301,
    "lon": 74.86404,
    "nearStopIds": [
-    "valencia",
     "pumpwell",
+    "valencia",
     "ekkur"
    ]
   },
@@ -7924,8 +7933,8 @@
     "kankanady",
     "bendoorwell",
     "esi",
-    "pumpwell",
-    "valencia"
+    "valencia",
+    "pumpwell"
    ]
   },
   {
@@ -8376,8 +8385,8 @@
    "lat": 12.86559,
    "lon": 74.85874,
    "nearStopIds": [
-    "kankanady",
     "valencia",
+    "kankanady",
     "pumpwell"
    ]
   },
@@ -8710,6 +8719,7 @@
     "kankanady",
     "bendoorwell",
     "balmatta",
+    "valencia",
     "jyothi"
    ]
   },
@@ -8884,8 +8894,8 @@
    "nearStopIds": [
     "kankanady",
     "falnir",
-    "bendoorwell",
-    "valencia"
+    "valencia",
+    "bendoorwell"
    ],
    "kn": "ವಿಜಯ ಬ್ಯಾಂಕ್"
   },
@@ -9148,6 +9158,7 @@
     "balmatta",
     "esi",
     "mallikatte",
+    "valencia",
     "jyothi"
    ]
   },
@@ -9899,7 +9910,6 @@
    "nearStopIds": [
     "pumpwell",
     "esi",
-    "valencia",
     "kankanady"
    ],
    "kn": "ನಿಟ್ಟೆ"
@@ -10318,8 +10328,7 @@
    "lat": 12.86581,
    "lon": 74.86633,
    "nearStopIds": [
-    "pumpwell",
-    "valencia"
+    "pumpwell"
    ]
   },
   {
@@ -10567,6 +10576,7 @@
     "kankanady",
     "bendoorwell",
     "balmatta",
+    "valencia",
     "jyothi"
    ]
   },
@@ -10622,8 +10632,7 @@
    "nearStopIds": [
     "pumpwell",
     "esi",
-    "kankanady",
-    "valencia"
+    "kankanady"
    ]
   },
   {
@@ -10637,6 +10646,7 @@
     "kankanady",
     "bendoorwell",
     "balmatta",
+    "valencia",
     "jyothi"
    ]
   },
@@ -11039,8 +11049,7 @@
    "nearStopIds": [
     "pumpwell",
     "esi",
-    "kankanady",
-    "valencia"
+    "kankanady"
    ]
   },
   {
@@ -11188,8 +11197,7 @@
    "nearStopIds": [
     "pumpwell",
     "esi",
-    "kankanady",
-    "valencia"
+    "kankanady"
    ],
    "kn": "ಜನಪ್ರಿಯ"
   },
@@ -11382,7 +11390,6 @@
    "nearStopIds": [
     "pumpwell",
     "esi",
-    "valencia",
     "kankanady"
    ]
   },
@@ -11575,7 +11582,8 @@
     "kankanady",
     "balmatta",
     "bendoorwell",
-    "jyothi"
+    "jyothi",
+    "valencia"
    ]
   },
   {
@@ -12735,8 +12743,7 @@
    "nearStopIds": [
     "pumpwell",
     "esi",
-    "kankanady",
-    "valencia"
+    "kankanady"
    ]
   },
   {
@@ -13375,6 +13382,18 @@
    ]
   },
   {
+   "id": "w991175974",
+   "name": "Valencia",
+   "kind": "church",
+   "lat": 12.86362,
+   "lon": 74.86073,
+   "nearStopIds": [
+    "valencia",
+    "kankanady",
+    "pumpwell"
+   ]
+  },
+  {
    "id": "w1201138550",
    "name": "Velankani Traders",
    "kind": "house",
@@ -13429,8 +13448,7 @@
    "nearStopIds": [
     "pumpwell",
     "esi",
-    "kankanady",
-    "valencia"
+    "kankanady"
    ]
   },
   {
@@ -13455,6 +13473,7 @@
     "kankanady",
     "bendoorwell",
     "balmatta",
+    "valencia",
     "jyothi"
    ]
   },
@@ -13517,7 +13536,6 @@
    "lon": 74.86691,
    "nearStopIds": [
     "pumpwell",
-    "valencia",
     "ekkur"
    ]
   },
@@ -13541,7 +13559,6 @@
    "lon": 74.86736,
    "nearStopIds": [
     "pumpwell",
-    "valencia",
     "ekkur"
    ]
   },
@@ -13588,8 +13605,7 @@
    "lat": 12.86059,
    "lon": 74.86662,
    "nearStopIds": [
-    "ekkur",
-    "valencia"
+    "ekkur"
    ]
   },
   {
@@ -13678,7 +13694,6 @@
    "lat": 12.86315,
    "lon": 74.86589,
    "nearStopIds": [
-    "valencia",
     "pumpwell",
     "ekkur"
    ]
@@ -13690,8 +13705,7 @@
    "lat": 12.86094,
    "lon": 74.86634,
    "nearStopIds": [
-    "ekkur",
-    "valencia"
+    "ekkur"
    ]
   },
   {
@@ -13712,8 +13726,7 @@
    "lat": 12.86175,
    "lon": 74.86756,
    "nearStopIds": [
-    "ekkur",
-    "valencia"
+    "ekkur"
    ]
   }
  ]
