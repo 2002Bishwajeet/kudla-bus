@@ -10,6 +10,7 @@ import { Close, History, PushPin } from '../ui/icons';
 import { showSnackbar } from '../ui/Snackbar';
 import { OperatorFilter, useBusFilter } from '../ui/OperatorFilter';
 import { About, type Heading } from './About';
+import './settings.css';
 
 type Theme = 'system' | 'light' | 'dark';
 // index.html reads the same key before first paint, so a saved theme never flashes.

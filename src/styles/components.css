@@ -587,10 +587,6 @@ a.list-item[aria-current='true'] {
   color: var(--on-surface-variant);
   font: var(--body-medium);
 }
-/* A trailing icon button sits near the edge with its 48 px target intact. */
-.list-item-trailing {
-  padding-right: 4px;
-}
 
 /* Rows that wrap a radio: the whole 56 px row is the target. */
 label.list-item {
@@ -855,26 +851,6 @@ label.list-item {
   margin: 0;
 }
 
-.legal {
-  max-width: 72ch;
-  padding-bottom: 24px;
-}
-.legal h2 {
-  font: var(--title-large-em);
-}
-.legal h3 {
-  margin-top: 16px;
-  font: var(--title-medium);
-}
-.legal p {
-  margin-top: 8px;
-  font: var(--body-large);
-}
-.legal .legal-date {
-  color: var(--on-surface-variant);
-  font: var(--body-medium);
-}
-
 .report {
   display: flex;
   flex-wrap: wrap;
@@ -884,16 +860,6 @@ label.list-item {
 }
 .report > p {
   flex: 1 1 100%;
-}
-
-.support-upi,
-.support-qr {
-  margin: 8px var(--margin);
-}
-.support-id {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
 }
 
 .rail {
@@ -1283,24 +1249,38 @@ body[data-snackbar] .nearby-fab {
   color: var(--on-surface-variant);
 }
 .loading-bar {
+  position: relative;
   width: 96px;
   height: 4px;
+  overflow: hidden;
   border-radius: var(--corner-full);
-  background: var(--primary);
-  animation: loading-pulse 1.2s ease-in-out infinite alternate;
+  background: var(--surface-container-highest);
 }
-@keyframes loading-pulse {
+.loading-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: inherit;
+  background: var(--primary);
+  animation: shimmer 1.2s ease-in-out infinite;
+}
+@keyframes shimmer {
   from {
-    opacity: 0.25;
+    transform: translateX(-100%);
   }
   to {
-    opacity: 1;
+    transform: translateX(100%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .loading-bar {
-    animation: none;
     opacity: 0.6;
+  }
+  .loading-bar::after {
+    animation: none;
   }
 }
 
@@ -1534,50 +1514,6 @@ body[data-snackbar] .nearby-fab {
   left: 0;
   font: var(--body-medium);
 }
-.sheet-behind .maplibregl-ctrl-bottom-right {
-  bottom: 16px;
-}
-.sheet-behind .maplibregl-ctrl-attrib.maplibregl-compact {
-  min-width: 32px;
-  min-height: 32px;
-  margin: 12px;
-  padding: 0;
-  border-radius: var(--corner-full);
-  background: var(--surface-container);
-  color: var(--on-surface-variant);
-}
-.sheet-behind .maplibregl-ctrl-attrib.maplibregl-compact-show {
-  min-height: 20px;
-  max-width: calc(100vw - 80px);
-  padding: 6px 40px 6px 16px;
-  border-radius: var(--corner-large);
-}
-.sheet-behind .maplibregl-ctrl-attrib a {
-  color: inherit;
-}
-.sheet-behind .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button {
-  top: 4px;
-  right: 4px;
-  background-color: var(--primary-container);
-}
-.sheet-behind .maplibregl-ctrl-attrib-button::after {
-  content: '';
-  position: absolute;
-  top: -12px;
-  right: -12px;
-  bottom: -12px;
-  left: -12px;
-}
-.sheet-behind .maplibregl-cooperative-gesture-screen {
-  background: none;
-  font: var(--body-medium);
-}
-.sheet-behind .maplibregl-cooperative-gesture-screen > div {
-  padding: 14px 16px;
-  border-radius: var(--corner-extra-small);
-  background: var(--inverse-surface);
-  color: var(--inverse-on-surface);
-}
 .map-status {
   position: absolute;
   top: 50%;
@@ -1766,6 +1702,12 @@ p.map-float {
     transform: scale(0.92);
   }
 }
+@keyframes turn {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg);
+  }
+}
 @keyframes axis-in {
   from {
     opacity: 0;
@@ -1781,9 +1723,22 @@ p.map-float {
 
 /* Motion is an enhancement, so :is() is fine from here on. */
 .icon-btn[aria-pressed='true'] > svg,
-.alert-stop,
-.search-bar input + .icon-btn {
+.alert-stop {
   animation: pop var(--spring-fast-spatial);
+}
+.search-bar input + .icon-btn {
+  transition:
+    transform var(--spring-fast-spatial),
+    opacity var(--spring-fast-effects);
+}
+.search-bar input:placeholder-shown + .icon-btn {
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(0);
+  transition:
+    transform var(--spring-fast-effects),
+    opacity var(--spring-fast-effects),
+    visibility var(--spring-fast-effects);
 }
 .ride-stop[aria-current='step']::before {
   animation: step var(--spring-fast-spatial);
@@ -1798,22 +1753,22 @@ p.map-float {
   animation: fade var(--spring-fast-effects);
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.stop-cards, .trip-cards, .stops) > :nth-child(-n+5) {
+  :is(.stop-cards, .trip-cards, .stops, .search-view-bar:has(:placeholder-shown) + .search-results .list) > :nth-child(-n+5) {
     animation:
       rise var(--spring-default-spatial),
       fade var(--spring-default-effects);
     animation-fill-mode: backwards;
   }
-  :is(.stop-cards, .trip-cards, .stops) > :nth-child(2) {
+  :is(.stop-cards, .trip-cards, .stops, .search-view-bar:has(:placeholder-shown) + .search-results .list) > :nth-child(2) {
     animation-delay: 30ms;
   }
-  :is(.stop-cards, .trip-cards, .stops) > :nth-child(3) {
+  :is(.stop-cards, .trip-cards, .stops, .search-view-bar:has(:placeholder-shown) + .search-results .list) > :nth-child(3) {
     animation-delay: 60ms;
   }
-  :is(.stop-cards, .trip-cards, .stops) > :nth-child(4) {
+  :is(.stop-cards, .trip-cards, .stops, .search-view-bar:has(:placeholder-shown) + .search-results .list) > :nth-child(4) {
     animation-delay: 90ms;
   }
-  :is(.stop-cards, .trip-cards, .stops) > :nth-child(5) {
+  :is(.stop-cards, .trip-cards, .stops, .search-view-bar:has(:placeholder-shown) + .search-results .list) > :nth-child(5) {
     animation-delay: 120ms;
   }
 }
@@ -1839,6 +1794,18 @@ button.search-bar > svg,
 ::view-transition-group(search) {
   overflow: clip;
 }
+::view-transition-old(search-icon) {
+  animation: fade var(--spring-fast-effects) reverse both;
+}
+::view-transition-new(search-icon) {
+  animation: turn var(--spring-default-effects) both;
+}
+.nav-item[aria-current='page'] .nav-indicator {
+  view-transition-name: nav-pill;
+}
+.nav-indicator > svg {
+  view-transition-name: match-element;
+}
 [data-nav='tab']::view-transition-old(main) {
   animation: fade var(--spring-fast-effects) reverse both;
 }
@@ -1859,42 +1826,6 @@ button.search-bar > svg,
   :is([data-nav='fwd'], [data-nav='back'])::view-transition-new(main) {
     animation: axis-in var(--spring-default-effects) both;
   }
-}
-
-.offline-map {
-  display: grid;
-  gap: 12px;
-  margin: 24px var(--margin) 0;
-}
-.offline-map-title {
-  font: var(--title-medium);
-}
-.offline-map-status {
-  color: var(--on-surface-variant);
-  font: var(--body-medium);
-}
-.offline-map progress {
-  width: 100%;
-  height: 4px;
-  appearance: none;
-  border: 0;
-  border-radius: var(--corner-extra-small);
-  background: var(--surface-container-highest);
-  color: var(--primary);
-  overflow: hidden;
-}
-.offline-map progress::-webkit-progress-bar {
-  background: var(--surface-container-highest);
-}
-.offline-map progress::-webkit-progress-value {
-  background: var(--primary);
-}
-.offline-map progress::-moz-progress-bar {
-  background: var(--primary);
-}
-.offline-map .btn,
-.offline-map .btn-secondary {
-  justify-self: start;
 }
 
 @media (max-height: 500px) and (max-width: 1023px) {
@@ -2047,30 +1978,9 @@ button.search-bar > svg,
   .two-pane:has(.pane-detail .map-locate) .nearby-fab {
     display: none;
   }
-  .shell-main > .settings {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 24px;
-    align-items: start;
-    max-width: 1144px;
-  }
   .page-title {
     grid-column: 1 / -1;
     padding: 24px var(--margin) 0;
-  }
-  .settings-group {
-    margin-top: 24px;
-    padding-bottom: 16px;
-    border-radius: var(--corner-large);
-    background: var(--surface-container-low);
-  }
-  .settings-group-title {
-    padding: 20px var(--margin) 0;
-    font: var(--title-medium);
-  }
-  .settings .offline-map {
-    margin: 24px 0 0;
-    background: var(--surface-container-low);
   }
 
   .trip-pinned {

@@ -1,6 +1,6 @@
 import type { ComponentChildren, VNode } from 'preact';
-import { afterEach, describe, expect, test } from 'vitest';
-import { setLang } from '../src/i18n/t';
+import { afterEach, beforeAll, describe, expect, test } from 'vitest';
+import { loadLang, setLang } from '../src/i18n/t';
 import type { MapsMode } from '../src/maps-link';
 import { BrandMark } from '../src/ui/BrandMark';
 import { EmptyState } from '../src/ui/EmptyState';
@@ -28,6 +28,7 @@ function spoken(node: ComponentChildren): string {
 
 const children = (v: Node) => ([] as ComponentChildren[]).concat(v.props.children as ComponentChildren) as Node[];
 
+beforeAll(() => Promise.all([loadLang('kn'), loadLang('hi')]));
 afterEach(() => setLang('en'));
 
 describe('RoutePlate', () => {

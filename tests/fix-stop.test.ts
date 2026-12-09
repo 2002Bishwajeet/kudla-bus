@@ -66,6 +66,7 @@ beforeEach(() => {
   hooks = [];
   map.reachable = true;
   map.supported = true;
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
 });
 
 const data = indexNetwork(toyNetwork);

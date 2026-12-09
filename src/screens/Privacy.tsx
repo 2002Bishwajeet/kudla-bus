@@ -3,6 +3,7 @@ import en from '../i18n/legal/en.json';
 import hi from '../i18n/legal/hi.json';
 import kn from '../i18n/legal/kn.json';
 import { addStrings, t, type Lang } from '../i18n/t';
+import './privacy.css';
 
 addStrings({ en, kn, hi });
 

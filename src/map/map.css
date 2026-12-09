@@ -1,0 +1,44 @@
+.sheet-behind .maplibregl-ctrl-bottom-right {
+  bottom: 16px;
+}
+.sheet-behind .maplibregl-ctrl-attrib.maplibregl-compact {
+  min-width: 32px;
+  min-height: 32px;
+  margin: 12px;
+  padding: 0;
+  border-radius: var(--corner-full);
+  background: var(--surface-container);
+  color: var(--on-surface-variant);
+}
+.sheet-behind .maplibregl-ctrl-attrib.maplibregl-compact-show {
+  min-height: 20px;
+  max-width: calc(100vw - 80px);
+  padding: 6px 40px 6px 16px;
+  border-radius: var(--corner-large);
+}
+.sheet-behind .maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+.sheet-behind .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button {
+  top: 4px;
+  right: 4px;
+  background-color: var(--primary-container);
+}
+.sheet-behind .maplibregl-ctrl-attrib-button::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  bottom: -12px;
+  left: -12px;
+}
+.sheet-behind .maplibregl-cooperative-gesture-screen {
+  background: none;
+  font: var(--body-medium);
+}
+.sheet-behind .maplibregl-cooperative-gesture-screen > div {
+  padding: 14px 16px;
+  border-radius: var(--corner-extra-small);
+  background: var(--inverse-surface);
+  color: var(--inverse-on-surface);
+}

@@ -1,0 +1,19 @@
+.legal {
+  max-width: 72ch;
+  padding-bottom: 24px;
+}
+.legal h2 {
+  font: var(--title-large-em);
+}
+.legal h3 {
+  margin-top: 16px;
+  font: var(--title-medium);
+}
+.legal p {
+  margin-top: 8px;
+  font: var(--body-large);
+}
+.legal .legal-date {
+  color: var(--on-surface-variant);
+  font: var(--body-medium);
+}

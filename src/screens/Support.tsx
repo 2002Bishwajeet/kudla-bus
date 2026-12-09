@@ -5,6 +5,7 @@ import { addStrings, t } from '../i18n/t';
 import { COFFEE, SPONSORS, UPI_ID, UPI_LINK, UPI_QR } from '../support';
 import { showSnackbar } from '../ui/Snackbar';
 import type { Heading } from './About';
+import './support.css';
 
 addStrings({ en, kn, hi });
 

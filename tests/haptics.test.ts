@@ -1,18 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { haptic } from '../src/haptics'
+import { alertGetOff } from '../src/trip'
 
 const motion = (reduce: boolean) => vi.stubGlobal('matchMedia', () => ({ matches: reduce }))
 
 afterEach(() => vi.unstubAllGlobals())
 
 describe('haptic', () => {
-  it('vibrates 10 ms by default, or the pattern it is given', () => {
+  it('vibrates 10 ms', () => {
     const vibrate = vi.fn()
     vi.stubGlobal('navigator', { vibrate })
     motion(false)
     haptic()
-    haptic([200, 100, 200])
-    expect(vibrate.mock.calls).toEqual([[10], [[200, 100, 200]]])
+    expect(vibrate.mock.calls).toEqual([[10]])
   })
 
   it('does nothing under reduced motion', () => {
@@ -27,5 +27,13 @@ describe('haptic', () => {
     vi.stubGlobal('navigator', {})
     motion(false)
     expect(() => haptic()).not.toThrow()
+  })
+
+  it('leaves the get-off alert buzzing under reduced motion: it is a safety alert (SPEC feature 7)', () => {
+    const vibrate = vi.fn()
+    vi.stubGlobal('navigator', { vibrate })
+    motion(true)
+    alertGetOff('Get off', 'Next stop')
+    expect(vibrate).toHaveBeenCalledWith([200, 100, 200])
   })
 })

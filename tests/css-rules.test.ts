@@ -157,7 +157,7 @@ describe('layout rules in components.css', () => {
   });
 
   test('the map credit wraps instead of clipping, so "Map: Protomaps" stays readable at 320 px (SPEC)', () => {
-    const credit = ruleBodies(components, /maplibregl-ctrl-attrib/);
+    const credit = ruleBodies(readFileSync(join(srcDir, 'map/map.css'), 'utf8'), /maplibregl-ctrl-attrib/);
     expect(credit.length).toBeGreaterThan(0);
     for (const rule of credit) expect(rule).not.toMatch(/white-space:\s*nowrap|overflow(-x)?:\s*(auto|hidden|scroll)/);
   });

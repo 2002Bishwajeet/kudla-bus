@@ -241,11 +241,9 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
               value={text}
               onInput={(e) => setText(e.currentTarget.value)}
             />
-            {text && (
-              <button class="icon-btn" type="button" aria-label={t('search.clear')} onClick={clear}>
-                <Close />
-              </button>
-            )}
+            <button class="icon-btn" type="button" aria-label={t('search.clear')} onClick={clear}>
+              <Close />
+            </button>
           </div>
         </form>
         <div class="search-results" hidden={picking}>

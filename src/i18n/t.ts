@@ -1,10 +1,9 @@
 import en from './en.json'
-import kn from './kn.json'
-import hi from './hi.json'
 
 export type Lang = 'en' | 'kn' | 'hi'
 export const LANG_KEY = 'mb:v1:lang'
-const dicts: Record<Lang, Record<string, string>> = { en, kn, hi }
+const dicts: Record<Lang, Record<string, string>> = { en, kn: {}, hi: {} }
+const chunks = { kn: () => import('./kn.json'), hi: () => import('./hi.json') }
 
 function detect(): Lang {
   try {
@@ -20,6 +19,11 @@ function detect(): Lang {
 let lang: Lang = detect()
 
 export const getLang = (): Lang => lang
+
+/** Loads a language's strings from its own precached chunk, kept out of the shell; English is always loaded. */
+export async function loadLang(l: Lang): Promise<void> {
+  if (l !== 'en') Object.assign(dicts[l], (await chunks[l]()).default)
+}
 
 export function setLang(l: Lang): void {
   lang = l

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { BRAND, HOME_TITLE } from './brand';
 import { version } from '../package.json';
 import { currentId, useNetwork, withCurrentIds } from './data';
-import { getLang, setLang, t, type Lang } from './i18n/t';
+import { getLang, loadLang, setLang, t, type Lang } from './i18n/t';
 import { autoDownloadOfflineMap } from './map/offline';
 import { lastFix } from './location';
 import { isNewVersion, startPwa } from './pwa';
@@ -72,10 +72,12 @@ export function App() {
   }, []);
 
   const changeLang = (l: Lang) =>
-    transition(() => {
-      setLang(l);
-      setLangState(l);
-    });
+    loadLang(l).then(() =>
+      transition(() => {
+        setLang(l);
+        setLangState(l);
+      }),
+    );
 
   const parent = PARENT[route.name];
   const tab = parent && route.name !== 'settings' ? parent.name : route.name;
