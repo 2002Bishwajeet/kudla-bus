@@ -66,7 +66,8 @@ const inMangaluru = (at: LatLon) =>
 
 /** The last waypoint a directions URL carries as `!1d<lon>!2d<lat>`, when it lies in Mangaluru. */
 function lastWaypoint(url: string): LatLon | undefined {
-  const last = [...url.matchAll(WAYPOINT)].at(-1);
+  const all = [...url.matchAll(WAYPOINT)];
+  const last = all[all.length - 1];
   const at = last && point(+last[2], +last[1]);
   return at && inMangaluru(at) ? at : undefined;
 }
@@ -77,7 +78,8 @@ export function directionsTo(url: string): string | undefined {
   if (!m) return undefined;
   const stops = m[1].replace(/\/$/, '').split('/');
   const end = stops.findIndex((s) => s.startsWith('@') || s.startsWith('data='));
-  const to = decoded(stops.slice(0, end < 0 ? undefined : end).at(-1) ?? '').trim();
+  const names = stops.slice(0, end < 0 ? undefined : end);
+  const to = decoded(names[names.length - 1] ?? '').trim();
   return /^my location$/i.test(to) ? '' : to;
 }
 

@@ -116,6 +116,20 @@ describe('a pasted location', () => {
     });
   });
 
+  test('directions links parse on browsers without Array.prototype.at (iOS 15.0-15.3)', () => {
+    const at = Object.getOwnPropertyDescriptor(Array.prototype, 'at');
+    delete (Array.prototype as { at?: unknown }).at;
+    try {
+      expect(parseLocation(`${DIR}/@12.8700,74.8600,15z/data=!3m1!4b1!4m14!4m13${VALENCIA}${ANMOL}!3e0`)).toEqual({
+        lat: 12.8853791,
+        lon: 74.8655213,
+      });
+      expect(directionsTo(`${DIR}/`)).toBe('Anmol, Kapikad, Mangaluru, Karnataka 575001');
+    } finally {
+      if (at) Object.defineProperty(Array.prototype, 'at', at);
+    }
+  });
+
   test('a single-place link is not a directions link', () => {
     expect(directionsTo('https://www.google.com/maps/place/Kadri+Park/@12.88,74.85,17z')).toBeUndefined();
   });
