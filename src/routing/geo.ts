@@ -21,7 +21,7 @@ const median = (xs: number[]): number => {
   const m = s.length >> 1;
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
-const round5 = (x: number) => Math.round(x * 1e5) / 1e5;
+export const round5 = (x: number) => Math.round(x * 1e5) / 1e5;
 
 /** The median latitude and longitude of `points`, to 5 decimal places (about 1 m). */
 export const medianPoint = (points: LatLon[]): LatLon => ({

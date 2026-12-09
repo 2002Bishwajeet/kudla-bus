@@ -1,4 +1,5 @@
 import { version as appVersion } from '../package.json'
+import { round5 } from './routing/geo'
 import type { Route } from './types'
 
 const ROUGH_FIX_M = 50
@@ -38,8 +39,6 @@ export interface StopMark {
   lon: number
   accuracy: number
 }
-
-const round5 = (x: number) => Math.round(x * 1e5) / 1e5
 
 export const stopMark = ({ stopId, stop, route, toward, lat, lon, accuracy }: StopMark, clientId: string): WorkerReport => ({
   kind: 'stop-mark',

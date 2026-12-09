@@ -67,8 +67,7 @@ export async function names(): Promise<Names> {
 
 const scrub = (s: string) => s.replace(CONTACT, '[removed]')
 const code = (s: string) => `\`${s.replace(/[`|\r\n]/g, ' ')}\``
-const round5 = (x: number) => Math.round(x * 1e5) / 1e5
-const position = (lat: number, lon: number) => `${round5(lat)}, ${round5(lon)}`
+const position = (lat: number, lon: number) => `${lat}, ${lon}`
 
 function fenced(text: string): string {
   const fence = '`'.repeat(Math.max(3, ...Array.from(text.matchAll(/`+/g), (m) => m[0].length + 1)))
