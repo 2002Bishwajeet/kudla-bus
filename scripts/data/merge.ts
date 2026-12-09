@@ -46,7 +46,6 @@ export interface Gap {
   via: string[];
   source: string;
 }
-/** A boarding.json entry: a place where buses stop at `stopId` (#183). Ids may be old ones. */
 export type ManualBoarding = BoardingPoint & { stopId: string };
 export interface ManualData {
   aliases: Aliases;

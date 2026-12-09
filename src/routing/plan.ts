@@ -228,7 +228,6 @@ export function plan(network: Network, from: Endpoint, to: Endpoint, operator?: 
   return prune([...best.values()].map(({ segments, walkEnd }) => toOption(ix, segments, walkEnd, start, end)), walk);
 }
 
-/** Every walk is measured to where its bus stops and from where the last one let you off. */
 function toOption(ix: Index, segments: Segment[], walkEnd: number, start: LatLon, end: LatLon): TripOption {
   const legs: Leg[] = [];
   const walks: number[] = [];

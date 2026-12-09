@@ -79,7 +79,7 @@ function pastExit(ids: string[], p: LatLon, stops: Stops): boolean {
   return (p.lat - b.lat) * (b.lat - a.lat) + lonScale2(p) * (p.lon - b.lon) * (b.lon - a.lon) >= 0;
 }
 
-/** The trip after one location fix; returns `trip` itself when nothing changed. `routes` place the get-off point by direction. */
+/** The trip after one location fix; returns `trip` itself when nothing changed. */
 export function advance(trip: ActiveTrip, fix: LatLon & { accuracy?: number }, stops: Stops, routes?: Routes): ActiveTrip {
   if (!usable(fix) || trip.phase === 'arrived') return trip;
   const all = rides(trip.option);

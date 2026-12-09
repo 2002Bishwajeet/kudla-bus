@@ -42,7 +42,6 @@ export function rideEnds(stops: Map<string, Spot>, ride: Ride, route?: Route): {
   };
 }
 
-/** `stop` moved to `point`; a reported boarding point is exact even where the stop is approximate. */
 export function placed(stop: Stop, point: LatLon): Stop {
   if (point === stop) return stop;
   const { approx: _, ...rest } = stop;
