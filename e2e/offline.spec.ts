@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { evidence, evidenceBoth, controlledByServiceWorker, en, fill } from './helpers';
+import { evidence, evidenceBoth, controlledByServiceWorker, en, fill, searchDialog, serviceWorkerReady } from './helpers';
 
 const nav = (page: Page) => page.getByRole('navigation');
 const RECENT = [{ kind: 'route', id: '37A', label: '37A' }];
@@ -40,6 +40,44 @@ test('every screen works offline after the first visit', async ({ page, context 
     await expectScreen(page);
     await evidence(page, testInfo, `offline-plan-${colorScheme}`);
   }
+});
+
+const SHETTY_LUNCH_HOME = 'w1567295893';
+
+const toField = (page: Page) => page.getByRole('button', { name: new RegExp(`^${en['plan.to']} shetty lunch home$`, 'i') });
+
+async function searchPlace(page: Page, text: string) {
+  await page.getByRole('button', { name: en['search.hint'] }).click();
+  const dialog = searchDialog(page);
+  await dialog.getByRole('searchbox', { name: en['search.hint'] }).fill(text);
+  return dialog.getByRole('region', { name: en['search.places'] }).getByRole('button', { name: /shetty lunch home/i });
+}
+
+test('a place from places.json is found offline after the first visit (#203)', async ({ page, context }, testInfo) => {
+  test.skip(testInfo.project.name !== 'android-chromium', 'Service-worker offline runs in Chromium');
+
+  await page.goto('./');
+  await expect(await searchPlace(page, 'shetty lunch')).toBeVisible();
+  await serviceWorkerReady(page);
+
+  await context.setOffline(true);
+  await page.reload();
+  const found = await searchPlace(page, 'shetty lunch home');
+  await expect(found).toBeVisible();
+  await found.click();
+  await expect(page).toHaveURL(new RegExp(`#/plan\\?to=place:${SHETTY_LUNCH_HOME}`));
+  await expect(toField(page)).toBeVisible();
+});
+
+test('a plan link to a place that places.json cannot load says so, not an empty planner (#203)', async ({ page }) => {
+  await page.route('**/data/places.json', (route) => route.abort());
+  await page.goto(`./#/plan?to=place:${SHETTY_LUNCH_HOME}`);
+  await expect(page.getByText(en['state.offlineFirst'])).toBeVisible();
+  await expect(page.getByText(en['plan.pickTo'])).toHaveCount(0);
+
+  await page.unroute('**/data/places.json');
+  await page.getByRole('button', { name: en['action.retry'] }).click();
+  await expect(toField(page)).toBeVisible();
 });
 
 test('a first visit without network says to open once online', async ({ page }, testInfo) => {

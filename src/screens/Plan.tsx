@@ -74,7 +74,8 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
     return r && id ? { kind: r.kind, id } : undefined;
   };
   const params = route.name === 'plan' ? route.params : {};
-  usePlaces(data, [params.from, params.to].some((r) => r?.kind === 'place' && !currentId(data, 'place', r.id)));
+  const placesWanted = [params.from, params.to].some((r) => r?.kind === 'place' && !currentId(data, 'place', r.id));
+  const places = usePlaces(data, placesWanted);
   const ends: Ends = { from: known(params.from), to: known(params.to) };
   const trip = params.trip && currentTripKey(data, params.trip);
   const dest = ends.to;
@@ -181,7 +182,9 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
     );
   };
   let body;
-  if (!to) body = emptyState(t('plan.pickTo'), t('nearby.search'), () => setSearching('to'));
+  if (placesWanted && places.status === 'loading') body = <Loading />;
+  else if (placesWanted && places.status === 'error') body = emptyState(t('state.offlineFirst'), t('action.retry'), places.retry);
+  else if (!to) body = emptyState(t('plan.pickTo'), t('nearby.search'), () => setSearching('to'));
   else if (!from) body = emptyState(t(NO_FIX[loc.status]), t('nearby.search'), () => setSearching('from'));
   else if (!current) body = <Loading />;
   else if (!options) body = emptyState(t('state.offlineFirst'), t('action.retry'), retry);

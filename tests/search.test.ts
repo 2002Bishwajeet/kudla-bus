@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { describe, expect, test } from 'vitest';
 import { normalise } from '../src/routing/normalise';
@@ -268,6 +269,12 @@ describe('searchPlaces (places.json, #203)', () => {
   test('breaks ties by distance when location is known', () => {
     expect(found('canara bank', { lat: 12.95, lon: 74.83 })).toEqual(['n4', 'n3']);
     expect(found('canara bank', { lat: 12.87, lon: 74.84 })).toEqual(['n3', 'n4']);
+  });
+
+  test('places.json is precached, so search finds its places offline after the first visit', () => {
+    const config = readFileSync('vite.config.ts', 'utf8');
+    expect(config).toMatch(/globPatterns: \[[^\]]*json/);
+    expect(config).not.toMatch(/globIgnores: \[[^\]]*places/);
   });
 
   test('answers 10,000 places within 50 ms', () => {

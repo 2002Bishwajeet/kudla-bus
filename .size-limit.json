@@ -1,6 +1,6 @@
 [
   { "name": "App shell (HTML + CSS + JS, gzipped)", "path": ["dist/index.html", "dist/assets/index-*.js", "dist/assets/index-*.css"], "limit": "60 KB", "gzip": true },
   { "name": "Route + stop data (gzipped)", "path": "dist/data/network.json", "limit": "100 KB", "gzip": true },
-  { "name": "Searchable places, fetched when search opens (gzipped)", "path": "dist/data/places.json", "limit": "250 KB", "gzip": true },
+  { "name": "Searchable places, precached and read when search opens (gzipped)", "path": "dist/data/places.json", "limit": "250 KB", "gzip": true },
   { "name": "Map module, lazy and outside the shell: MapLibre + pmtiles chunk, CSS and worker (gzipped)", "path": ["dist/assets/map-*.js", "dist/assets/map-*.css", "dist/assets/maplibre-gl-worker-*.js"], "limit": "600 KB", "gzip": true }
 ]

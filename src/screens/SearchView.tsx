@@ -50,7 +50,8 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
   const [query, setQuery] = useState('');
   const [saved] = useState(() => withCurrentIds(data, recents.get()));
   const [near] = useState(nearOnOpen);
-  const places = usePlaces(data);
+  const placesFile = usePlaces(data);
+  const places = placesFile.status === 'ready' ? placesFile.data : undefined;
   const dialog = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const closeRef = useRef(onClose);
@@ -114,7 +115,7 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
     const at = coordsOf(data, kind, id);
     const away = near && at ? distance(walkMetres(near, at), lang) : undefined;
     const place = kind === 'place' ? data.placeById.get(id) : undefined;
-    const what = place?.kind && place.kind[0].toUpperCase() + place.kind.slice(1);
+    const what = lang === 'en' && place?.kind && place.kind[0].toUpperCase() + place.kind.slice(1);
     const stopId = place?.nearStopIds[0];
     const by = stopId && t('search.near', { name: stopLabel(data, stopId, lang) });
     return [what, by, away].filter(Boolean).join(' · ') || undefined;

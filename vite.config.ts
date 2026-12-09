@@ -57,13 +57,12 @@ export default defineConfig({
           { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      // Precache everything Nearby, Plan and Routes need: shell, worker chunk, network.json, icons.
+      // Precache everything Nearby, Plan and Routes need: shell, worker chunk, network.json, places.json (search), icons.
       // The map (public/map/**, the lazy MapLibre chunk and its worker) downloads separately, on Wi-Fi or from Settings.
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,json,webmanifest}'],
-        globIgnores: ['map/**', 'og.png', 'data/places.json', ...MAP_CHUNKS.map((c) => `${c}*`)],
+        globIgnores: ['map/**', 'og.png', ...MAP_CHUNKS.map((c) => `${c}*`)],
         runtimeCaching: [
-          { urlPattern: new RegExp(`${base}data/places\\.json$`), handler: 'StaleWhileRevalidate', options: { cacheName: 'kudla-bus-places' } },
           {
             urlPattern: new RegExp(`${base}(map/|${MAP_CHUNKS.join('|')})`),
             handler: 'CacheFirst',
