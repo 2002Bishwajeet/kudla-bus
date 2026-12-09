@@ -11,6 +11,17 @@ export interface Stop {
   aliases: string[];
   /** Still at the area or landmark it is named after, not on a known bus stop (#76). */
   approx?: true;
+  /** Where buses stop when that differs by direction or route, from data/manual/boarding.json (docs/SPEC.md → Boarding points). */
+  points?: BoardingPoint[];
+}
+
+export interface BoardingPoint {
+  lat: number;
+  lon: number;
+  routes?: string[];
+  /** The next stop's id in the direction of travel. */
+  toward?: string;
+  source: string;
 }
 
 export interface Departures {

@@ -18,7 +18,7 @@ export const NETWORK_FILE = 'public/data/network.json';
 export const REPORT_FILE = 'data/report.md';
 export const ID_HISTORY_FILE = 'data/manual/id-history.json';
 
-const MANUAL = ['aliases', 'stops', 'ksrtc', 'gaps', 'corrections', 'timings', 'fares'] as const;
+const MANUAL = ['aliases', 'stops', 'ksrtc', 'gaps', 'corrections', 'timings', 'fares', 'boarding'] as const;
 
 function read(root: string, file: string): string {
   try {

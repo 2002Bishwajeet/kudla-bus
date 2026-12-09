@@ -2,7 +2,7 @@
 import { haversine, type LatLon } from '../../src/routing/geo';
 import { normalise } from '../../src/routing/normalise';
 import { buildSearchIndex, type SearchEntry } from '../../src/routing/search';
-import type { Departures, Fare, Network, Operator, Place, Route, Stop } from '../../src/types';
+import type { BoardingPoint, Departures, Fare, Network, Operator, Place, Route, Stop } from '../../src/types';
 import type { MbusSnapshot } from '../fetch-mangalurubus';
 import type { SlimElement } from '../fetch-raw';
 import { sourceDrafts, type Comparison, type Sources } from './drafts';
@@ -46,6 +46,7 @@ export interface Gap {
   via: string[];
   source: string;
 }
+export type ManualBoarding = BoardingPoint & { stopId: string };
 export interface ManualData {
   aliases: Aliases;
   stops: (ManualStop | UnlocatedStop)[];
@@ -54,6 +55,7 @@ export interface ManualData {
   corrections: Correction[];
   timings: Timing[];
   fares: Fare[];
+  boarding: ManualBoarding[];
   /** data/manual/id-history.json: never shrinks. */
   idHistory: IdChange[];
 }
@@ -370,6 +372,19 @@ export function buildNetwork(
     const snap = snapOf.get(s.id);
     if (snap) Object.assign(s, { lat: round5(snap.el.lat), lon: round5(snap.el.lon) });
     else if (!onStop(s.id)) s.approx = true;
+  }
+
+  for (const { stopId, lat, lon, routes: on, toward, source } of manual.boarding) {
+    const stop = stops.find((s) => s.id === stopNow(stopId));
+    if (!stop) throw new Error(`boarding.json: no stop "${stopId}"`);
+    const point: BoardingPoint = {
+      lat: round5(lat),
+      lon: round5(lon),
+      ...(on && { routes: on.map((id) => routeById(id)?.id ?? id) }),
+      ...(toward && { toward: stopNow(toward) }),
+      source,
+    };
+    (stop.points ??= []).push(point);
   }
 
   // Places: named landmarks and place names within 800 m of a stop, minus the features already used as stops.

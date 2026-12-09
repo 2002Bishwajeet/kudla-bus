@@ -8,6 +8,7 @@ import { stopAnswer, tripAnswer } from '../map/answer';
 import { ShowMap } from '../map/ShowMap';
 import { stopLabel, stopName } from '../names';
 import { href } from '../router';
+import { placed, rideEnds } from '../routing/boarding';
 import type { TripOption } from '../routing/plan';
 import { rides, type Ride } from '../trip';
 import type { Stop } from '../types';
@@ -117,7 +118,8 @@ export function TripCard({ option, data, fromName, toName, select, children }: T
   const row = (s: Step) => {
     if (s.kind === 'walk') {
       const min = walkMinutes(s.metres);
-      const to = s.stopId ? data.stopById.get(s.stopId) : undefined;
+      const ride = tripRides.find((r) => r.boardStopId === s.stopId);
+      const to = ride && placed(data.stopById.get(ride.boardStopId)!, rideEnds(data.stopById, ride).board);
       const away = stopDistance(to ?? {}, s.metres, lang);
       const name = s.stopId ? stop(s.stopId) : toName;
       const line = (

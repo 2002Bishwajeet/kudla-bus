@@ -4,6 +4,7 @@ import type { Network } from '../../src/types';
 import { BBOX } from '../fetch-raw';
 import { ISO_DATE, MAX_HOP_M } from './merge';
 
+const MAX_POINT_M = 300;
 const inBbox = (p: { lat: number; lon: number }) => p.lat >= BBOX.south && p.lat <= BBOX.north && p.lon >= BBOX.west && p.lon <= BBOX.east;
 const dated = (x: { source?: string; checked?: string }) => !!x.source && ISO_DATE.test(x.checked ?? '');
 
@@ -12,8 +13,17 @@ export function validateNetwork(n: Network): string[] {
   const errors: string[] = [];
   const stops = new Map(n.stops.map((s) => [s.id, s]));
   if (stops.size !== n.stops.length) errors.push('duplicate stop ids');
-  if (new Set(n.routes.map((r) => r.id)).size !== n.routes.length) errors.push('duplicate route ids');
-  for (const s of n.stops) if (!inBbox(s)) errors.push(`stop ${s.id} is outside the bbox`);
+  const routeIds = new Set(n.routes.map((r) => r.id));
+  if (routeIds.size !== n.routes.length) errors.push('duplicate route ids');
+  for (const s of n.stops) {
+    if (!inBbox(s)) errors.push(`stop ${s.id} is outside the bbox`);
+    for (const p of s.points ?? []) {
+      if (!p.source?.trim()) errors.push(`stop ${s.id}: a boarding point has no source`);
+      if (haversine(s, p) > MAX_POINT_M) errors.push(`stop ${s.id}: a boarding point is more than ${MAX_POINT_M} m away`);
+      if (p.toward && !stops.has(p.toward)) errors.push(`stop ${s.id}: boarding point toward unknown stop ${p.toward}`);
+      for (const id of p.routes ?? []) if (!routeIds.has(id)) errors.push(`stop ${s.id}: boarding point for unknown route ${id}`);
+    }
+  }
   for (const p of n.places) {
     if (!inBbox(p)) errors.push(`place ${p.name} is outside the bbox`);
     for (const id of p.nearStopIds) if (!stops.has(id)) errors.push(`place ${p.name}: unknown stop ${id}`);
