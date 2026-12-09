@@ -4,6 +4,7 @@ import { expect, test, vi } from 'vitest';
 import config from '../vite.config';
 import { MAP_CACHE } from '../src/map/offline';
 import { BRAND, HOME_TITLE } from '../src/ui/BrandMark';
+import { addSplashLinks } from '../src/splash';
 
 const read = (path: string) => readFileSync(path, 'utf8');
 const RIDER_FACING = ['index.html', 'vite.config.ts', 'src/i18n/en.json', 'src/i18n/kn.json', 'src/i18n/hi.json', 'README.md'];
@@ -87,4 +88,53 @@ test('the deploy build serves the app, its manifest and service worker from the 
 
 test('the link preview is not precached for every rider (#195)', () => {
   expect(read('vite.config.ts')).toMatch(/globIgnores: \[[^\]]*'og\.png'/);
+});
+
+type Link = { rel: string; media: string; href: string };
+
+const startupImages = () => {
+  const head: Link[] = [];
+  vi.stubGlobal('document', { createElement: () => ({}), head: { append: (link: Link) => head.push(link) } });
+  addSplashLinks();
+  vi.unstubAllGlobals();
+  return head.map(({ rel, media, href }) => {
+    expect(rel).toBe('apple-touch-startup-image');
+    const px = (feature: string) => Number(new RegExp(`\\(${feature}: (\\d+)(?:px)?\\)`).exec(media)![1]);
+    const ratio = px('-webkit-device-pixel-ratio');
+    return {
+      media,
+      file: `public/splash/${href.split('splash/')[1]}`,
+      size: [px('device-width') * ratio, px('device-height') * ratio],
+      scheme: /\(prefers-color-scheme: (light|dark)\)/.exec(media)![1],
+    };
+  });
+};
+
+test('every iPhone and iPad startup image exists at the size its link states (#235)', () => {
+  const links = startupImages();
+  expect(links.length).toBeGreaterThanOrEqual(30);
+  for (const { media, file, size } of links) {
+    expect(media).toContain('(orientation: portrait)');
+    expect(pngSize(file), file).toEqual(size);
+    expect(statSync(file).size, file).toBeLessThanOrEqual(40 * 1024);
+  }
+});
+
+test('each startup size has a light and a dark image (#235)', () => {
+  const links = startupImages();
+  const sizes = (scheme: string) => links.filter((l) => l.scheme === scheme).map((l) => l.size.join('x'));
+  expect(sizes('dark')).toEqual(sizes('light'));
+  expect(new Set(sizes('light')).size).toBe(sizes('light').length);
+  for (const size of ['1290x2796', '1179x2556', '1284x2778', '1170x2532', '1125x2436', '1242x2688', '828x1792', '1242x2208', '750x1334', '640x1136', '2048x2732', '1668x2388', '1640x2360', '1620x2160', '1536x2048']) {
+    expect(sizes('light')).toContain(size);
+  }
+});
+
+test('the Android splash is the brand yellow, like the app bar (#235)', () => {
+  const colour = (key: string) => new RegExp(`${key}: '([^']+)'`).exec(read('vite.config.ts'))![1];
+  expect(colour('background_color')).toBe(colour('theme_color'));
+});
+
+test('startup images are not precached for every rider (#235)', () => {
+  expect(read('vite.config.ts')).toMatch(/globIgnores: \[[^\]]*'splash\/\*\*'/);
 });
