@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { LazyPrivacy } from '../src/screens/LazyPrivacy';
+import { LazyPrivacy } from '../src/screens/Lazy';
 import { EmptyState } from '../src/ui/EmptyState';
 import { t } from '../src/i18n/t';
 import { nodes } from './helpers/vnodes';

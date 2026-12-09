@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import en from '../src/i18n/en.json'
 import kn from '../src/i18n/kn.json'
 import hi from '../src/i18n/hi.json'
+import update from '../src/i18n/update.json'
 
 const keys = (o: object) => Object.keys(o).sort()
 
@@ -13,6 +14,10 @@ describe('i18n', () => {
   it('has identical key sets', () => {
     expect(keys(kn)).toEqual(keys(en))
     expect(keys(hi)).toEqual(keys(en))
+  })
+  it('has identical key sets for the lazy update-check strings', () => {
+    expect(keys(update.kn)).toEqual(keys(update.en))
+    expect(keys(update.hi)).toEqual(keys(update.en))
   })
   it('detects language from navigator', async () => {
     vi.stubGlobal('navigator', { language: 'kn-IN' })

@@ -5,3 +5,4 @@ import './styles/base.css';
 import './styles/components.css';
 
 render(<App />, document.getElementById('app')!);
+import('./splash').then((m) => m.addSplashLinks());

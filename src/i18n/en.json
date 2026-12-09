@@ -35,6 +35,8 @@
   "action.reload": "Reload",
   "action.gotIt": "Got it",
   "pwa.updated": "Updated, tap to reload",
+  "update.check": "Check for updates",
+  "pwa.updatedTo": "Updated to v{version}",
   "pwa.iosInstall": "To keep it working offline, tap Share{icon}, then Add to Home Screen.",
   "settings.pinnedEmpty": "Pin a place from Plan or search to see it here.",
   "settings.unpin": "Remove {name}",

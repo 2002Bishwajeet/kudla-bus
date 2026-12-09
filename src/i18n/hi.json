@@ -35,6 +35,8 @@
   "action.reload": "रीलोड करें",
   "action.gotIt": "ठीक है",
   "pwa.updated": "अपडेट हो गया, रीलोड करने के लिए टैप करें",
+  "update.check": "अपडेट देखें",
+  "pwa.updatedTo": "v{version} पर अपडेट",
   "pwa.iosInstall": "ऑफ़लाइन चलाने के लिए, शेयर{icon} पर टैप करें, फिर होम स्क्रीन में जोड़ें।",
   "settings.pinnedEmpty": "यहाँ देखने के लिए योजना या खोज से कोई स्थान पिन करें।",
   "settings.unpin": "{name} हटाएँ",

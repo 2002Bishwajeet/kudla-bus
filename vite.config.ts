@@ -38,7 +38,7 @@ function offlineMapList(): Plugin {
 // The map (public/map/**, the lazy MapLibre chunk and its worker) downloads separately, on Wi-Fi or from Settings.
 export const workbox: VitePWAOptions['workbox'] = {
   globPatterns: ['**/*.{js,css,html,svg,png,json,webmanifest}'],
-  globIgnores: ['map/**', 'og.png', ...MAP_CHUNKS.map((c) => `${c}*`), ...PAGE_DIRS.map((d) => `${d}/**`)],
+  globIgnores: ['map/**', 'og.png', 'splash/**', ...MAP_CHUNKS.map((c) => `${c}*`), ...PAGE_DIRS.map((d) => `${d}/**`)],
   navigateFallbackDenylist: [new RegExp(`^${base}(${PAGE_DIRS.join('|')})/`)],
   runtimeCaching: [
     {
@@ -81,7 +81,7 @@ export default defineConfig({
         short_name: 'MangaloreBus',
         description: 'Ride Mangalore like a local. Find your bus, the stop to catch it and when to get off. Works offline and is free.',
         theme_color: '#ffc928',
-        background_color: '#f5f3f1',
+        background_color: '#ffc928',
         display: 'standalone',
         start_url: base,
         scope: base,

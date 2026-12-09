@@ -7,7 +7,7 @@ import { fetchWithRetry, RAW_DIR, sha256, updateManifest, utcDate, wait, type Fe
 export const MBUS_URL = 'https://mangaluru-bus.in';
 export const MBUS_FILE = 'mangalurubus/network.json';
 export const MBUS_SOURCE = 'MangaluruBus (mangaluru-bus.in)';
-export const MBUS_LICENCE = "Used with its maintainer's permission (December 2026), with credit";
+export const MBUS_LICENCE = "Taken from its public website, with credit; not under an open licence";
 /** /all-routes lists only the first 100 routes; /routes-search/{q} matches q anywhere in a route name. */
 export const PATHS = ['/all-routes', ...Array.from('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ', (q) => `/routes-search/${q}`)];
 export const PAUSE_MS = 1000;
