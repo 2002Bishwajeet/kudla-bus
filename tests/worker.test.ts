@@ -1,0 +1,194 @@
+import { readFileSync } from 'node:fs';
+import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
+import { describe, expect, it } from 'vitest';
+import worker, { type Env } from '../worker/src/index';
+
+const APP = 'https://2002bishwajeet.github.io';
+const API = 'https://reports.example';
+
+function fakeD1(db: DatabaseSync): Env['DB'] {
+  return {
+    prepare(sql) {
+      const statement = (args: SQLInputValue[]) => ({
+        bind: (...more: unknown[]) => statement([...args, ...(more as SQLInputValue[])]),
+        first: async <T>() => (db.prepare(sql).get(...args) ?? null) as T | null,
+        all: async <T>() => ({ results: db.prepare(sql).all(...args) as T[] }),
+        run: async () => {
+          db.prepare(sql).run(...args);
+        },
+      });
+      return statement([]);
+    },
+  };
+}
+
+function setup({ ipAllowed = true, origins = '' } = {}) {
+  const db = new DatabaseSync(':memory:');
+  db.exec(readFileSync('worker/schema.sql', 'utf8'));
+  const ipKeys: string[] = [];
+  const env: Env = {
+    DB: fakeD1(db),
+    IP_LIMIT: {
+      limit: async ({ key }) => {
+        ipKeys.push(key);
+        return { success: ipAllowed };
+      },
+    },
+    ADMIN_TOKEN: 'secret-token',
+    APP_ORIGINS: origins,
+  };
+  const call = (path: string, init: RequestInit = {}) => worker.fetch(new Request(API + path, init), env);
+  const post = (body: unknown, headers: Record<string, string> = {}) =>
+    call('/reports', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: APP, 'CF-Connecting-IP': '203.0.113.7', ...headers },
+      body: JSON.stringify(body),
+    });
+  return { db, env, ipKeys, call, post };
+}
+
+const mark = { kind: 'stop-mark', appVersion: '1.0.0', lat: 12.8679, lon: 74.8389, accuracy: 12, stopId: 'balebail', route: '9', clientId: 'c-0123456789abcdef' };
+
+describe('POST /reports', () => {
+  it('stores a valid stop mark and answers 201 with its id', async () => {
+    const { db, post } = setup();
+    const res = await post(mark);
+    expect(res.status).toBe(201);
+    const { id } = (await res.json()) as { id: number };
+    const row = db.prepare('SELECT * FROM reports WHERE id = ?').get(id);
+    expect(row).toMatchObject({ kind: 'stop-mark', app_version: '1.0.0', lat: 12.8679, lon: 74.8389, accuracy: 12, stop_id: 'balebail', route: '9', toward: null, text: null, status: 'new' });
+  });
+
+  it('stores a problem report without a location', async () => {
+    const { post } = setup();
+    expect((await post({ kind: 'problem', appVersion: '1.0.0', route: '37A', text: 'Does not stop at Kankanadi', clientId: mark.clientId })).status).toBe(201);
+  });
+
+  it('never stores the IP address', async () => {
+    const { db, post } = setup();
+    await post(mark);
+    expect(JSON.stringify(db.prepare('SELECT * FROM reports').all())).not.toContain('203.0.113.7');
+  });
+
+  it.each([
+    ['a stop mark outside Mangaluru', { ...mark, lat: 12.97, lon: 77.59 }],
+    ['a stop mark without coordinates', { ...mark, lat: undefined, lon: undefined }],
+    ['an unknown kind', { ...mark, kind: 'praise' }],
+    ['a missing clientId', { ...mark, clientId: undefined }],
+    ['a latitude that is a string', { ...mark, lat: '12.86' }],
+    ['a negative accuracy', { ...mark, accuracy: -1 }],
+    ['text longer than 1000 characters', { ...mark, text: 'x'.repeat(1001) }],
+  ])('rejects %s with 400', async (_, body) => {
+    const { db, post } = setup();
+    expect((await post(body)).status).toBe(400);
+    expect(db.prepare('SELECT COUNT(*) AS n FROM reports').get()).toEqual({ n: 0 });
+  });
+
+  it('rejects a body that is not JSON with 400', async () => {
+    const { call } = setup();
+    expect((await call('/reports', { method: 'POST', body: '{' })).status).toBe(400);
+  });
+
+  it('answers 429 after 30 reports from one clientId in an hour', async () => {
+    const { post } = setup();
+    for (let i = 0; i < 30; i++) expect((await post(mark)).status).toBe(201);
+    expect((await post(mark)).status).toBe(429);
+    expect((await post({ ...mark, clientId: 'c-another-phone' })).status).toBe(201);
+  });
+
+  it('holds the hourly cap when reports from one clientId arrive at once', async () => {
+    const { db, post } = setup();
+    for (let i = 0; i < 29; i++) await post(mark);
+    const statuses = (await Promise.all(Array.from({ length: 5 }, () => post(mark)))).map((r) => r.status);
+    expect(statuses.sort()).toEqual([201, 429, 429, 429, 429]);
+    expect(db.prepare('SELECT COUNT(*) AS n FROM reports').get()).toEqual({ n: 30 });
+  });
+
+  it('forgets reports older than an hour when counting', async () => {
+    const { db, post } = setup();
+    for (let i = 0; i < 30; i++) await post(mark);
+    db.exec("UPDATE reports SET created_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-61 minutes')");
+    expect((await post(mark)).status).toBe(201);
+  });
+
+  it('answers 429 when the IP limit is hit, keyed by the connecting IP', async () => {
+    const { db, ipKeys, post } = setup({ ipAllowed: false });
+    expect((await post(mark)).status).toBe(429);
+    expect(ipKeys).toEqual(['203.0.113.7']);
+    expect(db.prepare('SELECT COUNT(*) AS n FROM reports').get()).toEqual({ n: 0 });
+  });
+});
+
+describe('GET /reports', () => {
+  it('answers 401 without the admin token', async () => {
+    const { call, post } = setup();
+    await post(mark);
+    expect((await call('/reports')).status).toBe(401);
+    expect((await call('/reports', { headers: { Authorization: 'Bearer wrong' } })).status).toBe(401);
+  });
+
+  it('returns the reports since a time, without the clientId, with the token', async () => {
+    const { db, call, post } = setup();
+    await post(mark);
+    db.exec("UPDATE reports SET created_at = '2026-01-01T00:00:00.000Z'");
+    await post({ ...mark, stopId: 'pumpwell' });
+    const res = await call('/reports?since=2026-06-01T00:00:00Z', { headers: { Authorization: 'Bearer secret-token' } });
+    expect(res.status).toBe(200);
+    const reports = (await res.json()) as Record<string, unknown>[];
+    expect(reports).toHaveLength(1);
+    expect(reports[0]).toMatchObject({ id: 2, kind: 'stop-mark', appVersion: '1.0.0', stopId: 'pumpwell', status: 'new' });
+    expect(reports[0]).not.toHaveProperty('clientId');
+    expect(reports[0]).not.toHaveProperty('client_id');
+  });
+
+  it('rejects a since that is not a date with 400', async () => {
+    const { call } = setup();
+    expect((await call('/reports?since=yesterday', { headers: { Authorization: 'Bearer secret-token' } })).status).toBe(400);
+  });
+});
+
+describe('CORS', () => {
+  it('allows the app origin', async () => {
+    const { post } = setup();
+    expect((await post(mark)).headers.get('Access-Control-Allow-Origin')).toBe(APP);
+  });
+
+  it('answers a preflight from an allowed origin', async () => {
+    const { call } = setup();
+    const res = await call('/reports', { method: 'OPTIONS', headers: { Origin: 'http://localhost:5173' } });
+    expect(res.status).toBe(204);
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('http://localhost:5173');
+    expect(res.headers.get('Access-Control-Allow-Methods')).toContain('POST');
+  });
+
+  it('allows the origins in APP_ORIGINS', async () => {
+    const { post } = setup({ origins: 'https://kudlabus.in, https://www.kudlabus.in' });
+    expect((await post(mark, { Origin: 'https://www.kudlabus.in' })).headers.get('Access-Control-Allow-Origin')).toBe('https://www.kudlabus.in');
+  });
+
+  it('gives a disallowed origin no CORS header', async () => {
+    const { call, post } = setup();
+    expect((await post(mark, { Origin: 'https://evil.example' })).headers.get('Access-Control-Allow-Origin')).toBeNull();
+    const preflight = await call('/reports', { method: 'OPTIONS', headers: { Origin: 'https://evil.example' } });
+    expect(preflight.headers.get('Access-Control-Allow-Origin')).toBeNull();
+  });
+});
+
+describe('routing and retention', () => {
+  it('answers 404 for an unknown path', async () => {
+    const { call } = setup();
+    expect((await call('/')).status).toBe(404);
+  });
+
+  it('deletes reports older than 180 days and clears clientIds older than a day on the daily run', async () => {
+    const { db, env, post } = setup();
+    for (let i = 0; i < 3; i++) await post(mark);
+    db.exec("UPDATE reports SET created_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-181 days') WHERE id = 1");
+    db.exec("UPDATE reports SET created_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-2 days') WHERE id = 2");
+    await worker.scheduled(undefined, env);
+    expect(db.prepare('SELECT id, client_id AS clientId FROM reports ORDER BY id').all().map((r) => ({ ...r }))).toEqual([
+      { id: 2, clientId: null },
+      { id: 3, clientId: mark.clientId },
+    ]);
+  });
+});
