@@ -9,7 +9,6 @@ type Item = {
   actionLabel?: string;
   onAction?: () => void;
   sticky: boolean;
-  /** Draws a check mark first, for a report sent or queued. */
   done?: boolean;
 };
 

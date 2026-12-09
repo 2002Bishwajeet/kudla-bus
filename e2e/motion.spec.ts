@@ -9,7 +9,6 @@ const busesAt = (scope: Locator) => scope.getByRole('list', { name: prefix('near
 const running = (page: Page) => page.evaluate(() => document.getAnimations().length);
 const SCHEMES = ['light', 'dark'] as const;
 
-/** Evidence once per run, from Pixel 5's Chromium, after any transition has settled. */
 async function shot(page: Page, testInfo: TestInfo, name: string) {
   if (testInfo.project.name !== 'android-chromium') return;
   await settle(page);

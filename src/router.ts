@@ -95,7 +95,6 @@ export type Nav = 'tab' | 'fwd' | 'back'
 
 const TABS = ['nearby', 'plan', 'routes']
 
-/** M3 pattern for a screen change: fade through between tabs, shared axis X forward or back, none within a screen. */
 export function navKind(from: AppRoute, to: AppRoute, back: boolean): Nav | undefined {
   if (from.name === to.name) return undefined
   return TABS.includes(from.name) && TABS.includes(to.name) ? 'tab' : back ? 'back' : 'fwd'
@@ -103,10 +102,6 @@ export function navKind(from: AppRoute, to: AppRoute, back: boolean): Nav | unde
 
 let batch: (() => void)[] | undefined
 
-/**
- * Runs `update` in a same-document View Transition, or plainly without support or under reduced motion. Updates made
- * before the page is captured join it, so a search pick that closes the view and changes the route is one transition.
- */
 export function transition(update: () => void, nav = ''): void {
   if (!document.startViewTransition || reducedMotion()) return update()
   document.documentElement.dataset.nav = nav
