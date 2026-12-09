@@ -12,7 +12,7 @@ const firstRide = (o: TripOption) => o.legs.find((l) => l.kind === 'ride')!;
 /**
  * The best 3 by rank: score plus 10 min per change (a trip with more changes only goes above one with fewer when it
  * saves 10 min, since every change is another wait: owner decision on #76), plus `boarding` minutes for its first stop.
- * No two board at the same stop and get off the first bus at the same stop: only the best of those is kept (#256). The
+ * No two board at the same stop and get off the first bus at the same stop: only the best of those is kept (spec: Routing step 6). The
  * best trip from the `nearest` stop is always among them when it ranks within 10 min of the best.
  *
  * With a walk-only option: no bus trip that is no faster than walking or walks as far, the walk always among the 3,

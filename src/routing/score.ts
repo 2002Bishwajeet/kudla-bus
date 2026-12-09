@@ -20,7 +20,7 @@ const FIRST_WALK_WEIGHT = 2;
 const STOP_PASSED_MIN = 1;
 
 /**
- * Ranking only, never shown (#256): riders would rather board where they stand. Per candidate first stop, the minutes
+ * Ranking only, never shown (spec: Routing step 5): riders would rather board where they stand. Per candidate first stop, the minutes
  * to add to a trip boarding there: the walk to it counts FIRST_WALK_WEIGHT times, plus a minute per nearer stop passed.
  */
 export const boardingExtraMin = (origins: { stopId: string; metres: number }[]): Map<string, number> =>
