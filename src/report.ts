@@ -6,6 +6,8 @@ const MAX_ACCURACY_M = 10_000
 const MAX_TEXT = 1000
 
 export interface Correction {
+  /** The id of the route the report is about: on a trip, the first bus. */
+  route: string
   routes: string[]
   trip?: { from: string; to: string }
   version: string
@@ -52,9 +54,9 @@ export const stopMark = ({ stopId, stop, route, toward, lat, lon, accuracy }: St
   text: stopId ? undefined : stop,
 })
 
-export function problem({ routes, trip, version }: Correction, text: string, clientId: string): WorkerReport {
-  const title = `Wrong bus: ${routes.join(' + ')}${trip ? ` from ${trip.from} to ${trip.to}` : ''}`
-  return { kind: 'problem', appVersion, clientId, text: `${title}\nData version: ${version}\n\n${text}`.slice(0, MAX_TEXT) }
+export function problem({ route, routes, trip, version }: Correction, text: string, clientId: string): WorkerReport {
+  const shown = `Wrong bus: ${routes.join(' + ')}${trip ? ` from ${trip.from} to ${trip.to}` : ''}\nData version: ${version}`
+  return { kind: 'problem', appVersion, clientId, route, text: `${text.slice(0, MAX_TEXT - shown.length - 2)}\n\n${shown}` }
 }
 
 /** The stops a bus on `route` heads for from `stopId`: the next one, and on a two-way route the one before. */

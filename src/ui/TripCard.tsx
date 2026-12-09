@@ -226,6 +226,7 @@ export function TripCard({ option, data, fromName, toName, select, inPane, child
         {!inPane && map}
         <WrongBus
           report={{
+            route: tripRides[0].routeId,
             routes: tripRides.map((r) => routeOf(r.routeId).number),
             trip: { from: fromName, to: toName },
             version: data.network.version,

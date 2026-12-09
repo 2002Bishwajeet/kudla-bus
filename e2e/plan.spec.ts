@@ -70,7 +70,8 @@ test('State Bank to Katipalla Kaikamba shows a direct 45C first', async ({ page 
   const [queued] = await page.evaluate(() => JSON.parse(localStorage.getItem('mb:v1:reports') || '[]'));
   expect(queued.report).toMatchObject({
     kind: 'problem',
-    text: `Wrong bus: 45C from ${from} to ${to}\nData version: ${net.version}\n\nIt turned off before Kaikamba.`,
+    route: route!.id,
+    text: `It turned off before Kaikamba.\n\nWrong bus: 45C from ${from} to ${to}\nData version: ${net.version}`,
   });
 
   await expect(page.getByRole('main').getByText(en['notice.data'])).toBeVisible();

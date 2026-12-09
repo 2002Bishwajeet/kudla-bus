@@ -118,7 +118,7 @@ test('a report sent offline waits on the phone, and the rider is told it will go
   await expect(page.getByText(en['report.queued'])).toBeVisible();
   const queued = await page.evaluate(() => JSON.parse(localStorage.getItem('mb:v1:reports') || '[]'));
   expect(queued).toHaveLength(1);
-  expect(queued[0].report).toMatchObject({ kind: 'problem', text: expect.stringContaining('The 45C no longer runs on Sundays.') });
+  expect(queued[0].report).toMatchObject({ kind: 'problem', route: route.id, text: expect.stringMatching(/^The 45C no longer runs on Sundays\./) });
 });
 
 test('tapping a stop plans a trip to it; back keeps the filtered list', async ({ page }) => {

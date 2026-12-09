@@ -1,5 +1,5 @@
 import { isShortLink, parseLocation } from '../../src/geocode'
-import { createIssue, digestBody, type GitHubEnv, type MarkRow, names, NO_NAMES, postDigest, problemIssue, type ProblemRow } from './issues'
+import { createIssue, digest, type GitHubEnv, type MarkRow, names, NO_NAMES, postDigest, problemIssue, type ProblemRow } from './issues'
 
 const APP_ORIGINS = ['https://2002bishwajeet.github.io', 'http://localhost:5173']
 const MANGALURU = { lat: [12.6, 13.2], lon: [74.7, 75.2] } as const
@@ -58,7 +58,7 @@ const CLAIM_ISSUE_SLOT = `UPDATE reports SET filed_at = strftime('%Y-%m-%dT%H:%M
   RETURNING ${PROBLEM_FIELDS}`
 const RETRIES = `SELECT id FROM reports WHERE kind = 'problem' AND issue IS NULL AND issue_tries BETWEEN 1 AND ${ISSUE_TRIES - 1} ORDER BY id`
 const UNDIGESTED = 'issue IS NULL AND issue_tries = 0'
-const DIGEST = `SELECT kind, lat, lon, rider, ${PROBLEM_FIELDS} FROM reports WHERE ${UNDIGESTED} ORDER BY id`
+const DIGEST = `SELECT kind, lat, lon, rider, ${PROBLEM_FIELDS} FROM reports WHERE ${UNDIGESTED} AND status = 'new' ORDER BY id`
 const DIGEST_ISSUE = 'SELECT issue FROM reports WHERE issue IS NOT NULL AND filed_at IS NULL ORDER BY id DESC LIMIT 1'
 
 const isText = (v: unknown, max: number) => typeof v === 'string' && v.length > 0 && v.length <= max
@@ -107,13 +107,13 @@ async function fileProblem(env: Env, id: number): Promise<void> {
   else await env.DB.prepare('UPDATE reports SET filed_at = NULL WHERE id = ?1').bind(id).run()
 }
 
-async function digest(env: Env): Promise<void> {
+async function postNewReports(env: Env): Promise<void> {
   const { results } = await env.DB.prepare(DIGEST).all<ProblemRow & MarkRow & Pick<Report, 'kind'>>()
   if (!results.length) return
-  const body = digestBody(results.filter((r) => r.kind === 'stop-mark'), results.filter((r) => r.kind === 'problem'), await names())
+  const { text, ids } = digest(results.filter((r) => r.kind === 'stop-mark'), results.filter((r) => r.kind === 'problem'), await names())
   const known = await env.DB.prepare(DIGEST_ISSUE).first<{ issue: number }>()
-  const issue = await postDigest(env, known?.issue, body)
-  if (issue) await env.DB.prepare(`UPDATE reports SET issue = ?1 WHERE ${UNDIGESTED} AND id <= ?2`).bind(issue, results[results.length - 1].id).run()
+  const issue = await postDigest(env, known?.issue, text)
+  if (issue) await env.DB.prepare(`UPDATE reports SET issue = ?1 WHERE ${UNDIGESTED} AND id IN (SELECT value FROM json_each(?2))`).bind(issue, JSON.stringify(ids)).run()
 }
 
 async function receive(request: Request, env: Env, ctx: Context): Promise<Reply> {
@@ -196,6 +196,6 @@ export default {
     if (!filing(env)) return
     const { results } = await env.DB.prepare(RETRIES).all<{ id: number }>()
     for (const { id } of results) await fileProblem(env, id)
-    await digest(env)
+    await postNewReports(env)
   },
 }

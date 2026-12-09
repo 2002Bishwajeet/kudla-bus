@@ -1,4 +1,4 @@
-import { haversine, type LatLon } from '../../src/routing/geo';
+import { haversine, type LatLon, medianPoint } from '../../src/routing/geo';
 import type { ManualBoarding } from './merge';
 import { table } from './report';
 import { MAX_POINT_M } from './validate';
@@ -41,11 +41,6 @@ export interface Crowd {
   problems: CrowdReport[];
 }
 
-const median = (xs: number[]): number => {
-  const s = [...xs].sort((a, b) => a - b);
-  const m = s.length >> 1;
-  return Math.round((s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) * 1e5) / 1e5;
-};
 const sameKey = (a: { stopId: string; toward?: string; routes?: string[] }, b: typeof a) =>
   a.stopId === b.stopId && a.toward === b.toward && String(a.routes) === String(b.routes);
 
@@ -75,7 +70,7 @@ export function crowd(reports: CrowdReport[], stops: Map<string, LatLon>, existi
   for (const c of clusters(near)) {
     const [{ stopId, route, toward }] = c;
     const riders = new Set(c.map((m) => m.rider).filter(Boolean)).size;
-    const at = { lat: median(c.map((m) => m.lat)), lon: median(c.map((m) => m.lon)) };
+    const at = medianPoint(c);
     const key = { stopId: stopId!, ...at, ...(toward && { toward }), ...(route && { routes: [route] }) };
     const metres = Math.round(haversine(stops.get(stopId!)!, at));
     if (riders < MIN_RIDERS) out.candidates.push({ ...key, riders, marks: c.length });

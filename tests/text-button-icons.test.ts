@@ -20,7 +20,7 @@ const children = (v: Node) => ([] as ComponentChildren[]).concat(v.props.childre
 const leadIcon = (v: Node) => children(v)[0].type;
 
 test('the wrong-bus report leads with the flag icon (#133)', () => {
-  const report = WrongBus({ report: { routes: ['45C'], version: 'v1' } }) as Node;
+  const report = WrongBus({ report: { route: '45c', routes: ['45C'], version: 'v1' } }) as Node;
   const [button] = children(report);
   expect(button.props.class).toBe('btn-text');
   expect(leadIcon(button)).toBe(Flag);

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { problem } from '../src/report';
 import worker, { type Env } from '../worker/src/index';
 
 const APP = 'https://2002bishwajeet.github.io';
@@ -384,6 +385,29 @@ describe('GitHub issues for rider reports', () => {
     expect(body).toContain('Contact details removed');
   });
 
+  it('files a report from a route page under its route, the rider\'s words in the title', async () => {
+    const gh = fakeGitHub();
+    const { post, settle } = setup({ github: true });
+    await post(problem({ route: 'r9', routes: ['9'], version: '2026-12-08' }, 'The 9 no longer runs on Sundays.', mark.clientId));
+    await settle();
+    const [{ title, body }] = gh.issues;
+    expect(title).toBe('Rider report: 9 — The 9 no longer runs on Sundays.');
+    expect(body).toContain('**Route:** `9`');
+    expect(body).toContain('Wrong bus: 9\nData version: 2026-12-08');
+  });
+
+  it('files a report from a trip card under its first bus, with the trip in the body', async () => {
+    const gh = fakeGitHub();
+    const { post, settle } = setup({ github: true });
+    const trip = { route: 'r9', routes: ['9', '15'], trip: { from: 'State Bank', to: 'Kaikamba' }, version: '2026-12-08' };
+    await post(problem(trip, 'It turned off before Kaikamba.', mark.clientId));
+    await settle();
+    const [{ title, body }] = gh.issues;
+    expect(title).toBe('Rider report: 9 — It turned off before Kaikamba.');
+    expect(body).toContain('**Route:** `9`');
+    expect(body).toContain('Wrong bus: 9 + 15 from State Bank to Kaikamba');
+  });
+
   it('files nothing for a stop mark, nor without a GitHub token', async () => {
     const gh = fakeGitHub();
     const withToken = setup({ github: true });
@@ -431,6 +455,37 @@ describe('GitHub issues for rider reports', () => {
     expect(digest.body).toContain('Report number 21');
     expect(digest.body).not.toContain('Report number 20');
     expect(issueOf(db, 21)).toEqual({ issue: digest.number, tries: 0 });
+  });
+
+  it('leaves the reports that do not fit in one digest for the next, cutting none', async () => {
+    const gh = fakeGitHub();
+    const { db, env } = setup({ github: true });
+    const add = db.prepare("INSERT INTO reports (kind, app_version, text) VALUES ('problem', '1.0.0', ?)");
+    for (let i = 1; i <= 80; i++) add.run(`Report number ${i} ${'y'.repeat(980)}`);
+    await worker.scheduled(undefined, env);
+    const [first] = gh.issues;
+    expect(first.body.length).toBeLessThanOrEqual(65_000);
+    const included = (body: string) => Array.from(body.matchAll(/Report number (\d+) y+\n```/g), (m) => Number(m[1]));
+    const covered = db.prepare('SELECT id FROM reports WHERE issue IS NOT NULL ORDER BY id').all().map((r) => r.id);
+    expect(covered.length).toBeLessThan(80);
+    expect(included(first.body)).toEqual(covered);
+
+    await worker.scheduled(undefined, env);
+    const later = gh.comments.map((c) => c.body);
+    expect([first.body, ...later].flatMap(included)).toEqual(Array.from({ length: 80 }, (_, i) => i + 1));
+    expect(db.prepare('SELECT COUNT(*) AS n FROM reports WHERE issue IS NULL').get()).toEqual({ n: 0 });
+  });
+
+  it('leaves accepted and rejected stop marks out of the digest', async () => {
+    const gh = fakeGitHub();
+    const { db, env, post } = setup({ github: true });
+    await post(mark);
+    await post({ ...mark, stopId: 'kankanady' });
+    db.exec("UPDATE reports SET status = 'accepted' WHERE id = 1");
+    await worker.scheduled(undefined, env);
+    expect(gh.issues[0].body).not.toContain('Balebail');
+    expect(gh.issues[0].body).toContain('Kankanady');
+    expect(issueOf(db, 1)).toEqual({ issue: null, tries: 0 });
   });
 
   it('opens one "Rider stop marks" issue with the new marks per stop, then adds later new marks to it', async () => {

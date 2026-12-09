@@ -1,3 +1,5 @@
+import { medianPoint } from '../../src/routing/geo'
+
 const API = 'https://api.github.com/repos/'
 const APP_URL = 'https://2002bishwajeet.github.io/mangalore-bus/'
 const LABEL = 'rider-report'
@@ -21,6 +23,7 @@ export interface ProblemRow {
 }
 
 export interface MarkRow {
+  id: number
   stopId: string | null
   text: string | null
   lat: number
@@ -45,6 +48,12 @@ interface Issue {
   body: string
 }
 
+/** Markdown for the digest and the ids of the reports it covers. */
+export interface Digest {
+  text: string
+  ids: number[]
+}
+
 export const NO_NAMES: Names = { stops: new Map(), routes: new Map() }
 
 export async function names(): Promise<Names> {
@@ -66,12 +75,6 @@ function fenced(text: string): string {
   return `${fence}\n${text}\n${fence}`
 }
 
-const median = (xs: number[]): number => {
-  const s = [...xs].sort((a, b) => a - b)
-  const m = s.length >> 1
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2
-}
-
 function stopLabel(id: string, { stops }: Names): string {
   const stop = stops.get(id)
   return stop ? `${stop.name.en} (\`${stop.id}\`)` : code(scrub(id))
@@ -91,7 +94,7 @@ export function problemIssue(row: ProblemRow, net: Names): Issue {
   const toward = row.toward ? (net.stops.get(row.toward)?.name.en ?? scrub(row.toward)) : undefined
   const removed = [row.text, row.stopId, row.route, row.toward, row.appVersion].some((s) => s && scrub(s) !== s)
   return {
-    title: `Rider report: ${[stop?.name.en ?? route, text.replace(/\s+/g, ' ').trim().slice(0, 60)].filter(Boolean).join(' — ')}`,
+    title: `Rider report: ${[stop?.name.en ?? route, text.split(/\n\s*\n/)[0].replace(/\s+/g, ' ').trim().slice(0, 60)].filter(Boolean).join(' — ')}`,
     body: [
       row.stopId && stopLine(row.stopId, net),
       (route || toward) && `**Route:** ${[route && code(route), toward && `toward ${code(toward)}`].filter(Boolean).join(', ')}`,
@@ -106,27 +109,36 @@ export function problemIssue(row: ProblemRow, net: Names): Issue {
   }
 }
 
-function marksTable(marks: MarkRow[], net: Names): string {
+function markRows(marks: MarkRow[], net: Names): Digest[] {
   const byStop = new Map<string, MarkRow[]>()
   for (const m of marks) {
     const key = m.stopId ? stopLabel(m.stopId, net) : code(scrub(m.text ?? ''))
     byStop.set(key, [...(byStop.get(key) ?? []), m])
   }
-  const rows = Array.from(byStop, ([stop, ms]) => {
-    const riders = new Set(ms.map((m) => m.rider)).size
-    return `| ${stop} | ${ms.length} | ${riders} | ${position(median(ms.map((m) => m.lat)), median(ms.map((m) => m.lon)))} |`
+  return Array.from(byStop, ([stop, ms]) => {
+    const { lat, lon } = medianPoint(ms)
+    return { text: `| ${stop} | ${ms.length} | ${new Set(ms.map((m) => m.rider)).size} | ${position(lat, lon)} |`, ids: ms.map((m) => m.id) }
   })
-  return ['| Stop | Marks | Riders | Median position |', '| --- | ---: | ---: | --- |', ...rows].join('\n')
 }
 
-export function digestBody(marks: MarkRow[], problems: ProblemRow[], net: Names): string {
-  return [
-    marks.length && `## New stop marks\n\nRun \`npm run data:crowd\` to apply them.\n\n${marksTable(marks, net)}`,
-    problems.length && `## Problem reports past the daily limit\n\n${problems.map((p) => `### Report ${p.id}\n\n${problemIssue(p, net).body}`).join('\n\n')}`,
-  ]
-    .filter(Boolean)
-    .join('\n\n')
-    .slice(0, MAX_BODY_CHARS)
+/** `head` and as many whole `parts` as fit in `room` characters, in order. */
+function pack(head: string, sep: string, parts: Digest[], room: number): Digest {
+  let text = head
+  const ids: number[] = []
+  for (const part of parts) {
+    if (text.length + sep.length + part.text.length > room) break
+    text += sep + part.text
+    ids.push(...part.ids)
+  }
+  return { text: ids.length ? text : '', ids }
+}
+
+export function digest(marks: MarkRow[], problems: ProblemRow[], net: Names): Digest {
+  const head = '## New stop marks\n\nRun `npm run data:crowd` to apply them.\n\n| Stop | Marks | Riders | Median position |\n| --- | ---: | ---: | --- |'
+  const table = pack(head, '\n', markRows(marks, net), MAX_BODY_CHARS)
+  const reports = problems.map((p) => ({ text: `### Report ${p.id}\n\n${problemIssue(p, net).body}`, ids: [p.id] }))
+  const past = pack('## Problem reports past the daily limit', '\n\n', reports, MAX_BODY_CHARS - table.text.length - 2)
+  return { text: [table.text, past.text].filter(Boolean).join('\n\n'), ids: [...table.ids, ...past.ids] }
 }
 
 async function post(env: GitHubEnv, path: string, body: unknown): Promise<Response | undefined> {

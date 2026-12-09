@@ -18,7 +18,7 @@ describe('isRough', () => {
   });
 });
 
-const trip = { routes: ['41', '15'], trip: { from: 'Kinya', to: 'Valencia' }, version: '2026-12-08' };
+const trip = { route: 'r41', routes: ['41', '15'], trip: { from: 'Kinya', to: 'Valencia' }, version: '2026-12-08' };
 
 const fix = { lat: 12.8912345, lon: 74.8567891, accuracy: 12.4 };
 
@@ -48,22 +48,25 @@ describe('stopMark', () => {
 });
 
 describe('problem', () => {
-  it('is the documented problem body: what the app showed, then the rider\'s words, without a location', () => {
+  it("is the documented problem body: the route, then the rider's words and what the app showed, without a location", () => {
     const report = problem(trip, 'The 15 does not go to Valencia any more.', 'c-1');
     expect(report).toEqual({
       kind: 'problem',
       appVersion: version,
       clientId: 'c-1',
-      text: 'Wrong bus: 41 + 15 from Kinya to Valencia\nData version: 2026-12-08\n\nThe 15 does not go to Valencia any more.',
+      route: 'r41',
+      text: 'The 15 does not go to Valencia any more.\n\nWrong bus: 41 + 15 from Kinya to Valencia\nData version: 2026-12-08',
     });
   });
 
   it('leaves out the trip on a route page', () => {
-    expect(problem({ routes: ['37A'], version: 'v' }, 'Gone', 'c-1').text).toBe('Wrong bus: 37A\nData version: v\n\nGone');
+    expect(problem({ route: '37a', routes: ['37A'], version: 'v' }, 'Gone', 'c-1').text).toBe('Gone\n\nWrong bus: 37A\nData version: v');
   });
 
-  it('keeps the text within the 1000 characters the worker takes', () => {
-    expect(problem(trip, 'x'.repeat(2000), 'c-1').text).toHaveLength(1000);
+  it("keeps the text within the 1000 characters the worker takes by cutting the rider's words, not what the app showed", () => {
+    const { text } = problem(trip, 'x'.repeat(2000), 'c-1');
+    expect(text).toHaveLength(1000);
+    expect(text).toMatch(/x\n\nWrong bus: 41 \+ 15 from Kinya to Valencia\nData version: 2026-12-08$/);
   });
 });
 

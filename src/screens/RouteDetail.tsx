@@ -91,7 +91,7 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
 
       <RouteStops key={route.id} route={route} data={data} name={name} />
 
-      <WrongBus report={{ routes: [route.number], version: data.network.version }} />
+      <WrongBus report={{ route: route.id, routes: [route.number], version: data.network.version }} />
       {mapBeside && map}
     </article>
   );
