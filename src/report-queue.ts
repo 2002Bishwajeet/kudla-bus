@@ -8,7 +8,7 @@ const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
 const MAX_FAILURES = 5
 const TIMEOUT_MS = 15_000
 
-/** POST /reports on the report worker; unset, reports go out as GitHub issue or email drafts instead. */
+/** POST /reports on the report worker; unset, as in local builds, reports wait on the phone. */
 export const REPORTS_URL: string | undefined = import.meta.env.VITE_REPORTS_URL || undefined
 
 type Post = (url: string, init: RequestInit) => Promise<Response>

@@ -23,7 +23,7 @@ test.describe('Mark this stop', () => {
     await expect(toward.getByRole('radio')).not.toHaveCount(0);
     await toward.locator('.filter-chip').first().click();
     await expect(toward.getByRole('radio').first()).toBeChecked();
-    await expect(card.getByRole('link', { name: en['here.send'] })).toHaveAttribute('href', /template=stop-location\.yml/);
+    await expect(card.getByRole('button', { name: en['here.send'] })).toBeVisible();
 
     if (testInfo.project.name !== 'android-chromium') return;
     for (const colorScheme of ['light', 'dark'] as const) {

@@ -223,7 +223,7 @@ test.describe('with WebGL', () => {
         await expect(here).toHaveAttribute('aria-expanded', 'true');
         // Chromium gives a watchPosition started while Nearby's watch runs no fix until the position changes.
         await context.setGeolocation(near(0.0011));
-        await expect(explain.getByRole('link', { name: en['here.send'] })).toHaveAttribute('href', /template=stop-location\.yml/);
+        await expect(explain.getByRole('button', { name: en['here.send'] })).toBeVisible();
         await page.screenshot({ path: testInfo.outputPath(`map-approx-stop-${colorScheme}.png`) });
 
         await explain.getByRole('button', { name: en['action.close'] }).click();
@@ -265,9 +265,9 @@ test.describe('with WebGL', () => {
         const explain = sheet(page).getByRole('region', { name: stop.name.en, exact: true });
         await expect(explain).toBeFocused();
         await expect(explain.getByRole('link', { name: `${en['maps.find']}: ${stop.name.en}` })).toBeVisible();
-        await expect(explain).not.toContainText(en['here.privacy']);
+        await expect(explain).not.toContainText(en['mark.privacy']);
         await explain.getByRole('button', { name: en['here.button'] }).click();
-        await expect(explain).toContainText(en['here.privacy']);
+        await expect(explain).toContainText(en['mark.privacy']);
       });
     });
 

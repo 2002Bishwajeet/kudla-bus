@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
-import type { NetworkData } from '../data';
 import { t } from '../i18n/t';
-import { canEmail, correctionHref, correctionMailto, problem, type Correction, type ShownRide, type WorkerReport } from '../report';
-import { clientId, REPORTS_URL, sendReport, type Outcome } from '../report-queue';
+import { problem, type Correction, type WorkerReport } from '../report';
+import { clientId, sendReport, type Outcome } from '../report-queue';
 import { Flag } from './icons';
 import { showSnackbar } from './Snackbar';
 
@@ -36,12 +35,7 @@ const OUTCOME_MESSAGE: Record<Outcome, string> = { sent: 'report.sent', queued: 
 export const deliver = (report: WorkerReport): void =>
   void sendReport(report).then((outcome) => showSnackbar({ message: OUTCOME_MESSAGE[outcome] }));
 
-export const shownRide = (data: NetworkData, route: string, stopIds: string[]): ShownRide => ({
-  route,
-  stops: stopIds.map((id) => data.stopById.get(id)!.name.en),
-});
-
-function ProblemReport({ report }: { report: Correction }) {
+export function WrongBus({ report }: { report: Correction }) {
   const [open, setOpen] = useState(false);
   const toggle = useToggleFocus(open);
   const field = useId();
@@ -74,45 +68,3 @@ function ProblemReport({ report }: { report: Correction }) {
     </div>
   );
 }
-
-export function WrongBus({ report }: { report: Correction }) {
-  const online = useOnline();
-  const hint = useId();
-  if (REPORTS_URL) return <ProblemReport report={report} />;
-  return (
-    <div class="report">
-      {online ? (
-        <>
-          <a class="btn-text" href={correctionHref(report)} target="_blank" rel="noopener">
-            <Flag />
-            {t('report.wrongBus')}
-          </a>
-          {canEmail && (
-            <a class="btn-text" href={correctionMailto(report)}>
-              {t('report.email')}
-            </a>
-          )}
-        </>
-      ) : (
-        <>
-          <button class="btn-text" type="button" disabled aria-describedby={hint}>
-            <Flag />
-            {t('report.wrongBus')}
-          </button>
-          <p id={hint} class="list-note">
-            {t('report.offline')}
-          </p>
-        </>
-      )}
-    </div>
-  );
-}
-
-export const DataNotice = ({ version }: { version: string }) => (
-  <>
-    {t('notice.data')}{' '}
-    <a href={correctionHref({ shown: [], version })} target="_blank" rel="noopener">
-      {t('notice.fix')}
-    </a>
-  </>
-);

@@ -1,5 +1,5 @@
 import type { ComponentChildren, VNode } from 'preact';
-import { afterEach, expect, test, vi } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { ShowMap } from '../src/map/ShowMap';
 import { Flag, MapIcon } from '../src/ui/icons';
 import { WrongBus } from '../src/ui/Report';
@@ -11,6 +11,7 @@ vi.mock('preact/hooks', async (actual) => ({
   useState: <T>(init: T | (() => T)) => [typeof init === 'function' ? (init as () => T)() : init, () => {}],
   useEffect: () => {},
   useId: () => 'hint',
+  useRef: () => ({ current: null }),
 }));
 
 type Node = VNode<Record<string, unknown>>;
@@ -18,12 +19,9 @@ type Node = VNode<Record<string, unknown>>;
 const children = (v: Node) => ([] as ComponentChildren[]).concat(v.props.children as ComponentChildren) as Node[];
 const leadIcon = (v: Node) => children(v)[0].type;
 
-afterEach(() => vi.unstubAllGlobals());
-
-test.each([true, false])('the wrong-bus report leads with the flag icon, online %s (#133)', (onLine) => {
-  vi.stubGlobal('navigator', { onLine });
-  const report = WrongBus({ report: { shown: [], version: 'v1' } }) as Node;
-  const [button] = children(children(report)[0]);
+test('the wrong-bus report leads with the flag icon (#133)', () => {
+  const report = WrongBus({ report: { routes: ['45C'], version: 'v1' } }) as Node;
+  const [button] = children(report);
   expect(button.props.class).toBe('btn-text');
   expect(leadIcon(button)).toBe(Flag);
 });

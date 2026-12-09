@@ -22,10 +22,12 @@ function fakeD1(db: DatabaseSync): Env['DB'] {
   };
 }
 
-function setup({ ipAllowed = true, origins = '' } = {}) {
+function setup({ ipAllowed = true, origins = '', github = false } = {}) {
   const db = new DatabaseSync(':memory:');
   db.exec(readFileSync('worker/schema.sql', 'utf8'));
   const ipKeys: string[] = [];
+  const waits: Promise<unknown>[] = [];
+  const ctx = { waitUntil: (p: Promise<unknown>) => void waits.push(p) };
   const env: Env = {
     DB: fakeD1(db),
     IP_LIMIT: {
@@ -37,15 +39,17 @@ function setup({ ipAllowed = true, origins = '' } = {}) {
     ADMIN_TOKEN: 'secret-token',
     RIDER_SALT: 'rider-salt',
     APP_ORIGINS: origins,
+    ...(github && { GITHUB_TOKEN: 'gh-token', GITHUB_REPO: '2002Bishwajeet/mangalore-bus' }),
   };
-  const call = (path: string, init: RequestInit = {}) => worker.fetch(new Request(API + path, init), env);
+  const call = (path: string, init: RequestInit = {}) => worker.fetch(new Request(API + path, init), env, ctx);
   const post = (body: unknown, headers: Record<string, string> = {}) =>
     call('/reports', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: APP, 'CF-Connecting-IP': '203.0.113.7', ...headers },
       body: JSON.stringify(body),
     });
-  return { db, env, ipKeys, call, post };
+  const settle = () => Promise.all(waits);
+  return { db, env, ipKeys, waits, call, post, settle };
 }
 
 const mark = { kind: 'stop-mark', appVersion: '1.0.0', lat: 12.8679, lon: 74.8389, accuracy: 12, stopId: 'balebail', route: '9', clientId: 'c-0123456789abcdef' };
@@ -269,5 +273,198 @@ describe('routing and retention', () => {
       { id: 2, clientId: null, rider: expect.stringMatching(/^[0-9a-f]{16}$/) },
       { id: 3, clientId: mark.clientId, rider: rows[0].rider },
     ]);
+  });
+});
+
+describe('GitHub issues for rider reports', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const REPO = 'https://api.github.com/repos/2002Bishwajeet/mangalore-bus';
+  const NETWORK = 'https://2002bishwajeet.github.io/mangalore-bus/data/network.json';
+  const network = {
+    stops: [
+      { id: 'balebail', name: { en: 'Balebail' }, lat: 12.8801, lon: 74.8502 },
+      { id: 'kankanady', name: { en: 'Kankanady' }, lat: 12.871, lon: 74.855 },
+    ],
+    routes: [{ id: 'r9', number: '9' }],
+  };
+  const report = {
+    kind: 'problem',
+    appVersion: '1.0.0',
+    clientId: mark.clientId,
+    lat: 12.8679,
+    lon: 74.8389,
+    accuracy: 12,
+    stopId: 'balebail',
+    route: 'r9',
+    toward: 'kankanady',
+    text: 'The 9 has not stopped here for a week.',
+  };
+
+  interface Issue {
+    number: number;
+    title: string;
+    body: string;
+    labels: string[];
+  }
+
+  function fakeGitHub() {
+    const state = { down: false, tries: 0, issues: [] as Issue[], comments: [] as { issue: number; body: string }[], labels: [] as string[] };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init: RequestInit = {}) => {
+        if (url === NETWORK) return Response.json(network);
+        expect(new Headers(init.headers).get('Authorization')).toBe('Bearer gh-token');
+        const path = url.replace(REPO, '');
+        const body = JSON.parse(String(init.body));
+        if (path === '/labels') {
+          state.labels.push(body.name);
+          return new Response(null, { status: 201 });
+        }
+        if (path === '/issues') state.tries++;
+        if (state.down) return new Response('down', { status: 502 });
+        if (path === '/issues') {
+          const issue = { number: 100 + state.issues.length, ...body };
+          state.issues.push(issue);
+          return Response.json({ number: issue.number }, { status: 201 });
+        }
+        const comment = /^\/issues\/(\d+)\/comments$/.exec(path);
+        if (!comment) return new Response(null, { status: 404 });
+        state.comments.push({ issue: Number(comment[1]), body: body.body });
+        return Response.json({}, { status: 201 });
+      }),
+    );
+    return state;
+  }
+
+  const issueOf = (db: DatabaseSync, id: number) => ({ ...db.prepare('SELECT issue, issue_tries AS tries FROM reports WHERE id = ?').get(id) });
+
+  it('files a problem report as one issue labelled rider-report, after answering the rider', async () => {
+    const gh = fakeGitHub();
+    const { db, waits, post, settle } = setup({ github: true });
+    expect((await post(report)).status).toBe(201);
+    expect(waits).toHaveLength(1);
+    await settle();
+    expect(gh.issues).toHaveLength(1);
+    const [{ title, body, labels }] = gh.issues;
+    expect(labels).toEqual(['rider-report']);
+    expect(gh.labels).toContain('rider-report');
+    expect(title).toBe('Rider report: Balebail — The 9 has not stopped here for a week.');
+    for (const part of [
+      'Balebail (`balebail`)',
+      '12.8801, 74.8502',
+      'https://2002bishwajeet.github.io/mangalore-bus/#/nearby?stop=balebail',
+      '`9`, toward `Kankanady`',
+      '1.0.0',
+      new Date().toISOString().slice(0, 10),
+      report.text,
+    ])
+      expect(body).toContain(part);
+    expect(issueOf(db, 1)).toEqual({ issue: 100, tries: 1 });
+  });
+
+  it("keeps the rider's location, accuracy, client id and rider key out of the issue", async () => {
+    const gh = fakeGitHub();
+    const { db, post, settle } = setup({ github: true });
+    await post(report);
+    await settle();
+    const { rider } = db.prepare('SELECT rider FROM reports').get() as { rider: string };
+    const issue = JSON.stringify(gh.issues[0]);
+    for (const secret of ['12.8679', '74.8389', 'ccuracy', mark.clientId, rider]) expect(issue).not.toContain(secret);
+  });
+
+  it('strips phone numbers and email addresses, and says so', async () => {
+    const gh = fakeGitHub();
+    const { post, settle } = setup({ github: true });
+    await post({ ...report, text: 'Call +91 98450 12345 or 0824-2212345, or mail rider.one@example.co.in. Data version: 2026-12-01' });
+    await settle();
+    const [{ title, body }] = gh.issues;
+    for (const contact of ['98450', '2212345', 'rider.one', 'example.co.in']) expect(title + body).not.toContain(contact);
+    expect(body).toContain('Data version: 2026-12-01');
+    expect(body).toContain('Contact details removed');
+  });
+
+  it('files nothing for a stop mark, nor without a GitHub token', async () => {
+    const gh = fakeGitHub();
+    const withToken = setup({ github: true });
+    await withToken.post(mark);
+    const without = setup();
+    await without.post(report);
+    await Promise.all([withToken.settle(), without.settle()]);
+    await worker.scheduled(undefined, without.env);
+    expect(gh.tries).toBe(0);
+  });
+
+  it('keeps the report when GitHub fails and files it from the daily run, trying at most 3 times', async () => {
+    const gh = fakeGitHub();
+    const { db, env, post, settle } = setup({ github: true });
+    gh.down = true;
+    expect((await post(report)).status).toBe(201);
+    await post({ ...report, text: 'A second report' });
+    await settle();
+    expect(issueOf(db, 1)).toEqual({ issue: null, tries: 1 });
+
+    db.exec('UPDATE reports SET issue_tries = 2 WHERE id = 2');
+    await worker.scheduled(undefined, env);
+    expect(issueOf(db, 2)).toEqual({ issue: null, tries: 3 });
+    gh.down = false;
+    await worker.scheduled(undefined, env);
+    expect(gh.tries).toBe(5);
+    expect(gh.issues.map((i) => i.title)).toEqual([expect.stringContaining('The 9 has not stopped')]);
+    expect(issueOf(db, 1)).toEqual({ issue: 100, tries: 3 });
+    expect(issueOf(db, 2)).toEqual({ issue: null, tries: 3 });
+  });
+
+  it('files at most 20 issues a day and folds the 21st report into the daily digest', async () => {
+    const gh = fakeGitHub();
+    const { db, env, post, settle } = setup({ github: true });
+    for (let i = 1; i <= 21; i++) await post({ ...report, text: `Report number ${i}` });
+    await settle();
+    expect(gh.issues).toHaveLength(20);
+    expect(issueOf(db, 21)).toEqual({ issue: null, tries: 0 });
+
+    await worker.scheduled(undefined, env);
+    expect(gh.issues).toHaveLength(21);
+    const digest = gh.issues[20];
+    expect(digest.title).toBe('Rider stop marks');
+    expect(digest.labels).toEqual(['rider-report']);
+    expect(digest.body).toContain('Report number 21');
+    expect(digest.body).not.toContain('Report number 20');
+    expect(issueOf(db, 21)).toEqual({ issue: digest.number, tries: 0 });
+  });
+
+  it('opens one "Rider stop marks" issue with the new marks per stop, then adds later new marks to it', async () => {
+    const gh = fakeGitHub();
+    const { env, post } = setup({ github: true });
+    await post({ ...mark, lat: 12.8801, lon: 74.8501 });
+    await post({ ...mark, lat: 12.8803, lon: 74.8503 });
+    await post({ ...mark, clientId: 'c-another-phone', lat: 12.8805, lon: 74.8505 });
+    await post({ ...mark, stopId: undefined, text: 'Kodical Cross' });
+    await worker.scheduled(undefined, env);
+    expect(gh.issues).toHaveLength(1);
+    const [digest] = gh.issues;
+    expect(digest.title).toBe('Rider stop marks');
+    expect(digest.body).toContain('| Balebail (`balebail`) | 3 | 2 | 12.8803, 74.8503 |');
+    expect(digest.body).toContain('| `Kodical Cross` | 1 | 1 | 12.8679, 74.8389 |');
+    expect(digest.body).toContain('npm run data:crowd');
+
+    await worker.scheduled(undefined, env);
+    expect(gh.comments).toHaveLength(0);
+    await post({ ...mark, stopId: 'kankanady', lat: 12.871, lon: 74.855 });
+    await worker.scheduled(undefined, env);
+    expect(gh.issues).toHaveLength(1);
+    expect(gh.comments).toEqual([{ issue: digest.number, body: expect.stringContaining('| Kankanady (`kankanady`) | 1 | 1 | 12.871, 74.855 |') }]);
+    expect(gh.comments[0].body).not.toContain('Balebail');
+  });
+});
+
+describe('schema', () => {
+  it('the migration brings a table made before #226 to the current schema', () => {
+    const columns = (db: DatabaseSync) => db.prepare('PRAGMA table_info(reports)').all().map((c) => ({ ...c }));
+    const current = setup().db;
+    const old = setup().db;
+    for (const column of ['issue', 'issue_tries', 'filed_at']) old.exec(`ALTER TABLE reports DROP COLUMN ${column}`);
+    old.exec(readFileSync('worker/migrations/0001_report_issue.sql', 'utf8'));
+    expect(columns(old)).toEqual(columns(current));
   });
 });

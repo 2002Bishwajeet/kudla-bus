@@ -12,7 +12,10 @@ CREATE TABLE IF NOT EXISTS reports (
   toward TEXT,
   text TEXT,
   rider TEXT,
-  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'accepted', 'rejected'))
+  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'accepted', 'rejected')),
+  issue INTEGER,
+  issue_tries INTEGER NOT NULL DEFAULT 0,
+  filed_at TEXT
 );
 
 CREATE INDEX IF NOT EXISTS reports_client ON reports (client_id, created_at);

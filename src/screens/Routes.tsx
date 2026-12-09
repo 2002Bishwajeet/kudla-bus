@@ -11,7 +11,6 @@ import { EmptyState } from '../ui/EmptyState';
 import { Close, Search } from '../ui/icons';
 import { OperatorBadge } from '../ui/OperatorBadge';
 import { OperatorFilter, useBusFilter } from '../ui/OperatorFilter';
-import { DataNotice } from '../ui/Report';
 import { RoutePlate } from '../ui/RoutePlate';
 
 let lastQuery = '';
@@ -94,7 +93,7 @@ export function Routes({ data, selected }: { data: NetworkData; selected?: strin
       </div>
       <OperatorFilter value={filter} onChange={setFilter} />
       <p class="list-note">
-        <DataNotice version={data.network.version} />
+        {t('notice.data')}
       </p>
       {list.length ? (
         <RouteList routes={list} data={data} selected={selected} />
