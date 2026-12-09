@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { t } from '../i18n/t';
 import { busFilter, type BusFilter } from '../storage';
-import { Check } from './icons';
+import { ChipGroup } from './ChipGroup';
 
 const OPTIONS: [BusFilter, string][] = [
   ['all', 'filter.all'],
@@ -18,29 +18,14 @@ export function useBusFilter() {
   return [filter, pick] as const;
 }
 
-export function OperatorFilter({
-  value,
-  onChange,
-  showLabel,
-}: {
-  value: BusFilter;
-  onChange: (v: BusFilter) => void;
-  showLabel?: boolean;
-}) {
-  return (
-    <fieldset class="operator-filter">
-      <legend class={showLabel ? 'list-header' : 'visually-hidden'}>{t('filter.label')}</legend>
-      <div class="filter-chips">
-        {OPTIONS.map(([v, key]) => (
-          <label class="filter-chip" key={v}>
-            <input class="visually-hidden" type="radio" name="bus-filter" checked={value === v} onChange={() => onChange(v)} />
-            <span>
-              {value === v && <Check />}
-              {t(key)}
-            </span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
+export const OperatorFilter = ({ value, onChange, showLabel }: { value: BusFilter; onChange: (v: BusFilter) => void; showLabel?: boolean }) => (
+  <ChipGroup
+    class="operator-filter"
+    name="bus-filter"
+    legend={t('filter.label')}
+    legendClass={showLabel ? 'list-header' : 'visually-hidden'}
+    options={OPTIONS.map(([v, key]) => [v, t(key)])}
+    value={value}
+    onChange={onChange}
+  />
+);

@@ -100,6 +100,7 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
               selected={stop.id === selected}
               pinned={pins.some((p) => p.kind === 'stop' && p.id === stop.id)}
               onPin={() => togglePin(stop)}
+              data={data}
             />
           ))}
         </ul>

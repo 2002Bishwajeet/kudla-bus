@@ -108,7 +108,7 @@ button.list-item:focus-visible::before {
   border-radius: var(--corner-medium);
 }
 .chip,
-.filter-chip span {
+.filter-chip > span {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -618,7 +618,7 @@ label.list-item {
   -webkit-user-select: none;
   user-select: none;
 }
-.filter-chip span {
+.filter-chip > span {
   padding: 0 16px;
   color: var(--on-surface-variant);
 }
@@ -793,10 +793,36 @@ label.list-item {
   border-radius: var(--corner-medium);
   background: var(--surface-container-highest);
 }
-.here > p {
+.here > p,
+.here > fieldset,
+.here > label,
+.here > textarea {
   flex: 1 1 100%;
+}
+.here > p,
+.here legend,
+.here > label {
   color: var(--on-surface-variant);
   font: var(--body-medium);
+}
+.here .filter-chips {
+  margin: 0;
+}
+.here > textarea {
+  min-height: 96px;
+  padding: 12px;
+  border: 1px solid var(--outline);
+  border-radius: var(--corner-extra-small);
+  background: var(--surface);
+  color: var(--on-surface);
+  font: var(--body-large);
+  resize: vertical;
+}
+.stop-card .here {
+  margin: 16px 12px 0 0;
+}
+.report .here {
+  margin: 0;
 }
 
 .report {
