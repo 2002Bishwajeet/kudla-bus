@@ -49,22 +49,17 @@ export function RouteStops({ route, data, name, online }: RouteStopsProps) {
                   aria-label={t('route.planTo', { stop: label })}
                   aria-describedby={note ? `note-${row.key}` : undefined}
                 >
-                  <span class="list-item-text">
-                    {label}
-                    {note && (
-                      <span class="list-item-supporting" id={`note-${row.key}`}>
-                        {note}
-                      </span>
-                    )}
-                  </span>
+                  <span class="list-item-text">{label}</span>
                   <ChevronRight />
                 </a>
               ) : (
                 <span class="list-item">
-                  <span class="list-item-text">
-                    {label}
-                    <span class="list-item-supporting">{note}</span>
-                  </span>
+                  <span class="list-item-text">{label}</span>
+                </span>
+              )}
+              {note && (
+                <span class="list-item-supporting stop-note" id={`note-${row.key}`}>
+                  {note}
                 </span>
               )}
               <span class="stop-actions">

@@ -734,8 +734,10 @@ label.list-item {
   min-width: 0;
   padding-left: 56px;
 }
-.stops .list-item:has(.list-item-supporting) {
-  flex-basis: 100%;
+.stop-note {
+  flex: 1 1 100%;
+  margin-top: -12px;
+  padding: 0 16px 8px 56px;
 }
 .stops > li.gap .list-item {
   color: var(--on-surface-variant);
@@ -1707,6 +1709,7 @@ p.map-float {
     border-radius: inherit;
   }
   .nav-item[aria-current='page'] {
+    background: var(--primary-container);
     color: var(--on-primary-container);
   }
 
