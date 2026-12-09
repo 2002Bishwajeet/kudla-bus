@@ -1,6 +1,5 @@
 import SIZES from './splash-sizes.json';
 
-/** iOS reads startup images from the head when the app is added to the home screen; adding them late keeps them out of the shell budget. */
 export function addSplashLinks() {
   for (const [width, height, ratio] of SIZES) {
     for (const scheme of ['light', 'dark']) {
