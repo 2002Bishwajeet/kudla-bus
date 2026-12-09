@@ -176,6 +176,7 @@
   "pane.stop": "Pick a stop to see its buses.",
   "pane.trip": "Pick a trip to see where to board and get off.",
   "pane.route": "Pick a route to see its stops.",
+  "pane.noMap": "Map unavailable: pick a stop to see its buses.",
   "location.use": "Use my location",
   "location.nearbyTitle": "Find stops near you",
   "location.nearbyWhy": "Mangalore Bus uses your location on this phone only to show the nearest stops. It is never sent anywhere.",

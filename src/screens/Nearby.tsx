@@ -39,6 +39,7 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
   const [filter, setFilter] = useBusFilter();
   const [planningFrom, setPlanningFrom] = useState(false);
   const [lit, setLit] = useState<Stop>();
+  const [mapFailed, setMapFailed] = useState(false);
   const planFrom = useRef<HTMLButtonElement>(null);
   const near = loc.fix && nearby(data.network, loc.fix);
 
@@ -141,6 +142,7 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
   const picked = selected ? data.stopById.get(selected) : undefined;
   const listed = off || !near ? [] : near.stops.map(({ stop }) => stop);
   const mapped = picked && !listed.some((s) => s.id === picked.id) ? [picked, ...listed] : listed;
+  const canMap = mapSupported() && reachable && !mapFailed;
   const stopsMap = (scrollZoom: boolean) => (
     <ShowMap
       answer={stopAnswer(...mapped)}
@@ -148,7 +150,12 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
       scrollZoom={scrollZoom}
       lit={lit ?? picked}
       centre={picked}
-      onReady={(view) => view.onPinTap((stop) => (location.hash = href({ name: 'nearby', params: { stop: stop.id } })))}
+      onReady={(view) => {
+        setMapFailed(false);
+        view.onPinTap((stop) => (location.hash = href({ name: 'nearby', params: { stop: stop.id } })));
+      }}
+      onFail={() => setMapFailed(true)}
+      onRestore={() => setMapFailed(false)}
     />
   );
   const closePlanFrom = () => {
@@ -170,11 +177,11 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
                 </button>
               </StopDetail>
             ) : (
-              !!listed.length && mapSupported() && reachable && stopsMap(true)
+              !!listed.length && canMap && stopsMap(true)
             )
           }
           selected={selected}
-          empty={t('pane.stop')}
+          empty={t(canMap ? 'pane.stop' : 'pane.noMap')}
         />
       ) : (
         list

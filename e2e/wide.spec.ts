@@ -98,7 +98,8 @@ const pageHeading = (page: Page, name: string) => page.getByRole('main').getByRo
 const settingsGroup = (page: Page, key: string) =>
   page.locator('main section', { has: page.getByRole('heading', { level: 2, name: en[key], exact: true }) }).first();
 
-const nearbyPane = (page: Page) => detailPane(page).locator('canvas').or(detailPane(page).getByText(en['pane.stop']));
+const nearbyPane = (page: Page) =>
+  detailPane(page).locator('canvas').or(detailPane(page).getByText(en['pane.stop'])).or(detailPane(page).getByText(en['pane.noMap']));
 
 test.use({ geolocation: STATE_BANK_BUS_STAND, permissions: ['geolocation'] });
 
@@ -537,7 +538,7 @@ for (const viewport of [
       await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'onLine', { get: () => false }));
       await page.goto('./');
       await expect(listPane(page).getByRole('list', { name: prefix('nearby.routesAt') })).toHaveCount(3);
-      await expect(detailPane(page).getByText(en['pane.stop'])).toBeVisible();
+      await expect(detailPane(page).getByText(en['pane.noMap'])).toBeVisible();
       await expect(detailPane(page).locator('canvas')).toHaveCount(0);
       await expect(page.getByRole('status').getByRole('button', { name: en['action.reload'] })).toHaveCount(0);
     });
@@ -588,6 +589,93 @@ for (const viewport of [
     });
   });
 }
+
+const locateFab = (page: Page) => page.getByRole('button', { name: en['nearby.locate'] });
+
+async function scrollListToEnd(page: Page) {
+  await page.evaluate(() => {
+    const list = document.querySelector('.pane-list')!;
+    list.scrollTop = list.scrollHeight;
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+  });
+  await settle(page);
+}
+
+async function expectBottomRight(page: Page, control: Locator) {
+  await expect(control).toBeInViewport({ ratio: 1 });
+  const box = (await control.boundingBox())!;
+  const [width, height] = await page.evaluate(() => [document.documentElement.clientWidth, innerHeight]);
+  expect(box.x, 'in the right half of the window').toBeGreaterThan(width / 2);
+  expect(box.y, 'in the bottom half of the window').toBeGreaterThan(height / 2);
+  const centre = [box.x + box.width / 2, box.y + box.height / 2];
+  expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('button'), centre), 'nothing covers it').toBe(true);
+}
+
+async function expectFabFloating(page: Page) {
+  const fab = locateFab(page);
+  await expect(fab).toHaveCSS('position', 'fixed');
+  await expectBottomRight(page, fab);
+  const box = (await fab.boundingBox())!;
+  const [width, height] = await page.evaluate(() => [document.documentElement.clientWidth, innerHeight]);
+  expect(width - box.x - box.width, '24 px from the right edge').toBeCloseTo(24, 0);
+  expect(height - box.y - box.height, '24 px from the bottom edge').toBeCloseTo(24, 0);
+  const list = (await listPane(page).boundingBox())!;
+  expect(box.x, 'beside the list, not after its last card').toBeGreaterThanOrEqual(list.x + list.width);
+}
+
+test.describe('desktop Nearby: Locate bottom right, the map pane never blank (#221)', () => {
+  test.use({ serviceWorkers: 'block' });
+  test.beforeEach(({ browserName }) => test.skip(browserName !== 'chromium', 'The WebGL2 map is checked in Chromium'));
+
+  for (const viewport of [
+    { width: 1024, height: 768 },
+    { width: 1280, height: 800 },
+    { width: 1440, height: 900 },
+  ]) {
+    test.describe(`${viewport.width}×${viewport.height}`, () => {
+      test.use({ viewport, ...DESKTOP });
+
+      for (const colorScheme of ['light', 'dark'] as const) {
+        test(`${colorScheme}: with the list scrolled to the end, the map stays in view and its Locate sits bottom right`, async ({ page }, testInfo) => {
+          await page.emulateMedia({ colorScheme });
+          await page.goto('./');
+          await expect(listPane(page).getByRole('list', { name: prefix('nearby.routesAt') })).toHaveCount(3);
+          await stillMap(detailPane(page));
+          await scrollListToEnd(page);
+          await expect(detailPane(page).locator('canvas')).toBeInViewport({ ratio: 0.9 });
+          await expect(locateFab(page)).toBeHidden();
+          await expectBottomRight(page, detailPane(page).getByRole('button', { name: en['map.centre'] }));
+          await evidence(page, testInfo, `nearby-scrolled-${viewport.width}-${colorScheme}`);
+        });
+
+        test(`${colorScheme}: when the map fails to load, the pane says so and Locate floats bottom right`, async ({ page }, testInfo) => {
+          await page.route(/\/map\/style-/, (r) => r.fulfill({ status: 503 }));
+          await page.emulateMedia({ colorScheme });
+          await page.goto('./');
+          await expect(listPane(page).getByRole('list', { name: prefix('nearby.routesAt') })).toHaveCount(3);
+          await expect(detailPane(page).getByText(en['pane.noMap'])).toBeVisible();
+          await expect(detailPane(page).locator('canvas')).toHaveCount(0);
+          await scrollListToEnd(page);
+          await expect(detailPane(page).getByText(en['pane.noMap'])).toBeInViewport();
+          await expectFabFloating(page);
+          await evidence(page, testInfo, `nearby-map-failed-${viewport.width}-${colorScheme}`);
+        });
+      }
+    });
+  }
+
+  test.describe('with the map code stale after a deploy', () => {
+    test.use({ viewport: { width: 1440, height: 900 }, ...DESKTOP });
+
+    test('the pane says the map is unavailable instead of going blank', async ({ page }) => {
+      await page.route(/\/assets\/map-[^/]+\.js$/, (r) => r.fulfill({ status: 404 }));
+      await page.goto('./');
+      await expect(listPane(page).getByRole('list', { name: prefix('nearby.routesAt') })).toHaveCount(3);
+      await expect(detailPane(page).getByText(en['pane.noMap'])).toBeVisible();
+      await expectFabFloating(page);
+    });
+  });
+});
 
 test.describe('tablet 820×1180', () => {
   test.use({ viewport: { width: 820, height: 1180 }, ...DESKTOP });

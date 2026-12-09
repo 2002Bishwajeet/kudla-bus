@@ -19,6 +19,10 @@ export interface MapStageProps {
   lit?: Stop;
   centre?: Stop;
   onStale: () => void;
+  /** The map could not draw: it failed to load, or the browser took its WebGL context away. */
+  onFail?: () => void;
+  /** The browser gave the WebGL context back, so the map draws again. */
+  onRestore?: () => void;
   /** The approximate stop explained over the map; a tap on the map sets or clears it. */
   tapped?: Stop;
   onStopTap: (stop?: Stop) => void;
@@ -38,7 +42,7 @@ export function MapStage(props: MapStageProps) {
   return <Stage key={useTheme()} {...props} />;
 }
 
-function Stage({ answer, loc, follow, focus, lit, centre, onStale, tapped, onStopTap, scrollZoom = true, onReady }: MapStageProps) {
+function Stage({ answer, loc, follow, focus, lit, centre, onStale, onFail, onRestore, tapped, onStopTap, scrollZoom = true, onReady }: MapStageProps) {
   const el = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<{ view: MapView; Controls: MapModule['MapControls'] }>();
   const [failed, setFailed] = useState(false);
@@ -46,18 +50,33 @@ function Stage({ answer, loc, follow, focus, lit, centre, onStale, tapped, onSto
   useEffect(() => {
     let live = true;
     let view: MapView | undefined;
+    const fail = () => {
+      if (!live) return;
+      setFailed(true);
+      onFail?.();
+    };
+    const restore = () => {
+      if (!live) return;
+      setFailed(false);
+      onRestore?.();
+    };
+    const host = el.current!;
+    host.addEventListener('webglcontextlost', fail, true);
+    host.addEventListener('webglcontextrestored', restore, true);
     (async () => {
       const m = await loadMap();
       if (!m) return live && onStale();
-      view = await m.mapView(el.current!, answer, liveFix(loc), [t('attr.osm'), t('attr.map')], scrollZoom);
+      view = await m.mapView(host, answer, liveFix(loc), [t('attr.osm'), t('attr.map')], scrollZoom);
       if (!live) return view.remove();
       await view.loaded;
       if (!live) return;
       setMap({ view, Controls: m.MapControls });
       onReady?.(view);
-    })().catch(() => live && setFailed(true));
+    })().catch(fail);
     return () => {
       live = false;
+      host.removeEventListener('webglcontextlost', fail, true);
+      host.removeEventListener('webglcontextrestored', restore, true);
       view?.remove();
     };
   }, []);
@@ -66,7 +85,7 @@ function Stage({ answer, loc, follow, focus, lit, centre, onStale, tapped, onSto
     <>
       <div class="map" ref={el} />
       {tapped && <ApproxStop key={tapped.id} stop={tapped} onClose={() => onStopTap()} />}
-      {map ? (
+      {map && !failed ? (
         <map.Controls view={map.view} loc={loc} follow={follow} focus={focus} lit={lit} centre={centre} tapped={tapped} onStopTap={onStopTap} />
       ) : (
         <p class="map-status" role="status">
