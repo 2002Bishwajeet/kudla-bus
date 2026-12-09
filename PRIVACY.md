@@ -8,13 +8,13 @@ Your location is used on your phone to find nearby stops and follow your trip. I
 
 ## Reports you send
 
-“Mark this stop” and “Wrong bus?” send a report to our server, only when you tap send.
+“Fix this stop”, “Mark the real stop”, “Wrong bus?” and “Report a problem” in Settings send a report to our server, only when you choose to send it.
 
-A stop mark sends the stop, the bus and direction, and your location at that moment with its accuracy. A wrong-bus report sends the bus and the text you type, never your location. Both send the app version and a random id the app makes on your phone.
+A stop mark sends the stop and the bus. Sent from the stop, it also sends the direction and your location at that moment with its accuracy; shown on the map, it sends only the spot you chose, not your location. A wrong-bus report sends the bus and the text you type. A problem report, from “Something else is wrong” or “Report a problem”, sends the text you type and the stop and bus it is about, if you chose any. Wrong-bus and problem reports never send your location. Every report sends the app version and a random id the app makes on your phone.
 
 Our server keeps a one-way scrambled copy of that id to count different riders. It deletes the raw id after a day and the reports after 180 days. Your IP address is used briefly to stop abuse and is not stored.
 
-Reports are used only to fix the bus data. A wrong-bus report’s text and bus may appear in our public project tracker, with phone numbers and email addresses taken out. For stop marks, the tracker shows each stop, how many marks it got and the middle of the marked positions; with one mark, that is where it was marked.
+Reports are used only to fix the bus data. The text of a wrong-bus or problem report, with the stop and bus it is about, may appear in our public project tracker, with phone numbers and email addresses taken out. For stop marks, the tracker shows each stop, how many marks it got and the middle of the marked positions; with one mark, that is where it was marked.
 
 ## Other services
 

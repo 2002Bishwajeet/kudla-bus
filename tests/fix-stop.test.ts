@@ -18,6 +18,7 @@ import { toyNetwork } from './fixtures/toy-network';
 import { nodes, type Node } from './helpers/vnodes';
 
 const queue = vi.hoisted(() => ({ sent: [] as unknown[] }));
+const roots = vi.hoisted(() => new Map<unknown, unknown>());
 const map = vi.hoisted(() => ({ reachable: true, supported: true }));
 let hooks: unknown[] = [];
 let hook = 0;
@@ -32,6 +33,10 @@ vi.mock('preact/hooks', async (actual) => ({
   useId: () => 'id',
   useRef: (current: unknown) => ({ current }),
   useEffect: () => {},
+}));
+vi.mock('preact', async (actual) => ({
+  ...(await actual<typeof import('preact')>()),
+  render: (tree: unknown, host: unknown) => roots.set(host, tree),
 }));
 vi.mock('../src/location', async (actual) => ({
   ...(await actual<typeof import('../src/location')>()),
@@ -157,7 +162,7 @@ describe('where Fix this stop is found (#244)', () => {
     expect(text(fixRow.props.children)).toBe('Wrong place or name? Fix this stop');
   });
 
-  it('the Nearby card icon is named Fix this stop, shows the words on wide screens, and opens the sheet', async () => {
+  it('the Nearby card icon is named Fix this stop, shows the words on wide screens, and opens the sheet in its own root, out of the card (#262)', async () => {
     const fixIn = (wide: boolean) => {
       hooks = [];
       hook = 0;
@@ -173,8 +178,20 @@ describe('where Fix this stop is found (#244)', () => {
     expect(text(icon.props.children)).toBe('Fix this stop');
     expect(drawn.find((n) => n.props.class === 'visually-hidden')).toBeDefined();
 
+    const body: unknown[] = [];
+    vi.stubGlobal('document', { body: { appendChild: (el: unknown) => (body.push(el), el) }, createElement: (tag: string) => ({ tag }) });
     await (icon.props.onClick as () => Promise<void>)();
-    expect(ofType(draw(FixStopButton, phone.props as unknown as FixStopButtonProps), FixStop).props).toMatchObject({ stop: stopB, data });
+    expect(ofType(draw(FixStopButton, phone.props as unknown as FixStopButtonProps), FixStop)).toBeUndefined();
+    const [[host, sheet]] = roots;
+    expect(body).toEqual([host]);
+    expect((sheet as Node).type).toBe(FixStop);
+    expect((sheet as Node).props).toMatchObject({ stop: stopB, data });
+
+    await (icon.props.onClick as () => Promise<void>)();
+    expect([...roots.keys()]).toEqual([host]);
+    ((sheet as Node).props.onClose as () => void)();
+    expect(roots.get(host)).toBeNull();
+    vi.unstubAllGlobals();
 
     const wide = fixIn(true);
     expect(wide.props.class).toBe('btn-text');
