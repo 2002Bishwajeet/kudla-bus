@@ -8,6 +8,7 @@ const TILE = '#b5532f';
 const RIB = '#7a3522';
 const CREAM = '#fff8ec';
 const RIVER = '#3b6f86';
+const MUTED = '#b9b2a6';
 const BOLD = 'font-family="DejaVu Sans" font-weight="bold"';
 const TAGLINE = 'Ride Mangalore like a local.';
 
@@ -72,6 +73,25 @@ const banner = svg(
     `<text x="502" y="228" font-family="DejaVu Sans" font-size="28" fill="${PLATE}">${TAGLINE}</text>`,
 );
 
+const chip = (x, label) => {
+  const w = label.length * 12.6 + 52;
+  return [`<rect x="${x}" y="452" width="${num(w)}" height="48" rx="24" fill="none" stroke="${YELLOW}" stroke-width="2"/><text x="${num(x + w / 2)}" y="484" text-anchor="middle" font-family="DejaVu Sans" font-size="22" fill="${CREAM}">${label}</text>`, x + w + 16];
+};
+const chips = (labels) => labels.reduce(([out, x], label) => { const [svgChip, next] = chip(x, label); return [out + svgChip, next]; }, ['', 520])[0];
+
+const github = svg(
+  1280,
+  640,
+  `<rect width="1280" height="640" fill="${PLATE}"/>${roof(0, 70, 1280, 20, 70)}<rect y="600" width="1280" height="40" fill="${YELLOW}"/>` +
+    `<rect x="150" y="180" width="300" height="300" rx="64" fill="${YELLOW}"/>` +
+    plate(300, 330, 150) +
+    `<text x="520" y="250" font-family="DejaVu Sans Mono" font-size="28" fill="${MUTED}">2002Bishwajeet/mangalore-bus</text>` +
+    `<text x="516" y="335" ${BOLD} font-size="76" fill="${CREAM}">Mangalore Bus</text>` +
+    `<text x="520" y="395" font-family="DejaVu Sans" font-size="30" fill="${CREAM}">Open-source, offline bus app for Mangaluru</text>` +
+    chips(['PWA', 'Works offline', 'OpenStreetMap', 'MIT']) +
+    `<text x="520" y="568" font-family="DejaVu Sans" font-weight="bold" font-size="26" fill="${YELLOW}">mangalorebus.in</text>`,
+);
+
 const png = (art, size, path) =>
   execFileSync('rsvg-convert', ['--width', String(size[0]), '--height', String(size[1]), '--output', fileURLToPath(at(path))], { input: art });
 
@@ -84,3 +104,4 @@ png(maskable, [512, 512], 'public/icons/icon-maskable-512.png');
 png(any, [180, 180], 'public/icons/apple-touch-icon.png');
 png(og, [1200, 630], 'public/og.png');
 png(banner, [1280, 320], 'docs/brand/banner.png');
+png(github, [1280, 640], 'docs/brand/github-preview.png');
