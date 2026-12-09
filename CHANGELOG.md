@@ -58,7 +58,7 @@ The first release: Mangalore city buses on any phone, in English, ಕನ್ನ�
 
 ### Data
 
-- 157 routes, mostly from MangaluruBus (mangaluru-bus.in), used with its maintainer's permission, plus Wikipedia, Mangalore-Bus-Routes and KSRTC city and suburban routes out to Talapady, Mulki and Moodbidri.
+- 157 routes, mostly from MangaluruBus (mangaluru-bus.in), used with its maintainer's permission, plus Wikipedia, Mangalore-Bus-Routes and four KSRTC city routes (to Bokkapatna, State Bank, Kodikal and Polali). The data area reaches Talapady, Mulki and Moodbidri.
 - Stops sit on the real bus stop from MangaluruBus or OpenStreetMap where one is known; the rest are marked approximate.
 - How often buses run comes from Wikipedia, matched by route.
 - Fares are the current minimum fares (private ₹13, KSRTC ₹15), with the student concession on private buses.

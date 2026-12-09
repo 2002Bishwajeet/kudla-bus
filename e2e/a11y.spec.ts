@@ -5,6 +5,7 @@ import {
   KAIKAMBA,
   STATE_BANK,
   STATE_BANK_BUS_STAND,
+  bothSchemes,
   cards,
   coords,
   en,
@@ -25,15 +26,14 @@ const ROUTE = `./#/route/${route.id}`;
 const main = (page: Page) => page.getByRole('main');
 
 async function expectAccessible(page: Page, screen: string) {
-  for (const colorScheme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-    await settle(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await bothSchemes(page, () => settle(page), async (colorScheme) => {
     const { violations } = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze();
     const serious = violations
       .filter((v) => v.impact === 'serious' || v.impact === 'critical')
       .map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
     expect.soft(serious, `${screen}, ${colorScheme}`).toEqual([]);
-  }
+  });
 }
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'Axe runs once, in Chromium, where the WebGL map is checked');
