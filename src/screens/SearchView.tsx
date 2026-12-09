@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { hasRef, withCurrentIds, type NetworkData } from '../data';
 import { distance } from '../format';
-import { isShortLink, parseLocation, spotId } from '../geocode';
+import { parseLocation, spotId } from '../geocode';
 import { getLang, t } from '../i18n/t';
 import { MapPick } from '../map/MapPick';
 import { coordsOf, labelOf, pinName, stopLabel, targetOf } from '../names';
-import { findNamed, useShortLink } from '../online-search';
+import { findNamed, isNamingLink, useLinkTarget } from '../online-search';
 import { usePlaces } from '../places';
 import { REPORTS_URL } from '../report-queue';
 import { href, type Ref } from '../router';
@@ -113,8 +113,8 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
 
   const few = results.length < FEW;
   const pasted = parseLocation(query);
-  const linked = useShortLink(
-    !pasted && isShortLink(query) ? query : '',
+  const linked = useLinkTarget(
+    !pasted && isNamingLink(query) ? query : '',
     REPORTS_URL,
     (name, signal) => findNamed(name, findOffline, signal),
     (name) => type(name),

@@ -150,9 +150,11 @@ describe('a pasted location', () => {
     expect(get.mock.calls[0][0]).toBe('https://reports.example/resolve?url=https%3A%2F%2Fmaps.app.goo.gl%2FAbCd');
   });
 
-  test('a directions short link gives the place name its destination starts with', async () => {
+  test('a directions short link gives its destination name', async () => {
     fakeFetch({ name: 'Anmol, Kapikad, Mangaluru, Karnataka 575001' });
-    expect(await resolveShortLink('https://maps.app.goo.gl/AbCd', 'https://reports.example/reports')).toEqual({ name: 'Anmol' });
+    expect(await resolveShortLink('https://maps.app.goo.gl/AbCd', 'https://reports.example/reports')).toEqual({
+      name: 'Anmol, Kapikad, Mangaluru, Karnataka 575001',
+    });
   });
 });
 

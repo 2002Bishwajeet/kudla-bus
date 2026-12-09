@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { findNamed, lookUpLater, type OnlineAnswer } from '../src/online-search';
+import { findNamed, isNamingLink, linkTarget, lookUpLater, type OnlineAnswer } from '../src/online-search';
 import type { SearchResult } from '../src/routing/search';
 
 const TEMPLE = { geometry: { coordinates: [74.8561, 12.8889] }, properties: { name: 'Kadri Temple' } };
@@ -94,43 +94,90 @@ describe('findNamed: the place a directions link names', () => {
     vi.stubGlobal('fetch', get);
     return get;
   };
+  const find = async (name: string, results: SearchResult[], gate = { last: 0 }) => {
+    const found = findNamed(name, offline(results), undefined, gate);
+    await vi.advanceTimersByTimeAsync(2000);
+    return found;
+  };
 
   test('one exact offline match is used without asking Photon', async () => {
     const get = photon(['Kadri Park']);
-    const found = offline([
+    const results: SearchResult[] = [
       { kind: 'place', id: 'kadri-park', score: 3 },
       { kind: 'stop', id: 'kadri', score: 2 },
-    ]);
-    expect(await findNamed('Kadri Park', found)).toEqual({ kind: 'place', id: 'kadri-park' });
+    ];
+    expect(await find('Kadri Park', results)).toEqual({ kind: 'place', id: 'kadri-park' });
     expect(get).not.toHaveBeenCalled();
   });
 
   test('two exact offline matches leave the choice to the rider', async () => {
     const get = photon(['Valencia']);
-    const found = offline([
+    const results: SearchResult[] = [
       { kind: 'stop', id: 'valencia', score: 3 },
       { kind: 'place', id: 'valencia-church', score: 3 },
-    ]);
-    expect(await findNamed('Valencia', found)).toBeUndefined();
+    ];
+    expect(await find('Valencia', results)).toBeUndefined();
     expect(get).not.toHaveBeenCalled();
   });
 
   test('a route number is not a destination', async () => {
     photon([]);
-    expect(await findNamed('15', offline([{ kind: 'route', id: '15', score: 3 }]))).toBeUndefined();
+    expect(await find('15', [{ kind: 'route', id: '15', score: 3 }])).toBeUndefined();
   });
 
   test('with nothing offline, one place Photon names exactly becomes a spot', async () => {
     photon(['Anmol', 'Anmol Residency']);
-    expect(await findNamed('anmol', offline([]))).toEqual({ kind: 'place', id: '@12.88000,74.86000,Anmol' });
+    expect(await find('anmol', [])).toEqual({ kind: 'place', id: '@12.88000,74.86000,Anmol' });
   });
 
   test('Photon with no exact match, two, or no answer finds nothing', async () => {
     photon(['Anmol Residency']);
-    expect(await findNamed('Anmol', offline([]))).toBeUndefined();
+    expect(await find('Anmol', [])).toBeUndefined();
     photon(['Anmol', 'Anmol']);
-    expect(await findNamed('Anmol', offline([]))).toBeUndefined();
+    expect(await find('Anmol', [])).toBeUndefined();
     vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('offline'))));
-    expect(await findNamed('Anmol', offline([]))).toBeUndefined();
+    expect(await find('Anmol', [])).toBeUndefined();
   });
+
+  test('keeps the 1 s Photon gap that typed searches keep', async () => {
+    const get = photon(['Anmol']);
+    const gate = { last: Date.now() };
+    const found = findNamed('Anmol', offline([]), undefined, gate);
+    await vi.advanceTimersByTimeAsync(999);
+    expect(get).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(get).toHaveBeenCalledOnce();
+    expect(gate.last).toBe(Date.now());
+    expect(await found).toEqual({ kind: 'place', id: '@12.88000,74.86000,Anmol' });
+  });
+});
+
+describe('linkTarget: where a resolved link leads', () => {
+  const KADRI = { kind: 'place' as const, id: 'kadri-park' };
+
+  test('a point becomes a spot without searching', async () => {
+    const find = vi.fn();
+    expect(await linkTarget({ lat: 12.88, lon: 74.86 }, find)).toEqual({ kind: 'place', id: '@12.88000,74.86000' });
+    expect(find).not.toHaveBeenCalled();
+  });
+
+  test('a destination name with one match goes to that match', async () => {
+    const find = vi.fn(async () => KADRI);
+    expect(await linkTarget({ name: 'Kadri Park, Mangaluru, Karnataka' }, find)).toEqual(KADRI);
+    expect(find).toHaveBeenCalledWith('Kadri Park');
+  });
+
+  test('a destination name with no single match is searched for by name', async () => {
+    expect(await linkTarget({ name: 'Anmol, Kapikad, Mangaluru, Karnataka 575001' }, async () => undefined)).toBe('Anmol');
+  });
+});
+
+describe('isNamingLink: links read for a destination', () => {
+  test.each([
+    ['https://maps.app.goo.gl/AbCd', true],
+    ['https://www.google.com/maps/dir/Valencia,+Mangaluru/Anmol,+Kapikad,+Mangaluru/', true],
+    ['https://www.google.com/maps/dir/Kadri+Park/My+Location/', false],
+    ['https://www.google.com/maps/place/Kadri+Park', false],
+    ['kadri', false],
+  ])('%s → %s', (text, reads) => expect(isNamingLink(text)).toBe(reads));
 });

@@ -95,12 +95,11 @@ export function parseLocation(text: string): LatLon | undefined {
 /** A Google Maps short link, which only its redirect turns into a point (GET /resolve on the worker). */
 export const isShortLink = (text: string): boolean => /^https:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps)\/\S+$/.test(text.trim());
 
-/** The point a short link leads to or, for directions without one, the name its destination starts with. */
+/** The point a short link leads to or, for directions without one, its destination's name. */
 export async function resolveShortLink(link: string, workerUrl: string, signal?: AbortSignal): Promise<LatLon | { name: string }> {
   const res = await fetch(new URL(`/resolve?url=${encodeURIComponent(link.trim())}`, workerUrl).href, { signal });
   if (!res.ok) throw new Error(`resolve: ${res.status}`);
-  const found = (await res.json()) as LatLon | { name: string };
-  return 'name' in found ? { name: found.name.split(',')[0].trim() } : found;
+  return (await res.json()) as LatLon | { name: string };
 }
 
 export const pointText = (at: LatLon): string => `${at.lat.toFixed(5)}, ${at.lon.toFixed(5)}`;
