@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { describe, expect, test } from 'vitest';
 import { normalise } from '../src/routing/normalise';
-import { buildSearchIndex, search, searchAll, searchPlaces, type SearchEntry, type SearchKind } from '../src/routing/search';
+import { buildSearchIndex, search, searchAll, searchPlaces, type SearchEntry, type SearchIndex, type SearchKind } from '../src/routing/search';
 import type { NamedPlace } from '../src/types';
 
 const entries: SearchEntry[] = [
@@ -322,5 +322,26 @@ describe('searchPlaces (places.json, #203)', () => {
       searchPlaces(many, q, { near });
       expect(performance.now() - start, q).toBeLessThan(500);
     }
+  });
+});
+
+describe('exact stop names on the real network (#217)', () => {
+  const network = JSON.parse(readFileSync('public/data/network.json', 'utf8')) as {
+    stops: { id: string; name: { en: string }; lat: number; lon: number }[];
+    searchIndex: SearchIndex;
+  };
+  const { places } = JSON.parse(readFileSync('public/data/places.json', 'utf8')) as { places: NamedPlace[] };
+  const stopAt = new Map(network.stops.map((s) => [s.id, s]));
+  const near = stopAt.get('kandathpalli')!;
+  const coords = (kind: SearchKind, id: string) => (kind === 'stop' ? stopAt.get(id) : undefined);
+  const firstStop = (q: string) => searchAll(network.searchIndex, places, q, { near, coords }).find((r) => r.kind === 'stop')?.id;
+
+  test.each(['kankanady', 'Kankanady', 'kankanadi'])('"%s" puts Kankanady first, ahead of nearer Kandathpalli', (q) => {
+    expect(firstStop(q)).toBe('kankanady');
+  });
+
+  test("every stop's English name puts that stop first among stops", () => {
+    const misses = network.stops.filter((s) => firstStop(s.name.en) !== s.id).map((s) => `${s.name.en} → ${firstStop(s.name.en)}`);
+    expect(misses).toEqual([]);
   });
 });

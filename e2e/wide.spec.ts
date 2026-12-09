@@ -879,7 +879,7 @@ test.describe('evidence screenshots', () => {
           await expect(stops).toBeVisible();
           await shot(`search-typing-${colorScheme}`);
           await input.fill('kankanady');
-          await expect(stops).toBeVisible();
+          await expect(stops).toContainText('Kankanady');
           await page.keyboard.press('ArrowDown');
           await expect(stops).toBeFocused();
           await shot(`search-results-${colorScheme}`);
