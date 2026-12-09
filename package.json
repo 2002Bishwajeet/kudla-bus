@@ -20,7 +20,8 @@
     "data:fetch:mbus": "tsx scripts/fetch-mangalurubus.ts",
     "data:fetch:ksrtc": "tsx scripts/fetch-ksrtc.ts",
     "map:fetch": "tsx scripts/fetch-map.ts",
-    "data:build": "tsx scripts/build-data.ts"
+    "data:build": "tsx scripts/build-data.ts",
+    "data:crowd": "tsx scripts/fetch-crowd.ts"
   },
   "dependencies": {
     "maplibre-gl": "^6.21.0",
