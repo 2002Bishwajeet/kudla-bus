@@ -20,6 +20,6 @@ export function opensSearch({ key, ctrlKey, metaKey, altKey, target }: KeyboardE
     !altKey &&
     !takesText(el) &&
     !el.closest('[role="dialog"], dialog') &&
-    !el.ownerDocument.querySelector('[aria-modal="true"]')
+    !el.ownerDocument.querySelector('[aria-modal="true"], dialog[open]')
   );
 }
