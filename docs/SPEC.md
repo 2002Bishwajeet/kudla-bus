@@ -4,7 +4,7 @@ Source of truth for what the app does. Mirrored from the owner's handoff doc (20
 
 ## Goal and scope
 
-Build a tiny, offline-first PWA that answers one question for anyone in Mangalore: **"Which bus do I take from here to there, and where do I catch it?"** No install, no account, no server. Open the link once on any phone, and it keeps working in airplane mode.
+Build a tiny, offline-first PWA that answers one question for anyone in Mangalore: **"Which bus do I take from here to there, and where do I catch it?"** No install, no account. Open the link once on any phone, and it keeps working in airplane mode.
 
 Why it should exist: Google Maps has no bus data for Mangalore, Chalo is not available there, and the open route data that does exist has no stop coordinates. Locals manage on word of mouth; visitors cannot.
 
@@ -76,7 +76,7 @@ The app follows Material 3, implemented by hand with CSS custom properties. Do n
 | Plan | Search bar, cards | "From" defaults to my location once location is allowed; until then it is empty, with "My location" in its picker (owner decision 2026-12-08). "To" uses live search. Up to 3 trip cards: walk to stop → bus number chip → get off at stop → (change bus) → walk. Each card shows transfers, total walking, next departures or frequency, fare and student fare. A "Start trip" button turns on the get-off alert. |
 | Trip in progress | Full-screen map with a bottom sheet (#78); a card and progress list when the map cannot load | Stops passed, next stop, "Get off at X" in large type. Keeps the screen on (Wake Lock). Vibrates and notifies one stop before. "End trip" button. |
 | Routes | Search bar, list | All routes, searchable by number or place. Each row: number, from → to, a KSRTC badge on KSRTC routes only (the operator filter covers the rest), and "via <stop>" when two routes share both ends (#136). |
-| Route detail | Top app bar with back, list | Ordered stop list, frequency, departure times if known, fare, operator, "Report a problem" text button. |
+| Route detail | Top app bar with back, list | Ordered stop list, frequency, departure times if known, fare, operator, "Wrong bus?" text button. |
 | Map (optional) | Bottom sheet over full-screen map | Opened from any card. Shows my location, the stops in the answer and the route line. Lazy-loaded. |
 | Settings | List with radio buttons | Language, theme (system/light/dark), buses to show (all/private/KSRTC), pinned places, "Clear recents", data date and app version, offline map status, attribution and licences. |
 

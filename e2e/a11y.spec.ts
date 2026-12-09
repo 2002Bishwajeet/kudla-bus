@@ -83,7 +83,7 @@ test.describe('phone', () => {
 
   test('Settings', async ({ page }) => {
     await page.goto('./#/settings');
-    await expect(page.getByRole('heading', { name: en['settings.dataVersion'] })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('heading', { name: 'Mangalore Bus', exact: true })).toBeVisible();
     await expectAccessible(page, 'Settings');
   });
 

@@ -35,7 +35,16 @@ const OUTCOME_MESSAGE: Record<Outcome, string> = { sent: 'report.sent', queued: 
 export const deliver = (report: WorkerReport): void =>
   void sendReport(report).then((outcome) => showSnackbar({ message: OUTCOME_MESSAGE[outcome] }));
 
-export function WrongBus({ report }: { report: Correction }) {
+export const WrongBus = ({ report }: { report: Correction }) => (
+  <Report label="report.wrongBus" toReport={(text, client) => problem(report, text, client)} />
+);
+
+interface ReportProps {
+  label: string;
+  toReport: (text: string, clientId: string) => WorkerReport;
+}
+
+export function Report({ label, toReport }: ReportProps) {
   const [open, setOpen] = useState(false);
   const toggle = useToggleFocus(open);
   const field = useId();
@@ -47,14 +56,14 @@ export function WrongBus({ report }: { report: Correction }) {
       form.text.value = '';
       return void form.reportValidity();
     }
-    deliver(problem(report, text, clientId()));
+    deliver(toReport(text, clientId()));
     setOpen(false);
   };
   return (
     <div class="report">
       <button ref={toggle} class="btn-text" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
         <Flag />
-        {t('report.wrongBus')}
+        {t(label)}
       </button>
       {open && (
         <form class="here" onSubmit={send}>
