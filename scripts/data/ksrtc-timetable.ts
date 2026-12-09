@@ -37,10 +37,6 @@ export function parseTimetable(text: string): Timetable {
   return { exported, rows };
 }
 
-/**
- * A row goes to the KSRTC route through the stand named for its destination (KSRTC routes carry no number) that stops at
- * every via place in our network; a place outside it lies past the route's city segment (#178).
- */
 export function matchTimetable(
   { exported, rows }: Timetable,
   routes: Route[],
