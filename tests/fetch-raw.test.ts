@@ -7,12 +7,16 @@ import {
   FILES,
   KEPT_TAGS,
   LANDMARK_AMENITIES,
+  MIN_PLACES,
+  PLACES_SOURCE,
   USER_AGENT,
   buildOverpassQuery,
+  buildPlacesQuery,
   busStopFilter,
   fetchWithRetry,
   isBusStop,
   parseOverpassResponse,
+  parsePlacesResponse,
   run,
   serializeOverpass,
   slimOverpassElements,
@@ -75,6 +79,36 @@ describe('buildOverpassQuery', () => {
 
   test('accepts a different bbox', () => {
     expect(buildOverpassQuery({ south: 1, west: 2, north: 3, east: 4 })).toContain('(1,2,3,4)');
+  });
+});
+
+describe('buildPlacesQuery (#203)', () => {
+  const q = buildPlacesQuery();
+
+  test('asks for every named amenity, shop, office, healthcare, craft, tourism, leisure, club and building in the bbox', () => {
+    for (const k of ['amenity', 'shop', 'office', 'healthcare', 'craft', 'tourism', 'leisure', 'club', 'building']) expect(q).toContain(`nwr["${k}"]["name"]${BOX};`);
+    expect(q).toMatch(/^\[out:json\]/);
+    expect(q).toContain('out center;');
+  });
+
+  test('leaves the network query as it was', () => {
+    expect(buildOverpassQuery()).not.toContain('"craft"');
+  });
+});
+
+describe('parsePlacesResponse (#203)', () => {
+  const named = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ type: 'way', id: i + 1, center: { lat: 12.87, lon: 74.84 }, tags: { name: `Place ${i}`, 'name:kn': 'ಸ್ಥಳ', amenity: 'restaurant', building: 'yes', cuisine: 'regional' } }));
+
+  test('keeps names, kind tags and one position per element', () => {
+    const { elements, bbox } = parsePlacesResponse({ elements: named(MIN_PLACES) });
+    expect(bbox).toEqual(BBOX);
+    expect(elements[0]).toEqual({ type: 'way', id: 1, lat: 12.87, lon: 74.84, tags: { name: 'Place 0', 'name:kn': 'ಸ್ಥಳ', amenity: 'restaurant', building: 'yes' } });
+  });
+
+  test('throws on thin results and on a runtime-error remark', () => {
+    expect(() => parsePlacesResponse({ elements: named(MIN_PLACES - 1) })).toThrow(/only 999 named places/);
+    expect(() => parsePlacesResponse({ remark: 'runtime error: Query timed out', elements: named(MIN_PLACES) })).toThrow(/timed out/);
   });
 });
 
@@ -195,6 +229,7 @@ test('file names and date helper', () => {
   expect(FILES.wikipedia).toBe('wikipedia-mangaluru-city-bus-routes.html');
   expect(FILES.csv).toBe('mangalore-bus-routes.csv');
   expect(FILES.overpass).toBe('overpass.json');
+  expect(FILES.places).toBe('overpass-places.json');
   expect(FILES.manifest).toBe('manifest.json');
   expect(utcDate(new Date('2026-12-08T23:59:59Z'))).toBe('2026-12-08');
 });
@@ -321,19 +356,21 @@ describe('run', () => {
     const sources = [entry('Wikipedia: Mangaluru City Bus routes'), { ...entry('News Karnataka'), file: 'news.txt' }, entry('MangaluruBus (mangaluru-bus.in)')];
     await writeFile(path.join(dir, FILES.manifest), JSON.stringify({ sources }));
     const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
+    const node = (i: number, tags: Record<string, string>) => ({ type: 'node', id: i + 1, lat: 12.9, lon: 74.8, tags });
     vi.stubGlobal(
       'fetch',
-      vi.fn(async (url: string) => {
+      vi.fn(async (url: string, init: { body?: string }) => {
         if (url.includes('wikipedia')) return json({ parse: { title: 'T', revid: 1, text: '<table></table>' } });
         if (url.includes('githubusercontent')) return new Response('a,b\n1,2\n');
-        return json({ elements: Array.from({ length: 80 }, (_, i) => ({ type: 'node', id: i + 1, lat: 12.9, lon: 74.8, tags: { highway: 'bus_stop' } })) });
+        if (decodeURIComponent(init.body ?? '').includes('"craft"')) return json({ elements: Array.from({ length: MIN_PLACES }, (_, i) => node(i, { name: `P${i}`, shop: 'yes' })) });
+        return json({ elements: Array.from({ length: 80 }, (_, i) => node(i, { highway: 'bus_stop' })) });
       }),
     );
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     try {
       await run(dir);
       const after = JSON.parse(await readFile(path.join(dir, FILES.manifest), 'utf8')).sources as { name: string; sha256: string }[];
-      expect(after.map((s) => s.name)).toEqual([...sources.map((s) => s.name), 'mrkushalsm/Mangalore-Bus-Routes bus-data.csv', 'OpenStreetMap via Overpass API']);
+      expect(after.map((s) => s.name)).toEqual([...sources.map((s) => s.name), 'mrkushalsm/Mangalore-Bus-Routes bus-data.csv', 'OpenStreetMap via Overpass API', PLACES_SOURCE]);
       expect(after[0].sha256).not.toBe('old');
       expect(after.slice(1, 3)).toEqual(sources.slice(1));
     } finally {

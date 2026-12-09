@@ -3,7 +3,7 @@ import type { Lang } from './i18n/t';
 import { href, type Ref } from './router';
 import type { LatLon } from './routing/geo';
 import type { SearchKind } from './routing/search';
-import type { Stop } from './types';
+import type { NamedPlace, Stop } from './types';
 
 export const stopName = (s: Stop, lang: Lang): string => s.name[lang] || s.name.en;
 
@@ -12,7 +12,10 @@ export function labelOf(data: NetworkData, kind: SearchKind, id: string, lang: L
     const s = data.stopById.get(id);
     return s && stopName(s, lang);
   }
-  if (kind === 'place') return data.placeById.get(id)?.name;
+  if (kind === 'place') {
+    const p: Partial<NamedPlace> | undefined = data.placeById.get(id);
+    return p && ((lang !== 'en' && p[lang]) || p.name);
+  }
   return data.routeById.get(id)?.number;
 }
 

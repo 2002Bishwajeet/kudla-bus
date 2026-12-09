@@ -1,5 +1,5 @@
-import { describe, expect, test } from 'vitest';
-import { currentId, currentTripKey, indexNetwork, withCurrentIds } from '../src/data';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { currentId, currentTripKey, fetchDataOnce, indexNetwork, withCurrentIds } from '../src/data';
 import { parseRoute } from '../src/router';
 import { labelOf, targetOf } from '../src/names';
 import type { Pinned, Recent } from '../src/storage';
@@ -55,5 +55,21 @@ describe('ids that moved', () => {
       { kind: 'stop', id: 'gone', label: 'Gone' },
     ];
     expect(withCurrentIds(data, saved).map((r) => `${r.kind}:${r.id}`)).toEqual(['stop:talapadi', 'place:kadri-park', 'stop:gone']);
+  });
+});
+
+describe('fetchDataOnce', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  test('fetches each data file once, and again after a failure (offline before the first cache)', async () => {
+    const fetch = vi.fn(async (url: string) => (url.endsWith('bad.json') ? new Response('', { status: 503 }) : Response.json({ url })));
+    vi.stubGlobal('fetch', fetch);
+    expect(await fetchDataOnce('good.json')).toEqual({ url: '/data/good.json' });
+    await fetchDataOnce('good.json');
+    expect(fetch).toHaveBeenCalledTimes(1);
+
+    await expect(fetchDataOnce('bad.json')).rejects.toThrow('bad.json: 503');
+    await expect(fetchDataOnce('bad.json')).rejects.toThrow();
+    expect(fetch).toHaveBeenCalledTimes(3);
   });
 });

@@ -11,12 +11,10 @@ export interface NetworkData {
   routeById: Map<string, Route>
 }
 
-export type NetworkState =
-  | { status: 'loading' }
-  | { status: 'ready'; data: NetworkData }
-  | { status: 'error' }
+export type Loadable<T> = { status: 'loading' } | { status: 'ready'; data: T } | { status: 'error' }
+export type NetworkState = Loadable<NetworkData>
 
-let pending: Promise<NetworkData> | undefined
+const fetched = new Map<string, Promise<unknown>>()
 let loaded: NetworkData | undefined
 
 function byId<T extends { id: string }>(items: T[], moved: Record<string, string>): Map<string, T> {
@@ -52,34 +50,37 @@ export function withCurrentIds<T extends { kind: SearchKind; id: string }>(data:
     .filter((x) => !seen.has(`${x.kind}:${x.id}`) && !!seen.add(`${x.kind}:${x.id}`))
 }
 
-export function loadNetwork(): Promise<NetworkData> {
+export function fetchDataOnce<T>(file: string): Promise<T> {
+  let pending = fetched.get(file)
   if (!pending) {
-    pending = fetch(import.meta.env.BASE_URL + 'data/network.json')
-      .then((r) => {
-        if (!r.ok) throw new Error(`network.json: ${r.status}`)
-        return r.json() as Promise<Network>
-      })
-      .then((network) => (loaded = indexNetwork(network)))
+    pending = fetch(import.meta.env.BASE_URL + 'data/' + file).then((r) => {
+      if (!r.ok) throw new Error(`${file}: ${r.status}`)
+      return r.json()
+    })
+    fetched.set(file, pending)
     // Offline before the first cache: forget the failure so "Try again" fetches anew.
-    pending.catch(() => (pending = undefined))
+    pending.catch(() => fetched.delete(file))
   }
-  return pending
+  return pending as Promise<T>
 }
 
-export function useNetwork(): NetworkState & { retry: () => void } {
-  const [state, setState] = useState<NetworkState>(() =>
-    loaded ? { status: 'ready', data: loaded } : { status: 'loading' },
-  )
+export const loadNetwork = (): Promise<NetworkData> =>
+  fetchDataOnce<Network>('network.json').then((network) => (loaded ??= indexNetwork(network)))
+
+export function useLoad<T>(load: () => Promise<T>, wanted = true, initial?: T): Loadable<T> & { retry: () => void } {
+  const [state, setState] = useState<Loadable<T>>(() => (initial ? { status: 'ready', data: initial } : { status: 'loading' }))
   useEffect(() => {
-    if (state.status !== 'loading') return
+    if (!wanted || state.status !== 'loading') return
     let live = true
-    loadNetwork().then(
+    load().then(
       (data) => live && setState({ status: 'ready', data }),
       () => live && setState({ status: 'error' }),
     )
     return () => {
       live = false
     }
-  }, [state.status])
+  }, [state.status, wanted])
   return { ...state, retry: () => setState({ status: 'loading' }) }
 }
+
+export const useNetwork = () => useLoad(loadNetwork, true, loaded)

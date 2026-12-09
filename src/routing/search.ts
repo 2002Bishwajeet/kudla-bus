@@ -1,5 +1,6 @@
 // Hand-rolled offline live search (docs/SPEC.md → Live search). The index is built at build time into
 // network.json; trigrams are derived once at load time, which keeps the shipped JSON small.
+import type { NamedPlace } from '../types';
 import { normalise } from './normalise';
 
 export type SearchKind = 'stop' | 'place' | 'route';
@@ -143,4 +144,54 @@ export function search(index: SearchIndex, text: string, opts: SearchOptions = {
   return ranked
     .slice(0, Math.min(opts.limit ?? MAX_RESULTS, MAX_RESULTS))
     .map((r) => ({ kind: KINDS[index.k[r.entry]], id: index.ids[r.entry], score: r.score }));
+}
+
+const TYPO_MIN_LENGTH = 5;
+
+function withinOneEdit(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i + (a.length >= b.length ? 1 : 0)) === b.slice(i + (b.length >= a.length ? 1 : 0));
+}
+
+const wordScore = (q: string, word: string): number =>
+  word.startsWith(q) ? PREFIX : q.length >= TYPO_MIN_LENGTH && (withinOneEdit(q, word) || withinOneEdit(q, word.slice(0, q.length))) ? VARIANT : 0;
+
+const placeNames = new WeakMap<NamedPlace[], string[][]>();
+
+/**
+ * Search places.json: every query word starts a word of one of the place's names, or is one edit from one when it
+ * has 5 or more letters. Ranked exact > all prefixes > with a typo, then by distance, then by shorter name.
+ */
+export function searchPlaces(places: NamedPlace[], text: string, opts: Pick<SearchOptions, 'near' | 'limit'> = {}): SearchResult[] {
+  const q = normalise(text);
+  if (!q) return [];
+  const qWords = q.split(' ');
+  let names = placeNames.get(places);
+  if (!names) placeNames.set(places, (names = places.map((p) => [p.name, p.kn, p.hi].filter((n): n is string => !!n).map(normalise))));
+  const ranked: { i: number; score: number; d: number }[] = [];
+  names.forEach((forms, i) => {
+    let score = 0;
+    for (const name of forms) {
+      const words = name.split(' ');
+      const s = name === q ? EXACT : Math.min(...qWords.map((qw) => Math.max(0, ...words.map((w) => wordScore(qw, w)))));
+      score = Math.max(score, s);
+    }
+    if (score) ranked.push({ i, score, d: opts.near ? metres(opts.near, places[i]) : 0 });
+  });
+  ranked.sort((a, b) => b.score - a.score || a.d - b.d || places[a.i].name.length - places[b.i].name.length || a.i - b.i);
+  return ranked.slice(0, Math.min(opts.limit ?? MAX_RESULTS, MAX_RESULTS)).map((r) => ({ kind: 'place' as const, id: places[r.i].id, score: r.score }));
+}
+
+const tier = (score: number) => (score >= PREFIX ? score : VARIANT);
+
+/**
+ * network.json's and places.json's matches merged by tier, exact > prefix > fuzzy, network first at equal tier,
+ * MAX_RESULTS in all (docs/SPEC.md → Live search).
+ */
+export function searchAll(index: SearchIndex, places: NamedPlace[] | undefined, text: string, opts: SearchOptions = {}): SearchResult[] {
+  const network = search(index, text, opts);
+  if (!places) return network;
+  return [...network, ...searchPlaces(places, text, { near: opts.near })].sort((a, b) => tier(b.score) - tier(a.score)).slice(0, MAX_RESULTS);
 }
