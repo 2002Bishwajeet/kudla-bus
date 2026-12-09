@@ -736,8 +736,8 @@ label.list-item {
 }
 .stop-note {
   flex: 1 1 100%;
-  margin-top: -12px;
-  padding: 0 16px 8px 56px;
+  margin: -12px 0 8px;
+  padding: 0 16px 0 56px;
 }
 .stops > li.gap .list-item {
   color: var(--on-surface-variant);
