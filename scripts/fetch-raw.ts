@@ -16,6 +16,7 @@ export const FILES = {
   wikipedia: 'wikipedia-mangaluru-city-bus-routes.html',
   csv: 'mangalore-bus-routes.csv',
   overpass: 'overpass.json',
+  places: 'overpass-places.json',
   manifest: 'manifest.json',
 } as const;
 
@@ -34,7 +35,8 @@ const CSV_REPO = 'https://raw.githubusercontent.com/mrkushalsm/Mangalore-Bus-Rou
 /** `main` first, `master` if it 404s. */
 export const CSV_URLS = ['main', 'master'].map((b) => `${CSV_REPO}/${b}/public/data/bus-data.csv`);
 
-export const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
+/** overpass-api.de bans some IPs, so local runs use a mirror; the monthly CI run sets the main server (#203). */
+export const OVERPASS_URL = process.env.OVERPASS_URL ?? 'https://overpass.openstreetmap.fr/api/interpreter';
 
 export const LANDMARK_AMENITIES = [
   'hospital',
@@ -73,6 +75,12 @@ export const KEPT_TAGS = [
   'junction',
 ];
 
+/** Every named feature with one of these keys is a searchable place (#203); a named building only when nothing else says what it is. */
+export const PLACE_KEYS = ['amenity', 'shop', 'office', 'healthcare', 'craft', 'tourism', 'leisure', 'club', 'building'];
+export const PLACE_TAGS = ['name', 'name:en', 'name:kn', 'name:hi', ...PLACE_KEYS];
+export const PLACES_SOURCE = 'OpenStreetMap places via Overpass API';
+export const MIN_PLACES = 1000;
+
 export const LICENCES = {
   wikipedia: 'CC BY-SA 4.0',
   csv: 'MIT',
@@ -80,8 +88,11 @@ export const LICENCES = {
 } as const;
 
 /** Overpass takes the bbox as (south, west, north, east). */
+const bboxFilter = (b: Bbox) => `(${b.south},${b.west},${b.north},${b.east})`;
+const overpassQuery = (lines: string[]) => `[out:json][timeout:180];\n(\n${lines.map((l) => `  ${l}`).join('\n')}\n);\nout center;`;
+
 export function buildOverpassQuery(b: Bbox = BBOX): string {
-  const box = `(${b.south},${b.west},${b.north},${b.east})`;
+  const box = bboxFilter(b);
   const lines = [
     `nwr["highway"="bus_stop"]${box};`,
     `nwr["public_transport"~"^(platform|station)$"]${box};`,
@@ -96,8 +107,10 @@ export function buildOverpassQuery(b: Bbox = BBOX): string {
     `nwr["historic"]["name"]${box};`,
     `nwr["junction"]["name"]${box};`,
   ];
-  return `[out:json][timeout:180];\n(\n${lines.map((l) => `  ${l}`).join('\n')}\n);\nout center;`;
+  return overpassQuery(lines);
 }
+
+export const buildPlacesQuery = (b: Bbox = BBOX): string => overpassQuery(PLACE_KEYS.map((k) => `nwr["${k}"]["name"]${bboxFilter(b)};`));
 
 type RawElement = {
   type: string;
@@ -119,11 +132,11 @@ export type SlimElement = {
 const TYPE_ORDER: Record<string, number> = { node: 0, way: 1, relation: 2 };
 
 /** Keep only the tags we use and one position per element (ways/relations use their centre); stable order. */
-export function slimOverpassElements(elements: RawElement[]): SlimElement[] {
+export function slimOverpassElements(elements: RawElement[], kept: string[] = KEPT_TAGS): SlimElement[] {
   return elements
     .map((e): SlimElement => {
       const tags: Record<string, string> = {};
-      for (const k of KEPT_TAGS) if (e.tags && e.tags[k] !== undefined) tags[k] = e.tags[k];
+      for (const k of kept) if (e.tags && e.tags[k] !== undefined) tags[k] = e.tags[k];
       const lat = e.lat ?? e.center?.lat;
       const lon = e.lon ?? e.center?.lon;
       return { type: e.type, id: e.id, ...(lat !== undefined && lon !== undefined ? { lat, lon } : {}), tags };
@@ -237,6 +250,23 @@ export function parseOverpassResponse(json: {
   return { elements, busStops, payload: { osm_base: json.osm3s?.timestamp_osm_base, bbox: BBOX, elements } };
 }
 
+type OverpassReply = Parameters<typeof parseOverpassResponse>[0];
+
+/** Validate the places reply: throws on runtime errors and thin results. */
+export function parsePlacesResponse(json: OverpassReply): { osm_base?: string; bbox: Bbox; elements: SlimElement[] } {
+  if (json.remark) throw new Error(`Overpass reported a runtime error: ${json.remark}`);
+  const elements = slimOverpassElements(json.elements ?? [], PLACE_TAGS);
+  if (elements.length < MIN_PLACES) throw new Error(`Overpass returned only ${elements.length} named places in the bbox (expected > ${MIN_PLACES}); not saving`);
+  return { osm_base: json.osm3s?.timestamp_osm_base, bbox: BBOX, elements };
+}
+
+const postOverpass = async (query: string): Promise<OverpassReply> =>
+  (await fetchWithRetry(OVERPASS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `data=${encodeURIComponent(query)}`,
+  }).then((r) => r.json())) as OverpassReply;
+
 async function fetchWikipedia(fetched: string): Promise<Snapshot> {
   const res = await fetchWithRetry(WIKIPEDIA_API_URL);
   const json = (await res.json()) as { error?: { info?: string }; parse?: { title: string; revid: number; text: string } };
@@ -273,12 +303,7 @@ async function fetchCsv(fetched: string): Promise<Snapshot> {
 }
 
 async function fetchOverpass(fetched: string): Promise<Snapshot> {
-  const res = await fetchWithRetry(OVERPASS_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: `data=${encodeURIComponent(buildOverpassQuery())}`,
-  });
-  const { elements, busStops, payload } = parseOverpassResponse((await res.json()) as Parameters<typeof parseOverpassResponse>[0]);
+  const { elements, busStops, payload } = parseOverpassResponse(await postOverpass(buildOverpassQuery()));
   const content = serializeOverpass(payload);
   console.log(`overpass: ${elements.length} elements, ${busStops} bus stops`);
   return {
@@ -288,11 +313,22 @@ async function fetchOverpass(fetched: string): Promise<Snapshot> {
   };
 }
 
-/** Fetch and validate all three sources first; only then write the snapshots and update the manifest together. */
+export async function fetchPlaces(fetched: string): Promise<Snapshot> {
+  const payload = parsePlacesResponse(await postOverpass(buildPlacesQuery()));
+  const content = JSON.stringify(payload) + '\n';
+  console.log(`overpass places: ${payload.elements.length} named features`);
+  return {
+    file: FILES.places,
+    content,
+    entry: { name: PLACES_SOURCE, url: OVERPASS_URL, licence: LICENCES.overpass, fetched, sha256: sha256(content) },
+  };
+}
+
+/** Fetch and validate every source first; only then write the snapshots and update the manifest together. */
 export async function run(dir: string = RAW_DIR): Promise<void> {
   const fetched = utcDate();
   // One request at a time, in order.
-  const snapshots = [await fetchWikipedia(fetched), await fetchCsv(fetched), await fetchOverpass(fetched)];
+  const snapshots = [await fetchWikipedia(fetched), await fetchCsv(fetched), await fetchOverpass(fetched), await fetchPlaces(fetched)];
   await mkdir(dir, { recursive: true });
   for (const s of snapshots) await writeFile(path.join(dir, s.file), s.content);
   await updateManifest(dir, snapshots.map((s) => s.entry));

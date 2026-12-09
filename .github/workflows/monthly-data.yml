@@ -36,6 +36,8 @@ jobs:
 
       - run: npm ci
       - run: npm run data:fetch
+        env:
+          OVERPASS_URL: https://overpass-api.de/api/interpreter
       - run: npm run data:fetch:mbus
       - run: npm run data:build
       - name: Import rider marks

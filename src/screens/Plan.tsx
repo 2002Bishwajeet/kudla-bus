@@ -5,6 +5,7 @@ import { getLang, t } from '../i18n/t';
 import { askOnNextScreen, liveFix, useLocation, type LocationState } from '../location';
 import { mapsLink } from '../maps-link';
 import { labelOf } from '../names';
+import { usePlaces } from '../places';
 import { href, parseRoute, useRoute, type Ref } from '../router';
 import { planTrip } from '../routing/client';
 import type { Endpoint, TripOption } from '../routing/plan';
@@ -73,6 +74,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
     return r && id ? { kind: r.kind, id } : undefined;
   };
   const params = route.name === 'plan' ? route.params : {};
+  usePlaces(data, [params.from, params.to].some((r) => r?.kind === 'place' && !currentId(data, 'place', r.id)));
   const ends: Ends = { from: known(params.from), to: known(params.to) };
   const trip = params.trip && currentTripKey(data, params.trip);
   const dest = ends.to;

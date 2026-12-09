@@ -59,10 +59,12 @@ export default defineConfig({
       },
       // Precache everything Nearby, Plan and Routes need: shell, worker chunk, network.json, icons.
       // The map (public/map/**, the lazy MapLibre chunk and its worker) downloads separately, on Wi-Fi or from Settings.
+      // places.json is cached the first time search fetches it.
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,json,webmanifest}'],
-        globIgnores: ['map/**', 'og.png', ...MAP_CHUNKS.map((c) => `${c}*`)],
+        globIgnores: ['map/**', 'og.png', 'data/places.json', ...MAP_CHUNKS.map((c) => `${c}*`)],
         runtimeCaching: [
+          { urlPattern: new RegExp(`${base}data/places\\.json$`), handler: 'StaleWhileRevalidate', options: { cacheName: 'kudla-bus-places' } },
           {
             urlPattern: new RegExp(`${base}(map/|${MAP_CHUNKS.join('|')})`),
             handler: 'CacheFirst',

@@ -3,9 +3,10 @@ import { withCurrentIds, type NetworkData } from '../data';
 import { distance } from '../format';
 import { getLang, t } from '../i18n/t';
 import { coordsOf, labelOf, stopLabel, targetOf } from '../names';
+import { usePlaces } from '../places';
 import { href, type Ref } from '../router';
 import { walkMetres, type LatLon } from '../routing/geo';
-import { search, type SearchKind } from '../routing/search';
+import { search, searchPlaces, type SearchKind } from '../routing/search';
 import { recents } from '../storage';
 import { ArrowBack, Close, DirectionsBus, History, LocationOn, MyLocation, Route as RouteIcon } from '../ui/icons';
 import { RoutePlate } from '../ui/RoutePlate';
@@ -49,6 +50,7 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
   const [query, setQuery] = useState('');
   const [saved] = useState(() => withCurrentIds(data, recents.get()));
   const [near] = useState(nearOnOpen);
+  const places = usePlaces(data);
   const dialog = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const closeRef = useRef(onClose);
@@ -82,8 +84,11 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
   }, [text]);
 
   const results = useMemo<Item[]>(
-    () => (query ? search(data.network.searchIndex, query, { near, coords: (k, id) => coordsOf(data, k, id) }) : []),
-    [data, query, near],
+    () =>
+      query
+        ? [...search(data.network.searchIndex, query, { near, coords: (k, id) => coordsOf(data, k, id) }), ...(places ? searchPlaces(places, query, { near }) : [])]
+        : [],
+    [data, query, near, places],
   );
 
   const isRecent = (r: Item) => saved.some((s) => s.kind === r.kind && s.id === r.id);
@@ -108,9 +113,11 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
     }
     const at = coordsOf(data, kind, id);
     const away = near && at ? distance(walkMetres(near, at), lang) : undefined;
-    const stopId = kind === 'place' ? data.placeById.get(id)?.nearStopIds[0] : undefined;
+    const place = kind === 'place' ? data.placeById.get(id) : undefined;
+    const what = place?.kind && place.kind[0].toUpperCase() + place.kind.slice(1);
+    const stopId = place?.nearStopIds[0];
     const by = stopId && t('search.near', { name: stopLabel(data, stopId, lang) });
-    return [by, away].filter(Boolean).join(' · ') || undefined;
+    return [what, by, away].filter(Boolean).join(' · ') || undefined;
   };
 
   const row = (item: Item, Icon = ICONS[item.kind]) => {

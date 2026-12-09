@@ -53,6 +53,13 @@
       "fetched": "2026-12-09",
       "sha256": "891f842121b2d969cc02bbc165701016786e814434485d0247db7c4291791f6e",
       "file": "ksrtc/mangaluru-timetable.txt"
+    },
+    {
+      "name": "OpenStreetMap places via Overpass API",
+      "url": "https://overpass.openstreetmap.fr/api/interpreter",
+      "licence": "ODbL 1.0",
+      "fetched": "2026-12-09",
+      "sha256": "4a13992ec000e146de0a9896bdd29cb1f64d27656d4e1aeba52c3c7b28f81007"
     }
   ]
 }

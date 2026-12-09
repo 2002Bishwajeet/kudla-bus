@@ -98,8 +98,16 @@ export interface Report {
   timetable?: TimetableReport;
 }
 
-const round5 = (x: number) => Math.round(x * 1e5) / 1e5;
-const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+export const round5 = (x: number) => Math.round(x * 1e5) / 1e5;
+export const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
+/** The stops within NEAR_STOP_M of p, nearest first. */
+export const nearStopIds = (p: LatLon, stops: Stop[]): string[] =>
+  stops
+    .map((s) => ({ id: s.id, d: haversine(p, s) }))
+    .filter((x) => x.d <= NEAR_STOP_M)
+    .sort((a, b) => a.d - b.d || byText(a.id, b.id))
+    .map((x) => x.id);
 export const slug = (s: string) =>
   s
     .normalize('NFKD')
@@ -396,12 +404,9 @@ export function buildNetwork(
     .sort((a, b) => byText(a.tags.name, b.tags.name) || a.lat! - b.lat! || a.lon! - b.lon!);
   for (const e of candidates) {
     const p = { lat: e.lat!, lon: e.lon! };
-    const near = stops
-      .map((s) => ({ id: s.id, d: haversine(p, s) }))
-      .filter((x) => x.d <= NEAR_STOP_M)
-      .sort((a, b) => a.d - b.d || byText(a.id, b.id));
+    const near = nearStopIds(p, stops);
     if (!near.length || places.some((q) => normalise(q.name) === normalise(e.tags.name) && haversine(p, q) <= SAME_STOP_M)) continue;
-    places.push({ id: '', name: e.tags.name, lat: round5(p.lat), lon: round5(p.lon), nearStopIds: near.map((x) => x.id) });
+    places.push({ id: '', name: e.tags.name, lat: round5(p.lat), lon: round5(p.lon), nearStopIds: near });
     placeTags.push(e.tags);
   }
   const placeBase = (p: Place) => slug(p.name);

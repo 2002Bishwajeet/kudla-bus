@@ -65,6 +65,20 @@ export interface Place {
   lat: number;
   lon: number;
   nearStopIds: string[];
+  /** What it is, e.g. "restaurant"; only places from places.json have one. */
+  kind?: string;
+}
+
+/** A named OSM feature from public/data/places.json: a restaurant, shop, hospital… */
+export interface NamedPlace extends Place {
+  kind: string;
+  kn?: string;
+  hi?: string;
+}
+
+export interface PlacesFile {
+  version: string;
+  places: NamedPlace[];
 }
 
 /** Prebuilt by scripts/build-data.ts; consumed by src/routing/search.ts. Shape owned by search.ts. */

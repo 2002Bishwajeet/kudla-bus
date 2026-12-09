@@ -1,7 +1,8 @@
 import { gzipSync } from 'node:zlib';
 import { describe, expect, test } from 'vitest';
 import { normalise } from '../src/routing/normalise';
-import { buildSearchIndex, search, type SearchEntry, type SearchKind } from '../src/routing/search';
+import { buildSearchIndex, search, searchPlaces, type SearchEntry, type SearchKind } from '../src/routing/search';
+import type { NamedPlace } from '../src/types';
 
 const entries: SearchEntry[] = [
   { kind: 'stop', id: 'kankanady', names: ['Kankanady', 'ಕಂಕನಾಡಿ', 'कंकनाडी'] },
@@ -211,5 +212,73 @@ describe('multi-word prefix at any word', () => {
   test.each(['victoria girls', 'hill victoria'])('"%s" ranks Lady Hill first as a prefix', (q) => {
     const r = search(idx, q);
     expect(r[0]).toMatchObject({ id: 'lady-hill', score: 2 });
+  });
+});
+
+describe('searchPlaces (places.json, #203)', () => {
+  const place = (id: string, name: string, kind: string, lat: number, lon: number, more: Partial<NamedPlace> = {}): NamedPlace => ({
+    id,
+    name,
+    kind,
+    lat,
+    lon,
+    nearStopIds: ['balmatta'],
+    ...more,
+  });
+  const places: NamedPlace[] = [
+    place('w1567295893', 'shetty lunch home', 'restaurant', 12.87071, 74.84749),
+    place('n1', "Shetty's Biryani House", 'restaurant', 12.87624, 74.83342),
+    place('n2', 'Maya Lunch Home', 'restaurant', 12.86763, 74.84052),
+    place('n3', 'Canara Bank', 'bank', 12.87, 74.84),
+    place('n4', 'Canara Bank', 'bank', 12.95, 74.83),
+    place('n5', 'Wenlock Hospital', 'hospital', 12.866, 74.838, { kn: 'ವೆನ್ಲಾಕ್ ಆಸ್ಪತ್ರೆ' }),
+  ];
+  const found = (q: string, near?: { lat: number; lon: number }) => searchPlaces(places, q, { near }).map((r) => r.id);
+
+  test.each(['shetty lunch home', 'shetty lunch', 'Shetty Lunch', 'lunch home shetty'])('"%s" finds Shetty Lunch Home first', (q) => {
+    expect(found(q)[0]).toBe('w1567295893');
+  });
+
+  test('matches word prefixes, ignoring case and punctuation', () => {
+    expect(found('lunch home')).toEqual(['n2', 'w1567295893']);
+    expect(found('shettys')).toEqual(expect.arrayContaining(['n1', 'w1567295893']));
+    expect(found("shetty's bir")).toEqual(['n1']);
+  });
+
+  test('allows one typo in a word of 5 or more letters, never in a shorter one', () => {
+    expect(found('shety lunch')[0]).toBe('w1567295893');
+    expect(found('wenlok')).toEqual(['n5']);
+    expect(found('hospitl')).toEqual(['n5']);
+    expect(found('mya')).toEqual([]);
+    expect(found('shetty lnch xyz')).toEqual([]);
+  });
+
+  test('ranks exact names over prefixes over typos', () => {
+    const res = searchPlaces(places, 'maya lunch home');
+    expect(res.map((r) => r.id)).toEqual(['n2']);
+    expect(res[0]).toMatchObject({ kind: 'place', score: 3 });
+    expect(searchPlaces(places, 'maya lunch')[0].score).toBe(2);
+    expect(searchPlaces(places, 'mayaa lunch')[0].score).toBe(1);
+  });
+
+  test('finds a place by its Kannada name', () => {
+    expect(found('ವೆನ್ಲಾಕ್')).toEqual(['n5']);
+  });
+
+  test('breaks ties by distance when location is known', () => {
+    expect(found('canara bank', { lat: 12.95, lon: 74.83 })).toEqual(['n4', 'n3']);
+    expect(found('canara bank', { lat: 12.87, lon: 74.84 })).toEqual(['n3', 'n4']);
+  });
+
+  test('answers 10,000 places within 50 ms', () => {
+    const words = ['hotel', 'lunch', 'home', 'bank', 'store', 'medical', 'school', 'temple', 'church', 'bakery'];
+    const many = Array.from({ length: 10000 }, (_, i) => place(`n${i}`, `${words[i % 10]} ${words[(i * 7) % 10]} ${i}`, 'shop', 12.8 + i / 1e5, 74.84));
+    const near = { lat: 12.87, lon: 74.84 };
+    for (const q of ['h', 'hotel lunch', 'hotl', 'medicl school', 'x']) {
+      searchPlaces(many, q, { near });
+      const start = performance.now();
+      searchPlaces(many, q, { near });
+      expect(performance.now() - start, q).toBeLessThan(50);
+    }
   });
 });

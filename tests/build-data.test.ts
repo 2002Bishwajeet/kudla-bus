@@ -2,7 +2,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { build, buildData, NETWORK_FILE, ROOT } from '../scripts/build-data';
+import { build, buildData, NETWORK_FILE, PLACES_FILE, ROOT } from '../scripts/build-data';
 import { TIMETABLE_SOURCE, TIMETABLE_URL, type ManualSources } from '../scripts/data/ksrtc-timetable';
 import { KSRTC_FILE } from '../scripts/fetch-ksrtc';
 import { SAME_STOP_M, type ManualStop } from '../scripts/data/match';
@@ -12,6 +12,8 @@ import { busStopFilter, sha256, type SlimElement } from '../scripts/fetch-raw';
 import { haversine, type LatLon } from '../src/routing/geo';
 import { plan } from '../src/routing/plan';
 import { timing } from '../src/departures';
+import { normalise } from '../src/routing/normalise';
+import { searchPlaces } from '../src/routing/search';
 import { setLang } from '../src/i18n/t';
 
 const read = (file: string) => JSON.parse(readFileSync(path.join(ROOT, file), 'utf8'));
@@ -242,5 +244,45 @@ describe('npm run data:build', () => {
   test('writes the same network.json and report.md on every run', () => {
     const [a, b] = [buildData(), buildData()];
     expect(a.network === b.network && a.report === b.report).toBe(true);
+  });
+});
+
+describe('places.json (#203)', () => {
+  const ROUNDED_LAT_LON_M = 2;
+
+  test('lists Shetty Lunch Home as a restaurant with its nearest stops, and search finds it', () => {
+    const { places } = build().places;
+    const shetty = places.find((p) => p.id === 'w1567295893')!;
+    expect(shetty).toMatchObject({ name: 'shetty lunch home', kind: 'restaurant', lat: 12.87071, lon: 74.84749 });
+    expect(shetty.nearStopIds.length).toBeGreaterThan(0);
+    for (const q of ['shetty lunch home', 'shetty lunch']) expect(searchPlaces(places, q)[0].id, q).toBe('w1567295893');
+  });
+
+  test('puts every place within 800 m of its stops, nearest first, under a unique id', () => {
+    const { network, places } = build();
+    const stops = new Map(network.stops.map((s) => [s.id, s]));
+    expect(new Set(places.places.map((p) => p.id)).size).toBe(places.places.length);
+    for (const p of places.places) {
+      const metres = p.nearStopIds.map((id) => haversine(p, stops.get(id)!));
+      expect(metres.length, p.id).toBeGreaterThan(0);
+      expect(Math.max(...metres), p.id).toBeLessThanOrEqual(800);
+      for (let i = 1; i < metres.length; i++) expect(metres[i], p.id).toBeGreaterThan(metres[i - 1] - ROUNDED_LAT_LON_M);
+    }
+  });
+
+  test('repeats no stop or network place, nor itself, under the same name within 150 m', () => {
+    const { network, places } = build();
+    const all = [...network.stops.map((s) => ({ ...s, name: s.name.en })), ...network.places, ...places.places];
+    for (const p of places.places) {
+      const same = all.filter((q) => q.id !== p.id && normalise(q.name) === normalise(p.name) && haversine(p, q) <= SAME_STOP_M);
+      expect(same.map((q) => q.id), p.id).toEqual([]);
+    }
+  });
+
+  test('is the committed places.json, and leaves network.json and its sources as committed', () => {
+    const built = buildData();
+    expect(built.places).toBe(readFileSync(path.join(ROOT, PLACES_FILE), 'utf8'));
+    expect(built.network).toBe(readFileSync(path.join(ROOT, NETWORK_FILE), 'utf8'));
+    expect(build().network.sources.map((s) => s.name)).not.toContain('OpenStreetMap places via Overpass API');
   });
 });
