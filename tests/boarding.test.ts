@@ -142,6 +142,15 @@ describe('Trip with a two-sided Kankanady (#183)', () => {
     expect(answer.stops.map((s) => s.lat)).toEqual([falnir.lat, towardPumpwell.lat]);
   });
 
+  it('gives the map the same placed stops on every render, so it does not re-fit (#183)', () => {
+    const toBoard: ActiveTrip = { ...onBoard, phase: 'toBoard' };
+    const back = plan(net, { stopId: 'kankanady' }, { stopId: 'falnir' })[0];
+    const walking: ActiveTrip = { option: back, leg: 0, phase: 'toBoard', boarded: 0, passed: 0 };
+    expect(tripFocus(data, walking).walkTo).toMatchObject({ lat: towardFalnir.lat });
+    expect(tripFocus(data, walking).walkTo).toBe(tripFocus(data, walking).walkTo);
+    expect(tripFocus(data, toBoard).exit).toBe(tripFocus(data, toBoard).exit);
+  });
+
   it('marks both sides at a change at Kankanady: where one bus lets you off and where the next one boards', () => {
     const bejai = place('bejai', 12.88, 74.85);
     const corner: BoardingPoint = { lat: 12.8705, lon: 74.8502, toward: 'bejai', source: 'test' };

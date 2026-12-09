@@ -42,8 +42,16 @@ export function rideEnds(stops: Map<string, Spot>, ride: Ride, route?: Route): {
   };
 }
 
+const placedAt = new WeakMap<LatLon, Stop>();
+
+/** The stop moved to its boarding point; the same object for the same point, so the map's effects don't re-run. */
 export function placed(stop: Stop, point: LatLon): Stop {
   if (point === stop) return stop;
-  const { approx: _, ...rest } = stop;
-  return { ...rest, lat: point.lat, lon: point.lon };
+  let copy = placedAt.get(point);
+  if (!copy) {
+    const { approx: _, ...rest } = stop;
+    copy = { ...rest, lat: point.lat, lon: point.lon };
+    placedAt.set(point, copy);
+  }
+  return copy;
 }
