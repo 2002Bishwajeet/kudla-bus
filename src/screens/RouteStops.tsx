@@ -4,7 +4,8 @@ import { t } from '../i18n/t';
 import { mostlyApprox } from '../route-labels';
 import { href } from '../router';
 import type { Route } from '../types';
-import { ChevronRight } from '../ui/icons';
+import { FixStopButton } from '../ui/FixStopButton';
+import { ChevronRight, LocationOn } from '../ui/icons';
 import { MapsIconLink } from '../ui/MapsLink';
 import { HereButton, HereReport } from './HereReport';
 
@@ -62,13 +63,13 @@ export function RouteStops({ route, data, name }: RouteStopsProps) {
                 </span>
               )}
               <span class="stop-actions">
-                <HereButton
-                  open={open}
-                  onToggle={(o) => setHere(o ? row.key : null)}
-                  name={label}
-                  label={unmapped ? 'here.button' : 'mark.button'}
-                  icon={!unmapped}
-                />
+                {unmapped ? (
+                  <HereButton open={open} onToggle={(o) => setHere(o ? row.key : null)} name={label} />
+                ) : (
+                  <FixStopButton stop={stop} route={route} data={data} class="icon-btn" label={`${t('fix.button')}: ${label}`}>
+                    <LocationOn />
+                  </FixStopButton>
+                )}
                 {stop && <MapsIconLink stop={stop} name={label} />}
               </span>
               {open && <HereReport stopId={stop?.id} name={stop ? stop.name.en : label} route={route} data={data} onSent={() => setHere(null)} />}

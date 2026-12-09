@@ -29,6 +29,7 @@ export interface MarkRow {
   lat: number
   lon: number
   rider: string | null
+  source: 'gps' | 'map'
 }
 
 interface NetworkStop {
@@ -68,6 +69,13 @@ export async function names(): Promise<Names> {
 const scrub = (s: string) => s.replace(CONTACT, '[removed]')
 const code = (s: string) => `\`${s.replace(/[`|\r\n]/g, ' ')}\``
 const position = (lat: number, lon: number) => `${lat}, ${lon}`
+const sources = (marks: MarkRow[]) =>
+  (['gps', 'map'] as const)
+    .flatMap((s) => {
+      const n = marks.filter((m) => m.source === s).length
+      return n ? [`${n} ${s}`] : []
+    })
+    .join(', ')
 
 function fenced(text: string): string {
   const fence = '`'.repeat(Math.max(3, ...Array.from(text.matchAll(/`+/g), (m) => m[0].length + 1)))
@@ -116,7 +124,7 @@ function markRows(marks: MarkRow[], net: Names): Digest[] {
   }
   return Array.from(byStop, ([stop, ms]) => {
     const { lat, lon } = medianPoint(ms)
-    return { text: `| ${stop} | ${ms.length} | ${new Set(ms.map((m) => m.rider)).size} | ${position(lat, lon)} |`, ids: ms.map((m) => m.id) }
+    return { text: `| ${stop} | ${ms.length} | ${new Set(ms.map((m) => m.rider)).size} | ${position(lat, lon)} | ${sources(ms)} |`, ids: ms.map((m) => m.id) }
   })
 }
 
@@ -133,7 +141,7 @@ function pack(head: string, sep: string, parts: Digest[], room: number): Digest 
 }
 
 export function digest(marks: MarkRow[], problems: ProblemRow[], net: Names): Digest {
-  const head = '## New stop marks\n\nRun `npm run data:crowd` to apply them.\n\n| Stop | Marks | Riders | Median position |\n| --- | ---: | ---: | --- |'
+  const head = '## New stop marks\n\nRun `npm run data:crowd` to apply them.\n\n| Stop | Marks | Riders | Median position | Source |\n| --- | ---: | ---: | --- | --- |'
   const table = pack(head, '\n', markRows(marks, net), MAX_BODY_CHARS)
   const reports = problems.map((p) => ({ text: `### Report ${p.id}\n\n${problemIssue(p, net).body}`, ids: [p.id] }))
   const past = pack('## Problem reports past the daily limit', '\n\n', reports, MAX_BODY_CHARS - table.text.length - 2)

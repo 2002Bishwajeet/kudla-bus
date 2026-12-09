@@ -1,5 +1,5 @@
 import { version as appVersion } from '../package.json'
-import { round5 } from './routing/geo'
+import { round5, type LatLon } from './routing/geo'
 import type { Route } from './types'
 
 const ROUGH_FIX_M = 50
@@ -28,6 +28,8 @@ export interface WorkerReport {
   route?: string
   toward?: string
   text?: string
+  /** Where a stop mark's point came from: the rider's location at the stop (the default) or a spot picked on the map. */
+  source?: 'map'
 }
 
 export interface StopMark {
@@ -53,13 +55,31 @@ export const stopMark = ({ stopId, stop, route, toward, lat, lon, accuracy }: St
   text: stopId ? undefined : stop,
 })
 
+/** A stop's right spot picked on the map: only that point goes, never the rider's location. */
+export const mapMark = (stopId: string, route: string | undefined, { lat, lon }: LatLon, clientId: string): WorkerReport => ({
+  kind: 'stop-mark',
+  appVersion,
+  clientId,
+  lat: round5(lat),
+  lon: round5(lon),
+  stopId,
+  route,
+  source: 'map',
+})
+
 export function problem({ route, routes, trip, version }: Correction, text: string, clientId: string): WorkerReport {
   const shown = `Wrong bus: ${routes.join(' + ')}${trip ? ` from ${trip.from} to ${trip.to}` : ''}\nData version: ${version}`
   return { kind: 'problem', appVersion, clientId, route, text: `${text.slice(0, MAX_TEXT - shown.length - 2)}\n\n${shown}` }
 }
 
-/** A problem report from Settings → About, about no route in particular. */
-export const feedback = (text: string, clientId: string): WorkerReport => ({ kind: 'problem', appVersion, clientId, text: text.slice(0, MAX_TEXT) })
+/** A problem report in the rider's words, from Settings → About or a stop's Fix this stop, about the stop or bus they chose, if any. */
+export const feedback = (text: string, clientId: string, about: { stopId?: string; route?: string } = {}): WorkerReport => ({
+  kind: 'problem',
+  appVersion,
+  clientId,
+  ...about,
+  text: text.slice(0, MAX_TEXT),
+})
 
 /** The stops a bus on `route` heads for from `stopId`: the next one, and on a two-way route the one before. */
 export function towards(route: Route, stopId: string): string[] {

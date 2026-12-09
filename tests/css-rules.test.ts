@@ -170,9 +170,16 @@ describe('layout rules in components.css', () => {
 
   test('the route timeline ends at the first and last dots, measured on the stop row, not on the row plus its I am here panel (#101)', () => {
     expect(ruleBodies(components, /^\s*\.stops > li(:\w+-child)?::before\s*$/)).toEqual([]);
-    expect(ruleBodies(components, /^\s*\.stops > li:first-child \.list-item-text::before\s*$/).join()).toMatch(/top:\s*50%/);
-    expect(ruleBodies(components, /^\s*\.stops > li:last-child \.list-item-text::before\s*$/).join()).toMatch(/bottom:\s*50%/);
+    expect(ruleBodies(components, /^\s*\.stops > li:first-child > \.list-item > \.list-item-text::before\s*$/).join()).toMatch(/top:\s*50%/);
+    expect(ruleBodies(components, /^\s*\.stops > li:last-child > \.list-item > \.list-item-text::before\s*$/).join()).toMatch(/bottom:\s*50%/);
     expect(ruleBodies(components, /^\s*\.stops > li\s*$/).join()).toMatch(/overflow:\s*hidden/);
+  });
+
+  test('route-line rules match only the stop rows, not the Fix this stop sheet a row opens inside its <li> (#244)', () => {
+    const selectors = [...components.matchAll(/([^{}]*)\{/g)].flatMap(([, s]) => s.split(',').map((x) => x.trim()));
+    const scoped = selectors.filter((s) => /\.(stops|stop-actions)\b/.test(s)).map((s) => s.slice(s.search(/\.(stops|stop-actions)\b/)));
+    expect(scoped.length).toBeGreaterThan(0);
+    expect(scoped.filter((s) => /[^\s>]\s+[^\s>]/.test(s))).toEqual([]);
   });
 
   test('the plate edge is a border, which follows the rounded corners on iOS Safari 15 where an outline does not', () => {
@@ -196,7 +203,7 @@ describe('layout rules in components.css', () => {
   });
 
   test('a stop row clips its overflow, so the focus ring on its I am here and maps buttons sits inside them', () => {
-    expect(ruleBodies(components, /^\s*\.stop-actions :focus-visible\s*$/).join()).toMatch(/outline-offset:\s*-3px/);
+    expect(ruleBodies(components, /^\s*\.stop-actions > :focus-visible\s*$/).join()).toMatch(/outline-offset:\s*-3px/);
   });
 });
 

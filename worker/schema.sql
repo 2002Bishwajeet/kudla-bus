@@ -15,7 +15,8 @@ CREATE TABLE IF NOT EXISTS reports (
   status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'accepted', 'rejected')),
   issue INTEGER,
   issue_tries INTEGER NOT NULL DEFAULT 0,
-  filed_at TEXT
+  filed_at TEXT,
+  source TEXT NOT NULL DEFAULT 'gps' CHECK (source IN ('gps', 'map'))
 );
 
 CREATE INDEX IF NOT EXISTS reports_client ON reports (client_id, created_at);

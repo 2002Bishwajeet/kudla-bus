@@ -3,6 +3,8 @@ import type { NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
 import { stopName } from '../names';
 import type { Route, Stop } from '../types';
+import { FixStopButton } from '../ui/FixStopButton';
+import { LocationOn } from '../ui/icons';
 import { RouteList } from './Routes';
 
 interface StopDetailProps {
@@ -23,6 +25,12 @@ export function StopDetail({ stop, routes, data, map, children }: StopDetailProp
       </header>
       {routes.length > 0 && <RouteList routes={routes} data={data} label={t('nearby.routesAt', { name })} />}
       {map}
+      <div class="report">
+        <FixStopButton stop={stop} data={data} class="btn-text">
+          <LocationOn />
+          {t('fix.row')}
+        </FixStopButton>
+      </div>
     </article>
   );
 }

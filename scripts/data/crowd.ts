@@ -19,6 +19,8 @@ export interface CrowdReport {
   toward: string | null;
   text: string | null;
   rider: string | null;
+  /** Missing from exports made before #244, whose marks were all on site. */
+  source?: 'gps' | 'map';
   status: string;
 }
 type Mark = CrowdReport & LatLon;
@@ -28,6 +30,8 @@ export interface Candidate extends LatLon {
   routes?: string[];
   riders: number;
   marks: number;
+  /** Marks picked on the map rather than sent from the stop. */
+  map: number;
 }
 export interface FarMark extends LatLon {
   stopId: string | null;
@@ -54,7 +58,10 @@ function clusters(marks: Mark[]): Mark[][] {
   return found;
 }
 
-/** Stop marks with 2+ riders within 25 m become points not already in `existing`; the rest are listed for the owner. */
+/**
+ * Stop marks with 2+ riders within 25 m, one of them at the stop rather than picking on the map, become points not
+ * already in `existing`; the rest are listed for the owner.
+ */
 export function crowd(reports: CrowdReport[], stops: Map<string, LatLon>, existing: ManualBoarding[]): Crowd {
   const live = reports.filter((r) => r.status !== 'rejected');
   const out: Crowd = { points: [], candidates: [], far: [], problems: live.filter((r) => r.kind === 'problem') };
@@ -70,10 +77,11 @@ export function crowd(reports: CrowdReport[], stops: Map<string, LatLon>, existi
   for (const c of clusters(near)) {
     const [{ stopId, route, toward }] = c;
     const riders = new Set(c.map((m) => m.rider).filter(Boolean)).size;
+    const map = c.filter((m) => m.source === 'map').length;
     const at = medianPoint(c);
     const key = { stopId: stopId!, ...at, ...(toward && { toward }), ...(route && { routes: [route] }) };
     const metres = Math.round(haversine(stops.get(stopId!)!, at));
-    if (riders < MIN_RIDERS) out.candidates.push({ ...key, riders, marks: c.length });
+    if (riders < MIN_RIDERS || map === c.length) out.candidates.push({ ...key, riders, marks: c.length, map });
     else if (metres > MAX_POINT_M) out.far.push({ stopId, ...at, metres });
     else if (!existing.some((e) => sameKey(e, key) && haversine(e, at) <= CLUSTER_M)) {
       const latest = c.map((m) => m.createdAt).sort().at(-1)!.slice(0, 10);
@@ -97,9 +105,9 @@ export function renderCrowd(c: Crowd): string {
     '### New boarding points',
     '',
     table(['Stop', 'Toward', 'Route', 'Lat', 'Lon', 'Source'], c.points.map((p) => [...where(p), p.lat, p.lon, p.source]), 'none'),
-    '### Candidates (1 rider): check',
+    '### Candidates (1 rider or map picks only): check',
     '',
-    table(['Stop', 'Toward', 'Route', 'Lat', 'Lon', 'Marks'], c.candidates.map((p) => [...where(p), p.lat, p.lon, p.marks]), 'none'),
+    table(['Stop', 'Toward', 'Route', 'Lat', 'Lon', 'Riders', 'Marks', 'Map picks'], c.candidates.map((p) => [...where(p), p.lat, p.lon, p.riders, p.marks, p.map]), 'none'),
     '### Far marks: check',
     '',
     `Marks more than ${FAR_M} m from their stop, or for a stop the network lacks, and agreed spots more than ${MAX_POINT_M} m away. None is used.`,

@@ -90,19 +90,9 @@ export function StandardSheet({ labelledBy, peek, children, open = false }: Stan
   );
 }
 
-interface BottomSheetProps {
-  title: ComponentChildren;
-  behind: ComponentChildren;
-  onClose: () => void;
-  children: ComponentChildren;
-}
-
-export function BottomSheet({ title, behind, onClose, children }: BottomSheetProps) {
+/** A modal dialog's ref: shown on mount, closed on unmount, giving focus back to what opened it. */
+export function useModal() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const sheet = useRef<HTMLElement>(null);
-  const [expanded, setExpanded] = useState(false);
-  const [closing, setClosing] = useState(false);
-
   useEffect(() => {
     const d = dialog.current!;
     const opener = document.activeElement as HTMLElement | null;
@@ -112,6 +102,32 @@ export function BottomSheet({ title, behind, onClose, children }: BottomSheetPro
       opener?.focus();
     };
   }, []);
+  return dialog;
+}
+
+export const SheetHead = ({ id, title, onClose }: { id: string; title: ComponentChildren; onClose: () => void }) => (
+  <div class="sheet-head">
+    <h2 class="sheet-title" id={id}>
+      {title}
+    </h2>
+    <button class="icon-btn" type="button" aria-label={t('action.close')} onClick={onClose}>
+      <Close />
+    </button>
+  </div>
+);
+
+interface BottomSheetProps {
+  title: ComponentChildren;
+  behind: ComponentChildren;
+  onClose: () => void;
+  children: ComponentChildren;
+}
+
+export function BottomSheet({ title, behind, onClose, children }: BottomSheetProps) {
+  const dialog = useModal();
+  const sheet = useRef<HTMLElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [closing, setClosing] = useState(false);
 
   useEffect(() => {
     if (!closing) return;
@@ -134,14 +150,7 @@ export function BottomSheet({ title, behind, onClose, children }: BottomSheetPro
       <div class="sheet-behind">{behind}</div>
       <section class="sheet" ref={sheet}>
         <SheetHandle sheet={sheet} expanded={expanded} onExpand={setExpanded} onDismiss={close} />
-        <div class="sheet-head">
-          <h2 class="sheet-title" id="sheet-title">
-            {title}
-          </h2>
-          <button class="icon-btn" type="button" aria-label={t('action.close')} onClick={close}>
-            <Close />
-          </button>
-        </div>
+        <SheetHead id="sheet-title" title={title} onClose={close} />
         {expanded && <div class="sheet-body">{children}</div>}
       </section>
     </dialog>
