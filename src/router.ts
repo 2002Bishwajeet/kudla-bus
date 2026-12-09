@@ -108,11 +108,15 @@ export function transition(update: () => void, nav = ''): void {
   document.documentElement.dataset.nav = nav
   if (batch) return void batch.push(update)
   const updates = (batch = [update])
-  document.startViewTransition(async () => {
+  const run = async () => {
+    if (batch !== updates) return
     batch = undefined
     clearMorph()
     updates.forEach((u) => u())
-  })
+  }
+  // Chromium sometimes finishes a transition without calling its update (seen closing search from the scrim, issue 245);
+  // the updates then run once it settles instead of being lost.
+  void document.startViewTransition(run).finished.finally(run)
 }
 
 export function navigated(oldURL: string, show: (to: AppRoute) => void): void {

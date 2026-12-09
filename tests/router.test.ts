@@ -146,8 +146,16 @@ describe('navKind', () => {
 describe('transition', () => {
   afterEach(() => vi.unstubAllGlobals())
   const motion = (reduce: boolean) => vi.stubGlobal('matchMedia', () => ({ matches: reduce }))
-  const page = (startViewTransition?: (cb: () => Promise<void>) => void, querySelector: (s: string) => unknown = () => null) =>
-    vi.stubGlobal('document', { documentElement: { dataset: {} }, startViewTransition, querySelector })
+  const page = (
+    start?: (cb: () => Promise<void>) => void,
+    querySelector: (s: string) => unknown = () => null,
+    finished: Promise<void> = new Promise(() => {}),
+  ) =>
+    vi.stubGlobal('document', {
+      documentElement: { dataset: {} },
+      startViewTransition: start && ((cb: () => Promise<void>) => (start(cb), { finished })),
+      querySelector,
+    })
 
   it('falls back to a plain update without startViewTransition', () => {
     page()
@@ -195,6 +203,34 @@ describe('transition', () => {
     expect(start).toHaveBeenCalledOnce()
     transition(() => order.push('next'))
     expect(start).toHaveBeenCalledTimes(2)
+    await capture!()
+  })
+
+  it('still applies the updates when the browser finishes the transition without calling them (#245)', async () => {
+    let settle!: () => void
+    page(vi.fn(), undefined, new Promise<void>((r) => (settle = r)))
+    motion(false)
+    const update = vi.fn()
+    transition(update)
+    expect(update).not.toHaveBeenCalled()
+    settle()
+    await vi.waitFor(() => expect(update).toHaveBeenCalledOnce())
+    transition(update)
+    expect(update).toHaveBeenCalledOnce()
+  })
+
+  it('does not apply the updates twice when the browser calls them and then finishes', async () => {
+    let capture!: () => Promise<void>
+    let settle!: () => void
+    page((cb) => void (capture = cb), undefined, new Promise<void>((r) => (settle = r)))
+    motion(false)
+    const update = vi.fn()
+    transition(update)
+    await capture()
+    settle()
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(update).toHaveBeenCalledOnce()
   })
 })
 
@@ -213,7 +249,7 @@ describe('navigated', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }))
     vi.stubGlobal('document', {
       documentElement: html,
-      startViewTransition: vi.fn(),
+      startViewTransition: vi.fn(() => ({ finished: new Promise(() => {}) })),
       querySelector: (s: string) => (s === '[data-morph]' ? morph ?? null : null),
     })
     vi.resetModules()

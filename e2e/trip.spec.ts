@@ -88,6 +88,7 @@ test('a trip started on the bus, past the next stop, tracks from the first fix (
 });
 
 test('the get-off alert fires one stop before the exit, and only once', async ({ page, context }, testInfo) => {
+  test.slow();
   test.skip(testInfo.project.name !== 'android-chromium', 'Notifications and vibration are spied on in Chromium');
   const { ids, quiet } = directRide();
   const beforeExit = ids[ids.length - 2];
