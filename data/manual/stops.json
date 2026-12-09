@@ -82,10 +82,11 @@
   },
   {
     "name": "Valencia",
-    "lat": 12.863795,
-    "lon": 74.860663,
-    "source": "osm way 991175972",
-    "comment": "amenity=place_of_worship \"Valencia church\", which the locality is named after; between Mangaladevi and Kankanady/Nanthoor in the CSV sequences."
+    "lat": 12.864602,
+    "lon": 74.8581,
+    "source": "owner correction 2026-12-09 (Google Maps reference)",
+    "exact": true,
+    "comment": "Valencia bus stop, as placed by the owner; the old pin was Valencia church (osm way 991175972), ~290 m east. Owner correction: not ODbL (see NOTICE.md)."
   },
   {
     "name": "Milagres",
