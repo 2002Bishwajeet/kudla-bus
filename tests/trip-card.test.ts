@@ -1,4 +1,4 @@
-import { h, type ComponentChildren, type VNode } from 'preact';
+import { h, type ComponentChildren } from 'preact';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { indexNetwork } from '../src/data';
 import { setLang } from '../src/i18n/t';
@@ -148,7 +148,6 @@ describe('RidePlates', () => {
 });
 
 describe('TripCard', () => {
-  type Node = VNode<Record<string, unknown>>;
   const walkAside = (approx?: true) => {
     const stops = toyNetwork.stops.map((s) => (s.id === 'a' ? { ...s, approx } : s));
     const data = indexNetwork({ ...toyNetwork, stops });
