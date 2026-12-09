@@ -2,7 +2,7 @@
 
 # Mangalore Bus
 
-**Open it: https://2002bishwajeet.github.io/kudla-bus/**
+**Open it: https://2002bishwajeet.github.io/mangalore-bus/**
 
 **Ride Mangalore like a local.**
 
@@ -38,7 +38,7 @@ What changed in each release is in [`CHANGELOG.md`](CHANGELOG.md).
 ## Still needs a human
 
 - Kannada (`kn.json`) and Hindi (`hi.json`) strings **need review** by native speakers before the link is shared widely.
-- About 100 stops are only approximate: help map them in OpenStreetMap ([#106](https://github.com/2002Bishwajeet/kudla-bus/issues/106)).
+- About 100 stops are only approximate: help map them in OpenStreetMap ([#106](https://github.com/2002Bishwajeet/mangalore-bus/issues/106)).
 
 ## Develop
 
@@ -55,7 +55,7 @@ What the app must do, and its hard limits, are in [`docs/SPEC.md`](docs/SPEC.md)
 
 ## Wrong stop, bus or fare?
 
-Use **Report a problem** in the app, or [open an issue](https://github.com/2002Bishwajeet/kudla-bus/issues/new). Every confirmed field report becomes a golden trip in `tests/golden-trips.json` before it is fixed.
+Use **Report a problem** in the app, or [open an issue](https://github.com/2002Bishwajeet/mangalore-bus/issues/new). Every confirmed field report becomes a golden trip in `tests/golden-trips.json` before it is fixed.
 
 ## Data sources
 

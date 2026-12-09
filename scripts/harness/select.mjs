@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
-const REPO = '2002Bishwajeet/kudla-bus';
+const REPO = '2002Bishwajeet/mangalore-bus';
 
 /** Body of a `## <title>` section, up to the next `## ` heading or a `---` line, with list bullets dropped. */
 function section(body, title) {

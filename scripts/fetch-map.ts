@@ -62,7 +62,7 @@ function englishLayers(flavour: Flavour) {
 export function buildStyle(flavour: Flavour) {
   return {
     version: 8,
-    name: `Kudla Bus ${flavour}`,
+    name: `Mangalore Bus ${flavour}`,
     glyphs: 'glyphs/{fontstack}/{range}.pbf',
     sprite: `sprites/${SPRITE_VERSION}/${flavour}`,
     sources: {

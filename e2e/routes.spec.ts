@@ -104,7 +104,7 @@ test('route detail shows stops, frequency, fare and a prefilled report link', as
   const report = page.getByRole('link', { name: en['report.wrongBus'] });
   await expect(report).toHaveAttribute('target', '_blank');
   const url = new URL((await report.getAttribute('href'))!);
-  expect(url.origin + url.pathname).toBe('https://github.com/2002Bishwajeet/kudla-bus/issues/new');
+  expect(url.origin + url.pathname).toBe('https://github.com/2002Bishwajeet/mangalore-bus/issues/new');
   const names = route.stopIds.map(stopName);
   expect(Object.fromEntries(url.searchParams)).toEqual({
     template: 'route-correction.yml',
@@ -288,7 +288,7 @@ test.describe('stops without a known location', () => {
       const send = gapRow(page).getByRole('link', { name: en['here.send'] });
       await expect(gapRow(page)).toContainText(en['here.sendNote']);
       const url = new URL((await send.getAttribute('href'))!);
-      expect(url.origin + url.pathname).toBe('https://github.com/2002Bishwajeet/kudla-bus/issues/new');
+      expect(url.origin + url.pathname).toBe('https://github.com/2002Bishwajeet/mangalore-bus/issues/new');
       expect(url.searchParams.get('template')).toBe('stop-location.yml');
       expect(url.searchParams.get('title')).toBe(`Stop location: ${gapName()}`);
       expect(url.searchParams.get('stop')).toBe(gapName());

@@ -27,6 +27,7 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
+          BASE: /${{ github.event.repository.name }}/
           VITE_REPORTS_URL: ${{ vars.VITE_REPORTS_URL }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4

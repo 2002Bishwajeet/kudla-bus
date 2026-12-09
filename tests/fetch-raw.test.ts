@@ -203,7 +203,7 @@ describe('fetchWithRetry', () => {
     const r = await fetchWithRetry('https://example.test/a', {}, { fetchImpl: f, sleep: noSleep });
     expect(r.status).toBe(200);
     expect(f.mock.calls[0][1].headers['User-Agent']).toBe(USER_AGENT);
-    expect(USER_AGENT).toBe('kudla-bus-data/0.1 (+https://github.com/2002Bishwajeet/kudla-bus)');
+    expect(USER_AGENT).toBe('mangalore-bus-data/0.1 (+https://github.com/2002Bishwajeet/mangalore-bus)');
   });
 
   test('retries once on 429 or 5xx after a pause', async () => {

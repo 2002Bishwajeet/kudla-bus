@@ -13,8 +13,8 @@ const TOTAL = 1500
 
 class FakeCache {
   store = new Map<string, ArrayBuffer>()
-  async match(url: string) {
-    const body = this.store.get(url)
+  async match(req: string | { url: string }) {
+    const body = this.store.get(typeof req === 'string' ? req : req.url)
     return body && new Response(body)
   }
   async put(url: string, res: Response) {
@@ -30,6 +30,7 @@ class FakeCache {
 
 let list: typeof LIST
 let cache: FakeCache
+let oldCache: FakeCache | undefined
 let storage: Map<string, string>
 let fetched: string[]
 let failing: string | undefined
@@ -42,6 +43,7 @@ beforeEach(() => {
   vi.resetModules()
   list = LIST
   cache = new FakeCache()
+  oldCache = undefined
   storage = new Map()
   fetched = []
   failing = undefined
@@ -51,9 +53,11 @@ beforeEach(() => {
     setItem: (k: string, v: string) => storage.set(k, v),
   })
   vi.stubGlobal('caches', {
-    open: async () => cache,
-    delete: async () => {
-      cache = new FakeCache()
+    open: async (name: string) => (name === 'kudla-bus-map' ? (oldCache ??= new FakeCache()) : cache),
+    has: async (name: string) => name !== 'kudla-bus-map' || !!oldCache,
+    delete: async (name: string) => {
+      if (name === 'kudla-bus-map') oldCache = undefined
+      else cache = new FakeCache()
       return true
     },
   })
@@ -147,6 +151,45 @@ describe('offline map', () => {
   it('removes the offline map', async () => {
     const { downloadOfflineMap, offlineMapStatus, removeOfflineMap } = await load()
     await downloadOfflineMap()
+    await removeOfflineMap()
+    expect(await offlineMapStatus()).toEqual({ state: 'none', bytes: TOTAL })
+  })
+})
+
+describe('moving to Mangalore Bus (#207)', () => {
+  const OLD = `${ORIGIN}/kudla-bus/`
+  const oldKey = (f: (typeof LIST)[number]) => `${new URL(f.path, OLD).href}?v=${f.rev}`
+
+  it('keeps a map saved under the old cache name and path, and drops the old cache', async () => {
+    oldCache = new FakeCache()
+    LIST.forEach((f) => oldCache!.store.set(oldKey(f), new ArrayBuffer(f.bytes)))
+    const { MAP_CACHE, offlineMapStatus } = await load()
+    expect(MAP_CACHE).toBe('mangalore-bus-map')
+    expect(await offlineMapStatus()).toEqual({ state: 'ready', bytes: TOTAL })
+    expect([...cache.store.keys()].sort()).toEqual(LIST.map(key).sort())
+    expect(oldCache).toBeUndefined()
+  })
+
+  it('moves a map the build at the old path already copied into the new cache', async () => {
+    LIST.forEach((f) => cache.store.set(oldKey(f), new ArrayBuffer(f.bytes)))
+    const { offlineMapStatus } = await load()
+    expect(await offlineMapStatus()).toEqual({ state: 'ready', bytes: TOTAL })
+    expect([...cache.store.keys()].sort()).toEqual(LIST.map(key).sort())
+  })
+
+  it('keeps the old path while the app is still served from it', async () => {
+    oldCache = new FakeCache()
+    LIST.forEach((f) => oldCache!.store.set(oldKey(f), new ArrayBuffer(f.bytes)))
+    const { migrateMapCache } = await load()
+    await migrateMapCache('/kudla-bus/')
+    expect([...cache.store.keys()].sort()).toEqual(LIST.map(oldKey).sort())
+    expect(oldCache).toBeUndefined()
+  })
+
+  it('does not bring back an old map the rider removes', async () => {
+    oldCache = new FakeCache()
+    LIST.forEach((f) => oldCache!.store.set(oldKey(f), new ArrayBuffer(f.bytes)))
+    const { offlineMapStatus, removeOfflineMap } = await load()
     await removeOfflineMap()
     expect(await offlineMapStatus()).toEqual({ state: 'none', bytes: TOTAL })
   })

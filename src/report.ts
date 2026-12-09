@@ -1,7 +1,7 @@
 import { version as appVersion } from '../package.json'
 import type { Route } from './types'
 
-const NEW_ISSUE = 'https://github.com/2002Bishwajeet/kudla-bus/issues/new'
+const NEW_ISSUE = 'https://github.com/2002Bishwajeet/mangalore-bus/issues/new'
 const EMAIL = ''
 const ROUGH_FIX_M = 50
 const MAX_ACCURACY_M = 10_000

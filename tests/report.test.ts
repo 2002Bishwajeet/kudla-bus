@@ -27,7 +27,7 @@ const body = [
 describe('stopLocationHref', () => {
   it('opens the stop-location issue form, prefilled with the name, route, coordinates and accuracy', () => {
     const url = new URL(stopLocationHref(here));
-    expect(url.origin + url.pathname).toBe('https://github.com/2002Bishwajeet/kudla-bus/issues/new');
+    expect(url.origin + url.pathname).toBe('https://github.com/2002Bishwajeet/mangalore-bus/issues/new');
     const q = Object.fromEntries(url.searchParams);
     expect(q).toEqual({
       template: 'stop-location.yml',
@@ -82,7 +82,7 @@ const shown = ['41: Kinya → Pumpwell', 'Stops: Kinya, Talapady, Pumpwell', '',
 describe('correctionHref', () => {
   it('opens the route-correction form, prefilled with what the app showed, the trip searched and the data version', () => {
     const url = new URL(correctionHref(trip));
-    expect(url.origin + url.pathname).toBe('https://github.com/2002Bishwajeet/kudla-bus/issues/new');
+    expect(url.origin + url.pathname).toBe('https://github.com/2002Bishwajeet/mangalore-bus/issues/new');
     expect(Object.fromEntries(url.searchParams)).toEqual({
       template: 'route-correction.yml',
       title: 'Wrong bus: 41 + 15 from Kinya to Valencia',
