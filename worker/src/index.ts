@@ -34,9 +34,10 @@ type Reply = [status: number, body: unknown]
 
 const ago = (span: string) => `strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '${span}')`
 
-const COUNT_RECENT = `SELECT COUNT(*) AS n FROM reports WHERE client_id = ?1 AND created_at > ${ago('-1 hour')}`
-const INSERT = `INSERT INTO reports (kind, app_version, client_id, lat, lon, accuracy, stop_id, route, toward, text)
-  VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10) RETURNING id`
+const INSERT_UNDER_LIMIT = `INSERT INTO reports (kind, app_version, client_id, lat, lon, accuracy, stop_id, route, toward, text)
+  SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10
+  WHERE (SELECT COUNT(*) FROM reports WHERE client_id = ?3 AND created_at > ${ago('-1 hour')}) < ${REPORTS_PER_CLIENT_HOUR}
+  RETURNING id`
 const EXPORT = `SELECT id, created_at AS createdAt, kind, app_version AS appVersion, lat, lon, accuracy,
   stop_id AS stopId, route, toward, text, status FROM reports WHERE created_at > ?1 ORDER BY id`
 
@@ -74,13 +75,11 @@ async function receive(request: Request, env: Env): Promise<Reply> {
   if (!success) return [429, { error: 'too many reports' }]
   const report = parseReport(await readJson(request))
   if (!report) return [400, { error: 'invalid report' }]
-  const { n } = (await env.DB.prepare(COUNT_RECENT).bind(report.clientId).first<{ n: number }>())!
-  if (n >= REPORTS_PER_CLIENT_HOUR) return [429, { error: 'too many reports' }]
   const { kind, appVersion, clientId, lat, lon, accuracy, stopId, route, toward, text } = report
-  const row = await env.DB.prepare(INSERT)
+  const row = await env.DB.prepare(INSERT_UNDER_LIMIT)
     .bind(...[kind, appVersion, clientId, lat, lon, accuracy, stopId, route, toward, text].map((v) => v ?? null))
     .first<{ id: number }>()
-  return [201, { id: row!.id }]
+  return row ? [201, { id: row.id }] : [429, { error: 'too many reports' }]
 }
 
 async function exportReports(request: Request, env: Env, url: URL): Promise<Reply> {

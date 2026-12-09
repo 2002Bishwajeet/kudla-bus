@@ -96,6 +96,14 @@ describe('POST /reports', () => {
     expect((await post({ ...mark, clientId: 'c-another-phone' })).status).toBe(201);
   });
 
+  it('holds the hourly cap when reports from one clientId arrive at once', async () => {
+    const { db, post } = setup();
+    for (let i = 0; i < 29; i++) await post(mark);
+    const statuses = (await Promise.all(Array.from({ length: 5 }, () => post(mark)))).map((r) => r.status);
+    expect(statuses.sort()).toEqual([201, 429, 429, 429, 429]);
+    expect(db.prepare('SELECT COUNT(*) AS n FROM reports').get()).toEqual({ n: 30 });
+  });
+
   it('forgets reports older than an hour when counting', async () => {
     const { db, post } = setup();
     for (let i = 0; i < 30; i++) await post(mark);
