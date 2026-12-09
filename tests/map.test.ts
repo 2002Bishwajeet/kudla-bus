@@ -385,6 +385,14 @@ describe('map style', () => {
       ]);
     });
 
+    test('the word Approximate is drawn once per approximate stop: its name carries it, its area does not (#250)', () => {
+      const field = JSON.stringify((layer('answer-names').layout as Record<string, unknown>)['text-field']);
+      expect(field.match(/Approximate/g)).toHaveLength(1);
+      expect(field).toContain(JSON.stringify(['all', ['has', 'approx'], ['has', 'name']]));
+      const named = features('answer-stops').filter((f) => 'name' in f.properties && 'approx' in f.properties);
+      expect(named.map((f) => f.geometry.type)).toEqual(['Point']);
+    });
+
     test('the pin layers skip everything approximate, so only exact stops get a solid dot', () => {
       expect(layer('answer-stops')).toMatchObject({ type: 'circle', filter: PIN });
       expect(layer('next-stop')).toMatchObject({ type: 'circle', filter: PIN });
