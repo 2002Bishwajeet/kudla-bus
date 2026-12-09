@@ -69,7 +69,7 @@ test.describe('phone', () => {
     await page.goto('./#/settings');
     await page.getByRole('main').getByRole('button', { name: en['report.problem'] }).click();
     await page.getByRole('searchbox', { name: en['report.stop'] }).fill(stopName(STATE_BANK));
-    await page.getByRole('group', { name: en['report.stop'] }).locator('.filter-chip').first().click();
+    await page.getByRole('group', { name: en['report.stop'] }).getByText(stopName(STATE_BANK), { exact: true }).click();
     await page.getByRole('textbox', { name: en['report.what'] }).fill('Buses skip this stop at night');
     await page.getByRole('button', { name: en['report.send'] }).click();
     await expect(page.getByText(en['report.queued'])).toBeVisible();
