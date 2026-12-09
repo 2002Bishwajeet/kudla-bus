@@ -1,3 +1,5 @@
+![Mangalore Bus: Ride Mangalore like a local.](docs/brand/banner.png)
+
 # Mangalore Bus
 
 **Open it: https://2002bishwajeet.github.io/kudla-bus/**

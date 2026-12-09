@@ -10,6 +10,37 @@ At a Mangalore bus stop, everyone looks for the route number, so it stays the on
 - tonal surfaces that are easy to read in full sun;
 - springy shapes that respond to a press.
 
+## Brand
+
+The mark is drawn from Mangalore itself (owner choice, 2026-12-09; issue #195). It mixes two ideas:
+
+- **Tiled Route:** the scalloped, ribbed eave of a red Mangalore-tile roof (the Basel Mission tiles of 1865) over the black plate, like a bus-shelter roof.
+- **Kudla Junction:** the Netravati and Gurupura rivers as two dotted route lines that merge into one line at the plate.
+
+The mark has no letters. The plate carries a yellow glyph, the front of a bus (windscreen, two headlights, two wheel stubs), drawn once in `src/ui/brand-glyph.json`. The wordmark "Mangalore Bus" is set as text beside the mark.
+
+| Colour | Hex | Used for |
+|---|---|---|
+| Brand yellow | `#ffc928` | Icon field, glyph, the bottom band of the link preview and banner |
+| Plate | `#141414` | The plate, route lines, wordmark |
+| Tile | `#b5532f`, ribs `#7a3522` | The roof |
+| Cream | `#fff8ec` | Link preview and banner ground |
+| River | `#3b6f86` at 30% | The water under the river lines |
+
+| Asset | Where | What it shows |
+|---|---|---|
+| `public/icons/icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | Manifest and iOS home screen | Yellow field, black plate with the bus glyph, a six-scallop tile roof over it |
+| `public/icons/icon-maskable-512.png` | Manifest (`maskable`) | The same art, inside the 80% safe zone |
+| `public/favicon.svg` | Browser tab | The same art, larger, with three scallops so it reads at 16 px |
+| `public/og.png` (1200×630) | `og:image` and `twitter:image` (absolute URL from the deploy base) | Cream ground, tile roofline, the two river lines merging into the plate, "Mangalore Bus", ಮಂಗಳೂರು ಬಸ್ in tile, the tagline, a yellow band |
+| `docs/brand/banner.png` (1280×320) | Top of `README.md` | The same layout, English only |
+| `BrandMark` | App bar (phone) and rail (desktop) | The glyph on a small plate, then the wordmark |
+| Tile scallops | Bottom edge of the yellow top field | 8 px scallops in `primary-container`, drawn by a CSS `mask` on `::after`: no image, no layout shift, the same in light and dark |
+
+No line crosses any text. No Yakshagana, Bhuta Kola or Kambala figures, and no tile-factory trademark. The tagline is "Ride Mangalore like a local."
+
+Regenerate every icon, `favicon.svg`, `og.png` and the banner with `npm run brand` (`scripts/gen-brand.mjs`: plain Node, rasterised by `rsvg-convert`, text in DejaVu Sans and Noto Sans Kannada). Commit its output.
+
 ## Tokens
 
 `src/styles/tokens.css` is generated, never edited by hand:
@@ -44,6 +75,7 @@ Rules:
 - Container roles are fills, never text colours.
 - Plate-ink text always sits on the plate.
 - No hex or `rgb()` outside `tokens.css`. `tests/css-rules.test.ts` enforces this for all of `src/`.
+- No gradient fills. A gradient may only cut a shape as a `mask` (the tile scallops); the same test enforces it.
 
 ### Shape
 
@@ -100,8 +132,8 @@ Every `font` in the CSS is one of these tokens. Only the plates set their own di
 | Component | Spec |
 |---|---|
 | `RoutePlate` | Black plate, yellow 16/700 tabular digits, min-width 44 px, extra-small corners, a `plate-edge` rim in dark. `size="large"` uses 22 px digits: trip cards, the trip screen and the route page's title. Every route number in the app renders through it. |
-| `BrandMark` | "MB" on a small plate plus the "Mangalore Bus" wordmark in the app bar. |
-| Top app bar and field | A `primary-container` field holding the app bar (mark or title, back and settings icon buttons). On Nearby it also holds the search bar and the pinned and recent chips (`surface-container-low`). |
+| `BrandMark` | The bus glyph (inline SVG, `aria-hidden`) on a small plate plus the "Mangalore Bus" wordmark in the app bar. |
+| Top app bar and field | A `primary-container` field holding the app bar (mark or title, back and settings icon buttons). On Nearby it also holds the search bar and the pinned and recent chips (`surface-container-low`). Its bottom edge is a row of tile scallops (see Brand) that hangs over the content without taking space. |
 | Search bar | M3 search bar: 56 px, full pill, `surface-container-high`, leading search icon, hint in `on-surface-variant`. In the top field it is a button that opens the full-screen search view (`surface-container-low`), whose bar holds a back button, the field and a clear button. The Routes filter uses the same bar with a field and a clear button. |
 | Card | `surface-container-high`, large corners, 16 px padding, 12 px apart. Tonal, with no border and no shadow. A card that opens something (stop and trip cards) scales to 98% on press; on desktop the selected one gets a 2 px `on-surface` outline. |
 | List | Segmented: large-corner group, rows 56 px on `surface-container-high`, 2 px apart. The stop list on a route is one continuous group so its timeline line is unbroken. |

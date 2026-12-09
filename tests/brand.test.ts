@@ -1,6 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { expect, test } from 'vitest';
+import config from '../vite.config';
 import { MAP_CACHE } from '../src/map/offline';
 import { BRAND, HOME_TITLE } from '../src/ui/BrandMark';
 
@@ -34,4 +35,42 @@ test('saved places, recents and the offline map survive the rename (#187)', () =
       ),
     ),
   );
+});
+
+const pngSize = (path: string) => {
+  const png = readFileSync(path);
+  return [png.readUInt32BE(16), png.readUInt32BE(20)];
+};
+
+test.each([
+  ['public/icons/icon-192.png', 192, 192],
+  ['public/icons/icon-512.png', 512, 512],
+  ['public/icons/icon-maskable-512.png', 512, 512],
+  ['public/icons/apple-touch-icon.png', 180, 180],
+  ['public/og.png', 1200, 630],
+  ['docs/brand/banner.png', 1280, 320],
+])('%s is %i×%i (#195)', (path, width, height) => {
+  expect(pngSize(path)).toEqual([width, height]);
+});
+
+test('the README opens with the banner, which stays under 120 KB (#195)', () => {
+  expect(read('README.md').split('\n')[0]).toMatch(/^!\[[^\]]+\]\(docs\/brand\/banner\.png\)$/);
+  expect(statSync('docs/brand/banner.png').size).toBeLessThanOrEqual(120 * 1024);
+});
+
+test('the favicon is drawn, with no letters (#195)', () => {
+  expect(read('public/favicon.svg')).not.toMatch(/<text/);
+});
+
+test('the link preview is a large image at an absolute URL under the deploy base (#195)', () => {
+  const html = read('index.html');
+  const meta = (attr: string, name: string) => new RegExp(`<meta ${attr}="${name}" content="([^"]+)"`).exec(html)?.[1];
+  expect(meta('property', 'og:image')).toBe('%SITE_URL%og.png');
+  expect(meta('name', 'twitter:image')).toBe('%SITE_URL%og.png');
+  expect(meta('name', 'twitter:card')).toBe('summary_large_image');
+  expect(config.define?.['import.meta.env.SITE_URL']).toBe(JSON.stringify(`https://2002bishwajeet.github.io${config.base}`));
+});
+
+test('the link preview is not precached for every rider (#195)', () => {
+  expect(read('vite.config.ts')).toMatch(/globIgnores: \[[^\]]*'og\.png'/);
 });

@@ -9,6 +9,7 @@ import { MAP_CACHE } from './src/map/offline';
 
 // GitHub Pages serves the repo under /kudla-bus/ until the custom domain is set; then BASE=/.
 const base = process.env.BASE ?? '/kudla-bus/';
+const siteUrl = new URL(base, process.env.ORIGIN ?? 'https://2002bishwajeet.github.io').href;
 const MAP_CHUNKS = ['map', 'maplibre-gl-worker'].map((name) => `assets/${name}-`);
 const MAP_PUBLIC = 'public/map';
 
@@ -34,6 +35,7 @@ function offlineMapList(): Plugin {
 
 export default defineConfig({
   base,
+  define: { 'import.meta.env.SITE_URL': JSON.stringify(siteUrl) },
   build: { target: 'es2019' },
   worker: { format: 'es' },
   plugins: [
@@ -59,7 +61,7 @@ export default defineConfig({
       // The map (public/map/**, the lazy MapLibre chunk and its worker) downloads separately, on Wi-Fi or from Settings.
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,json,webmanifest}'],
-        globIgnores: ['map/**', ...MAP_CHUNKS.map((c) => `${c}*`)],
+        globIgnores: ['map/**', 'og.png', ...MAP_CHUNKS.map((c) => `${c}*`)],
         runtimeCaching: [
           {
             urlPattern: new RegExp(`${base}(map/|${MAP_CHUNKS.join('|')})`),
