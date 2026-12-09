@@ -180,7 +180,7 @@ The desktop pass of #208: list-detail and supporting-pane layouts (M3 canonical 
 | Screen | At ≥ 1024 px | At ≥ 1600 px |
 |---|---|---|
 | Nearby | Stop list on the left; the detail pane maps my position and the listed stops at full height. Hovering or focusing a card rings its pin and names it; a click on a pin opens that stop. A chosen stop fills the pane with its buses and its map. | The list is 480 px; the map takes the rest. |
-| Plan, Routes | Results or routes on the left; the chosen trip or route on the right, its map 480 px high after the rest of the detail. | The detail text is a column of at most 560 px (under 75 ch) and its map is a supporting pane: fixed beside it from 24 px below the top to 24 px above the bottom, taking all the width that is left. So a route's stops run beside its map, and a trip's map gets the spare width. The From/To card and filter chips stay in the 480 px list. |
+| Plan, Routes | Results or routes on the left; the chosen trip or route on the right, its map 480 px high: a route's under its header, a trip's after the rest of the detail. | The detail text is a column of at most 560 px (under 75 ch) and its map is a supporting pane: fixed beside it from 24 px below the top to 24 px above the bottom, taking all the width that is left. So a route's stops run beside its map, and a trip's map gets the spare width. With no map to draw (offline with no saved map, or no WebGL2) the detail keeps the 640 px column. The From/To card and filter chips stay in the 480 px list. |
 | Stop (beside Nearby) | Buses, then the map 480 px high. | The same supporting pane as Plan and Routes. |
 | Settings | Two columns of at most 1144 px in all, centred: Language and Theme, then Buses, Offline map, Pinned places, the data version and credits. | The same. |
 
@@ -188,7 +188,7 @@ The desktop pass of #208: list-detail and supporting-pane layouts (M3 canonical 
 - With nothing chosen (Routes, Plan, Nearby before location or with it off), the detail pane is the placeholder above, so at 2048 px the rail, list and placeholder still span the width. Only Nearby loads the map before something is chosen.
 - The rail holds `BrandMark`, search, the nav and Settings, and on Nearby the pinned places (up to five) as one column of full-width chips, each on one line. Recents stay in the search view, as on phones, never in the rail.
 - No component stretches: cards, the From/To card and chips keep their widths; only the panes and the map grow.
-- Visual order is DOM order (rail, list, detail, then the map), so focus follows it. The phone and tablet layouts do not change.
+- Visual order is DOM order, so focus follows it: rail, list, detail, and at ≥ 1600 px the supporting-pane map last. Below 1600 px a route's map stays under its header, where it shows. The phone and tablet layouts do not change.
 
 ## Screenshots
 

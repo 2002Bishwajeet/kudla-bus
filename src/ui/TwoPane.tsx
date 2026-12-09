@@ -1,16 +1,18 @@
 import { createContext, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 
-export function useWide(): boolean {
-  const [query] = useState(() => matchMedia('(min-width: 1024px)'));
-  const [wide, setWide] = useState(query.matches);
+export function useMedia(media: string): boolean {
+  const [query] = useState(() => matchMedia(media));
+  const [matches, setMatches] = useState(query.matches);
   useEffect(() => {
-    const on = () => setWide(query.matches);
+    const on = () => setMatches(query.matches);
     query.addEventListener('change', on);
     return () => query.removeEventListener('change', on);
   }, []);
-  return wide;
+  return matches;
 }
+
+export const useWide = () => useMedia('(min-width: 1024px)');
 
 export const InDetailPane = createContext(false);
 

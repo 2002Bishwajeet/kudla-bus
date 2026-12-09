@@ -39,15 +39,8 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
   const [filter, setFilter] = useBusFilter();
   const [planningFrom, setPlanningFrom] = useState(false);
   const [lit, setLit] = useState<Stop>();
-  const [readyMap, setReadyMap] = useState<Stop | 'near'>();
   const planFrom = useRef<HTMLButtonElement>(null);
   const near = loc.fix && nearby(data.network, loc.fix);
-  const idle = loc.status === 'idle';
-  const off = loc.status === 'off';
-  const picked = selected ? data.stopById.get(selected) : undefined;
-  const nearMap = !off && !!near && near.stops.length > 0;
-  const paneMap = picked ?? (nearMap ? 'near' : undefined);
-  const mapLocates = wide && reachable && !!paneMap && readyMap === paneMap;
 
   const togglePin = (stop: Stop) => {
     if (!pinned.toggle({ name: stopName(stop, lang), kind: 'stop', id: stop.id, lat: stop.lat, lon: stop.lon }, pins)) {
@@ -63,6 +56,8 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
     return id ? data.stopById.get(id) : undefined;
   };
 
+  const idle = loc.status === 'idle';
+  const off = loc.status === 'off';
   const searching = t(loc.status === 'unavailable' ? 'here.off' : 'locating');
   let body;
   if (off) body = null;
@@ -136,13 +131,14 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
         </LocationPrompt>
       )}
       {body}
-      {!idle && !off && !mapLocates && (
+      {!idle && !off && (
         <button class="fab nearby-fab" type="button" aria-label={t('nearby.locate')} onClick={loc.request}>
           <MyLocation />
         </button>
       )}
     </div>
   );
+  const picked = selected ? data.stopById.get(selected) : undefined;
   const closePlanFrom = () => {
     setPlanningFrom(false);
     planFrom.current?.focus();
@@ -155,13 +151,14 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
           list={list}
           detail={
             picked ? (
-              <StopDetail stop={picked} routes={routesNear(picked.id)} data={data} onMapReady={() => setReadyMap(picked)}>
+              <StopDetail stop={picked} routes={routesNear(picked.id)} data={data}>
                 <button class="btn" type="button" ref={planFrom} onClick={() => setPlanningFrom(true)}>
                   {t('nearby.planFrom')}
                 </button>
               </StopDetail>
             ) : (
-              nearMap &&
+              !off &&
+              !!near?.stops.length &&
               mapSupported() &&
               reachable && (
                 <ShowMap
@@ -169,10 +166,7 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
                   title={t('nav.nearby')}
                   scrollZoom
                   focus={{ next: lit }}
-                  onReady={(view) => {
-                    setReadyMap('near');
-                    view.onPinTap((stop) => (location.hash = href({ name: 'nearby', params: { stop: stop.id } })));
-                  }}
+                  onReady={(view) => view.onPinTap((stop) => (location.hash = href({ name: 'nearby', params: { stop: stop.id } })))}
                 />
               )
             )

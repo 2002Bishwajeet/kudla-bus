@@ -1,10 +1,10 @@
+import { readFileSync } from 'node:fs';
 import type { ComponentChildren, VNode } from 'preact';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { indexNetwork } from '../src/data';
 import type { LocationState } from '../src/location';
 import { ShowMap } from '../src/map/ShowMap';
 import { Nearby } from '../src/screens/Nearby';
-import { StopDetail } from '../src/screens/StopDetail';
 import { StopCard } from '../src/ui/StopCard';
 import { TwoPane } from '../src/ui/TwoPane';
 import { toyNetwork } from './fixtures/toy-network';
@@ -108,31 +108,15 @@ const nodes = (node: ComponentChildren): Node[] =>
     ? []
     : [node as Node, ...([] as ComponentChildren[]).concat((node as Node).props?.children as ComponentChildren).flatMap(nodes)];
 const hasLocateMe = (node: Node) => nodes(node).some((n) => n.props?.class === 'fab nearby-fab');
-const drawMap = (detail: Node | false, ready = 'onReady') => (detail as Node).props[ready] as (view: unknown) => void;
-const fakeView = { onPinTap: () => () => {} };
+const fabHidden = /([^{}]*)\{\s*display:\s*none;?\s*\}/g;
 
-test('a pane map that has not drawn (still loading, an old map chunk after a deploy, a failed style) leaves Locate me in the list (#208)', () => {
-  expect((renderNearby().detail as Node).type).toBe(ShowMap);
+test('Locate me stays in the list; only the pane map\'s own Locate button, once drawn, hides it, so a reloading or failed map never leaves Nearby without one (#208)', () => {
   expect(hasLocateMe(renderNearby().list)).toBe(true);
-});
-
-test('on desktop the drawn map in the pane has the Locate button, so none floats over the cards (#208)', () => {
-  drawMap(renderNearby().detail)(fakeView);
-  expect(hasLocateMe(renderNearby().list)).toBe(false);
-  expect(hasLocateMe(renderNearby({ wide: false }).list)).toBe(true);
-});
-
-test("a chosen stop's drawn map takes over the Locate button (#208)", () => {
-  const detail = renderNearby({ selected: 'a' }).detail;
-  expect((detail as Node).type).toBe(StopDetail);
   expect(hasLocateMe(renderNearby({ selected: 'a' }).list)).toBe(true);
-  drawMap(detail, 'onMapReady')(fakeView);
-  expect(hasLocateMe(renderNearby({ selected: 'a' }).list)).toBe(false);
-});
-
-test('on desktop with no map in the pane, Locate me stays in the list (#208)', () => {
-  drawMap(renderNearby().detail)(fakeView);
-  expect(hasLocateMe(renderNearby({ reachable: false }).list)).toBe(true);
+  const hiders = [...readFileSync(new URL('../src/styles/components.css', import.meta.url), 'utf8').matchAll(fabHidden)]
+    .map(([, selector]) => selector.trim())
+    .filter((selector) => selector.includes('.nearby-fab'));
+  expect(hiders).toEqual(['.two-pane:has(.pane-detail .map-locate) .nearby-fab']);
 });
 
 test('hovering or focusing a stop card rings its pin on the map, and leaving clears it (#208)', () => {

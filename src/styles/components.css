@@ -1851,6 +1851,9 @@ p.map-float {
     align-self: flex-end;
     margin-top: 16px;
   }
+  .two-pane:has(.pane-detail .map-locate) .nearby-fab {
+    display: none;
+  }
   .shell-main > .settings {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1891,6 +1894,9 @@ p.map-float {
   }
   .pane-detail > :not(.map-inline, .pane-empty) {
     max-width: var(--detail);
+  }
+  .pane-detail > :not(.map-inline, .pane-empty, :has(.map-inline)) {
+    max-width: 640px;
   }
   .pane-detail > * .map-inline {
     position: fixed;

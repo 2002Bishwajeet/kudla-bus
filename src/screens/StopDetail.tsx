@@ -12,10 +12,9 @@ interface StopDetailProps {
   routes: Route[];
   data: NetworkData;
   children?: ComponentChildren;
-  onMapReady?: () => void;
 }
 
-export function StopDetail({ stop, routes, data, children, onMapReady }: StopDetailProps) {
+export function StopDetail({ stop, routes, data, children }: StopDetailProps) {
   const name = stopName(stop, getLang());
   return (
     <article>
@@ -24,7 +23,7 @@ export function StopDetail({ stop, routes, data, children, onMapReady }: StopDet
         <p class="route-meta">{children}</p>
       </header>
       {routes.length > 0 && <RouteList routes={routes} data={data} label={t('nearby.routesAt', { name })} />}
-      <ShowMap answer={stopAnswer(stop)} title={name} onReady={onMapReady} />
+      <ShowMap answer={stopAnswer(stop)} title={name} />
     </article>
   );
 }

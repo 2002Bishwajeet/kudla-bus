@@ -14,7 +14,7 @@ import { EmptyState } from '../ui/EmptyState';
 import { OperatorBadge } from '../ui/OperatorBadge';
 import { shownRide, WrongBus } from '../ui/Report';
 import { RoutePlate } from '../ui/RoutePlate';
-import { InDetailPane } from '../ui/TwoPane';
+import { InDetailPane, useMedia } from '../ui/TwoPane';
 import { RouteStops } from './RouteStops';
 
 function byStop(departures: Departures[]): Departures[][] {
@@ -26,6 +26,7 @@ function byStop(departures: Departures[]): Departures[][] {
 export function RouteDetail({ id, data, children }: { id: string; data: NetworkData; children?: ComponentChildren }) {
   const route = data.routeById.get(id);
   const inPane = useContext(InDetailPane);
+  const ultrawide = useMedia('(min-width: 1600px)');
 
   useEffect(() => {
     if (route) recents.add({ kind: 'route', id: route.id, label: route.number });
@@ -48,6 +49,7 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
   });
   const fare = fareText(data.network.fares, route.operator);
   const often = frequency(route);
+  const mapBeside = inPane && ultrawide;
   const map = (
     <ShowMap
       outlined
@@ -72,7 +74,7 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
           {often && <span>{often}</span>}
           {fare && <span>{fare.student ? `${fare.fare} · ${fare.student}` : fare.fare}</span>}
           {route.numberConfidence === 'old' && <span>{t('numberChanged')}</span>}
-          {!inPane && map}
+          {!mapBeside && map}
         </div>
       </header>
 
@@ -90,7 +92,7 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
       <RouteStops key={route.id} route={route} data={data} name={name} />
 
       <WrongBus report={{ shown: [shownRide(data, route.number, route.stopIds)], version: data.network.version }} />
-      {inPane && map}
+      {mapBeside && map}
     </article>
   );
 }

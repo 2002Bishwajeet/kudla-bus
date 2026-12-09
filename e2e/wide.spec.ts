@@ -399,8 +399,18 @@ for (const viewport of [
       const map = detailPane(page).locator('canvas');
       await expect(map).toBeVisible();
       await map.hover();
+      const before = await page.evaluate(() => scrollY);
       await page.mouse.wheel(0, 400);
-      await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+      await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before);
+    });
+
+    test('the route map sits under the route header, above the stops, in view (#208)', async ({ page, browserName }) => {
+      test.skip(browserName !== 'chromium', 'The WebGL2 map is checked in Chromium');
+      await page.goto(ROUTE);
+      const map = detailPane(page).locator('canvas');
+      await expect(map).toBeInViewport();
+      const [mapBox, stops] = await Promise.all([map.boundingBox(), detailPane(page).getByRole('list', { name: en['route.stops'] }).boundingBox()]);
+      expect(mapBox!.y, 'the map comes before the stops').toBeLessThan(stops!.y);
     });
 
     test('each trip in the list says where to board, so options compare at a glance (#139)', async ({ page }) => {
@@ -572,6 +582,21 @@ test.describe('ultrawide 2048×1080 (#208)', () => {
     await expect(paneMap(page)).toBeVisible();
     await beside(detailPane(page).getByRole('list', { name: en['route.stops'] }), paneMap(page));
     await expectWidthUsed(rail(page), listPane(page), detail(page), paneMap(page));
+  });
+
+  test('offline with no saved map, a route or a stop takes the 640 px column the map would have shared (#208)', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'onLine', { get: () => false }));
+    await page.goto(ROUTE);
+    await expect(detailPane(page).getByRole('list', { name: en['route.stops'] })).toBeVisible();
+    await expect(paneMap(page)).toHaveCount(0);
+    expect((await detail(page).boundingBox())!.width).toBe(640);
+    await expectWidthUsed(rail(page), listPane(page), detail(page));
+
+    await page.goto('./');
+    await stopCardLink(listPane(page)).click();
+    await expect(detailPane(page).getByRole('button', { name: en['nearby.planFrom'] })).toBeVisible();
+    await expect(paneMap(page)).toHaveCount(0);
+    await expectWidthUsed(rail(page), listPane(page), detail(page));
   });
 
   test('Plan: the map takes the spare width and the From and To card stays the list width', async ({ page }) => {
