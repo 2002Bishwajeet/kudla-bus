@@ -1559,6 +1559,12 @@ p.map-float {
 .approx-stop .here {
   margin: 4px 12px 4px 0;
 }
+.approx-mark > .here-btn {
+  margin-left: -12px;
+}
+.approx-mark .here {
+  margin: 4px 0;
+}
 .sheet {
   position: relative;
   width: 100%;
@@ -1815,6 +1821,7 @@ p.map-float {
   .pane-list {
     position: sticky;
     top: 0;
+    z-index: 1;
     max-height: 100vh;
     max-height: 100dvh;
     overflow-y: auto;
@@ -1852,10 +1859,10 @@ p.map-float {
     padding-top: 24px;
     padding-bottom: 0;
   }
-  .nearby-fab {
-    position: static;
-    align-self: flex-end;
-    margin-top: 16px;
+  .nearby-fab,
+  body[data-snackbar] .nearby-fab {
+    right: 24px;
+    bottom: 24px;
   }
   .two-pane:has(.pane-detail .map-locate) .nearby-fab {
     display: none;

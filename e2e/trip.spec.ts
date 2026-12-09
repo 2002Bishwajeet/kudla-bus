@@ -1,8 +1,8 @@
-import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { haversine } from '../src/routing/geo';
 import { plan } from '../src/routing/plan';
 import { ALERT_METRES, rides } from '../src/trip';
-import { coords, directRide, evidence, saved, shootPhases, startTrip, stop, cards, DESKTOP, en, fill, KAIKAMBA, net, noWebGL, plate, planUrl, serviceWorkerReady, settle, STATE_BANK, stillMap } from './helpers';
+import { coords, directRide, evidence, saved, shootPhases, startTrip, stop, cards, DESKTOP, en, fill, KAIKAMBA, net, noWebGL, plate, planUrl, serviceWorkerReady, settle, shootSchemes, STATE_BANK } from './helpers';
 
 const main = (page: Page) => page.getByRole('main');
 const handle = (page: Page) => page.getByRole('button', { name: en['sheet.handle'] });
@@ -19,19 +19,6 @@ async function showStops(page: Page) {
 
 async function hideStops(page: Page) {
   if (await handle(page).isVisible()) await handle(page).click();
-}
-
-/** Screenshots the map-first trip in light and dark, each once the map is redrawn in that scheme and at rest. */
-async function shootSchemes(page: Page, testInfo: TestInfo, name: string) {
-  await stillMap(main(page));
-  for (const colorScheme of ['light', 'dark'] as const) {
-    const drawn = await main(page).locator('canvas').elementHandle();
-    const dark = await page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches);
-    await page.emulateMedia({ colorScheme });
-    if (dark !== (colorScheme === 'dark')) await expect.poll(() => drawn!.evaluate((c) => c.isConnected)).toBe(false);
-    await stillMap(main(page));
-    await evidence(page, testInfo, `${name}-${colorScheme}`);
-  }
 }
 
 const MAP_FILES = /\/assets\/(map|maplibre-gl-worker)-|\/map\/style-/;

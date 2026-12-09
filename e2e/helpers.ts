@@ -157,6 +157,19 @@ export async function stillMap(scope: Locator) {
     .toBe(true);
 }
 
+/** Screenshots the map in `main` in light and dark, each once the map is redrawn in that scheme and at rest. */
+export async function shootSchemes(page: Page, testInfo: TestInfo, name: string) {
+  await stillMap(page.getByRole('main'));
+  for (const colorScheme of ['light', 'dark'] as const) {
+    const drawn = await page.getByRole('main').locator('canvas').elementHandle();
+    const dark = await page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches);
+    await page.emulateMedia({ colorScheme });
+    if (dark !== (colorScheme === 'dark')) await expect.poll(() => drawn!.evaluate((c) => c.isConnected)).toBe(false);
+    await stillMap(page.getByRole('main'));
+    await evidence(page, testInfo, `${name}-${colorScheme}`);
+  }
+}
+
 export async function startTrip(page: Page) {
   await page.goto(planUrl(STATE_BANK, KAIKAMBA));
   await expect(cards(page).first()).toBeVisible();

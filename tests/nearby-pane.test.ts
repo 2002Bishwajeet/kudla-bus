@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import type { ComponentChildren } from 'preact';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { indexNetwork } from '../src/data';
+import en from '../src/i18n/en.json';
 import type { LocationState } from '../src/location';
 import { ShowMap } from '../src/map/ShowMap';
 import { Nearby } from '../src/screens/Nearby';
@@ -59,7 +60,11 @@ function renderNearby({ wide = true, status = 'fresh', reachable = true, online 
   const page = Nearby({ data, wide, selected, pins: [], onPins: () => {}, onSearch: () => {}, searchOverlay: () => null }) as Node;
   const panes = ([] as ComponentChildren[]).concat(page.props.children as ComponentChildren) as Node[];
   const twoPane = panes.find((n) => n?.type === (TwoPane as unknown));
-  return { list: (twoPane ? twoPane.props.list : panes[0]) as Node, detail: twoPane?.props.detail as Node | false };
+  return {
+    list: (twoPane ? twoPane.props.list : panes[0]) as Node,
+    detail: twoPane?.props.detail as Node | false,
+    empty: twoPane?.props.empty,
+  };
 }
 
 const detailPane = (status: LocationState['status'], reachable = true, online = false) => renderNearby({ status, reachable, online }).detail;
@@ -72,6 +77,47 @@ test('on desktop the detail pane maps the stops near me, and the wheel zooms tha
 
 test('offline with no saved map, the detail pane falls back to its empty state (#139)', () => {
   expect(detailPane('fresh', false)).toBeFalsy();
+});
+
+test('offline with no saved map, the empty pane says why there is no map (#221)', () => {
+  expect(renderNearby({ reachable: false }).empty).toBe(en['pane.noMap']);
+});
+
+test('with the map fine but no stops listed, the empty pane asks for a stop (#221)', () => {
+  expect(renderNearby({ status: 'off' }).empty).toBe(en['pane.stop']);
+});
+
+test('when the pane map fails, the detail pane falls back to the map-unavailable message, never a blank pane (#221)', () => {
+  const map = renderNearby().detail as Node;
+  (map.props.onFail as () => void)();
+  const { detail, empty } = renderNearby();
+  expect(detail).toBeFalsy();
+  expect(empty).toBe(en['pane.noMap']);
+});
+
+test('a map beside a chosen stop reports its failure too, so the pane falls back once the stop is closed (#221)', () => {
+  const map = (renderNearby({ selected: 'a' }).detail as Node).props.map as Node;
+  (map.props.onFail as () => void)();
+  expect(renderNearby().detail).toBeFalsy();
+});
+
+test('a map that loads after a failure brings the pane map back, so one failure never hides it for the session (#221)', () => {
+  ((renderNearby().detail as Node).props.onFail as () => void)();
+  expect(renderNearby().detail).toBeFalsy();
+  const map = (renderNearby({ selected: 'a' }).detail as Node).props.map as Node;
+  (map.props.onReady as (view: { onPinTap: () => void }) => void)({ onPinTap: () => {} });
+  const { detail, empty } = renderNearby();
+  expect(detail).toBeTruthy();
+  expect(empty).toBe(en['pane.stop']);
+});
+
+test('a stop map whose WebGL context comes back brings the pane map back once the stop is closed (#221)', () => {
+  const map = (renderNearby({ selected: 'a' }).detail as Node).props.map as Node;
+  (map.props.onFail as () => void)();
+  (map.props.onRestore as () => void)();
+  const { detail, empty } = renderNearby();
+  expect(detail).toBeTruthy();
+  expect(empty).toBe(en['pane.stop']);
 });
 
 const paneMap = (reachable: boolean, online = false) => {
@@ -88,6 +134,17 @@ test('a map drawn in the detail pane lets the pane scroll past it (#139)', () =>
 
 test('offline with no saved map, the detail pane draws no map (#139)', () => {
   expect(drawn(paneMap(false))).toBeNull();
+});
+
+test('a pane map whose code is stale reports the failure instead of leaving the pane blank (#221)', () => {
+  map.reachable = true;
+  const onFail = vi.fn();
+  const consumer = ShowMap({ answer: { lines: [], stops: [a] }, title: '', onFail }) as Node;
+  const inline = (consumer.props.children as (inPane: boolean) => Node)(true);
+  const stage = nodes(drawn(inline)).find((n) => typeof n.props.onStale === 'function')!;
+  (stage.props.onStale as () => void)();
+  expect(onFail).toHaveBeenCalledOnce();
+  expect(stage.props.onFail).toBe(onFail);
 });
 
 test('with location off, the detail pane maps no stops near an old fix (#139)', () => {
@@ -112,6 +169,13 @@ test('Locate me stays in the list; only the pane map\'s own Locate button, once 
     .map(([, selector]) => selector.trim())
     .filter((selector) => selector.includes('.nearby-fab'));
   expect(hiders).toEqual(['.two-pane:has(.pane-detail .map-locate) .nearby-fab']);
+});
+
+test('on desktop the Locate FAB stays fixed at the bottom right, never in the list flow (#221)', () => {
+  const css = readFileSync(new URL('../src/styles/components.css', import.meta.url), 'utf8');
+  const fabRules = [...css.matchAll(/[^{}]*\.nearby-fab[^{}]*\{([^}]*)\}/g)].map(([, body]) => body);
+  expect(fabRules.some((body) => /position:\s*fixed/.test(body))).toBe(true);
+  expect(fabRules.filter((body) => /position:(?!\s*fixed)/.test(body))).toEqual([]);
 });
 
 test('hovering or focusing a stop card lights its pin on the map, and leaving clears it (#208, #213)', () => {
