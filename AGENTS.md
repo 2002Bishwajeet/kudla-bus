@@ -66,6 +66,8 @@ The spec wins over a skill when they disagree (for example: no web fonts, no sha
 | Size budgets | `npm run size` (after build) | `.size-limit.json` |
 | End to end | `npm run e2e` — **CI only for agents** | `e2e/`, Pixel 5 Chromium + iPhone 13 WebKit |
 
+`worker/` is the report worker (spec: Report worker), the app's only backend: a plain `fetch` handler in `worker/src/index.ts` with a D1 table from `worker/schema.sql`. It has its own `package.json` (only `wrangler`, never imported by the app), `tsconfig.json` (`npx tsc -p worker`) and `wrangler.toml`; `.github/workflows/worker.yml` deploys it on pushes to main that touch `worker/` and skips when the Cloudflare secrets are missing. Test it with `npx vitest run tests/worker.test.ts`: the tests call the handler directly with a fake D1 binding over an in-memory `node:sqlite` database loaded from `schema.sql`, so no Miniflare, wrangler or network is needed.
+
 E2E specs that the issue wants as evidence save screenshots with `page.screenshot({ path: test.info().outputPath('<what>.png') })`; CI uploads them as the `e2e-evidence` artifact.
 
 ## Agent harness
