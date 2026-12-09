@@ -13,8 +13,37 @@ permissions:
   contents: read
 
 jobs:
+  # Decides which jobs this change needs. A job skipped by its `if` still satisfies a required check.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+      app: ${{ steps.filter.outputs.app }}
+      web: ${{ steps.filter.outputs.web }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - id: filter
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if ! files=$(git diff --name-only "$BASE_SHA" HEAD 2>/dev/null); then
+            files=everything
+          fi
+          has() { if [ "$files" = everything ] || grep -qE "$1" <<<"$files"; then echo true; else echo false; fi; }
+          shared='^(package(-lock)?\.json|tsconfig[^/]*\.json|\.github/workflows/ci\.yml)$'
+          {
+            echo "code=$( [ "$files" = everything ] || grep -qvE '^(docs/|\.github/ISSUE_TEMPLATE/|LICENSE$)|\.md$' <<<"$files" && echo true || echo false)"
+            echo "app=$(has "^(src/|public/|e2e/|index\.html$|vite\.config\.ts$|playwright\.config\.ts$)|$shared")"
+            echo "web=$(has "^(src/|public/|index\.html$|vite\.config\.ts$|lighthouserc\.json$)|$shared")"
+          } >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+
   # Unit + data validation, typecheck, build, size budgets (spec: Hard constraints, Testing).
   check:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -31,6 +60,8 @@ jobs:
       - run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest -color
 
   e2e:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -53,6 +84,8 @@ jobs:
 
   # Performance ≥ 0.9 and accessibility ≥ 0.95 on a throttled mobile profile (spec: Acceptance checks).
   lighthouse:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -72,7 +105,7 @@ jobs:
   # Posts the screenshots the PR's specs took as one gallery comment (images live on the agent-evidence branch).
   e2e-evidence:
     needs: e2e
-    if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: always() && needs.e2e.result != 'skipped' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
