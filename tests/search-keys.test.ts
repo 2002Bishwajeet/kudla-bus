@@ -27,8 +27,12 @@ describe('arrowStep: the field is -1, results 0…n-1 (#210)', () => {
 });
 
 describe('opensSearch: / opens search unless typing or in a dialog (#210)', () => {
-  const press = (key: string, tagName = 'BODY', inDialog = false, mods: Partial<KeyboardEvent> = {}) =>
-    opensSearch({ key, target: { tagName, closest: () => (inDialog ? {} : null) }, ...mods } as unknown as KeyboardEvent);
+  const press = (key: string, tagName = 'BODY', inDialog = false, mods: Partial<KeyboardEvent> = {}, modalOpen = false) =>
+    opensSearch({
+      key,
+      target: { tagName, closest: () => (inDialog ? {} : null), ownerDocument: { querySelector: () => (modalOpen ? {} : null) } },
+      ...mods,
+    } as unknown as KeyboardEvent);
 
   test('/ on the page opens search', () => {
     expect(press('/')).toBe(true);
@@ -43,6 +47,10 @@ describe('opensSearch: / opens search unless typing or in a dialog (#210)', () =
 
   test('/ inside a dialog does nothing', () => {
     expect(press('/', 'BUTTON', true)).toBe(false);
+  });
+
+  test('/ on the page behind an open search does not open a second one', () => {
+    expect(press('/', 'BODY', false, {}, true)).toBe(false);
   });
 
   test('other keys and modified slashes do nothing', () => {

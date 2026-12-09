@@ -74,6 +74,24 @@ async function expectRailListDetail(page: Page) {
   expect(d!.width, 'the detail pane has room for a route or a trip (#139)').toBeGreaterThanOrEqual(400);
 }
 
+async function expectSearchDocked(page: Page, where: string) {
+  const field = (await rail(page).getByRole('button', { name: en['search.hint'] }).boundingBox())!;
+  const panel = (await searchDialog(page).boundingBox())!;
+  expect(panel.width, where).toBeGreaterThanOrEqual(560);
+  expect(panel.width, where).toBeLessThanOrEqual(720);
+  expect(panel.x, `${where}: opens where the rail field is`).toBeCloseTo(field.x, -1);
+  expect(panel.y, `${where}: opens where the rail field is`).toBeCloseTo(field.y, -1);
+  const { width, height } = page.viewportSize()!;
+  for (const at of [
+    [width - 8, 8],
+    [width - 8, height - 8],
+    [8, height - 8],
+  ]) {
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.className, at);
+    expect(hit, `${where}: the scrim covers the page at ${at}`).toBe('search-view');
+  }
+}
+
 const nearbyPane = (page: Page) => detailPane(page).locator('canvas').or(detailPane(page).getByText(en['pane.stop']));
 
 test.use({ geolocation: STATE_BANK_BUS_STAND, permissions: ['geolocation'] });
@@ -149,6 +167,7 @@ for (const viewport of [
       await expectNoSideScroll(page);
 
       await rail(page).getByRole('button', { name: en['search.hint'] }).click();
+      await expect(searchDialog(page).getByRole('region', { name: en['settings.pinned'] }).getByRole('button')).toHaveCount(pins.length);
       await expect(searchDialog(page).getByRole('region', { name: en['search.recent'] }).getByRole('button')).toHaveCount(1);
     });
 
@@ -175,26 +194,12 @@ for (const viewport of [
       await page.goto('./#/routes');
       const field = rail(page).getByRole('button', { name: en['search.hint'] });
       await expect(field).toBeEnabled();
-      const fieldBox = (await field.boundingBox())!;
 
       await page.keyboard.press('/');
       const input = searchDialog(page).getByRole('searchbox', { name: en['search.hint'] });
       await expect(input).toBeFocused();
       await expect(input).toHaveValue('');
-      const panel = (await searchDialog(page).boundingBox())!;
-      expect(panel.width).toBeGreaterThanOrEqual(560);
-      expect(panel.width).toBeLessThanOrEqual(720);
-      expect(panel.x, 'opens where the rail field is').toBeCloseTo(fieldBox.x, -1);
-      expect(panel.y, 'opens where the rail field is').toBeCloseTo(fieldBox.y, -1);
-      const corners = [
-        [viewport.width - 8, 8],
-        [viewport.width - 8, viewport.height - 8],
-        [8, viewport.height - 8],
-      ];
-      for (const at of corners) {
-        const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.className, at);
-        expect(hit, `the scrim covers the page at ${at}`).toBe('search-view');
-      }
+      await expectSearchDocked(page, 'Routes');
 
       await input.fill(stopName(KAIKAMBA));
       const first = searchDialog(page).getByRole('region', { name: en['search.stops'] }).getByRole('button').first();
@@ -214,7 +219,14 @@ for (const viewport of [
       await expect(field).toBeFocused();
 
       await field.click();
-      await expect(input).toBeFocused();
+      await input.fill('kankanady');
+      const inputBox = (await input.boundingBox())!;
+      await page.mouse.move(inputBox.x + inputBox.width - 4, inputBox.y + inputBox.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(viewport.width - 8, viewport.height - 8);
+      await page.mouse.up();
+      await expect(input, 'a drag from the field onto the scrim keeps search open').toHaveValue('kankanady');
+      await expect(searchDialog(page)).toHaveCount(1);
       await page.mouse.click(viewport.width - 8, viewport.height - 8);
       await expect(searchDialog(page)).toHaveCount(0);
       await expect(field).toBeFocused();
@@ -225,6 +237,25 @@ for (const viewport of [
       await page.keyboard.press('ArrowDown');
       await page.keyboard.press('Enter');
       await expect(page).toHaveURL(/#\/plan\?to=stop:.+$/);
+    });
+
+    test('search covers the whole screen from Nearby, Plan from here and Plan From; / does not stack a second one (#210)', async ({ page }) => {
+      await page.goto('./');
+      await rail(page).getByRole('button', { name: en['search.hint'] }).click();
+      await expectSearchDocked(page, 'Nearby');
+      await page.keyboard.press('Escape');
+
+      await stopCardLink(listPane(page)).click();
+      await detailPane(page).getByRole('button', { name: en['nearby.planFrom'] }).click();
+      await expectSearchDocked(page, 'Plan from here');
+      await page.keyboard.press('Escape');
+
+      await page.goto(PLAN);
+      await planEnd(page, 'plan.from').click();
+      await expectSearchDocked(page, 'Plan From');
+      await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+      await page.keyboard.press('/');
+      await expect(searchDialog(page)).toHaveCount(1);
     });
 
     test('a route link opens Routes with that route beside the list', async ({ page }) => {

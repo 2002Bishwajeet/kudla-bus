@@ -5,7 +5,7 @@ export function arrowStep(key: string, at: number, count: number): number | unde
   return undefined;
 }
 
-/** Whether a key press is the `/` shortcut for search: not typed into a field, not inside a dialog. */
+/** Whether a key press is the `/` shortcut for search: not typed into a field, not inside a dialog, none modal open. */
 export function opensSearch({ key, ctrlKey, metaKey, altKey, target }: KeyboardEvent): boolean {
   const el = target as HTMLElement;
   return (
@@ -14,6 +14,7 @@ export function opensSearch({ key, ctrlKey, metaKey, altKey, target }: KeyboardE
     !metaKey &&
     !altKey &&
     !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) &&
-    !el.closest('[role="dialog"], dialog')
+    !el.closest('[role="dialog"], dialog') &&
+    !el.ownerDocument.querySelector('[aria-modal="true"]')
   );
 }

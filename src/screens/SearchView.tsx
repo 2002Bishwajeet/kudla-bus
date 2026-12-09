@@ -11,11 +11,12 @@ import { REPORTS_URL } from '../report-queue';
 import { href, type Ref } from '../router';
 import { walkMetres, type LatLon } from '../routing/geo';
 import { searchAll, type SearchKind } from '../routing/search';
-import { recents } from '../storage';
-import { ArrowBack, Close, DirectionsBus, History, LocationOn, MyLocation, Route as RouteIcon } from '../ui/icons';
+import { pinned, recents } from '../storage';
+import { ArrowBack, Close, DirectionsBus, History, LocationOn, MyLocation, PushPin, Route as RouteIcon } from '../ui/icons';
 import { RoutePlate } from '../ui/RoutePlate';
 import { trapFocus } from '../ui/focusTrap';
 import { arrowStep } from '../ui/searchKeys';
+import { useWide } from '../ui/TwoPane';
 import { SearchBeyond, SearchRow } from './SearchBeyond';
 
 const DEBOUNCE_MS = 80;
@@ -58,6 +59,8 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
   const [saved] = useState(() => withCurrentIds(data, recents.get()));
+  const [pins] = useState<Item[]>(() => withCurrentIds(data, pinned.get()).map(({ kind, id, name }) => ({ kind, id, label: name })));
+  const wide = useWide();
   const [near] = useState(nearOnOpen);
   const placesFile = usePlaces(data);
   const places = placesFile.status === 'ready' ? placesFile.data : undefined;
@@ -66,6 +69,7 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const [picking, setPicking] = useState(false);
+  const pressedScrim = useRef(false);
   const pickingNow = useRef(picking);
   pickingNow.current = picking;
 
@@ -117,7 +121,9 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
 
   const isRecent = (r: Item) => saved.some((s) => s.kind === r.kind && s.id === r.id);
   const known = (s: Item) => labelOf(data, s.kind, s.id, lang) || (s.kind === 'place' && !places);
-  const recent: Item[] = query ? results.filter(isRecent) : saved.filter(known);
+  const pinnedNow: Item[] = wide && !query ? pins : [];
+  const isPinned = (r: Item) => pinnedNow.some((p) => p.kind === r.kind && p.id === r.id);
+  const recent: Item[] = query ? results.filter(isRecent) : saved.filter((s) => known(s) && !isPinned(s));
   const groups = GROUPS.map(([kind, title]) => [title, results.filter((r) => r.kind === kind && !isRecent(r))] as const);
 
   const close = () => history.back();
@@ -193,7 +199,11 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
     );
 
   return (
-    <div class="search-view" onClick={(e) => e.target === e.currentTarget && close()}>
+    <div
+      class="search-view"
+      onPointerDown={(e) => (pressedScrim.current = e.target === e.currentTarget)}
+      onClick={(e) => pressedScrim.current && e.target === e.currentTarget && close()}
+    >
       <div
         ref={dialog}
         class={picking ? 'search-panel search-picking' : 'search-panel'}
@@ -208,7 +218,7 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
           role="search"
           onSubmit={(e) => {
             e.preventDefault();
-            const first = spot ?? (query ? results[0] : recent[0]);
+            const first = spot ?? (query ? results[0] : (pinnedNow[0] ?? recent[0]));
             if (first) pick(first);
           }}
         >
@@ -254,6 +264,7 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
             </ul>
           )}
           {spot && <ul class="list">{row(spot, LocationOn)}</ul>}
+          {section('settings.pinned', pinnedNow, PushPin)}
           {section('search.recent', recent, History)}
           {groups.map(([title, items]) => section(title, items))}
           {query && few && !spot && (

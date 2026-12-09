@@ -1893,8 +1893,11 @@ p.map-float {
     bottom: 24px;
   }
 
-  .search-view {
+  .search-view,
+  .shell-main > .search-view {
     --docked-top: calc(64px + 4px);
+    max-width: none;
+    margin: 0;
     align-items: flex-start;
     background: none;
   }
