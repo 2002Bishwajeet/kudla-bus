@@ -50,6 +50,12 @@ export const gapRow = (page: Page) =>
 export const imHere = (page: Page) => gapRow(page).getByRole('button', { name: `${en['here.button']}: ${gapName()}`, exact: true });
 
 export const cards = (page: Page) => page.getByRole('main').getByRole('article');
+export const listPane = (page: Page) => page.locator('.pane-list');
+export const detailPane = (page: Page) => page.locator('.pane-detail');
+export const stopCardLink = (scope: Locator) =>
+  scope.getByRole('link').filter({ has: scope.page().getByRole('heading', { level: 2 }) }).first();
+export const cardStopId = async (card: Locator) =>
+  new URLSearchParams((await card.getAttribute('href'))!.split('?')[1]).get('stop')!;
 export const searchDialog = (page: Page) => page.getByRole('dialog', { name: en['search.hint'] });
 export const planEnd = (page: Page, key: 'plan.from' | 'plan.to') =>
   page.getByRole('button', { name: new RegExp(`^${en[key]}`) });

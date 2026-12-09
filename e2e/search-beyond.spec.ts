@@ -1,14 +1,18 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
+  cardStopId,
   cards,
   DESKTOP,
+  detailPane,
   en,
   evidence,
+  listPane,
   planEnd,
   searchDialog,
   STATE_BANK,
   STATE_BANK_BUS_STAND,
   stillMap,
+  stopCardLink,
   stopName,
 } from './helpers';
 
@@ -181,10 +185,10 @@ test.describe('in Chromium', () => {
     test('Plan from here, then Choose on map, plans from the stop to the pin', async ({ page }) => {
       test.slow();
       await page.goto('./');
-      const card = page.locator('.pane-list').getByRole('link').filter({ has: page.getByRole('heading', { level: 2 }) }).first();
-      const stop = new URLSearchParams((await card.getAttribute('href'))!.split('?')[1]).get('stop')!;
+      const card = stopCardLink(listPane(page));
+      const stop = await cardStopId(card);
       await card.click();
-      await page.locator('.pane-detail').getByRole('button', { name: en['nearby.planFrom'] }).click();
+      await detailPane(page).getByRole('button', { name: en['nearby.planFrom'] }).click();
       await box(page).fill(NOTHING);
       await openMapPick(page);
       await useThisSpot(page);
