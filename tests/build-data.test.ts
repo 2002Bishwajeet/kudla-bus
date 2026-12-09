@@ -19,6 +19,9 @@ import { setLang } from '../src/i18n/t';
 const read = (file: string) => JSON.parse(readFileSync(path.join(ROOT, file), 'utf8'));
 const manualStops = read('data/manual/stops.json') as ManualData['stops'];
 const survey = /^survey:#\d+$/;
+/** Placed by the owner where OSM has no bus stop; see NOTICE.md "Owner corrections". */
+const owner = /^owner correction \d{4}-\d{2}-\d{2}\b/;
+const placedByHand = (source: string) => survey.test(source) || owner.test(source);
 const pinned = (s: ManualData['stops'][number]): s is ManualStop => 'lat' in s;
 const mbus = read(`data/raw/${MBUS_FILE}`) as MbusSnapshot;
 /** Routes with 5 or more located stops on main before #50. */
@@ -74,22 +77,23 @@ describe('npm run data:build', () => {
     ];
     const { network, report } = build();
     // A stop matched by name sits at the centroid of same-name features up to 150 m apart.
-    for (const s of network.stops.filter((x) => !x.approx)) expect(Math.min(...real.map((e) => haversine(s, e))), s.id).toBeLessThanOrEqual(SAME_STOP_M / 2);
+    const ownerPinned = new Set(manualStops.filter(pinned).filter((m) => owner.test(m.source)).map((m) => m.name));
+    for (const s of network.stops.filter((x) => !x.approx && !ownerPinned.has(x.name.en))) expect(Math.min(...real.map((e) => haversine(s, e))), s.id).toBeLessThanOrEqual(SAME_STOP_M / 2);
     expect(report.snaps.length).toBeGreaterThan(0);
     for (const snap of report.snaps) expect(snap.metres, snap.name).toBeLessThanOrEqual(600);
   });
 
-  test('marks exact only the manual pins that cite an OSM bus stop, platform or bus station, or a rider at the stop', () => {
+  test('marks exact only the manual pins that cite an OSM bus stop, platform or bus station, or a rider or the owner at the stop', () => {
     const { elements } = read('data/raw/overpass.json') as { elements: SlimElement[] };
     const isBusOrPlatform = busStopFilter(elements);
     const real = new Set(elements.filter((e) => e.tags.amenity === 'bus_station' || isBusOrPlatform(e)).map((e) => `osm ${e.type} ${e.id}`));
-    for (const s of manualStops.filter(pinned)) expect(!!s.exact, s.name).toBe(real.has(s.source) || survey.test(s.source));
+    for (const s of manualStops.filter(pinned)) expect(!!s.exact, s.name).toBe(real.has(s.source) || placedByHand(s.source));
   });
 
-  test('takes every manual coordinate from an OSM feature it cites by id, or from a rider at the stop (stop-location issue)', () => {
+  test('takes every manual coordinate from an OSM feature it cites by id, or from a rider or the owner at the stop (stop-location issue)', () => {
     const { elements } = read('data/raw/overpass.json') as { elements: SlimElement[] };
     const snapshot = new Map(elements.map((e) => [`${e.type} ${e.id}`, e]));
-    for (const s of manualStops.filter(pinned).filter((x) => !survey.test(x.source))) {
+    for (const s of manualStops.filter(pinned).filter((x) => !placedByHand(x.source))) {
       const id = /^osm ((node|way|relation) \d+)$/.exec(s.source)?.[1];
       expect(id, `${s.name}: source "${s.source}"`).toBeDefined();
       const el = snapshot.get(id!);

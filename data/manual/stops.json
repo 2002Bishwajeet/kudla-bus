@@ -24,10 +24,11 @@
   },
   {
     "name": "Kankanady",
-    "lat": 12.8646481,
-    "lon": 74.8600033,
-    "source": "osm node 1700577435",
-    "comment": "place=suburb \"Kankanady\", the city junction. Pinned because the name also hits node 4069651916 \"Kankanadi\" (place=locality near Amblamogaru, ~4.5 km east), a different place; aliases.json keeps kankanady → kankanadi so both spellings land here."
+    "lat": 12.867926,
+    "lon": 74.857693,
+    "source": "owner correction 2026-12-09 (Google Maps reference)",
+    "exact": true,
+    "comment": "Kankanady Bus Stop, where the owner reports the buses stop; the old pin was the place=suburb centroid (osm node 1700577435), ~430 m off. Owner correction: not ODbL (see NOTICE.md). The aliases in aliases.json still land Kankanadi here."
   },
   {
     "name": "Mangaladevi",

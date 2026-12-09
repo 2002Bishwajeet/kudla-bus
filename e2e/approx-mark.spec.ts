@@ -1,8 +1,8 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { cards, DESKTOP, en, evidence, planUrl, shootSchemes, stop, stopName } from './helpers';
 
-const BOARD = 'kankanady';
-const OFF = 'pumpwell';
+const BOARD = 'kadri';
+const OFF = 'nanthoor';
 const markButton = (page: Page) => page.getByRole('main').getByRole('button', { name: `${en['approx.mark']}: ${stopName(BOARD)}`, exact: true }).first();
 
 test.use({ permissions: ['geolocation'], geolocation: { latitude: stop(BOARD).lat + 0.003, longitude: stop(BOARD).lon, accuracy: 12 } });
