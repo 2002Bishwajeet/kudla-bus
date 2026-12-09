@@ -5,7 +5,6 @@ import { recents, type Pinned } from '../storage';
 import { History, PushPin } from '../ui/icons';
 import { RoutePlate } from '../ui/RoutePlate';
 
-/** `recent` adds the recents after the pins; the wide rail leaves them to the search view. See issue 208. */
 export function Shortcuts({ data, pins, recent }: { data: NetworkData; pins: Pinned[]; recent: boolean }) {
   const lang = getLang();
   const shortcuts = [
