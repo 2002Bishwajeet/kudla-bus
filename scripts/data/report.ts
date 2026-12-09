@@ -15,7 +15,7 @@ const timetableSection = (t: TimetableReport): string[] => [
   '## KSRTC timetable',
   '',
   `${t.matched} of ${t.rows} departures (${pct(t.matched, t.rows)}) in KSRTC's Mangaluru bus stand timetable matched a KSRTC route: ` +
-    "the one through the stand named for the row's destination that stops at its via places in our network. Where `data/manual/timings.json` " +
+    "the one through the stand named for the row's destination or running on to it that stops at its via places in our network. Where `data/manual/timings.json` " +
     'times the same route from the same stop, the newer source wins. A spelling in `data/manual/aliases.json` or a route in ' +
     '`data/manual/ksrtc.json` matches more.',
   '',

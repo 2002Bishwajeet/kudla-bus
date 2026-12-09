@@ -193,17 +193,28 @@ describe('npm run data:build', () => {
     expect(report.timetable!.matched).toBeGreaterThanOrEqual(179);
   });
 
+  test('matches the Palali rows via Nanthur to the Polali route because it runs through Nanthoor (#178)', () => {
+    const { network, report } = build();
+    expect(network.routes.find((r) => r.id === 'polali')!.stopIds).toContain('nanthoor');
+    expect(report.timetable!.unmatched.filter((u) => u.via === 'Nanthur')).toEqual([]);
+    expect(report.timetable!.conflicts).toContainEqual(expect.objectContaining({ route: 'polali', stop: 'ksrtc-bus-stand', dropped: `${TIMETABLE_SOURCE} (2025-06-25): 07:00, 17:00` }));
+  });
+
   test('runs every timetable route along stops another route already runs in that order, up to its destination (#178)', () => {
     const { routes } = build().network;
     const fromTable = (read('data/manual/ksrtc.json') as ManualRoute[]).filter((k) => k.source.includes(TIMETABLE_URL));
     const own = new Set(fromTable.map((k) => k.number));
     const hops = (ids: string[]) => ids.slice(1).map((id, i) => `${ids[i]} > ${id}`);
     const known = new Set(routes.filter((r) => !(r.operator === 'ksrtc' && own.has(r.number))).flatMap((r) => [...hops(r.stopIds), ...hops([...r.stopIds].reverse())]));
-    expect(fromTable.length).toBeGreaterThan(0);
+    const rowNamesLast = (k: ManualRoute) => {
+      const last = k.stops[k.stops.length - 1];
+      return last.includes(k.number) || k.source.includes(`Via ${last}`);
+    };
+    expect(fromTable.filter((k) => !rowNamesLast(k)).map((k) => k.number)).toContain('Kasaragod');
     for (const k of fromTable) {
       const r = routes.find((x) => x.operator === 'ksrtc' && x.number === k.number)!;
       expect(r.stopIds, k.number).toHaveLength(k.stops.length);
-      for (const hop of hops(r.stopIds.slice(0, -1))) expect(known, `${k.number}: ${hop}`).toContain(hop);
+      for (const hop of hops(rowNamesLast(k) ? r.stopIds.slice(0, -1) : r.stopIds)) expect(known, `${k.number}: ${hop}`).toContain(hop);
     }
   });
 

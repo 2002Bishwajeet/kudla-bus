@@ -71,6 +71,13 @@ describe('matchTimetable', () => {
     expect(m.unmatched.find((u) => u.via === 'Thokkottu')).toEqual({ to: 'Bondel', via: 'Thokkottu', departures: 1, why: 'not via Thokkottu' });
   });
 
+  test('times a route named otherwise that runs from the stand on to the row destination, never one that reaches it before the stand', () => {
+    const north = { ...route('north', ['ksrtc-bus-stand', 'surathkal', 'kaikamba']), number: 'North' };
+    expect(match([north]).timed.map((t) => [t.route.id, t.departures.times])).toEqual([['north', ['05:00']]]);
+    const behind = { ...route('behind', ['kaikamba', 'surathkal', 'ksrtc-bus-stand']), number: 'Behind' };
+    expect(match([behind]).unmatched.find((u) => u.to === 'Kaikamba')?.why).toBe('no KSRTC route from the stand goes there');
+  });
+
   test('never times a one-way route at the stand it only arrives at', () => {
     const inbound = { ...route('bondel-in', ['bondel', 'urwa-store', 'ksrtc-bus-stand']), number: 'Bondel', oneWay: true };
     const m = match([inbound]);

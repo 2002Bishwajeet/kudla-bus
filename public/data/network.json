@@ -276,12 +276,11 @@
     "en": "Bendoorwell",
     "kn": "ಬೆಂದೂರ್"
    },
-   "lat": 12.87222,
-   "lon": 74.85551,
+   "lat": 12.87312,
+   "lon": 74.85094,
    "aliases": [
     "Bendoor"
-   ],
-   "approx": true
+   ]
   },
   {
    "id": "bengare",
@@ -1274,12 +1273,13 @@
   {
    "id": "nanthoor",
    "name": {
-    "en": "Nanthoor",
-    "kn": "ನಂತೂರು"
+    "en": "Nanthoor"
    },
    "lat": 12.88288,
    "lon": 74.86353,
-   "aliases": []
+   "aliases": [
+    "Nanthur Junction"
+   ]
   },
   {
    "id": "natekal",
@@ -6048,6 +6048,7 @@
     {
      "fromStopId": "ksrtc-bus-stand",
      "times": [
+      "07:00",
       "11:15",
       "15:00",
       "16:00",
@@ -6164,6 +6165,7 @@
     "balmatta",
     "canara-college",
     "pvs",
+    "bendoorwell",
     "k-s-rao-road",
     "empire-mall",
     "hampankatta"
@@ -6178,6 +6180,7 @@
     "bunts-hostel",
     "jyothi",
     "balmatta",
+    "bendoorwell",
     "canara-college"
    ]
   },
@@ -6288,7 +6291,8 @@
     "k-s-rao-road",
     "balmatta",
     "hampankatta",
-    "empire-mall"
+    "empire-mall",
+    "bendoorwell"
    ]
   },
   {
@@ -6303,6 +6307,7 @@
     "balmatta",
     "pvs",
     "k-s-rao-road",
+    "bendoorwell",
     "hampankatta",
     "empire-mall"
    ]
@@ -6373,7 +6378,8 @@
     "falnir",
     "hampankatta",
     "balmatta",
-    "jyothi"
+    "jyothi",
+    "bendoorwell"
    ]
   },
   {
@@ -6663,9 +6669,9 @@
    "nearStopIds": [
     "falnir",
     "balmatta",
+    "bendoorwell",
     "jyothi",
-    "hampankatta",
-    "bendoorwell"
+    "hampankatta"
    ]
   },
   {
@@ -6957,7 +6963,8 @@
     "mallikatte",
     "shivabagh",
     "bunts-hostel",
-    "kadri-temple"
+    "kadri-temple",
+    "bendoorwell"
    ]
   },
   {
@@ -6990,9 +6997,9 @@
    "lat": 12.87268,
    "lon": 74.85651,
    "nearStopIds": [
-    "bendoorwell",
     "mallikatte",
     "esi",
+    "bendoorwell",
     "balmatta",
     "shivabagh"
    ]
@@ -7188,7 +7195,6 @@
     "esi",
     "mallikatte",
     "shivabagh",
-    "bendoorwell",
     "pumpwell"
    ]
   },
@@ -7247,8 +7253,7 @@
    "nearStopIds": [
     "kankanady",
     "valencia",
-    "pumpwell",
-    "bendoorwell"
+    "pumpwell"
    ]
   },
   {
@@ -7260,8 +7265,7 @@
     "kankanady",
     "pumpwell",
     "valencia",
-    "esi",
-    "bendoorwell"
+    "esi"
    ]
   },
   {
@@ -7503,9 +7507,9 @@
    "nearStopIds": [
     "balmatta",
     "jyothi",
+    "bendoorwell",
     "bunts-hostel",
     "falnir",
-    "bendoorwell",
     "hampankatta"
    ]
   },
@@ -7652,7 +7656,6 @@
    "nearStopIds": [
     "falnir",
     "kankanady",
-    "bendoorwell",
     "valencia"
    ]
   },
@@ -7806,8 +7809,8 @@
    "lat": 12.87329,
    "lon": 74.8558,
    "nearStopIds": [
-    "bendoorwell",
     "mallikatte",
+    "bendoorwell",
     "esi",
     "balmatta",
     "shivabagh",
@@ -8074,7 +8077,8 @@
     "k-s-rao-road",
     "jyothi",
     "balmatta",
-    "falnir"
+    "falnir",
+    "bendoorwell"
    ]
   },
   {
@@ -8098,6 +8102,7 @@
     "jyothi",
     "balmatta",
     "bunts-hostel",
+    "bendoorwell",
     "falnir"
    ]
   },
@@ -8142,9 +8147,9 @@
    "nearStopIds": [
     "falnir",
     "balmatta",
+    "bendoorwell",
     "jyothi",
-    "hampankatta",
-    "bendoorwell"
+    "hampankatta"
    ]
   },
   {
@@ -8241,11 +8246,11 @@
    "nearStopIds": [
     "jyothi",
     "balmatta",
+    "bendoorwell",
     "bunts-hostel",
     "falnir",
     "hampankatta",
-    "k-s-rao-road",
-    "bendoorwell"
+    "k-s-rao-road"
    ]
   },
   {
@@ -8274,10 +8279,10 @@
    "nearStopIds": [
     "balmatta",
     "jyothi",
+    "bendoorwell",
     "falnir",
     "bunts-hostel",
     "hampankatta",
-    "bendoorwell",
     "k-s-rao-road"
    ]
   },
@@ -8374,8 +8379,7 @@
     "pumpwell",
     "esi",
     "kankanady",
-    "valencia",
-    "bendoorwell"
+    "valencia"
    ]
   },
   {
@@ -8441,6 +8445,7 @@
     "bunts-hostel",
     "jyothi",
     "balmatta",
+    "bendoorwell",
     "canara-college",
     "pvs"
    ]
@@ -8512,6 +8517,7 @@
     "jyothi",
     "balmatta",
     "falnir",
+    "bendoorwell",
     "bunts-hostel"
    ]
   },
@@ -8901,9 +8907,9 @@
    "nearStopIds": [
     "mallikatte",
     "bunts-hostel",
+    "bendoorwell",
     "jyothi",
     "balmatta",
-    "bendoorwell",
     "shivabagh"
    ]
   },
@@ -9148,6 +9154,7 @@
     "hampankatta",
     "bunts-hostel",
     "k-s-rao-road",
+    "bendoorwell",
     "falnir",
     "canara-college",
     "pvs"
@@ -9275,6 +9282,18 @@
    ]
   },
   {
+   "id": "nanthoor",
+   "name": "Nanthoor",
+   "lat": 12.88477,
+   "lon": 74.86077,
+   "nearStopIds": [
+    "nanthoor",
+    "kadri-temple",
+    "shivabagh",
+    "bikkarnakatta"
+   ]
+  },
+  {
    "id": "narayanaguru-college",
    "name": "Narayanaguru College",
    "lat": 12.87706,
@@ -9301,6 +9320,7 @@
     "balmatta",
     "empire-mall",
     "k-s-rao-road",
+    "bendoorwell",
     "hampankatta"
    ]
   },
@@ -9396,10 +9416,10 @@
    "nearStopIds": [
     "balmatta",
     "jyothi",
+    "bendoorwell",
     "bunts-hostel",
     "falnir",
-    "hampankatta",
-    "bendoorwell"
+    "hampankatta"
    ]
   },
   {
@@ -9415,7 +9435,8 @@
     "k-s-rao-road",
     "balmatta",
     "hampankatta",
-    "empire-mall"
+    "empire-mall",
+    "bendoorwell"
    ]
   },
   {
@@ -9580,6 +9601,7 @@
    "nearStopIds": [
     "bunts-hostel",
     "mallikatte",
+    "bendoorwell",
     "jyothi",
     "balmatta",
     "shivabagh"
@@ -9591,10 +9613,10 @@
    "lat": 12.87417,
    "lon": 74.85123,
    "nearStopIds": [
+    "bendoorwell",
     "balmatta",
     "jyothi",
     "bunts-hostel",
-    "bendoorwell",
     "falnir",
     "mallikatte"
    ]
@@ -9751,8 +9773,8 @@
    "lat": 12.87448,
    "lon": 74.85509,
    "nearStopIds": [
-    "bendoorwell",
     "mallikatte",
+    "bendoorwell",
     "balmatta",
     "esi",
     "shivabagh",
@@ -9915,8 +9937,8 @@
    "nearStopIds": [
     "mallikatte",
     "shivabagh",
-    "bendoorwell",
-    "esi"
+    "esi",
+    "bendoorwell"
    ]
   },
   {
@@ -9966,9 +9988,9 @@
    "lon": 74.85666,
    "nearStopIds": [
     "mallikatte",
-    "bendoorwell",
     "esi",
-    "shivabagh"
+    "shivabagh",
+    "bendoorwell"
    ]
   },
   {
@@ -10461,6 +10483,7 @@
     "pvs",
     "balmatta",
     "empire-mall",
+    "bendoorwell",
     "bejai-church"
    ]
   },
@@ -10473,6 +10496,7 @@
     "bunts-hostel",
     "jyothi",
     "balmatta",
+    "bendoorwell",
     "canara-college",
     "bejai-church",
     "pvs"
@@ -10555,8 +10579,7 @@
    "nearStopIds": [
     "mallikatte",
     "esi",
-    "shivabagh",
-    "bendoorwell"
+    "shivabagh"
    ]
   },
   {
@@ -10606,7 +10629,6 @@
     "shivabagh",
     "mallikatte",
     "esi",
-    "bendoorwell",
     "nanthoor"
    ]
   },
@@ -10621,6 +10643,7 @@
     "balmatta",
     "k-s-rao-road",
     "hampankatta",
+    "bendoorwell",
     "canara-college",
     "pvs"
    ]
@@ -10650,6 +10673,7 @@
     "jyothi",
     "balmatta",
     "canara-college",
+    "bendoorwell",
     "pvs",
     "k-s-rao-road",
     "hampankatta",
@@ -10667,6 +10691,7 @@
     "balmatta",
     "k-s-rao-road",
     "canara-college",
+    "bendoorwell",
     "hampankatta",
     "pvs"
    ]
@@ -10682,6 +10707,7 @@
     "k-s-rao-road",
     "balmatta",
     "hampankatta",
+    "bendoorwell",
     "canara-college",
     "pvs"
    ]
@@ -10769,8 +10795,7 @@
    "nearStopIds": [
     "mallikatte",
     "shivabagh",
-    "esi",
-    "bendoorwell"
+    "esi"
    ]
   },
   {
@@ -10785,6 +10810,7 @@
     "canara-college",
     "pvs",
     "k-s-rao-road",
+    "bendoorwell",
     "hampankatta",
     "empire-mall"
    ]
@@ -10901,6 +10927,7 @@
     "canara-college",
     "pvs",
     "hampankatta",
+    "bendoorwell",
     "empire-mall"
    ]
   },
@@ -10914,7 +10941,8 @@
     "k-s-rao-road",
     "jyothi",
     "balmatta",
-    "bunts-hostel"
+    "bunts-hostel",
+    "bendoorwell"
    ]
   },
   {
@@ -11087,7 +11115,6 @@
    "lat": 12.86952,
    "lon": 74.85871,
    "nearStopIds": [
-    "bendoorwell",
     "kankanady",
     "esi",
     "pumpwell",
@@ -11164,10 +11191,10 @@
    "nearStopIds": [
     "balmatta",
     "jyothi",
+    "bendoorwell",
     "falnir",
     "bunts-hostel",
-    "hampankatta",
-    "bendoorwell"
+    "hampankatta"
    ]
   },
   {
@@ -11340,6 +11367,7 @@
     "bunts-hostel",
     "jyothi",
     "balmatta",
+    "bendoorwell",
     "canara-college",
     "pvs"
    ]
@@ -11442,6 +11470,7 @@
     "jyothi",
     "bunts-hostel",
     "balmatta",
+    "bendoorwell",
     "falnir"
    ]
   },
@@ -11588,6 +11617,7 @@
     "hampankatta",
     "balmatta",
     "jyothi",
+    "bendoorwell",
     "k-s-rao-road"
    ]
   },
@@ -11600,6 +11630,7 @@
     "falnir",
     "balmatta",
     "jyothi",
+    "bendoorwell",
     "hampankatta"
    ]
   },
@@ -11626,6 +11657,7 @@
     "jyothi",
     "balmatta",
     "falnir",
+    "bendoorwell",
     "bunts-hostel"
    ]
   },
@@ -11637,9 +11669,9 @@
    "nearStopIds": [
     "falnir",
     "balmatta",
+    "bendoorwell",
     "jyothi",
     "hampankatta",
-    "bendoorwell",
     "attavar"
    ]
   },
@@ -11651,7 +11683,8 @@
    "nearStopIds": [
     "falnir",
     "attavar",
-    "balmatta"
+    "balmatta",
+    "bendoorwell"
    ]
   }
  ],
@@ -12137,7 +12170,7 @@
   "route": {}
  },
  "searchIndex": {
-  "k": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+  "k": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
   "ids": [
    "addoor",
    "adyar",
@@ -12564,6 +12597,7 @@
    "naga-bramha-sannidhi",
    "nagabana-temple",
    "nalapad-residency",
+   "nanthoor",
    "narayanaguru-college",
    "nayana-nethralaya-eye-hospital",
    "nekkare",
@@ -13043,7 +13077,7 @@
    "nmpt",
    "nagori|ನಗೋರಿ",
    "nandi gudda|ನಂದಿಗುಡ್ಡ|nandigudda",
-   "nanthoor|ನಂತೂರು",
+   "nanthoor|nanthur",
    "natekal|ನತೆಕಲ್",
    "neermarga",
    "pvs",
@@ -13358,6 +13392,7 @@
    "naga bramha sannidhi|ನಾಗ ಬ್ರಹ್ಮ ಸನ್ನಿಧಿ",
    "nagabana temple|ನಾಗಬನ ದೇವಸ್ಥಾನ",
    "nalapad residency",
+   "nanthoor|ನಂತೂರು",
    "narayanaguru college|ನಾರಾಯಣಗುರು ಕಾಲೇಜು",
    "nayana nethralaya eye hospital",
    "nekkare|ನೆಕ್ಕರೆ",

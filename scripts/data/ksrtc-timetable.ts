@@ -49,7 +49,8 @@ export function matchTimetable(
   const unmatched = new Map<string, TimetableReport['unmatched'][number]>();
   for (const row of rows) {
     const via = row.via.split(',').flatMap((v) => stopOf(v.trim()) ?? []);
-    const toThere = fromStand.filter((r) => key(r.number) === key(row.to));
+    const to = stopOf(row.to);
+    const toThere = fromStand.filter((r) => key(r.number) === key(row.to) || (!!to && r.stopIds.indexOf(to) > r.stopIds.indexOf(stand!)));
     const fits = toThere.filter((r) => via.every((v) => r.stopIds.includes(v)));
     if (fits.length === 1) {
       times.set(fits[0], (times.get(fits[0]) ?? new Set()).add(row.time));
