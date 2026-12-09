@@ -28,7 +28,7 @@ function rows(gone?: number) {
   return nodes(strip)
     .filter((n) => n.type === (RideStop as unknown) && n.props.kind !== 'passed')
     .map((n) => {
-      const body = n.props.children as Node | string;
+      const [body] = [n.props.children].flat() as (Node | string)[];
       return { text: text(body), bold: typeof body === 'object' && body.type === 'strong', aside: n.props.aside, current: !!n.props.current };
     });
 }

@@ -19,17 +19,19 @@ interface HereReportProps {
   stopId?: string;
   name: string;
   route?: Route;
+  /** The next stop of the bus the rider is on, when the screen knows it. */
+  toward?: string;
   data: NetworkData;
   onSent: () => void;
 }
 
 type Located = { lat: number; lon: number; accuracy: number };
 
-export function HereReport({ stopId, name, route, data, onSent }: HereReportProps) {
+export function HereReport({ stopId, name, route, toward: next, data, onSent }: HereReportProps) {
   const online = useOnline();
   const id = useId();
   const [bus, setBus] = useState(route?.id);
-  const [toward, setToward] = useState<string>();
+  const [toward, setToward] = useState(next);
   const [allBuses, setAllBuses] = useState(false);
   const lang = getLang();
   const routes = stopId ? routesAt(data.network, stopId) : route ? [route] : [];
@@ -144,7 +146,7 @@ interface HereButtonProps {
   open: boolean;
   onToggle: (open: boolean) => void;
   name?: string;
-  label?: 'here.button' | 'mark.button';
+  label?: 'here.button' | 'mark.button' | 'approx.mark';
   icon?: boolean;
 }
 

@@ -27,6 +27,7 @@ import {
   type ActiveTrip,
 } from '../trip';
 import type { Stop } from '../types';
+import { ApproxMark } from '../ui/ApproxMark';
 import { StandardSheet } from '../ui/BottomSheet';
 import { EmptyState } from '../ui/EmptyState';
 import { Notifications } from '../ui/icons';
@@ -149,6 +150,7 @@ function OnTrip({ trip, data, wide, onUpdate, onEnd }: OnTripProps) {
   const summary = (
     <TripSummary trip={trip} data={data} onEnd={onEnd}>
       {meta && <p class="card-meta">{meta}</p>}
+      {boarding && <ApproxMark data={data} ride={ride} end="board" />}
       {lost && (
         <button class="btn-text" type="button" onClick={loc.request}>
           {t('action.retry')}
@@ -160,7 +162,8 @@ function OnTrip({ trip, data, wide, onUpdate, onEnd }: OnTripProps) {
     <LocationPrompt title={t('location.tripTitle')} why={t('location.tripWhy')} off={loc.status === 'off'} onUse={loc.request} />
   );
   const keepOpen = <p class="plan-note">{t('trip.keepOpen')}</p>;
-  const progress = <TripStops option={trip.option} gone={passedStops(trip)} data={data} />;
+  const near = phase === 'nearGetOff' || phase === 'arrived' ? ride : undefined;
+  const progress = <TripStops option={trip.option} gone={passedStops(trip)} near={near} data={data} />;
 
   if (mapFirst) {
     const sheet = (
