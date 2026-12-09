@@ -29,7 +29,7 @@ Mangalore Bus is a tiny, offline-first web app for Mangalore city buses: it find
 - **Plan:** up to 3 trip options: which stop, which bus, where to get off, any change, or just walk when that is quicker.
 - **Frequencies and fares:** how often each bus comes ("about every 10 min"), departure times where known, and the fare with the student concession.
 - **Routes:** every route with its stops in order and its operator; filter by private or KSRTC buses.
-- **Approximate stops:** stops we only know roughly are marked as such and drawn as an area on the map. Riders send the real spot with **Mark this stop** or **Mark the real stop**, on stop cards, Trip and Plan.
+- **Approximate stops:** stops we only know roughly are marked as such and drawn as an area on the map. Riders send the real spot with **Fix this stop** on stop cards, stop pages and route pages, or **Mark the real stop** on Trip and Plan.
 - **Wrong bus?** reports: say what is wrong and it sends straight from the app, with no account. Offline, it waits and sends when you are back online.
 - **Get-off alert:** during a trip your phone buzzes one stop before yours.
 - **Search** in English, ಕನ್ನಡ and हिन्दी, tolerant of spelling variants: stops, buses and places (shops, restaurants, landmarks), offline. If nothing matches, **Search online**, paste a Google Maps link or coordinates, or choose on the map.
@@ -64,7 +64,7 @@ Developers can [open an issue](https://github.com/2002Bishwajeet/mangalore-bus/i
 
 ## Data sources
 
-Routes and their stops come mainly from [MangaluruBus (mangaluru-bus.in)](https://mangaluru-bus.in/). Wikipedia's *Mangaluru City Bus routes* and [Mangalore-Bus-Routes](https://github.com/mrkushalsm/Mangalore-Bus-Routes) add frequencies and the routes MangaluruBus lacks; stop positions come from MangaluruBus and OpenStreetMap contributors. Departure times for KSRTC routes come from KSRTC's public Mangaluru bus stand timetable (ksrtc.karnataka.gov.in). Some stop positions come from riders' **Mark this stop** reports and a few from the owner's corrections, see [NOTICE.md](NOTICE.md). `npm run data:fetch`, `npm run data:fetch:mbus` and `npm run data:fetch:ksrtc` snapshot them into `data/raw/`.
+Routes and their stops come mainly from [MangaluruBus (mangaluru-bus.in)](https://mangaluru-bus.in/). Wikipedia's *Mangaluru City Bus routes* and [Mangalore-Bus-Routes](https://github.com/mrkushalsm/Mangalore-Bus-Routes) add frequencies and the routes MangaluruBus lacks; stop positions come from MangaluruBus and OpenStreetMap contributors. Departure times for KSRTC routes come from KSRTC's public Mangaluru bus stand timetable (ksrtc.karnataka.gov.in). Some stop positions come from riders' stop marks and a few from the owner's corrections, see [NOTICE.md](NOTICE.md). `npm run data:fetch`, `npm run data:fetch:mbus` and `npm run data:fetch:ksrtc` snapshot them into `data/raw/`.
 
 ## Licence
 
