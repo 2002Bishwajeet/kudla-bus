@@ -75,7 +75,6 @@ export const KEPT_TAGS = [
   'junction',
 ];
 
-/** Every named feature with one of these keys is a searchable place (#203); a named building only when nothing else says what it is. */
 export const PLACE_KEYS = ['amenity', 'shop', 'office', 'healthcare', 'craft', 'tourism', 'leisure', 'club', 'building'];
 export const PLACE_TAGS = ['name', 'name:en', 'name:kn', 'name:hi', ...PLACE_KEYS];
 export const PLACES_SOURCE = 'OpenStreetMap places via Overpass API';
@@ -252,7 +251,6 @@ export function parseOverpassResponse(json: {
 
 type OverpassReply = Parameters<typeof parseOverpassResponse>[0];
 
-/** Validate the places reply: throws on runtime errors and thin results. */
 export function parsePlacesResponse(json: OverpassReply): { osm_base?: string; bbox: Bbox; elements: SlimElement[] } {
   if (json.remark) throw new Error(`Overpass reported a runtime error: ${json.remark}`);
   const elements = slimOverpassElements(json.elements ?? [], PLACE_TAGS);

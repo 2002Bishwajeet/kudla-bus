@@ -1,4 +1,3 @@
-// Every named OSM place near a stop, for search beyond the landmarks in network.json (#203).
 import { haversine, type LatLon } from '../../src/routing/geo';
 import { normalise } from '../../src/routing/normalise';
 import type { NamedPlace, Network, PlacesFile } from '../../src/types';
@@ -7,7 +6,7 @@ import { SAME_STOP_M } from './match';
 import { byText, nearStopIds, round5 } from './merge';
 
 /** The first place key it has, as words: "restaurant", "place of worship"; the key itself for "yes". */
-export function kindOf(tags: Record<string, string>): string {
+function kindOf(tags: Record<string, string>): string {
   const key = PLACE_KEYS.find((k) => tags[k])!;
   return (tags[key] === 'yes' ? key : tags[key]).replace(/_/g, ' ');
 }

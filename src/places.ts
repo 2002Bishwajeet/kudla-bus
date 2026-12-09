@@ -1,4 +1,3 @@
-// public/data/places.json: every named place, fetched the first time it is needed and cached by the service worker.
 import { useEffect, useState } from 'preact/hooks';
 import type { NetworkData } from './data';
 import type { NamedPlace, PlacesFile } from './types';
@@ -19,7 +18,7 @@ function fetchPlaces(): Promise<NamedPlace[]> {
 }
 
 /** The places, also added to `data.placeById` so links, labels and Plan find them like network.json's places. */
-export async function loadPlaces(data: NetworkData): Promise<NamedPlace[]> {
+async function loadPlaces(data: NetworkData): Promise<NamedPlace[]> {
   const places = await fetchPlaces();
   for (const p of places) if (!data.placeById.has(p.id)) data.placeById.set(p.id, p);
   return places;
