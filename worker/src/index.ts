@@ -1,5 +1,5 @@
 import { directionsTo, isShortLink, MANGALURU, parseLocation } from '../../src/geocode'
-import { createIssue, digest, type GitHubEnv, type MarkRow, names, NO_NAMES, postDigest, problemIssue, type ProblemRow } from './issues'
+import { createIssue, digest, type GitHubEnv, type MarkRow, type Names, names, NO_NAMES, postDigest, problemIssue, type ProblemRow } from './issues'
 
 const APP_ORIGINS = ['https://mangalorebus.in', 'https://www.mangalorebus.in', 'http://localhost:5173']
 const REPORTS_PER_CLIENT_HOUR = 30
@@ -7,6 +7,7 @@ const MAX_BODY_CHARS = 4096
 const MAX_REDIRECTS = 5
 const ISSUES_PER_DAY = 20
 const ISSUE_TRIES = 3
+const RETRIES_PER_RUN = 10
 
 interface Statement {
   bind(...values: unknown[]): Statement
@@ -56,7 +57,7 @@ const CLAIM_ISSUE_SLOT = `UPDATE reports SET filed_at = strftime('%Y-%m-%dT%H:%M
   WHERE id = ?1 AND kind = 'problem' AND issue IS NULL AND issue_tries < ${ISSUE_TRIES}
     AND (SELECT COUNT(*) FROM reports WHERE filed_at >= date('now')) < ${ISSUES_PER_DAY}
   RETURNING ${PROBLEM_FIELDS}`
-const RETRIES = `SELECT id FROM reports WHERE kind = 'problem' AND issue IS NULL AND issue_tries BETWEEN 1 AND ${ISSUE_TRIES - 1} ORDER BY id`
+const RETRIES = `SELECT id FROM reports WHERE kind = 'problem' AND issue IS NULL AND issue_tries BETWEEN 1 AND ${ISSUE_TRIES - 1} ORDER BY id LIMIT ${RETRIES_PER_RUN}`
 const UNDIGESTED = 'issue IS NULL AND issue_tries = 0'
 const DIGEST = `SELECT kind, lat, lon, rider, source, ${PROBLEM_FIELDS} FROM reports WHERE ${UNDIGESTED} AND status = 'new' ORDER BY id`
 const DIGEST_ISSUE = 'SELECT issue FROM reports WHERE issue IS NOT NULL AND filed_at IS NULL ORDER BY id DESC LIMIT 1'
@@ -100,18 +101,25 @@ async function readJson(request: Request): Promise<unknown> {
 
 const filing = (env: Env) => !!env.GITHUB_TOKEN && !!env.GITHUB_REPO
 
-async function fileProblem(env: Env, id: number): Promise<void> {
+type NetworkNames = () => Promise<Names>
+
+function once(load: NetworkNames): NetworkNames {
+  let loaded: Promise<Names> | undefined
+  return () => (loaded ??= load())
+}
+
+async function fileProblem(env: Env, id: number, net: NetworkNames): Promise<void> {
   const row = await env.DB.prepare(CLAIM_ISSUE_SLOT).bind(id).first<ProblemRow>()
   if (!row) return
-  const issue = await createIssue(env, problemIssue(row, row.stopId || row.route || row.toward ? await names() : NO_NAMES))
+  const issue = await createIssue(env, problemIssue(row, row.stopId || row.route || row.toward ? await net() : NO_NAMES))
   if (issue) await env.DB.prepare('UPDATE reports SET issue = ?2 WHERE id = ?1').bind(id, issue).run()
   else await env.DB.prepare('UPDATE reports SET filed_at = NULL WHERE id = ?1').bind(id).run()
 }
 
-async function postNewReports(env: Env): Promise<void> {
+async function postNewReports(env: Env, net: NetworkNames): Promise<void> {
   const { results } = await env.DB.prepare(DIGEST).all<ProblemRow & MarkRow & Pick<Report, 'kind'>>()
   if (!results.length) return
-  const { text, ids } = digest(results.filter((r) => r.kind === 'stop-mark'), results.filter((r) => r.kind === 'problem'), await names())
+  const { text, ids } = digest(results.filter((r) => r.kind === 'stop-mark'), results.filter((r) => r.kind === 'problem'), await net())
   const known = await env.DB.prepare(DIGEST_ISSUE).first<{ issue: number }>()
   const issue = await postDigest(env, known?.issue, text)
   if (issue) await env.DB.prepare(`UPDATE reports SET issue = ?1 WHERE ${UNDIGESTED} AND id IN (SELECT value FROM json_each(?2))`).bind(issue, JSON.stringify(ids)).run()
@@ -129,7 +137,7 @@ async function receive(request: Request, env: Env, ctx: Context): Promise<Reply>
     .bind(...[kind, appVersion, clientId, lat, lon, accuracy, stopId, route, toward, text, rider, source ?? 'gps'].map((v) => v ?? null))
     .first<{ id: number }>()
   if (!row) return [429, { error: 'too many reports' }]
-  if (kind === 'problem' && filing(env)) ctx.waitUntil(fileProblem(env, row.id))
+  if (kind === 'problem' && filing(env)) ctx.waitUntil(fileProblem(env, row.id, names))
   return [201, { id: row.id }]
 }
 
@@ -201,7 +209,8 @@ export default {
     await env.DB.prepare(`UPDATE reports SET client_id = NULL WHERE created_at < ${ago('-1 day')}`).run()
     if (!filing(env)) return
     const { results } = await env.DB.prepare(RETRIES).all<{ id: number }>()
-    for (const { id } of results) await fileProblem(env, id)
-    await postNewReports(env)
+    const net = once(names)
+    for (const { id } of results) await fileProblem(env, id, net)
+    await postNewReports(env, net)
   },
 }

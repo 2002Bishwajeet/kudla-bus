@@ -365,11 +365,22 @@ describe('GitHub issues for rider reports', () => {
   }
 
   function fakeGitHub() {
-    const state = { down: false, tries: 0, issues: [] as Issue[], comments: [] as { issue: number; body: string }[], labels: [] as string[] };
+    const state = {
+      down: false,
+      tries: 0,
+      networkFetches: 0,
+      issues: [] as Issue[],
+      comments: [] as { issue: number; body: string }[],
+      labels: [] as string[],
+      closed: new Set<number>(),
+    };
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string, init: RequestInit = {}) => {
-        if (url === NETWORK) return Response.json(network);
+        if (url === NETWORK) {
+          state.networkFetches++;
+          return Response.json(network);
+        }
         expect(new Headers(init.headers).get('Authorization')).toBe('Bearer gh-token');
         const path = url.replace(REPO, '');
         const body = JSON.parse(String(init.body));
@@ -383,6 +394,12 @@ describe('GitHub issues for rider reports', () => {
           const issue = { number: 100 + state.issues.length, ...body };
           state.issues.push(issue);
           return Response.json({ number: issue.number }, { status: 201 });
+        }
+        const issue = /^\/issues\/(\d+)$/.exec(path);
+        if (issue && init.method === 'PATCH') {
+          if (!state.issues.some((i) => i.number === Number(issue[1]))) return new Response(null, { status: 404 });
+          if (body.state === 'open') state.closed.delete(Number(issue[1]));
+          return Response.json({});
         }
         const comment = /^\/issues\/(\d+)\/comments$/.exec(path);
         if (!comment) return new Response(null, { status: 404 });
@@ -565,6 +582,48 @@ describe('GitHub issues for rider reports', () => {
     expect(gh.issues).toHaveLength(1);
     expect(gh.comments).toEqual([{ issue: digest.number, body: expect.stringContaining('| Kankanady (`kankanady`) | 1 | 1 | 12.871, 74.855 | 1 gps |') }]);
     expect(gh.comments[0].body).not.toContain('Balebail');
+  });
+
+  it('reopens the "Rider stop marks" issue the owner closed before adding new marks to it (#229)', async () => {
+    const gh = fakeGitHub();
+    const { env, post } = setup({ github: true });
+    await post(mark);
+    await worker.scheduled(undefined, env);
+    const [digest] = gh.issues;
+    gh.closed.add(digest.number);
+    await post({ ...mark, stopId: 'kankanady' });
+    await worker.scheduled(undefined, env);
+    expect(gh.closed.has(digest.number)).toBe(false);
+    expect(gh.issues).toHaveLength(1);
+    expect(gh.comments).toEqual([{ issue: digest.number, body: expect.stringContaining('Kankanady') }]);
+  });
+
+  it('opens a new "Rider stop marks" issue when the last one is gone', async () => {
+    const gh = fakeGitHub();
+    const { env, post } = setup({ github: true });
+    await post(mark);
+    await worker.scheduled(undefined, env);
+    gh.issues.length = 0;
+    await post({ ...mark, stopId: 'kankanady' });
+    await worker.scheduled(undefined, env);
+    expect(gh.comments).toHaveLength(0);
+    expect(gh.issues).toEqual([expect.objectContaining({ title: 'Rider stop marks', body: expect.stringContaining('Kankanady') })]);
+  });
+
+  it('fetches the network once per daily run and retries at most 10 reports in it (#229)', async () => {
+    const gh = fakeGitHub();
+    const { db, env, post } = setup({ github: true });
+    await post(mark);
+    const add = db.prepare("INSERT INTO reports (kind, app_version, stop_id, text, issue_tries) VALUES ('problem', '1.0.0', 'balebail', ?, 1)");
+    for (let i = 1; i <= 15; i++) add.run(`Report number ${i}`);
+    await worker.scheduled(undefined, env);
+    expect(gh.networkFetches).toBe(1);
+    expect(gh.issues.filter((i) => i.title.startsWith('Rider report'))).toHaveLength(10);
+    expect(gh.issues.filter((i) => i.title === 'Rider stop marks')).toHaveLength(1);
+
+    await worker.scheduled(undefined, env);
+    expect(gh.networkFetches).toBe(2);
+    expect(db.prepare("SELECT COUNT(*) AS n FROM reports WHERE kind = 'problem' AND issue IS NULL").get()).toEqual({ n: 0 });
   });
 });
 
