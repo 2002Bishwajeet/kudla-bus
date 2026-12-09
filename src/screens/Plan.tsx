@@ -121,7 +121,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
   const pin = dest && pins.find((p) => refKey(p) === toId);
   const togglePin = (r: Ref) => {
     const at = r.kind === 'stop' ? data.stopById.get(r.id)! : placeOf(data, r.id)!;
-    if (!pinned.toggle({ name: pinName(data, r, lang), kind: r.kind, id: r.id, lat: at.lat, lon: at.lon }, pins)) setPinsFullAt(refKey(r));
+    if (!pinned.toggle({ name: pinName(data, r, lang)!, kind: r.kind, id: r.id, lat: at.lat, lon: at.lon }, pins)) setPinsFullAt(refKey(r));
     onPins(pinned.get());
   };
 

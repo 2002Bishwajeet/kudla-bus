@@ -20,10 +20,10 @@ export function labelOf(data: NetworkData, kind: SearchKind, id: string, lang: L
   return data.routeById.get(id)?.number;
 }
 
-/** The name a pin is listed under; an unnamed spot's carries its point, so two pinned spots read apart. */
-export function pinName(data: NetworkData, r: Ref, lang: Lang): string {
-  const label = labelOf(data, r.kind, r.id, lang)!;
-  const spot = r.kind === 'place' ? placeOf(data, r.id) : undefined;
+/** The name a pin or recent is listed under, undefined when unknown; an unnamed spot's carries its point, so two spots read apart. */
+export function pinName(data: NetworkData, { kind, id }: { kind: SearchKind; id: string }, lang: Lang): string | undefined {
+  const label = labelOf(data, kind, id, lang);
+  const spot = kind === 'place' ? placeOf(data, id) : undefined;
   return spot && !spot.name ? `${label} (${pointText(spot)})` : label;
 }
 

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { withCurrentIds, type NetworkData } from '../data';
 import { distance } from '../format';
-import { isShortLink, parseLocation, pointText, spotId } from '../geocode';
+import { isShortLink, parseLocation, spotId } from '../geocode';
 import { getLang, t } from '../i18n/t';
 import { MapPick } from '../map/MapPick';
-import { coordsOf, labelOf, stopLabel, targetOf } from '../names';
+import { coordsOf, labelOf, pinName, stopLabel, targetOf } from '../names';
 import { useShortLink } from '../online-search';
 import { usePlaces } from '../places';
 import { REPORTS_URL } from '../report-queue';
@@ -112,7 +112,7 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
   const pasted = parseLocation(query);
   const linked = useShortLink(!pasted && isShortLink(query) ? query : '', REPORTS_URL);
   const at = pasted ?? (typeof linked === 'object' ? linked : undefined);
-  const spot: Item | undefined = at && { kind: 'place', id: spotId(at), detail: pointText(at) };
+  const spot: Item | undefined = at && { kind: 'place', id: spotId(at) };
 
   const isRecent = (r: Item) => saved.some((s) => s.kind === r.kind && s.id === r.id);
   const known = (s: Item) => labelOf(data, s.kind, s.id, lang) || (s.kind === 'place' && !places);
@@ -135,7 +135,7 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
       input.current?.select();
     }
   };
-  const labelFor = (item: Item) => labelOf(data, item.kind, item.id, lang) || item.label;
+  const labelFor = (item: Item) => pinName(data, item, lang) || item.label;
   const pick = (item: Item) => {
     const { kind, id } = item;
     recents.add({ kind, id, label: labelFor(item) || id });

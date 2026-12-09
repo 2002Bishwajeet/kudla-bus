@@ -51,10 +51,14 @@ describe('pinName (#204)', () => {
     expect(pinName(data, { kind: 'place', id: spotId({ lat: 12.9, lon: 74.86 }, 'Kadri Temple') }, 'en')).toBe('Kadri Temple');
   });
 
+  it('is undefined for a stop the data no longer has', () => {
+    expect(pinName(data, { kind: 'stop', id: 'gone' }, 'en')).toBeUndefined();
+  });
+
   it("carries an unnamed spot's point, so two pinned spots are both kept", () => {
     const pin = (at: { lat: number; lon: number }) => {
       const r = { kind: 'place' as const, id: spotId(at) };
-      return pinned.toggle({ name: pinName(data, r, 'en'), ...r, ...at });
+      return pinned.toggle({ name: pinName(data, r, 'en')!, ...r, ...at });
     };
     expect(pin({ lat: 12.8707, lon: 74.8475 })).toBe(true);
     expect(pin({ lat: 12.9, lon: 74.86 })).toBe(true);
@@ -62,7 +66,7 @@ describe('pinName (#204)', () => {
   });
 
   const pinOf = (r: { kind: 'stop' | 'place'; id: string }, at: { lat: number; lon: number }) =>
-    pinned.toggle({ name: pinName(data, r, 'en'), ...r, lat: at.lat, lon: at.lon });
+    pinned.toggle({ name: pinName(data, r, 'en')!, ...r, lat: at.lat, lon: at.lon });
 
   it('keeps a stop and an OpenStreetMap place with the same name both pinned', () => {
     const stopA = data.stopById.get('a')!;
