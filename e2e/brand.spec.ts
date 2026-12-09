@@ -49,6 +49,17 @@ test.describe('phone', () => {
   }
 });
 
+for (const colorScheme of SCHEMES) {
+  test(`the iPhone splash is the bus on the brand field, ${colorScheme} (#235)`, async ({ page }) => {
+    await page.goto('./');
+    const link = page.locator(`link[rel="apple-touch-startup-image"][href$="splash/1179x2556-${colorScheme}.png"]`);
+    await expect(link).toHaveAttribute('media', new RegExp(`\\(device-width: 393px\\).*\\(prefers-color-scheme: ${colorScheme}\\)`));
+    await page.goto(`./splash/1179x2556-${colorScheme}.png`);
+    await expect(page.locator('img')).toHaveJSProperty('naturalWidth', 1179);
+    await evidence(page, test.info(), `splash-${colorScheme}`);
+  });
+}
+
 test.describe('desktop', () => {
   test.use(DESKTOP);
 
