@@ -11,7 +11,6 @@ import { MapStage } from './MapStage';
 const NOTHING = { lines: [], stops: [] };
 
 interface MapPickProps {
-  /** The stop to start on, shown on the map. */
   at?: Stop;
   title?: string;
   onPick: (at: LatLon) => void;
