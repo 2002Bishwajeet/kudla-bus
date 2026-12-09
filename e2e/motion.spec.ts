@@ -79,6 +79,15 @@ for (const [size, device] of [
   });
 }
 
+test('the Search online and Choose on map rows slide in, not only fade', async ({ page }) => {
+  await page.goto('./');
+  await searchBar(page).click();
+  await searchBox(page).fill('zzzzqq');
+  const row = searchDialog(page).locator('.search-actions > li').first();
+  await expect(row).toBeVisible();
+  expect(await row.evaluate((li) => getComputedStyle(li).animationName)).toMatch(/\brise\b/);
+});
+
 test('the search input takes focus before the open transition ends, so the keyboard never waits', async ({ page }) => {
   await page.goto('./');
   await expect(searchBar(page)).toBeEnabled();

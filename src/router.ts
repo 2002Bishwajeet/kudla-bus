@@ -2,6 +2,7 @@
 // #/route/<id>, #/settings, #/privacy, #/trip. stop and trip select the detail shown beside the list on wide screens.
 import { useEffect, useState } from 'preact/hooks'
 import { reducedMotion } from './haptics'
+import { clearMorph } from './ui/morph'
 
 export interface Ref {
   kind: 'stop' | 'place'
@@ -109,6 +110,7 @@ export function transition(update: () => void, nav = ''): void {
   const updates = (batch = [update])
   document.startViewTransition(async () => {
     batch = undefined
+    clearMorph()
     updates.forEach((u) => u())
   })
 }

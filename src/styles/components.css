@@ -1743,7 +1743,7 @@ p.map-float {
   animation: step var(--spring-fast-spatial);
 }
 .trip-count-n,
-.search-actions > li {
+.search-results .search-actions > li {
   animation:
     rise var(--spring-fast-spatial),
     fade var(--spring-fast-effects);
@@ -1802,8 +1802,22 @@ button.search-bar > svg,
 .nav-item[aria-current='page'] .nav-indicator {
   view-transition-name: nav-pill;
 }
-.nav-indicator > svg {
-  view-transition-name: match-element;
+.nav-item:nth-child(1) .nav-indicator > svg {
+  view-transition-name: nav-icon-1;
+}
+.nav-item:nth-child(2) .nav-indicator > svg {
+  view-transition-name: nav-icon-2;
+}
+.nav-item:nth-child(3) .nav-indicator > svg {
+  view-transition-name: nav-icon-3;
+}
+.nav-item:nth-child(4) .nav-indicator > svg {
+  view-transition-name: nav-icon-4;
+}
+[data-morph],
+.top-title > .plate,
+.route-head > .plate {
+  view-transition-name: plate;
 }
 [data-nav='tab']::view-transition-old(main) {
   animation: fade var(--spring-fast-effects) reverse both;

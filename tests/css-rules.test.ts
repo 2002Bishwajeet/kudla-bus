@@ -65,6 +65,12 @@ describe('theme rules in src', () => {
     }
   });
 
+  test('view-transition names are plain idents: Chromium before 137 reads match-element as one name shared by every match, which skips every transition (#245)', () => {
+    for (const file of files(srcDir, /\.css$/)) {
+      expect(readFileSync(file, 'utf8'), file).not.toMatch(/view-transition-name:\s*(match|auto)-element|view-transition-name:\s*auto\b/);
+    }
+  });
+
   test('short-viewport rules stop below the 1024 px side-column layout', () => {
     for (const file of files(srcDir, /\.css$/)) {
       for (const [query] of readFileSync(file, 'utf8').matchAll(/@media[^{]*max-height[^{]*/g)) {

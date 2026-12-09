@@ -26,6 +26,7 @@ import { ArrowBack, Search, Settings as SettingsIcon } from './ui/icons';
 import { Loading } from './ui/Loading';
 import { NavBar, Rail } from './ui/Rail';
 import { RoutePlate } from './ui/RoutePlate';
+import { trackMorph } from './ui/morph';
 import { trackPress } from './ui/press';
 import { opensSearch } from './ui/searchKeys';
 import { SnackbarHost, showSnackbar, showUpdateSnackbar } from './ui/Snackbar';
@@ -60,6 +61,7 @@ export function App() {
   }, []);
   useEffect(startReportQueue, []);
   useEffect(trackPress, []);
+  useEffect(trackMorph, []);
   useEffect(() => {
     const onSlash = (e: KeyboardEvent) => {
       const bar = searchBar.current;

@@ -146,8 +146,8 @@ describe('navKind', () => {
 describe('transition', () => {
   afterEach(() => vi.unstubAllGlobals())
   const motion = (reduce: boolean) => vi.stubGlobal('matchMedia', () => ({ matches: reduce }))
-  const page = (startViewTransition?: (cb: () => Promise<void>) => void) =>
-    vi.stubGlobal('document', { documentElement: { dataset: {} }, startViewTransition })
+  const page = (startViewTransition?: (cb: () => Promise<void>) => void, querySelector: (s: string) => unknown = () => null) =>
+    vi.stubGlobal('document', { documentElement: { dataset: {} }, startViewTransition, querySelector })
 
   it('falls back to a plain update without startViewTransition', () => {
     page()
@@ -165,6 +165,19 @@ describe('transition', () => {
     transition(update)
     expect(update).toHaveBeenCalledOnce()
     expect(start).not.toHaveBeenCalled()
+  })
+
+  it('drops the tapped plate’s shared name once the old screen is captured, so the detail header owns it', async () => {
+    let capture: (() => Promise<void>) | undefined
+    const removeAttribute = vi.fn()
+    const querySelector = vi.fn((s: string) => (s === '[data-morph]' ? { removeAttribute } : null))
+    page((cb) => void (capture = cb), querySelector)
+    motion(false)
+    const update = vi.fn(() => expect(removeAttribute).toHaveBeenCalledWith('data-morph'))
+    transition(update, 'fwd')
+    expect(removeAttribute).not.toHaveBeenCalled()
+    await capture!()
+    expect(update).toHaveBeenCalledOnce()
   })
 
   it('runs updates made before the capture in one transition, tagged with the last kind', async () => {
