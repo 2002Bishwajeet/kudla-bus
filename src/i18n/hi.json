@@ -221,5 +221,7 @@
   "settings.display": "डिस्प्ले",
   "settings.buses": "बसें",
   "settings.yourData": "आपका डेटा",
-  "settings.about": "ऐप के बारे में"
+  "settings.about": "ऐप के बारे में",
+  "legal.title": "प्राइवेसी और शर्तें",
+  "legal.read": "प्राइवेसी पॉलिसी"
 }
