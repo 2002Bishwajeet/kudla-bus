@@ -2,7 +2,6 @@ import type { ComponentChildren } from 'preact';
 import { Check } from './icons';
 
 interface ChipGroupProps<T extends string> {
-  /** The radios' shared `name`, unique on the page. */
   name: string;
   legend: string;
   legendClass?: string;

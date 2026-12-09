@@ -15,11 +15,8 @@ import { deliver, useOnline, useToggleFocus } from '../ui/Report';
 import { RoutePlate } from '../ui/RoutePlate';
 
 interface HereReportProps {
-  /** Absent for a stop the data names but does not locate. */
   stopId?: string;
-  /** In English, as the data and the GitHub draft name it. */
   name: string;
-  /** The route the rider came from: its bus is picked to start with. */
   route?: Route;
   data: NetworkData;
   onSent: () => void;
@@ -149,7 +146,6 @@ function HereFix({ children }: { children: (fix: Located, rough: boolean) => Com
 interface HereButtonProps {
   open: boolean;
   onToggle: (open: boolean) => void;
-  /** The stop, when the button sits among others like it. */
   name?: string;
   label?: 'here.button' | 'mark.button';
   icon?: boolean;

@@ -121,7 +121,6 @@ export interface WorkerReport {
 }
 
 export interface StopMark {
-  /** Absent for a stop the data names but does not locate; `stop` then names it. */
   stopId?: string
   stop: string
   route?: string
