@@ -2,7 +2,7 @@ import type { ComponentChildren, VNode } from 'preact';
 import { expect, test, vi } from 'vitest';
 import { ShowMap } from '../src/map/ShowMap';
 import { Flag, MapIcon } from '../src/ui/icons';
-import { WrongBus } from '../src/ui/Report';
+import { Report } from '../src/ui/Report';
 
 vi.mock('../src/map/support', () => ({ mapSupported: () => true }));
 vi.mock('../src/map/offline', () => ({ mapReachable: () => true }));
@@ -19,8 +19,8 @@ type Node = VNode<Record<string, unknown>>;
 const children = (v: Node) => ([] as ComponentChildren[]).concat(v.props.children as ComponentChildren) as Node[];
 const leadIcon = (v: Node) => children(v)[0].type;
 
-test('the wrong-bus report leads with the flag icon (#133)', () => {
-  const report = WrongBus({ report: { route: '45c', routes: ['45C'], version: 'v1' } }) as Node;
+test('the report button leads with the flag icon (#133)', () => {
+  const report = Report({ label: 'report.wrongBus', toReport: () => ({ kind: 'problem', appVersion: 'v1', clientId: 'c' }) }) as Node;
   const [button] = children(report);
   expect(button.props.class).toBe('btn-text');
   expect(leadIcon(button)).toBe(Flag);

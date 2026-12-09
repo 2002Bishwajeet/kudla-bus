@@ -2,9 +2,15 @@
 
 ## Unreleased
 
-- The app is now called Mangalore Bus. Your saved places and recent searches stay as they are. If you downloaded the offline map, download it again from Settings.
-- The app now lives at https://2002bishwajeet.github.io/mangalore-bus/.
-- The app moved to https://mangalorebus.in/.
+- The app is now called Mangalore Bus and lives at https://mangalorebus.in/. Your saved places and recent searches stay as they are. If you downloaded the offline map, download it again from Settings.
+- On a computer, Nearby shows the list beside the map, Plan and Routes show the trip or route beside the list, and search opens as a dropdown.
+- Search finds shops, restaurants, hospitals and other named places offline. When nothing matches, "Search online", paste a Google Maps link or coordinates, or choose the spot on the map.
+- "Walk there" on a stop card opens walking directions in Google Maps.
+- Approximate stops are marked on Trip and Plan too. "Mark this stop" and "Mark the real stop" send where the bus really stops, and a stop can have its own boarding point for each direction.
+- "Wrong bus?" and "Report a problem" (Settings → About) send straight from the app, with no GitHub account. Offline, reports wait and send when you are back online.
+- KSRTC departure times come from KSRTC's Mangaluru bus stand timetable.
+- A privacy policy and terms of use, in the app under Settings → About.
+- Settings → About lists the website, Report a problem, the credits and licences, and the source code.
 
 ## 1.0.0
 
