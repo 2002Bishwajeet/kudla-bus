@@ -32,5 +32,5 @@ test('Open in app on a route page opens the route in the app (#241)', async ({ p
   await page.goto('./route/45c/');
   await page.getByRole('link', { name: 'Open in app' }).click();
   await expect(page).toHaveURL(/\/#\/route\/45c$/);
-  await expect(page.getByRole('main').getByRole('img', { name: plate('45C') }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: plate('45C') })).toBeVisible();
 });
