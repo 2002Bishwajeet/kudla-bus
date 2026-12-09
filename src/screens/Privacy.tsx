@@ -6,7 +6,6 @@ import { addStrings, t, type Lang } from '../i18n/t';
 
 addStrings({ en, kn, hi });
 
-/** Each section: an optional subheading key and its paragraph keys. PRIVACY.md and TERMS.md carry the same English text. */
 interface Doc {
   id: string;
   title: string;
