@@ -45,12 +45,13 @@ export function matchTimetable(
 ): Omit<TimetableReport, 'conflicts'> & { timed: Timed[] } {
   const stand = stopOf(STAND);
   const fromStand = routes.filter((r) => r.operator === 'ksrtc' && !!stand && r.stopIds.includes(stand) && !(r.oneWay && r.to === stand));
+  const reaches = (r: Route, to: string) => to !== stand && (r.oneWay ? r.stopIds.indexOf(to) > r.stopIds.indexOf(stand!) : r.stopIds.includes(to));
   const times = new Map<Route, Set<string>>();
   const unmatched = new Map<string, TimetableReport['unmatched'][number]>();
   for (const row of rows) {
     const via = row.via.split(',').flatMap((v) => stopOf(v.trim()) ?? []);
     const to = stopOf(row.to);
-    const toThere = fromStand.filter((r) => key(r.number) === key(row.to) || (!!to && r.stopIds.indexOf(to) > r.stopIds.indexOf(stand!)));
+    const toThere = fromStand.filter((r) => key(r.number) === key(row.to) || (!!to && reaches(r, to)));
     const fits = toThere.filter((r) => via.every((v) => r.stopIds.includes(v)));
     if (fits.length === 1) {
       times.set(fits[0], (times.get(fits[0]) ?? new Set()).add(row.time));
