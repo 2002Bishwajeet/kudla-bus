@@ -11,11 +11,10 @@ import { back, useRoute, type AppRoute } from './router';
 import type { LatLon } from './routing/geo';
 import { Nearby } from './screens/Nearby';
 import { Plan } from './screens/Plan';
-import { LazyPrivacy } from './screens/LazyPrivacy';
+import { LazyPrivacy, LazySettings } from './screens/Lazy';
 import { RouteDetail } from './screens/RouteDetail';
 import { Routes } from './screens/Routes';
 import { SearchView } from './screens/SearchView';
-import { Settings } from './screens/Settings';
 import { Shortcuts } from './screens/Shortcuts';
 import { Trip } from './screens/Trip';
 import { pinned } from './storage';
@@ -123,7 +122,7 @@ export function App() {
   const routeId = route.name === 'route' ? (ready && currentId(ready, 'route', route.params.id)) || route.params.id : undefined;
   const body =
     route.name === 'settings' ? (
-      <Settings wide={wide} lang={lang} onLang={changeLang} net={net} pins={pins} onPins={setPins} />
+      <LazySettings wide={wide} lang={lang} onLang={changeLang} net={net} pins={pins} onPins={setPins} />
     ) : route.name === 'privacy' ? (
       <LazyPrivacy wide={wide} lang={lang} />
     ) : net.status === 'error' ? (
