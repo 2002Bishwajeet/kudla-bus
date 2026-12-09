@@ -30,6 +30,8 @@ export interface MapView {
   locate(me?: Fix, heading?: number, walkTo?: LatLon): void;
   /** Eases to the point; `street` also zooms in to street level. */
   centre(p: LatLon, street?: boolean): void;
+  /** The point under the middle of the map, where a picker's pin stands. */
+  middle(): LatLon;
   /** Eases to show every point; when that would zoom out past `minZoom`, eases to the first one at `minZoom` instead. */
   fit(points: LatLon[], minZoom?: number): void;
   markNext(stop?: Stop): void;
@@ -103,6 +105,10 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
     locate: (p, heading, walkTo) => map.getSource<GeoJSONSource>('me')?.setData(meData(p, heading, walkTo)),
     centre: (p, street) =>
       map.easeTo({ center: [p.lon, p.lat], zoom: street ? Math.max(map.getZoom(), STREET_ZOOM) : undefined, padding: padding() }),
+    middle: () => {
+      const { lng, lat } = map.unproject([el.clientWidth / 2, el.clientHeight / 2]);
+      return { lat, lon: lng };
+    },
     fit: (points, minZoom = 0) => {
       const fit = fitting();
       const zoom = map.cameraForBounds(bounds(points), fit)?.zoom ?? 0;

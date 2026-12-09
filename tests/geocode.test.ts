@@ -1,0 +1,127 @@
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { currentId, indexNetwork } from '../src/data';
+import { isShortLink, parseLocation, resolveShortLink, searchOnline, spotId, spotPlace } from '../src/geocode';
+import en from '../src/i18n/en.json';
+import { labelOf, targetOf } from '../src/names';
+import { parseRoute } from '../src/router';
+import { plan } from '../src/routing/plan';
+import { toyNetwork } from './fixtures/toy-network';
+
+afterEach(() => vi.unstubAllGlobals());
+
+const photon = {
+  type: 'FeatureCollection',
+  features: [
+    {
+      geometry: { type: 'Point', coordinates: [74.8561, 12.8889] },
+      properties: { name: 'Kadri Manjunath Temple', street: 'Kadri Road', district: 'Kadri', city: 'Mangaluru' },
+    },
+    {
+      geometry: { type: 'Point', coordinates: [74.84, 12.87] },
+      properties: { housenumber: '12', street: 'Lighthouse Hill Road', city: 'Mangaluru' },
+    },
+    { geometry: { type: 'Point', coordinates: [74.9, 12.9] }, properties: {} },
+  ],
+};
+
+function fakeFetch(body: unknown, status = 200) {
+  const get = vi.fn(async (_url: string, _init?: RequestInit) => new Response(JSON.stringify(body), { status }));
+  vi.stubGlobal('fetch', get);
+  return get;
+}
+
+describe('online search (Photon)', () => {
+  test('asks Photon around Mangaluru, at most 8 places, and reads name, point and a street line', async () => {
+    const get = fakeFetch(photon);
+    const signal = new AbortController().signal;
+    expect(await searchOnline('kadri temple', signal)).toEqual([
+      { name: 'Kadri Manjunath Temple', lat: 12.8889, lon: 74.8561, detail: 'Kadri Road, Kadri, Mangaluru' },
+      { name: '12 Lighthouse Hill Road', lat: 12.87, lon: 74.84, detail: 'Mangaluru' },
+    ]);
+    const url = new URL(get.mock.calls[0][0]);
+    expect(url.origin + url.pathname).toBe('https://photon.komoot.io/api/');
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      q: 'kadri temple',
+      lat: '12.87',
+      lon: '74.88',
+      bbox: '74.7,12.6,75.2,13.2',
+      limit: '8',
+    });
+    expect(get.mock.calls[0][1]?.signal).toBe(signal);
+  });
+
+  test('a failed answer rejects instead of showing nothing found', async () => {
+    fakeFetch({ message: 'busy' }, 429);
+    await expect(searchOnline('kadri')).rejects.toThrow();
+  });
+});
+
+describe('a pasted location', () => {
+  test.each([
+    ['12.8707, 74.8475', { lat: 12.8707, lon: 74.8475 }],
+    ['12.8707,74.8475', { lat: 12.8707, lon: 74.8475 }],
+    [' -12.5 , 74 ', { lat: -12.5, lon: 74 }],
+    ['https://www.google.com/maps/place/X/@12.8707,74.8475,17z', { lat: 12.8707, lon: 74.8475 }],
+    [
+      'https://www.google.com/maps/place/Kadri+Park/@12.88,74.85,17z/data=!3m1!4b1!4m6!3m5!1s0x0:0x0!8m2!3d12.8862!4d74.8551',
+      { lat: 12.8862, lon: 74.8551 },
+    ],
+    ['https://maps.google.com/?q=12.8707,74.8475', { lat: 12.8707, lon: 74.8475 }],
+    ['https://www.google.com/maps?ll=12.8707%2C74.8475&z=16', { lat: 12.8707, lon: 74.8475 }],
+    ['https://www.google.com/maps/search/?api=1&query=12.8707,74.8475', { lat: 12.8707, lon: 74.8475 }],
+    ['https://www.google.com/maps/search/12.8707,+74.8475?entry=tts', { lat: 12.8707, lon: 74.8475 }],
+  ])('%s is read without the network', (text, at) => {
+    expect(parseLocation(text)).toEqual(at);
+  });
+
+  test.each([
+    'kadri',
+    '12 Main Road, 5th Cross',
+    '95.1, 74.8',
+    '12.87, 190.2',
+    'https://www.google.com/maps/place/Kadri+Park',
+    'https://maps.app.goo.gl/AbCd',
+  ])('%s is not a location', (text) => expect(parseLocation(text)).toBeUndefined());
+
+  test('only Google Maps short links go to the worker', () => {
+    expect(isShortLink('https://maps.app.goo.gl/AbCd123 ')).toBe(true);
+    expect(isShortLink('https://goo.gl/maps/AbCd123')).toBe(true);
+    expect(isShortLink('https://goo.gl/AbCd123')).toBe(false);
+    expect(isShortLink('https://example.com/maps.app.goo.gl/x')).toBe(false);
+  });
+
+  test('a short link is resolved by GET /resolve on the worker', async () => {
+    const get = fakeFetch({ lat: 12.8707, lon: 74.8475 });
+    expect(await resolveShortLink('https://maps.app.goo.gl/AbCd', 'https://reports.example/reports')).toEqual({
+      lat: 12.8707,
+      lon: 74.8475,
+    });
+    expect(get.mock.calls[0][0]).toBe('https://reports.example/resolve?url=https%3A%2F%2Fmaps.app.goo.gl%2FAbCd');
+  });
+});
+
+describe('a spot: a place from its point', () => {
+  test('its id carries the point and name, and reads back', () => {
+    expect(spotId({ lat: 12.870712, lon: 74.8475 })).toBe('@12.87071,74.84750');
+    expect(spotPlace(spotId({ lat: 12.8707, lon: 74.8475 }, 'Kadri, Temple'))).toEqual({
+      id: '@12.87070,74.84750,Kadri, Temple',
+      name: 'Kadri, Temple',
+      lat: 12.8707,
+      lon: 74.8475,
+      nearStopIds: [],
+    });
+    expect(spotPlace('kadri-park')).toBeUndefined();
+  });
+
+  test('a pasted point opens Plan as "Pinned location" and plans a trip there', () => {
+    const data = indexNetwork(toyNetwork);
+    const near = toyNetwork.stops.find((s) => s.id === 'd')!;
+    const id = spotId(parseLocation(`${near.lat}, ${near.lon + 0.001}`)!);
+    const opened = parseRoute(targetOf('place', id));
+    expect(opened).toEqual({ name: 'plan', params: { to: { kind: 'place', id } } });
+    expect(currentId(data, 'place', id)).toBe(id);
+    expect(labelOf(data, 'place', id, 'en')).toBe(en['search.pinned']);
+    const options = plan(toyNetwork, { stopId: 'a' }, data.placeById.get(id)!);
+    expect(options.some((o) => o.legs.some((l) => l.kind === 'ride' && l.alightStopId === 'd'))).toBe(true);
+  });
+});

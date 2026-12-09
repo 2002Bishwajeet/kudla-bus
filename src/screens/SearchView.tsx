@@ -1,23 +1,44 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { withCurrentIds, type NetworkData } from '../data';
 import { distance } from '../format';
+import { isShortLink, parseLocation, spotId, spotPlace } from '../geocode';
 import { getLang, t } from '../i18n/t';
+import { MapPick } from '../map/MapPick';
+import { useMapReachable } from '../map/ShowMap';
+import { mapSupported } from '../map/support';
 import { coordsOf, labelOf, stopLabel, targetOf } from '../names';
+import { useOnlineSearch, useShortLink } from '../online-search';
 import { usePlaces } from '../places';
+import { REPORTS_URL } from '../report-queue';
 import { href, type Ref } from '../router';
 import { walkMetres, type LatLon } from '../routing/geo';
 import { searchAll, type SearchKind } from '../routing/search';
 import { recents } from '../storage';
-import { ArrowBack, Close, DirectionsBus, History, LocationOn, MyLocation, Route as RouteIcon } from '../ui/icons';
+import {
+  ArrowBack,
+  Close,
+  ContentPaste,
+  DirectionsBus,
+  History,
+  LocationOn,
+  MapIcon,
+  MyLocation,
+  Route as RouteIcon,
+  Search,
+} from '../ui/icons';
+import { useOnline } from '../ui/Report';
 import { RoutePlate } from '../ui/RoutePlate';
 import { trapFocus } from '../ui/focusTrap';
 
 const DEBOUNCE_MS = 80;
+/** Search online only when the offline index has fewer matches than this (issue 204). */
+const FEW = 3;
 
 interface Item {
   kind: SearchKind;
   id: string;
   label?: string;
+  detail?: string;
 }
 
 const GROUPS: [SearchKind, string][] = [
@@ -57,6 +78,10 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
   const input = useRef<HTMLInputElement>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  const online = useOnline();
+  const mapReachable = useMapReachable();
+  const [lookOnline, setLookOnline] = useState(false);
+  const [picking, setPicking] = useState(false);
 
   useEffect(() => {
     input.current?.focus();
@@ -90,16 +115,44 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
     [data, query, near, places],
   );
 
+  const few = results.length < FEW;
+  const pasted = parseLocation(query);
+  const linked = useShortLink(!pasted && isShortLink(query) ? query : '', REPORTS_URL);
+  const at = pasted ?? linked;
+  const spot: Item | undefined = at && {
+    kind: 'place',
+    id: spotId(at),
+    label: t('search.pinned'),
+    detail: `${at.lat.toFixed(5)}, ${at.lon.toFixed(5)}`,
+  };
+  const searchingOnline = lookOnline && online && !!query && few && !at;
+  const found = useOnlineSearch(query, searchingOnline)?.map((p): Item => ({
+    kind: 'place',
+    id: spotId(p, p.name),
+    label: p.name,
+    detail: p.detail,
+  }));
+
   const isRecent = (r: Item) => saved.some((s) => s.kind === r.kind && s.id === r.id);
   const known = (s: Item) => labelOf(data, s.kind, s.id, lang) || (s.kind === 'place' && !places);
   const recent: Item[] = query ? results.filter(isRecent) : saved.filter(known);
   const groups = GROUPS.map(([kind, title]) => [title, results.filter((r) => r.kind === kind && !isRecent(r))] as const);
 
   const close = () => history.back();
+  const type = (value: string) => {
+    setText(value);
+    setQuery(value);
+  };
   const clear = () => {
-    setText('');
-    setQuery('');
+    type('');
     input.current?.focus();
+  };
+  const paste = async () => {
+    try {
+      type(await navigator.clipboard.readText());
+    } catch {
+      input.current?.select();
+    }
   };
   const labelFor = (item: Item) => labelOf(data, item.kind, item.id, lang) || item.label;
   const pick = (item: Item) => {
@@ -108,18 +161,18 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
     location.replace(targetOf(kind, id, from));
   };
 
-  const supporting = ({ kind, id }: Item): string | undefined => {
+  const supporting = ({ kind, id, detail }: Item): string | undefined => {
     if (kind === 'route') {
       const r = data.routeById.get(id);
       return r && `${stopLabel(data, r.from, lang)} → ${stopLabel(data, r.to, lang)}`;
     }
-    const at = coordsOf(data, kind, id);
-    const away = near && at ? distance(walkMetres(near, at), lang) : undefined;
+    const point = coordsOf(data, kind, id) ?? spotPlace(id);
+    const away = near && point ? distance(walkMetres(near, point), lang) : undefined;
     const place = kind === 'place' ? data.placeById.get(id) : undefined;
     const what = lang === 'en' && place?.kind && place.kind[0].toUpperCase() + place.kind.slice(1);
     const stopId = place?.nearStopIds[0];
     const by = stopId && t('search.near', { name: stopLabel(data, stopId, lang) });
-    return [what, by, away].filter(Boolean).join(' · ') || undefined;
+    return [detail, what, by, away].filter(Boolean).join(' · ') || undefined;
   };
 
   const row = (item: Item, Icon = ICONS[item.kind]) => {
@@ -146,14 +199,33 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
       </section>
     );
 
+  const action = (Icon: typeof History, label: string, note: string | undefined, onClick: () => void) => (
+    <li>
+      <button class="list-item" type="button" onClick={onClick}>
+        <Icon />
+        <span class="list-item-text">
+          {t(label)}
+          {note && <span class="list-item-supporting">{t(note)}</span>}
+        </span>
+      </button>
+    </li>
+  );
+
+  const pinOnMap = (to: LatLon) => pick({ kind: 'place', id: spotId(to), label: t('search.pinned') });
+  const leaveMap = () => {
+    setPicking(false);
+    input.current?.focus();
+  };
+
   return (
     <div ref={dialog} class="search-view" role="dialog" aria-modal="true" aria-label={t('search.hint')}>
       <form
+        hidden={picking}
         class="search-view-bar"
         role="search"
         onSubmit={(e) => {
           e.preventDefault();
-          const first = query ? results[0] : recent[0];
+          const first = spot ?? (query ? results[0] : recent[0]);
           if (first) pick(first);
         }}
       >
@@ -181,41 +253,36 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
           )}
         </div>
       </form>
-      <div class="search-results">
+      <div class="search-results" hidden={picking}>
         <p class="visually-hidden" aria-live="polite">
           {query && t('search.count', { n: results.length })}
         </p>
         {onHere && !query && (
           <ul class="list">
-            <li>
-              <button
-                class="list-item"
-                type="button"
-                onClick={() => {
-                  onHere();
-                  location.replace(href({ name: 'plan', params: {} }));
-                }}
-              >
-                <MyLocation />
-                <span class="list-item-text">
-                  {t('plan.here')}
-                  <span class="list-item-supporting">{t('location.onPhone')}</span>
-                </span>
-              </button>
-            </li>
+            {action(MyLocation, 'plan.here', 'location.onPhone', () => {
+              onHere();
+              location.replace(href({ name: 'plan', params: {} }));
+            })}
           </ul>
         )}
+        {spot && <ul class="list">{row(spot, LocationOn)}</ul>}
         {section('search.recent', recent, History)}
         {groups.map(([title, items]) => section(title, items))}
-        {query && results.length === 0 && (
-          <div class="empty search-empty">
-            <p>{t('search.none')}</p>
-            <button class="btn-text" type="button" onClick={clear}>
-              {t('search.clear')}
-            </button>
-          </div>
+        {query && few && !spot && (
+          <>
+            {!results.length && <p class="search-empty">{t('search.none')}</p>}
+            {found && section('search.osm', found, LocationOn)}
+            {found?.length === 0 && <p class="list-note">{t('search.osmNone')}</p>}
+            {searchingOnline && !found && <p class="list-note">{t('search.searching')}</p>}
+            <ul class="list search-actions">
+              {online && !lookOnline && action(Search, 'search.online', 'search.onlineNote', () => setLookOnline(true))}
+              {action(ContentPaste, 'search.paste', 'search.pasteNote', paste)}
+              {mapReachable && mapSupported() && action(MapIcon, 'search.onMap', undefined, () => setPicking(true))}
+            </ul>
+          </>
         )}
       </div>
+      {picking && <MapPick onPick={pinOnMap} onBack={leaveMap} />}
     </div>
   );
 }

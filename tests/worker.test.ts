@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import worker, { type Env } from '../worker/src/index';
 
 const APP = 'https://2002bishwajeet.github.io';
@@ -193,6 +193,52 @@ describe('CORS', () => {
     expect((await post(mark, { Origin: 'https://evil.example' })).headers.get('Access-Control-Allow-Origin')).toBeNull();
     const preflight = await call('/reports', { method: 'OPTIONS', headers: { Origin: 'https://evil.example' } });
     expect(preflight.headers.get('Access-Control-Allow-Origin')).toBeNull();
+  });
+});
+
+describe('GET /resolve', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const SHORT = 'https://maps.app.goo.gl/AbCd123';
+  const PLACE = 'https://www.google.com/maps/place/Kadri+Park/@12.8862,74.8551,17z';
+  const redirect = (to: string) => new Response('<html>moved</html>', { status: 302, headers: { Location: to } });
+  const resolve = (link: string, call = setup().call) => call(`/resolve?url=${encodeURIComponent(link)}`, { headers: { Origin: APP } });
+
+  function fakeFetch(answer: (url: string) => Response) {
+    const get = vi.fn(async (url: string, init?: RequestInit) => {
+      expect(init?.redirect).toBe('manual');
+      return answer(url);
+    });
+    vi.stubGlobal('fetch', get);
+    return get;
+  }
+
+  it("follows a short link's redirects to the point in the URL it ends at", async () => {
+    const get = fakeFetch((url) => redirect(url === SHORT ? 'https://goo.gl/maps/next' : PLACE));
+    const res = await resolve(SHORT);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ lat: 12.8862, lon: 74.8551 });
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe(APP);
+    expect(get.mock.calls.map(([url]) => url)).toEqual([SHORT, 'https://goo.gl/maps/next']);
+  });
+
+  it('follows at most 5 redirects', async () => {
+    const get = fakeFetch((url) => redirect(`${url}x`));
+    expect((await resolve(SHORT)).status).toBe(404);
+    expect(get).toHaveBeenCalledTimes(5);
+  });
+
+  it('never fetches anything but a Google Maps short link, nor follows a redirect off Google', async () => {
+    const get = fakeFetch(() => redirect('https://evil.example/@12.88,74.85'));
+    for (const link of ['https://evil.example/x', 'https://goo.gl/AbCd', 'http://maps.app.goo.gl/AbCd']) expect((await resolve(link)).status).toBe(400);
+    expect(get).not.toHaveBeenCalled();
+    fakeFetch((url) => redirect(url === SHORT ? 'https://evil.example/next' : PLACE));
+    expect((await resolve(SHORT)).status).toBe(404);
+  });
+
+  it('answers 404 when the link ends without a point', async () => {
+    fakeFetch(() => new Response('ok', { status: 200 }));
+    expect((await resolve(SHORT)).status).toBe(404);
   });
 });
 

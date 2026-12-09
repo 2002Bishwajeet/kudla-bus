@@ -1,5 +1,7 @@
 // The one loader for network.json: fetched once per page, lookup maps built once.
 import { useEffect, useState } from 'preact/hooks'
+import { spotPlace } from './geocode'
+import { t } from './i18n/t'
 import type { SearchKind } from './routing/search'
 import type { Network, Place, Route, Stop } from './types'
 
@@ -32,8 +34,10 @@ export function indexNetwork(network: Network): NetworkData {
   }
 }
 
-/** The id a stop, place or route has now: `id`, or the one it moved to; undefined when nothing has it. */
+/** The id a stop, place or route has now: `id`, or the one it moved to; undefined when nothing has it. A spot's id adds it to the places. */
 export function currentId(data: NetworkData, kind: SearchKind, id: string): string | undefined {
+  const spot = kind === 'place' && !data.placeById.has(id) && spotPlace(id, t('search.pinned'))
+  if (spot) data.placeById.set(id, spot)
   const byKind = { stop: data.stopById, place: data.placeById, route: data.routeById }
   return byKind[kind].get(id)?.id
 }
