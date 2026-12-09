@@ -53,8 +53,10 @@ function Stage({ answer, loc, follow, focus, lit, centre, onStale, onFail, tappe
       setFailed(true);
       onFail?.();
     };
+    const restore = () => live && setFailed(false);
     const host = el.current!;
     host.addEventListener('webglcontextlost', fail, true);
+    host.addEventListener('webglcontextrestored', restore, true);
     (async () => {
       const m = await loadMap();
       if (!m) return live && onStale();
@@ -68,6 +70,7 @@ function Stage({ answer, loc, follow, focus, lit, centre, onStale, onFail, tappe
     return () => {
       live = false;
       host.removeEventListener('webglcontextlost', fail, true);
+      host.removeEventListener('webglcontextrestored', restore, true);
       view?.remove();
     };
   }, []);

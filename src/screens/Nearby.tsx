@@ -150,7 +150,10 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
       scrollZoom={scrollZoom}
       lit={lit ?? picked}
       centre={picked}
-      onReady={(view) => view.onPinTap((stop) => (location.hash = href({ name: 'nearby', params: { stop: stop.id } })))}
+      onReady={(view) => {
+        setMapFailed(false);
+        view.onPinTap((stop) => (location.hash = href({ name: 'nearby', params: { stop: stop.id } })));
+      }}
       onFail={() => setMapFailed(true)}
     />
   );

@@ -101,6 +101,16 @@ test('a map beside a chosen stop reports its failure too, so the pane falls back
   expect(renderNearby().detail).toBeFalsy();
 });
 
+test('a map that loads after a failure brings the pane map back, so one failure never hides it for the session (#221)', () => {
+  ((renderNearby().detail as Node).props.onFail as () => void)();
+  expect(renderNearby().detail).toBeFalsy();
+  const map = (renderNearby({ selected: 'a' }).detail as Node).props.map as Node;
+  (map.props.onReady as (view: { onPinTap: () => void }) => void)({ onPinTap: () => {} });
+  const { detail, empty } = renderNearby();
+  expect(detail).toBeTruthy();
+  expect(empty).toBe(en['pane.stop']);
+});
+
 const paneMap = (reachable: boolean, online = false) => {
   map.reachable = reachable;
   net.online = online;
