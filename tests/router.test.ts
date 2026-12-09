@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { backTarget, href, nextDepth, parseRoute, PRIVACY_HREF } from '../src/router'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { backTarget, href, navKind, nextDepth, parseRoute, PRIVACY_HREF, transition } from '../src/router'
 import { targetOf } from '../src/names'
 
 describe('parseRoute', () => {
@@ -119,5 +119,68 @@ describe('back after a cold deep link', () => {
     expect(backTarget(d, detail, routes)).toBeNull()
     d = nextDepth({ d: 0 }, d, false)
     expect(backTarget(d, routes, routes)).toEqual(nearby)
+  })
+})
+
+describe('navKind', () => {
+  const r = parseRoute
+
+  it('fades through between tabs', () => {
+    expect(navKind(r('#/nearby'), r('#/routes'), false)).toBe('tab')
+    expect(navKind(r('#/routes'), r('#/plan'), true)).toBe('tab')
+  })
+
+  it('moves along the shared axis into and out of a detail', () => {
+    expect(navKind(r('#/routes'), r('#/route/37'), false)).toBe('fwd')
+    expect(navKind(r('#/route/37'), r('#/routes'), true)).toBe('back')
+    expect(navKind(r('#/plan'), r('#/trip'), false)).toBe('fwd')
+    expect(navKind(r('#/nearby'), r('#/settings'), false)).toBe('fwd')
+  })
+
+  it('leaves changes within one screen alone', () => {
+    expect(navKind(r('#/nearby'), r('#/nearby?stop=a'), false)).toBeUndefined()
+    expect(navKind(r('#/plan?to=stop:a'), r('#/plan?to=stop:b'), false)).toBeUndefined()
+  })
+})
+
+describe('transition', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const motion = (reduce: boolean) => vi.stubGlobal('matchMedia', () => ({ matches: reduce }))
+  const page = (startViewTransition?: (cb: () => Promise<void>) => void) =>
+    vi.stubGlobal('document', { documentElement: { dataset: {} }, startViewTransition })
+
+  it('falls back to a plain update without startViewTransition', () => {
+    page()
+    motion(false)
+    const update = vi.fn()
+    transition(update, 'tab')
+    expect(update).toHaveBeenCalledOnce()
+  })
+
+  it('updates plainly under reduced motion', () => {
+    const start = vi.fn()
+    page(start)
+    motion(true)
+    const update = vi.fn()
+    transition(update)
+    expect(update).toHaveBeenCalledOnce()
+    expect(start).not.toHaveBeenCalled()
+  })
+
+  it('runs updates made before the capture in one transition, tagged with the last kind', async () => {
+    let capture: (() => Promise<void>) | undefined
+    const start = vi.fn((cb: () => Promise<void>) => void (capture = cb))
+    page(start)
+    motion(false)
+    const order: string[] = []
+    transition(() => order.push('close search'))
+    transition(() => order.push('route'), 'fwd')
+    expect(order).toEqual([])
+    expect(document.documentElement.dataset.nav).toBe('fwd')
+    await capture!()
+    expect(order).toEqual(['close search', 'route'])
+    expect(start).toHaveBeenCalledOnce()
+    transition(() => order.push('next'))
+    expect(start).toHaveBeenCalledTimes(2)
   })
 })

@@ -2,6 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
 import { distance } from '../format';
+import { haptic } from '../haptics';
 import { getLang, t } from '../i18n/t';
 import { nearby, routesAt, useLocation } from '../location';
 import { stopAnswer } from '../map/answer';
@@ -44,6 +45,7 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
   const near = loc.fix && nearby(data.network, loc.fix);
 
   const togglePin = (stop: Stop) => {
+    haptic();
     if (!pinned.toggle({ name: stopName(stop, lang), kind: 'stop', id: stop.id, lat: stop.lat, lon: stop.lon }, pins)) {
       showSnackbar({ message: 'nearby.pinsFull' });
     }

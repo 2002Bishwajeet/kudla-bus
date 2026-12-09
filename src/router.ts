@@ -1,6 +1,7 @@
 // Hash router: #/nearby?stop=<id> (default), #/plan?to=<kind>:<id>&from=<kind>:<id>&trip=<key>, #/routes,
 // #/route/<id>, #/settings, #/privacy, #/trip. stop and trip select the detail shown beside the list on wide screens.
 import { useEffect, useState } from 'preact/hooks'
+import { reducedMotion } from './haptics'
 
 export interface Ref {
   kind: 'stop' | 'place'
@@ -90,14 +91,49 @@ function sync(state: unknown, own: boolean) {
 
 if (typeof history !== 'undefined') sync(history.state, true)
 
+export type Nav = 'tab' | 'fwd' | 'back'
+
+const TABS = ['nearby', 'plan', 'routes']
+
+/** M3 pattern for a screen change: fade through between tabs, shared axis X forward or back, none within a screen. */
+export function navKind(from: AppRoute, to: AppRoute, back: boolean): Nav | undefined {
+  if (from.name === to.name) return undefined
+  return TABS.includes(from.name) && TABS.includes(to.name) ? 'tab' : back ? 'back' : 'fwd'
+}
+
+let batch: (() => void)[] | undefined
+
+/**
+ * Runs `update` in a same-document View Transition, or plainly without support or under reduced motion. Updates made
+ * before the page is captured join it, so a search pick that closes the view and changes the route is one transition.
+ */
+export function transition(update: () => void, nav = ''): void {
+  if (!document.startViewTransition || reducedMotion()) return update()
+  document.documentElement.dataset.nav = nav
+  if (batch) return void batch.push(update)
+  const updates = (batch = [update])
+  document.startViewTransition(async () => {
+    batch = undefined
+    updates.forEach((u) => u())
+  })
+}
+
 export function useRoute(): AppRoute {
   const [route, setRoute] = useState(() => parseRoute(location.hash))
   useEffect(() => {
-    const on = () => {
+    const on = (e: HashChangeEvent) => {
       const own = replacing
+      const was = depth
       replacing = false
       sync(history.state, own)
-      setRoute(parseRoute(location.hash))
+      const from = parseRoute(new URL(e.oldURL).hash)
+      const to = parseRoute(location.hash)
+      const update = () => {
+        scrollTo(0, 0)
+        setRoute(to)
+      }
+      const nav = navKind(from, to, depth < was)
+      nav ? transition(update, nav) : update()
     }
     addEventListener('hashchange', on)
     return () => removeEventListener('hashchange', on)

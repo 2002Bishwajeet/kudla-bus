@@ -9,6 +9,8 @@
 .plate-link,
 a.list-item,
 button.list-item {
+  --x: 50%;
+  --y: 50%;
   position: relative;
   border: 0;
   background: none;
@@ -38,6 +40,7 @@ button.search-bar::before,
   background: currentColor;
   opacity: 0;
   pointer-events: none;
+  transform-origin: var(--x) var(--y);
   transition: opacity var(--spring-fast-effects);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -71,6 +74,7 @@ label.list-item:active::before,
 button.search-bar:active::before,
 .card-link:active::before {
   opacity: 0.1;
+  animation: ripple var(--spring-default-effects);
 }
 .btn:focus-visible::before,
 .btn-secondary:focus-visible::before,
@@ -283,10 +287,19 @@ button.list-item:focus-visible::before {
   border-radius: var(--corner-large);
   background: var(--primary-container);
   color: var(--on-primary-container);
-  transition: border-radius var(--spring-fast-spatial);
+  transition:
+    border-radius var(--spring-fast-spatial),
+    transform var(--spring-fast-spatial);
+  animation:
+    pop var(--spring-fast-spatial),
+    fade var(--spring-fast-effects);
 }
 .fab:active {
   border-radius: var(--corner-medium);
+}
+.fab:active,
+.plate-link:active {
+  transform: scale(0.98);
 }
 
 .chip {
@@ -360,7 +373,7 @@ button.list-item:focus-visible::before {
   border-radius: var(--corner-large);
   background: var(--surface-container-high);
   color: var(--on-surface);
-  transition: transform var(--spring-default-spatial);
+  transition: transform var(--spring-fast-spatial);
 }
 .card:has(.card-link:active) {
   transform: scale(0.98);
@@ -971,8 +984,16 @@ label.list-item {
     rise var(--spring-default-spatial),
     fade var(--spring-default-effects);
 }
-.snackbar > :first-child {
+.snackbar > span {
   flex: 1;
+}
+.check {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  animation: draw var(--spring-default-spatial) both;
 }
 .snackbar .btn-text {
   color: var(--inverse-primary);
@@ -1047,7 +1068,6 @@ button.search-bar:focus-visible {
   z-index: 3;
   display: flex;
   flex-direction: column;
-  background: var(--surface-container-low);
   color: var(--on-surface);
 }
 .search-panel {
@@ -1055,6 +1075,7 @@ button.search-bar:focus-visible {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  background: var(--surface-container-low);
 }
 .search-view-bar {
   width: 100%;
@@ -1222,6 +1243,7 @@ button.search-bar:focus-visible {
   display: inline-block;
   flex: none;
   border-radius: var(--corner-extra-small);
+  transition: transform var(--spring-fast-spatial);
 }
 .plate-link::before {
   background: var(--plate-ink);
@@ -1723,6 +1745,121 @@ p.map-float {
     transform: scale(0.9);
   }
 }
+@keyframes ripple {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes step {
+  from {
+    transform: translateY(-24px);
+  }
+}
+@keyframes through {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+@keyframes axis-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--axis));
+  }
+}
+@keyframes axis-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(-1 * var(--axis)));
+  }
+}
+
+/* Motion is an enhancement, so :is() is fine from here on. */
+.icon-btn[aria-pressed='true'] > svg,
+.alert-stop,
+.search-bar input + .icon-btn {
+  animation: pop var(--spring-fast-spatial);
+}
+.ride-stop[aria-current='step']::before {
+  animation: step var(--spring-fast-spatial);
+}
+.trip-count-n,
+.search-actions > li {
+  animation:
+    rise var(--spring-fast-spatial),
+    fade var(--spring-fast-effects);
+}
+.search-results li {
+  animation: fade var(--spring-fast-effects);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.stop-cards, .trip-cards, .stops) > :nth-child(-n+5) {
+    animation:
+      rise var(--spring-default-spatial),
+      fade var(--spring-default-effects);
+    animation-fill-mode: backwards;
+  }
+  :is(.stop-cards, .trip-cards, .stops) > :nth-child(2) {
+    animation-delay: 30ms;
+  }
+  :is(.stop-cards, .trip-cards, .stops) > :nth-child(3) {
+    animation-delay: 60ms;
+  }
+  :is(.stop-cards, .trip-cards, .stops) > :nth-child(4) {
+    animation-delay: 90ms;
+  }
+  :is(.stop-cards, .trip-cards, .stops) > :nth-child(5) {
+    animation-delay: 120ms;
+  }
+}
+
+.shell-main {
+  view-transition-name: main;
+}
+button.search-bar,
+.search-panel {
+  view-transition-name: search;
+}
+button.search-bar > svg,
+.search-panel .search-bar > :first-child > svg {
+  view-transition-name: search-icon;
+}
+:has(.search-panel) button.search-bar,
+:has(.search-panel) button.search-bar > svg {
+  view-transition-name: none;
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(search) {
+  overflow: clip;
+}
+[data-nav='tab']::view-transition-old(main) {
+  animation: fade var(--spring-fast-effects) reverse both;
+}
+[data-nav='tab']::view-transition-new(main) {
+  animation: through var(--spring-default-effects) both;
+  animation-delay: 60ms;
+}
+[data-nav='fwd'] {
+  --axis: 30px;
+}
+[data-nav='back'] {
+  --axis: -30px;
+}
+@media (max-width: 1023px) {
+  :is([data-nav='fwd'], [data-nav='back'])::view-transition-old(main) {
+    animation: axis-out var(--spring-fast-effects) both;
+  }
+  :is([data-nav='fwd'], [data-nav='back'])::view-transition-new(main) {
+    animation: axis-in var(--spring-default-effects) both;
+  }
+}
 
 .offline-map {
   display: grid;
@@ -1967,7 +2104,6 @@ p.map-float {
     max-width: none;
     margin: 0;
     align-items: flex-start;
-    background: none;
   }
   .search-view::before {
     content: '';

@@ -48,7 +48,7 @@ export function TripSummary({ trip, data, onEnd, children }: TripSummaryProps) {
     <>
       <div class="trip-head">
         <p class="trip-count">
-          <span class="trip-count-n">{number(left, lang)}</span> <span>{t(left === 1 ? 'trip.stopToGo' : 'trip.stopsToGo')}</span>
+          <span class="trip-count-n" key={left}>{number(left, lang)}</span> <span>{t(left === 1 ? 'trip.stopToGo' : 'trip.stopsToGo')}</span>
         </p>
         <RoutePlate number={routeNumber(data, ride)} />
         {end}

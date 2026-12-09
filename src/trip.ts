@@ -1,5 +1,6 @@
 // docs/SPEC.md → Get-off alert
 import type { NetworkData } from './data';
+import { haptic } from './haptics';
 import { rideEnds, type Spot } from './routing/boarding';
 import { haversine, type LatLon } from './routing/geo';
 import type { Leg, TripOption } from './routing/plan';
@@ -171,7 +172,7 @@ export async function startTrip(option: TripOption): Promise<void> {
 }
 
 export function alertGetOff(title: string, body: string): void {
-  navigator.vibrate?.([200, 100, 200]);
+  haptic([200, 100, 200]);
   // `renotify` is missing from TypeScript's NotificationOptions.
   const options = { body, tag: 'get-off', renotify: true } as NotificationOptions;
   navigator.serviceWorker?.ready.then((reg) => reg.showNotification(title, options)).catch(() => {});

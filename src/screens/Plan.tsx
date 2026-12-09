@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { currentId, currentTripKey, placeOf, useNetwork, type NetworkData } from '../data';
 import { number } from '../format';
+import { haptic } from '../haptics';
 import { getLang, t } from '../i18n/t';
 import { askOnNextScreen, liveFix, useLocation, type LocationState } from '../location';
 import { mapsLink } from '../maps-link';
@@ -120,6 +121,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
 
   const pin = dest && pins.find((p) => refKey(p) === toId);
   const togglePin = (r: Ref) => {
+    haptic();
     const at = r.kind === 'stop' ? data.stopById.get(r.id)! : placeOf(data, r.id)!;
     if (!pinned.toggle({ name: pinName(data, r, lang)!, kind: r.kind, id: r.id, lat: at.lat, lon: at.lon }, pins)) setPinsFullAt(refKey(r));
     onPins(pinned.get());
@@ -136,7 +138,10 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
     setSearching(undefined);
     fields[searching].current?.focus();
   };
-  const swap = () => location.replace(planHref({ from: dest, to: ends.from }));
+  const swap = () => {
+    haptic();
+    location.replace(planHref({ from: dest, to: ends.from }));
+  };
   const retry = () => {
     setResult(undefined);
     setAttempt((n) => n + 1);
@@ -154,12 +159,13 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
     <button
       class={action(primary)}
       type="button"
-      onClick={() =>
+      onClick={() => {
+        haptic();
         startTrip(o).then(() => {
           askOnNextScreen();
           location.hash = href({ name: 'trip', params: {} });
-        })
-      }
+        });
+      }}
     >
       {t('trip.start')}
     </button>

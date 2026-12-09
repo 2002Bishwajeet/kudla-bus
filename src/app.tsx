@@ -8,7 +8,7 @@ import { lastFix } from './location';
 import { isNewVersion, startPwa } from './pwa';
 import { startReportQueue } from './report-queue';
 import { syncThemeColor } from './themeColor';
-import { back, useRoute, type AppRoute } from './router';
+import { back, transition, useRoute, type AppRoute } from './router';
 import type { LatLon } from './routing/geo';
 import { Nearby } from './screens/Nearby';
 import { Plan } from './screens/Plan';
@@ -26,6 +26,7 @@ import { ArrowBack, Search, Settings as SettingsIcon } from './ui/icons';
 import { Loading } from './ui/Loading';
 import { NavBar, Rail } from './ui/Rail';
 import { RoutePlate } from './ui/RoutePlate';
+import { trackPress } from './ui/press';
 import { opensSearch } from './ui/searchKeys';
 import { SnackbarHost, showSnackbar, showUpdateSnackbar } from './ui/Snackbar';
 import type { TopBar } from './ui/TopArea';
@@ -51,7 +52,6 @@ export function App() {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
-  useEffect(() => scrollTo(0, 0), [route]);
   useEffect(syncThemeColor, []);
   useEffect(autoDownloadOfflineMap, []);
   useEffect(() => {
@@ -59,6 +59,7 @@ export function App() {
     if (isNewVersion(version)) showSnackbar({ message: 'pwa.updatedTo', vars: { version } });
   }, []);
   useEffect(startReportQueue, []);
+  useEffect(trackPress, []);
   useEffect(() => {
     const onSlash = (e: KeyboardEvent) => {
       const bar = searchBar.current;
@@ -70,10 +71,11 @@ export function App() {
     return () => removeEventListener('keydown', onSlash);
   }, []);
 
-  const changeLang = (l: Lang) => {
-    setLang(l);
-    setLangState(l);
-  };
+  const changeLang = (l: Lang) =>
+    transition(() => {
+      setLang(l);
+      setLangState(l);
+    });
 
   const parent = PARENT[route.name];
   const tab = parent && route.name !== 'settings' ? parent.name : route.name;
@@ -109,11 +111,12 @@ export function App() {
       };
   const nav = <NavBar tab={tab} wide={wide} />;
 
-  const openSearch = () => setSearching(true);
-  const closeSearch = () => {
-    setSearching(false);
-    searchBar.current?.focus();
-  };
+  const openSearch = () => transition(() => setSearching(true));
+  const closeSearch = () =>
+    transition(() => {
+      setSearching(false);
+      searchBar.current?.focus();
+    });
   const searchOverlay = (near?: LatLon) =>
     searching && net.status === 'ready' && <SearchView data={net.data} near={near} onClose={closeSearch} />;
   const ready = net.status === 'ready' ? net.data : undefined;
