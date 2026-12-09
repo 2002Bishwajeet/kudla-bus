@@ -287,6 +287,25 @@ describe('GET /resolve', () => {
     expect(get.mock.calls.map(([url]) => url)).toEqual([SHORT, ...hops]);
   });
 
+  it("names a directions link's destination when it carries no point, and never its viewport", async () => {
+    const dir = 'https://www.google.com/maps/dir/Valencia,+Mangaluru/Anmol,+Kapikad,+Mangaluru,+Karnataka+575001/@12.87,74.86,15z?entry=ttu'
+    fakeFetch((url) => redirect(url === SHORT ? 'https://goo.gl/maps/next' : dir))
+    const res = await resolve(SHORT)
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ name: 'Anmol, Kapikad, Mangaluru, Karnataka 575001' })
+  })
+
+  it("goes to a directions link's last waypoint", async () => {
+    const dir = 'https://www.google.com/maps/dir/Valencia/Anmol/@12.87,74.86,15z/data=!4m13!1m5!1m1!1s0x0:0x1!2m2!1d74.8580685!2d12.8642589!1m5!1m1!1s0x0:0x2!2m2!1d74.8655213!2d12.8853791!3e0'
+    fakeFetch(() => redirect(dir))
+    expect(await (await resolve(SHORT)).json()).toEqual({ lat: 12.8853791, lon: 74.8655213 })
+  })
+
+  it('answers 404 for directions to My Location', async () => {
+    fakeFetch(() => redirect('https://www.google.com/maps/dir/Kadri+Park/My+Location/'))
+    expect((await resolve(SHORT)).status).toBe(404)
+  })
+
   it('answers 404 when the link ends without a point', async () => {
     fakeFetch(() => new Response('ok', { status: 200 }));
     expect((await resolve(SHORT)).status).toBe(404);

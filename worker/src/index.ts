@@ -1,8 +1,7 @@
-import { isShortLink, parseLocation } from '../../src/geocode'
+import { directionsTo, isShortLink, MANGALURU, parseLocation } from '../../src/geocode'
 import { createIssue, digest, type GitHubEnv, type MarkRow, names, NO_NAMES, postDigest, problemIssue, type ProblemRow } from './issues'
 
 const APP_ORIGINS = ['https://mangalorebus.in', 'https://www.mangalorebus.in', 'http://localhost:5173']
-const MANGALURU = { lat: [12.6, 13.2], lon: [74.7, 75.2] } as const
 const REPORTS_PER_CLIENT_HOUR = 30
 const MAX_BODY_CHARS = 4096
 const MAX_REDIRECTS = 5
@@ -145,7 +144,10 @@ async function exportReports(request: Request, env: Env, url: URL): Promise<Repl
 const GOOGLE_HOST = /(^|\.)(goo\.gl|google\.(com|co\.[a-z]{2}|com\.[a-z]{2}|[a-z]{2}))$/
 const onGoogle = (link: URL) => link.protocol === 'https:' && GOOGLE_HOST.test(link.hostname)
 
-/** Follows a pasted Google Maps short link's redirects, keeping no body, to the point in the URL it ends at. */
+/**
+ * Follows a pasted Google Maps short link's redirects, keeping no body, to the point in the URL it ends at,
+ * or the destination's name for directions that carry no point.
+ */
 async function resolve(url: URL): Promise<Reply> {
   const link = url.searchParams.get('url') ?? ''
   if (!isShortLink(link)) return [400, { error: 'not a Google Maps short link' }]
@@ -158,6 +160,8 @@ async function resolve(url: URL): Promise<Reply> {
     at = new URL(next, at)
     const point = parseLocation(at.href)
     if (point) return [200, point]
+    const name = directionsTo(at.href)
+    if (name) return [200, { name }]
   }
   return [404, { error: 'no location in the link' }]
 }

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { hasRef, withCurrentIds, type NetworkData } from '../data';
 import { distance } from '../format';
-import { isShortLink, parseLocation, spotId } from '../geocode';
+import { parseLocation, spotId } from '../geocode';
 import { getLang, t } from '../i18n/t';
 import { MapPick } from '../map/MapPick';
 import { coordsOf, labelOf, pinName, stopLabel, targetOf } from '../names';
-import { useShortLink } from '../online-search';
+import { findNamed, isNamingLink, useLinkTarget } from '../online-search';
 import { usePlaces } from '../places';
 import { REPORTS_URL } from '../report-queue';
 import { href, type Ref } from '../router';
@@ -109,16 +109,18 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
     return () => clearTimeout(id);
   }, [text]);
 
-  const results = useMemo<Item[]>(
-    () => (query ? searchAll(data.network.searchIndex, places, query, { near, coords: (k, id) => coordsOf(data, k, id) }) : []),
-    [data, query, near, places],
-  );
+  const findOffline = (q: string) => searchAll(data.network.searchIndex, places, q, { near, coords: (k, id) => coordsOf(data, k, id) });
+  const results = useMemo<Item[]>(() => (query ? findOffline(query) : []), [data, query, near, places]);
 
   const few = results.length < FEW;
   const pasted = parseLocation(query);
-  const linked = useShortLink(!pasted && isShortLink(query) ? query : '', REPORTS_URL);
-  const at = pasted ?? (typeof linked === 'object' ? linked : undefined);
-  const spot: Item | undefined = at && { kind: 'place', id: spotId(at) };
+  const linked = useLinkTarget(
+    !pasted && isNamingLink(query) ? query : '',
+    REPORTS_URL,
+    (name, signal) => findNamed(name, findOffline, signal),
+    (name) => type(name),
+  );
+  const spot: Item | undefined = pasted ? { kind: 'place', id: spotId(pasted) } : typeof linked === 'object' ? linked : undefined;
 
   const isRecent = (r: Item) => hasRef(saved, r);
   const known = (s: Item) => labelOf(data, s.kind, s.id, lang) || (s.kind === 'place' && !places);

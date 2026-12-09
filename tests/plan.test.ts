@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { plan, type TripOption } from '../src/routing/plan';
+import { plan, type Leg, type TripOption } from '../src/routing/plan';
 import { prune } from '../src/routing/prune';
 import { scoreTrip, walkMin } from '../src/routing/score';
 import type { Network, Route, Stop } from '../src/types';
@@ -8,6 +9,7 @@ import { ridden, route, stop, toyNetwork } from './fixtures/toy-network';
 const s = (stopId: string) => ({ stopId });
 const routeIds = (o: TripOption) => o.legs.flatMap((l) => (l.kind === 'ride' ? [l.routeId] : []));
 const isWalk = (o: TripOption) => o.legs.every((l) => l.kind === 'walk');
+const ride = (boardStopId: string, alightStopId: string): Leg => ({ kind: 'ride', routeId: 'r', boardStopId, alightStopId, stopIds: [], stops: 1 });
 const withExtra = (stops: Stop[], routes: Route[]): Network => ({
   ...toyNetwork,
   stops: [...toyNetwork.stops, ...stops],
@@ -47,8 +49,9 @@ describe('walking', () => {
   });
 
   test('a longer walk is offered after the buses that beat it, with at most 2 of them', () => {
-    // a → b is ~1.4 km walking (~19 min); three buses beat it.
-    const net = withExtra([], [route('r8', '8', ['a', 'b'], 12), route('r9', '9', ['a', 'b'], 14)]);
+    // a → b is ~1.4 km walking (~19 min); three buses beat it, from a and from p and q (~145 m walking from a).
+    const [p, q] = [stop('p', 0, 0.1), stop('q', 0.1, 0)];
+    const net = withExtra([p, q], [route('r8', '8', ['p', 'b'], 12), route('r9', '9', ['q', 'b'], 14)]);
     const options = plan(net, s('a'), s('b'));
     expect(options.map(routeIds)).toEqual([['r1'], ['r8'], []]);
     expect(options[2].walkMetres).toBeGreaterThan(1000);
@@ -57,17 +60,16 @@ describe('walking', () => {
 
 describe('distance-aware ride time', () => {
   test('a destination 3 km away: buses only, ranked by distance as well as stops', () => {
-    // r8 rides 2 stops but ~6.4 km via y; r1 rides 3 stops along the straight ~3.3 km.
+    // r8 rides 2 stops but ~6.4 km via y; r1 rides 3 stops along the straight ~3.3 km. Both run a to d, so only r1 is offered.
     const net = withExtra([stop('y', -2.5, 1.5)], [route('r8', '8', ['a', 'y', 'd'], 10)]);
     const options = plan(net, s('a'), s('d'));
-    expect(options.map(routeIds)).toEqual([['r1'], ['r8'], ['r5']]);
+    expect(options.map(routeIds)).toEqual([['r1']]);
     expect(options[0].scoreMin).toBeCloseTo(scoreTrip(0, [{ stops: 3, metres: ridden(net, ['a', 'b', 'c', 'd']), headwayMin: 10 }]), 9);
-    expect(options[1].scoreMin).toBeCloseTo(scoreTrip(0, [{ stops: 2, metres: ridden(net, ['a', 'y', 'd']), headwayMin: 10 }]), 9);
   });
 });
 
 describe('changes', () => {
-  const trip = (scoreMin: number, changes: number): TripOption => ({ legs: [], changes, walkMetres: 0, scoreMin });
+  const trip = (scoreMin: number, changes: number): TripOption => ({ legs: [ride(`s${scoreMin}`, 'z')], changes, walkMetres: 0, scoreMin });
 
   test('a direct bus ranks above a change that saves less than 10 min', () => {
     // a → f with a change is 1 to c, then 2 (~37 min). r8 runs straight from a to f, rarely.
@@ -89,12 +91,53 @@ describe('changes', () => {
   });
 });
 
+describe('from where you stand (#256)', () => {
+  const network = JSON.parse(readFileSync(new URL('../public/data/network.json', import.meta.url), 'utf8')) as Network;
+  const atValencia = { lat: 12.864602, lon: 74.8581 };
+  const kapikad = { lat: 12.8973, lon: 74.842 };
+  const firstRide = (o: TripOption) => o.legs.find((l) => l.kind === 'ride')!;
+  const boards = (options: TripOption[]) => options.map((o) => firstRide(o).boardStopId);
+  const at = (boardStopId: string, scoreMin: number): TripOption => ({ legs: [ride(boardStopId, 'z')], changes: 0, walkMetres: 0, scoreMin });
+
+  test('standing at Valencia, the first option boards there rather than after a walk to Kankanady', () => {
+    const [best] = plan(network, atValencia, kapikad);
+    expect(firstRide(best).boardStopId).toBe('valencia');
+    const [first] = best.legs;
+    expect(first.kind === 'ride' || first.metres < 50).toBe(true);
+  });
+
+  test('no two of the top 3 board at the same stop and get off the first bus at the same stop', () => {
+    for (const from of [atValencia, s('valencia')]) {
+      const firstRides = plan(network, from, kapikad).map((o) => `${firstRide(o).boardStopId}>${firstRide(o).alightStopId}`);
+      expect(firstRides).toHaveLength(3);
+      expect(new Set(firstRides).size).toBe(3);
+    }
+  });
+
+  test('the minutes added for boarding further away decide the order', () => {
+    const boarding = new Map([['here', 0], ['there', 7]]);
+    expect(boards(prune([at('there', 60), at('here', 63)], undefined, boarding))).toEqual(['here', 'there']);
+    expect(boards(prune([at('there', 55), at('here', 63)], undefined, boarding))).toEqual(['there', 'here']);
+  });
+
+  test('of trips with the same first ride, only the best is kept', () => {
+    const same = (scoreMin: number, alight: string): TripOption => ({ ...at('a', scoreMin), legs: [ride('a', alight)] });
+    expect(prune([same(60, 'b'), same(61, 'b'), same(62, 'c'), same(59, 'b')]).map((o) => o.scoreMin)).toEqual([59, 62]);
+  });
+
+  test('the best trip from the nearest stop is kept when it ranks within 10 min of the best', () => {
+    const far = [at('p', 40), at('q', 41), at('r', 42)];
+    expect(boards(prune([...far, at('a', 50)], undefined, undefined, 'a'))).toEqual(['p', 'q', 'a']);
+    expect(boards(prune([...far, at('a', 50.5)], undefined, undefined, 'a'))).toEqual(['p', 'q', 'r']);
+  });
+});
+
 describe('detours', () => {
-  test('a loop route that leaves and returns is not offered when a direct route exists', () => {
+  test('a loop route that leaves and returns is not offered', () => {
     // r9 is frequent but goes from a out to m and back to d: ~12 km for a ~3.3 km trip.
-    const net = withExtra([], [route('r9', '9', ['a', 'm', 'd'], 4)]);
-    expect(plan(net, s('a'), s('d')).map(routeIds)).toEqual([['r1'], ['r5']]);
-    expect(plan(net, s('d'), s('a')).map(routeIds)).toEqual([['r1'], ['r5']]);
+    const net = { ...toyNetwork, routes: [route('r9', '9', ['a', 'm', 'd'], 4)] };
+    expect(plan(net, s('a'), s('d'))).toEqual([]);
+    expect(plan(net, s('d'), s('a'))).toEqual([]);
   });
 });
 
@@ -147,7 +190,7 @@ describe('plan with an operator filter', () => {
   });
 
   test('no operator means every route', () => {
-    expect(plan(ksrtc2, s('a'), s('d')).map(routeIds)).toEqual([['r1'], ['r5']]);
-    expect(plan(ksrtc2, s('a'), s('d'), 'private').map(routeIds)).toEqual([['r1'], ['r5']]);
+    expect(plan(ksrtc2, s('a'), s('d')).map(routeIds)).toEqual([['r1']]);
+    expect(plan(ksrtc2, s('a'), s('d'), 'private').map(routeIds)).toEqual([['r1']]);
   });
 });

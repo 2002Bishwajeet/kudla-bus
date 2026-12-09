@@ -3,7 +3,7 @@ import type { Network, Operator, Route, Stop } from '../types';
 import { rideEnds } from './boarding';
 import { haversine, stopsWithin, walkMetres, type LatLon } from './geo';
 import { prune } from './prune';
-import { CHANGE_MIN, rideMin, scoreTrip, walkMin } from './score';
+import { boardingExtraMin, CHANGE_MIN, rideMin, scoreTrip, walkMin } from './score';
 
 export type Endpoint = LatLon | { stopId: string };
 
@@ -133,6 +133,7 @@ export function plan(network: Network, from: Endpoint, to: Endpoint, operator?: 
   const visits = (stopId: string) => (ix.visits.get(stopId) ?? []).filter((v) => uses(v.route));
   const origins = endpointStops(network, nearby, from, ORIGIN_RADII);
   const dests = endpointStops(network, nearby, to, DEST_RADII);
+  const boarding = boardingExtraMin(origins);
 
   // Best candidate per sequence of route numbers.
   const best = new Map<string, { segments: Segment[]; walkEnd: number; min: number }>();
@@ -148,7 +149,7 @@ export function plan(network: Network, from: Endpoint, to: Endpoint, operator?: 
     for (const { route, idx } of visits(o.stopId))
       eachLinked(route, idx, false, (k) => {
         const ride = rideOn(ix, route, idx, k);
-        if (ride) keepBest(heads, route.stopIds[k], route.id, { ride, min: walkMin(o.metres) + ride.min });
+        if (ride) keepBest(heads, route.stopIds[k], route.id, { ride, min: walkMin(o.metres) + boarding.get(o.stopId)! + ride.min });
       });
 
   // Last ride: stop you can be at (board stop, or a stop within a short walk of it) → route → best (walk + ride + walk on).
@@ -224,7 +225,8 @@ export function plan(network: Network, from: Endpoint, to: Endpoint, operator?: 
   const walked = walkMetres(start, end);
   const walk: TripOption | undefined =
     walked <= MAX_WALK ? { legs: [{ kind: 'walk', metres: walked }], changes: 0, walkMetres: walked, scoreMin: walkMin(walked) } : undefined;
-  return prune([...best.values()].map(({ segments, walkEnd }) => toOption(ix, segments, walkEnd, start, end)), walk);
+  const options = [...best.values()].map(({ segments, walkEnd }) => toOption(ix, segments, walkEnd, start, end));
+  return prune(options, walk, boarding, origins[0]?.stopId);
 }
 
 function toOption(ix: Index, segments: Segment[], walkEnd: number, start: LatLon, end: LatLon): TripOption {
