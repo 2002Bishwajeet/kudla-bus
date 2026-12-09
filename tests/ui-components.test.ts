@@ -7,7 +7,7 @@ import { EmptyState } from '../src/ui/EmptyState';
 import { Check, OpenInNew } from '../src/ui/icons';
 import { MapsIconLink, MapsLink } from '../src/ui/MapsLink';
 import { OperatorBadge } from '../src/ui/OperatorBadge';
-import { OperatorFilter } from '../src/ui/OperatorFilter';
+import { OperatorFilter as Filter } from '../src/ui/OperatorFilter';
 import { Phrase } from '../src/ui/Phrase';
 import { RideStop, RideStrip } from '../src/ui/RideStrip';
 import { RoutePlate } from '../src/ui/RoutePlate';
@@ -110,6 +110,10 @@ describe('RideStrip', () => {
 });
 
 describe('OperatorFilter', () => {
+  const OperatorFilter = (props: Parameters<typeof Filter>[0]) => {
+    const group = Filter(props) as Node;
+    return (group.type as (p: unknown) => Node)(group.props);
+  };
   const radios = (group: Node) => children(children(group)[1]).map((label) => children(label));
 
   test('a named group of three radios, the chosen one checked', () => {

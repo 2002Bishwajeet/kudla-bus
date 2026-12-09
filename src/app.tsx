@@ -4,6 +4,7 @@ import { getLang, setLang, t, type Lang } from './i18n/t';
 import { autoDownloadOfflineMap } from './map/offline';
 import { lastFix } from './location';
 import { startPwa } from './pwa';
+import { startReportQueue } from './report-queue';
 import { syncThemeColor } from './themeColor';
 import { back, useRoute, type AppRoute } from './router';
 import type { LatLon } from './routing/geo';
@@ -50,6 +51,7 @@ export function App() {
   useEffect(syncThemeColor, []);
   useEffect(autoDownloadOfflineMap, []);
   useEffect(() => startPwa(showUpdateSnackbar), []);
+  useEffect(startReportQueue, []);
 
   const changeLang = (l: Lang) => {
     setLang(l);

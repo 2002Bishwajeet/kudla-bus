@@ -1,10 +1,12 @@
 import { useState } from 'preact/hooks';
+import type { NetworkData } from '../data';
 import { atStop, distance, minutes, number, walkMinutes } from '../format';
 import { getLang, t } from '../i18n/t';
 import { stopAnswer } from '../map/answer';
 import { ShowMap } from '../map/ShowMap';
 import { stopName } from '../names';
 import { href } from '../router';
+import { HereButton, HereReport } from '../screens/HereReport';
 import type { Route, Stop } from '../types';
 import { ChevronRight, DirectionsWalk, PushPin } from './icons';
 import { MapsLink } from './MapsLink';
@@ -22,11 +24,13 @@ interface StopCardProps {
   selected: boolean;
   pinned: boolean;
   onPin: () => void;
+  data: NetworkData;
 }
 
-export function StopCard({ stop, metres, routes, stopHref, wide, selected, pinned, onPin }: StopCardProps) {
+export function StopCard({ stop, metres, routes, stopHref, wide, selected, pinned, onPin, data }: StopCardProps) {
   const lang = getLang();
   const [open, setOpen] = useState(false);
+  const [marking, setMarking] = useState(false);
   const name = stopName(stop, lang);
   const all = t('nearby.allRoutes', { n: number(routes.length, lang) });
   return (
@@ -53,6 +57,7 @@ export function StopCard({ stop, metres, routes, stopHref, wide, selected, pinne
         <button class="icon-btn" type="button" aria-label={t('nearby.pin', { name })} aria-pressed={pinned} onClick={onPin}>
           <PushPin />
         </button>
+        <HereButton open={marking} onToggle={setMarking} name={name} label="mark.button" icon />
       </div>
       {routes.length > 0 && (
         <ul class="plate-row" aria-label={t('nearby.routesAt', { name })}>
@@ -80,6 +85,7 @@ export function StopCard({ stop, metres, routes, stopHref, wide, selected, pinne
       )}
       <MapsLink mode="directions" label="maps.walk" stop={stop} name={name} />
       {!wide && <ShowMap answer={stopAnswer(stop)} title={name} />}
+      {marking && <HereReport stopId={stop.id} name={stop.name.en} data={data} onSent={() => setMarking(false)} />}
     </li>
   );
 }

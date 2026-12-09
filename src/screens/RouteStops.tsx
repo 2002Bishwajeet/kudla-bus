@@ -20,10 +20,9 @@ interface RouteStopsProps {
   route: Route;
   data: NetworkData;
   name: (stopId: string) => string;
-  online: boolean;
 }
 
-export function RouteStops({ route, data, name, online }: RouteStopsProps) {
+export function RouteStops({ route, data, name }: RouteStopsProps) {
   const [here, setHere] = useState<string | null>(null);
   const quiet = mostlyApprox(route, data.stopById);
 
@@ -63,12 +62,16 @@ export function RouteStops({ route, data, name, online }: RouteStopsProps) {
                 </span>
               )}
               <span class="stop-actions">
-                {unmapped && (
-                  <HereButton open={open} onToggle={(o) => setHere(o ? row.key : null)} aria-label={`${t('here.button')}: ${label}`} />
-                )}
+                <HereButton
+                  open={open}
+                  onToggle={(o) => setHere(o ? row.key : null)}
+                  name={label}
+                  label={unmapped ? 'here.button' : 'mark.button'}
+                  icon={!unmapped}
+                />
                 {stop && <MapsIconLink stop={stop} name={label} />}
               </span>
-              {open && <HereReport stop={stop ? stop.name.en : label} route={route} version={data.network.version} online={online} />}
+              {open && <HereReport stopId={stop?.id} name={stop ? stop.name.en : label} route={route} data={data} onSent={() => setHere(null)} />}
             </li>
           );
         })}

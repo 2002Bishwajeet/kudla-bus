@@ -1,6 +1,18 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { canEmail, correctionHref, correctionMailto, isRough, stopLocationHref, stopLocationMailto } from '../src/report';
+import { version } from '../package.json';
+import {
+  canEmail,
+  correctionHref,
+  correctionMailto,
+  isRough,
+  problem,
+  stopLocationHref,
+  stopLocationMailto,
+  stopMark,
+  towards,
+} from '../src/report';
+import type { Route } from '../src/types';
 
 const here = { stop: 'Balebail', route: '9', lat: 12.8912345, lon: 74.8567891, accuracy: 12.4, version: '2026-12-08' };
 const body = [
@@ -25,6 +37,11 @@ describe('stopLocationHref', () => {
       coordinates: '12.89123, 74.85679',
       details: body,
     });
+  });
+
+  it('names the direction the rider picked', () => {
+    const q = new URL(stopLocationHref({ ...here, toward: 'Pumpwell' })).searchParams;
+    expect(q.get('details')).toBe(body.replace('Route: 9\n', 'Route: 9\nToward: Pumpwell\n'));
   });
 
   it('leaves the route out when the stop was found away from a route, on a map', () => {
@@ -112,5 +129,64 @@ describe('correctionMailto', () => {
 describe('canEmail', () => {
   it('offers email only when the draft has a recipient', () => {
     expect(canEmail).toBe(!stopLocationMailto(here).startsWith('mailto:?'));
+  });
+});
+
+const fix = { lat: 12.8912345, lon: 74.8567891, accuracy: 12.4 };
+
+describe('stopMark', () => {
+  it('is the documented stop-mark body: location, stop, bus and the stop it heads for', () => {
+    expect(stopMark({ stopId: 'balebail', stop: 'Balebail', route: '9', toward: 'kankanady', ...fix }, 'c-1')).toEqual({
+      kind: 'stop-mark',
+      appVersion: version,
+      clientId: 'c-1',
+      lat: 12.89123,
+      lon: 74.85679,
+      accuracy: 12,
+      stopId: 'balebail',
+      route: '9',
+      toward: 'kankanady',
+    });
+  });
+
+  it('names a stop the data does not locate in the text, since it has no id', () => {
+    const report = JSON.parse(JSON.stringify(stopMark({ stop: 'Kodical Cross', ...fix }, 'c-1')));
+    expect(report).toEqual({ kind: 'stop-mark', appVersion: version, clientId: 'c-1', lat: 12.89123, lon: 74.85679, accuracy: 12, text: 'Kodical Cross' });
+  });
+
+  it('caps a fix with no accuracy at the 10 km the worker takes', () => {
+    expect(stopMark({ stopId: 'balebail', stop: 'Balebail', ...fix, accuracy: Infinity }, 'c-1').accuracy).toBe(10_000);
+  });
+});
+
+describe('problem', () => {
+  it('is the documented problem body: what the app showed, then the rider\'s words, without a location', () => {
+    const report = problem(trip, 'The 15 does not go to Valencia any more.', 'c-1');
+    expect(report).toEqual({
+      kind: 'problem',
+      appVersion: version,
+      clientId: 'c-1',
+      text: 'Wrong bus: 41 + 15 from Kinya to Valencia\nData version: 2026-12-08\n\nThe 15 does not go to Valencia any more.',
+    });
+  });
+
+  it('keeps the text within the 1000 characters the worker takes', () => {
+    expect(problem(trip, 'x'.repeat(2000), 'c-1').text).toHaveLength(1000);
+  });
+});
+
+describe('towards', () => {
+  const route = (stopIds: string[], oneWay = false) => ({ id: 'r', number: '1', stopIds, oneWay }) as Route;
+
+  it('offers the next stop and, on a two-way route, the one before', () => {
+    expect(towards(route(['a', 'b', 'c']), 'b')).toEqual(['c', 'a']);
+    expect(towards(route(['a', 'b', 'c'], true), 'b')).toEqual(['c']);
+  });
+
+  it('offers only the way on from a route end, and nothing for a stop the route misses', () => {
+    expect(towards(route(['a', 'b', 'c']), 'a')).toEqual(['b']);
+    expect(towards(route(['a', 'b', 'c']), 'c')).toEqual(['b']);
+    expect(towards(route(['a', 'b', 'c'], true), 'c')).toEqual([]);
+    expect(towards(route(['a', 'b']), 'z')).toEqual([]);
   });
 });

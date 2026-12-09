@@ -6,7 +6,6 @@ import { HereButton, HereReport } from '../screens/HereReport';
 import type { Stop } from '../types';
 import { Close } from '../ui/icons';
 import { MapsLink } from '../ui/MapsLink';
-import { useOnline } from '../ui/Report';
 
 interface ApproxStopProps {
   stop: Stop;
@@ -16,7 +15,6 @@ interface ApproxStopProps {
 export function ApproxStop({ stop, onClose }: ApproxStopProps) {
   const [here, setHere] = useState(false);
   const net = useNetwork();
-  const online = useOnline();
   const name = stopName(stop, getLang());
   const panel = useRef<HTMLElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -45,7 +43,7 @@ export function ApproxStop({ stop, onClose }: ApproxStopProps) {
         <MapsLink mode="place" stop={stop} name={name} />
         <HereButton open={here} onToggle={setHere} />
       </div>
-      {here && net.status === 'ready' && <HereReport stop={stop.name.en} version={net.data.network.version} online={online} />}
+      {here && net.status === 'ready' && <HereReport stopId={stop.id} name={stop.name.en} data={net.data} onSent={() => setHere(false)} />}
     </section>
   );
 }
