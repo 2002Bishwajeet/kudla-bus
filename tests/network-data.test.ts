@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { currentId, currentTripKey, fetchDataOnce, indexNetwork, withCurrentIds } from '../src/data';
+import { currentId, currentTripKey, fetchDataOnce, hasRef, indexNetwork, withCurrentIds } from '../src/data';
 import { parseRoute } from '../src/router';
 import { labelOf, targetOf } from '../src/names';
 import type { Pinned, Recent } from '../src/storage';
@@ -71,5 +71,18 @@ describe('fetchDataOnce', () => {
     await expect(fetchDataOnce('bad.json')).rejects.toThrow('bad.json: 503');
     await expect(fetchDataOnce('bad.json')).rejects.toThrow();
     expect(fetch).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('hasRef: a saved item is in a list when kind and id match', () => {
+  const list = [{ kind: 'stop', id: 'a' }, { kind: 'route', id: '17' }];
+
+  test('same kind and id is in the list', () => {
+    expect(hasRef(list, { kind: 'stop', id: 'a' })).toBe(true);
+  });
+
+  test('the same id under another kind is not', () => {
+    expect(hasRef(list, { kind: 'place', id: 'a' })).toBe(false);
+    expect(hasRef([], { kind: 'stop', id: 'a' })).toBe(false);
   });
 });

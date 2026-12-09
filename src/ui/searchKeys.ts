@@ -5,7 +5,12 @@ export function arrowStep(key: string, at: number, count: number): number | unde
   return undefined;
 }
 
-/** Whether a key press is the `/` shortcut for search: not typed into a field, not inside a dialog, none modal open. */
+const TYPED_INTO = /^(TEXTAREA|SELECT)$/;
+const NOT_TEXT = /^(radio|checkbox|button|submit|reset|range|color|file|image)$/;
+const takesText = (el: HTMLElement) =>
+  TYPED_INTO.test(el.tagName) || (el.tagName === 'INPUT' && !NOT_TEXT.test((el as HTMLInputElement).type));
+
+/** Whether a key press is the `/` shortcut for search: not typed into a text field, not inside a dialog, none modal open. */
 export function opensSearch({ key, ctrlKey, metaKey, altKey, target }: KeyboardEvent): boolean {
   const el = target as HTMLElement;
   return (
@@ -13,7 +18,7 @@ export function opensSearch({ key, ctrlKey, metaKey, altKey, target }: KeyboardE
     !ctrlKey &&
     !metaKey &&
     !altKey &&
-    !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) &&
+    !takesText(el) &&
     !el.closest('[role="dialog"], dialog') &&
     !el.ownerDocument.querySelector('[aria-modal="true"]')
   );

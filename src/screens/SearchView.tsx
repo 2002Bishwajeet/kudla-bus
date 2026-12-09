@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { withCurrentIds, type NetworkData } from '../data';
+import { hasRef, withCurrentIds, type NetworkData } from '../data';
 import { distance } from '../format';
 import { isShortLink, parseLocation, spotId } from '../geocode';
 import { getLang, t } from '../i18n/t';
@@ -119,11 +119,10 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
   const at = pasted ?? (typeof linked === 'object' ? linked : undefined);
   const spot: Item | undefined = at && { kind: 'place', id: spotId(at) };
 
-  const isRecent = (r: Item) => saved.some((s) => s.kind === r.kind && s.id === r.id);
+  const isRecent = (r: Item) => hasRef(saved, r);
   const known = (s: Item) => labelOf(data, s.kind, s.id, lang) || (s.kind === 'place' && !places);
   const pinnedNow: Item[] = wide && !query ? pins : [];
-  const isPinned = (r: Item) => pinnedNow.some((p) => p.kind === r.kind && p.id === r.id);
-  const recent: Item[] = query ? results.filter(isRecent) : saved.filter((s) => known(s) && !isPinned(s));
+    const recent: Item[] = query ? results.filter(isRecent) : saved.filter((s) => known(s) && !hasRef(pinnedNow, s));
   const groups = GROUPS.map(([kind, title]) => [title, results.filter((r) => r.kind === kind && !isRecent(r))] as const);
 
   const close = () => history.back();

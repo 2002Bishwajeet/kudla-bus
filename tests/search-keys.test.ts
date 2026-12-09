@@ -27,10 +27,10 @@ describe('arrowStep: the field is -1, results 0…n-1 (#210)', () => {
 });
 
 describe('opensSearch: / opens search unless typing or in a dialog (#210)', () => {
-  const press = (key: string, tagName = 'BODY', inDialog = false, mods: Partial<KeyboardEvent> = {}, modalOpen = false) =>
+  const press = (key: string, tagName = 'BODY', inDialog = false, mods: Partial<KeyboardEvent> = {}, modalOpen = false, type = 'text') =>
     opensSearch({
       key,
-      target: { tagName, closest: () => (inDialog ? {} : null), ownerDocument: { querySelector: () => (modalOpen ? {} : null) } },
+      target: { tagName, type, closest: () => (inDialog ? {} : null), ownerDocument: { querySelector: () => (modalOpen ? {} : null) } },
       ...mods,
     } as unknown as KeyboardEvent);
 
@@ -43,6 +43,12 @@ describe('opensSearch: / opens search unless typing or in a dialog (#210)', () =
   test('/ typed in a field is text', () => {
     expect(press('/', 'INPUT')).toBe(false);
     expect(press('/', 'TEXTAREA')).toBe(false);
+    expect(press('/', 'INPUT', false, {}, false, 'search')).toBe(false);
+  });
+
+  test('/ on a focused filter chip or radio still opens search', () => {
+    expect(press('/', 'INPUT', false, {}, false, 'radio')).toBe(true);
+    expect(press('/', 'INPUT', false, {}, false, 'checkbox')).toBe(true);
   });
 
   test('/ inside a dialog does nothing', () => {
