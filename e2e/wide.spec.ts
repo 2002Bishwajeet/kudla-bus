@@ -920,6 +920,21 @@ test.describe('ultrawide 2048×1080 (#208)', () => {
 test.describe('evidence screenshots', () => {
   test.use(DESKTOP);
 
+  test('desktop Nearby with approximate stops, light and dark (#250)', async ({ page, context }, testInfo) => {
+    test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken once, in Chromium');
+    const approx = net.stops.find((s) => s.approx)!;
+    await context.setGeolocation({ latitude: approx.lat, longitude: approx.lon });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('./#/nearby');
+      await expect(page.getByRole('main').getByRole('list', { name: prefix('nearby.routesAt') })).not.toHaveCount(0);
+      await stillMap(detailPane(page));
+      await page.mouse.move(0, 0);
+      await evidence(page, testInfo, `nearby-approximate-${colorScheme}`);
+    }
+  });
+
   for (const [size, viewport] of [
     ['desktop-1024', { width: 1024, height: 768 }],
     ['desktop-1440', { width: 1440, height: 900 }],
