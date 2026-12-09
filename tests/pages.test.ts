@@ -48,13 +48,35 @@ describe('generated search pages (#241)', () => {
     for (const path of ['/', '/index.html']) expect(denied(path), path).toBe(false);
   });
 
-  test('buttons, plate links and breadcrumb links are 48 px touch targets', () => {
-    const css = first(page('routes/'), /<style>([\s\S]*?)<\/style>/)!;
-    const rule = (selector: string) => first(css, new RegExp(`(?:^|\\n)${selector.replace(/[.*]/g, '\\$&')}\\{([^}]*)\\}`));
+  const css = first(page('routes/'), /<style>([\s\S]*?)<\/style>/)!;
+  const rule = (selector: string) => first(css, new RegExp(`(?:^|\\n)${selector.replace(/[.*]/g, '\\$&')}\\{([^}]*)\\}`));
+
+  test('buttons, plate links, breadcrumb, stop, Walk there and footer links are 48 px touch targets', () => {
     expect(rule('.btn')).toContain('min-height:48px');
     expect(rule('header a')).toContain('min-height:48px');
     expect(rule('.lines li')).toContain('min-height:48px');
     expect(rule('.lines a::after,.plates a::after')).toContain('inset:-11px -4px');
+    expect(rule('.rows li')).toContain('padding:12px 0');
+    expect(rule('.rows a,.meta a')).toContain('display:inline-block;padding:12px 0;margin:-12px 0');
+    expect(rule('footer a')).toContain('display:inline-block;padding:14px 0;margin:-14px 0');
+    expect(css).toMatch(/footer\{[^}]*line-height:20px/);
+    expect(page('route/45c/')).toContain('<ol class="stops rows">');
+    expect(page('stop/kankanady/')).toMatch(/<p class="meta">[^\n]*<a href="https:\/\/www\.google\.com\/maps\/dir\//);
+  });
+
+  test('colours come from the generated design tokens, light and dark', () => {
+    const tokens = readFileSync('src/styles/tokens.css', 'utf8');
+    const theme = (src: string, selector: string) => {
+      const start = src.indexOf(selector);
+      return Object.fromEntries([...src.slice(start, src.indexOf('}', start)).matchAll(/--([a-z-]+):\s*([^;}]+)/g)].map(([, k, v]) => [k, v.trim()]));
+    };
+    const light = { ...theme(tokens, ':root,\n[data-theme="light"] {'), ...theme(tokens, '\n:root {') };
+    const dark = theme(tokens, ':root:not([data-theme="light"]) {');
+    const used = [...css.matchAll(/var\(--([a-z-]+)\)/g)].map(([, k]) => k);
+    expect(Object.keys(theme(css, ':root{')).sort()).toEqual([...new Set(used)].sort());
+    expect(light).toMatchObject(theme(css, ':root{'));
+    expect(dark).toMatchObject(theme(css, '@media (prefers-color-scheme:dark){:root{'));
+    expect(css.replace(/--[a-z-]+:[^;}]+|radial-gradient\([^)]*\)/g, '')).not.toMatch(/#[0-9a-f]{3,6}\b/i);
   });
 
   test('each page has a unique title, a description, a canonical link, one h1, lang="en" and stays under 15 KB', () => {
@@ -90,11 +112,17 @@ describe('generated search pages (#241)', () => {
           expect(route.name, link).toBe(url.hash.slice(2).split(/[/?]/)[0]);
           if (route.name === 'route') expect(net.routes.some((r) => r.id === route.params.id), link).toBe(true);
           if (route.name === 'plan' && route.params.from) expect(net.stops.some((s) => s.id === route.params.from!.id), link).toBe(true);
+          if (route.name === 'nearby' && route.params.stop) expect(net.stops.some((s) => s.id === route.params.stop), link).toBe(true);
           continue;
         }
         expect(rel === '' || files.has(`${rel}index.html`), link).toBe(true);
       }
     }
+  });
+
+  test('every page offers Open in app', () => {
+    for (const [path, src] of html) expect(all(src, /<a class="btn" href="[^"]+">(Open in app)<\/a>/g), path).toEqual(['Open in app']);
+    expect(page('routes/')).toContain('<a class="btn" href="../#/routes">Open in app</a>');
   });
 
   test('a page carries BreadcrumbList JSON-LD only', () => {
@@ -119,7 +147,7 @@ describe('route page', () => {
   });
 
   test('lists the stops in order, linking busy ones to their stop page', () => {
-    const list = first(src, /<ol class="stops">([\s\S]*?)<\/ol>/)!;
+    const list = first(src, /<ol class="stops rows">([\s\S]*?)<\/ol>/)!;
     const route = net.routes.find((r) => r.id === '45c')!;
     expect(all(list, /<li>([\s\S]*?)<\/li>/g)).toHaveLength(route.stopIds.length);
     expect(list).toContain('<a href="../../stop/state-bank/">State Bank</a>');
@@ -156,6 +184,7 @@ describe('stop page', () => {
     expect(h1(src)).toBe('Kankanady');
     const through = net.routes.filter((r) => r.stopIds.includes('kankanady'));
     expect(all(src, /href="\.\.\/\.\.\/route\/([^/]+)\/"/g).sort()).toEqual(through.map((r) => r.id).sort());
+    expect(src).toContain('<a class="btn" href="../../#/nearby?stop=kankanady">Open in app</a>');
     expect(src).toContain('<a class="btn" href="../../#/plan?from=stop:kankanady">Plan a trip from here</a>');
   });
 

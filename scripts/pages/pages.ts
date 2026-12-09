@@ -77,7 +77,7 @@ function site(net: Network) {
         incomplete ? '<p class="note">Stops may be incomplete.</p>' : '',
         `<p class="actions"><a class="btn" href="${app({ name: 'route', params: { id: r.id } })}">Open in app</a><a class="btn" href="${app({ name: 'plan', params: {} })}">Plan a trip</a></p>`,
         departures(r),
-        `<h2>${t('route.stops')}</h2>\n<ol class="stops">\n${stopItems(r)}\n</ol>`,
+        `<h2>${t('route.stops')}</h2>\n<ol class="stops rows">\n${stopItems(r)}\n</ol>`,
         related(r),
       ]
         .filter(Boolean)
@@ -106,8 +106,8 @@ function site(net: Network) {
         `<h1>${named(s.id)}</h1>`,
         `<p class="meta">${pointText(s)} · <a href="${esc(walk)}">${t('maps.walk')}</a> (Google Maps)</p>`,
         s.approx ? `<p class="note">${t('approx.note')}.</p>` : '',
-        `<p class="actions"><a class="btn" href="${app({ name: 'plan', params: { from: { kind: 'stop', id: s.id } } })}">Plan a trip from here</a></p>`,
-        points.length ? `<h2>Boarding points</h2>\n<ul>\n${points.join('\n')}\n</ul>` : '',
+        `<p class="actions"><a class="btn" href="${app({ name: 'nearby', params: { stop: s.id } })}">Open in app</a><a class="btn" href="${app({ name: 'plan', params: { from: { kind: 'stop', id: s.id } } })}">Plan a trip from here</a></p>`,
+        points.length ? `<h2>Boarding points</h2>\n<ul class="rows">\n${points.join('\n')}\n</ul>` : '',
         `<h2>${through.length} bus routes</h2>\n<ul class="lines">\n${routeItems.join('\n')}\n</ul>`,
       ]
         .filter(Boolean)
@@ -120,7 +120,7 @@ function site(net: Network) {
     title: `All bus routes in Mangalore | ${BRAND}`,
     description: `Every city bus route in Mangalore, private and KSRTC: ${net.routes.length} routes with their stops, how often they run and fares.`,
     crumbs: [HOME, allRoutes],
-    body: `<h1>Bus routes in Mangalore</h1>\n<ul class="lines">\n${net.routes
+    body: `<h1>Bus routes in Mangalore</h1>\n<p class="actions"><a class="btn" href="../${href({ name: 'routes', params: {} })}">Open in app</a></p>\n<ul class="lines">\n${net.routes
       .map((r) => `<li>${plate(r, `../route/${r.id}/`)} ${esc(en(r.from))} → ${esc(en(r.to))}`)
       .join('\n')}\n</ul>`,
   };
