@@ -4,7 +4,7 @@ import { haversine, stopsWithin, walkMetres } from '../src/routing/geo';
 import { plan, type TripOption } from '../src/routing/plan';
 import { scoreTrip } from '../src/routing/score';
 import type { Network, Route, Stop } from '../src/types';
-import { ridden, route, toyNetwork } from './fixtures/toy-network';
+import { ridden, route, stop, toyNetwork } from './fixtures/toy-network';
 
 const numbers = (o: TripOption) => o.legs.flatMap((l) => (l.kind === 'ride' ? [toyNetwork.routes.find((r) => r.id === l.routeId)!.number] : []));
 const routeIds = (o: TripOption) => o.legs.flatMap((l) => (l.kind === 'ride' ? [l.routeId] : []));
@@ -26,11 +26,10 @@ describe('geo', () => {
 });
 
 describe('plan on the toy network', () => {
-  test('direct trip, best first', () => {
+  test('direct trip: the best of the buses from a to d (5 also runs a to d, so it is left out)', () => {
     const options = plan(toyNetwork, s('a'), s('d'));
-    expect(options.map(numbers)).toEqual([['1'], ['5']]);
+    expect(options.map(numbers)).toEqual([['1']]);
     expect(options[0].scoreMin).toBeCloseTo(scoreTrip(0, [{ stops: 3, metres: ridden(toyNetwork, ['a', 'b', 'c', 'd']), headwayMin: 10 }]), 9);
-    expect(options[1].scoreMin).toBeCloseTo(scoreTrip(0, [{ stops: 2, metres: ridden(toyNetwork, ['a', 'x', 'd']) }]), 9);
     const ride = options[0].legs[0];
     expect(options[0].legs).toHaveLength(1);
     expect(ride).toEqual({ kind: 'ride', routeId: 'r1', boardStopId: 'a', alightStopId: 'd', stopIds: ['a', 'b', 'c', 'd'], stops: 3 });
@@ -40,7 +39,7 @@ describe('plan on the toy network', () => {
 
   test('two-way route used in reverse', () => {
     const options = plan(toyNetwork, s('d'), s('a'));
-    expect(options.map(numbers)).toEqual([['1'], ['5']]);
+    expect(options.map(numbers)).toEqual([['1']]);
     expect(options[0].legs[0]).toMatchObject({ boardStopId: 'd', alightStopId: 'a', stopIds: ['d', 'c', 'b', 'a'], stops: 3 });
   });
 
@@ -116,14 +115,16 @@ describe('plan on the toy network', () => {
     expect(plan(toyNetwork, { lat: 13.0, lon: 75.0 }, s('l'))).toEqual([]);
   });
 
-  test('top 3, sorted by score, no two with the same route numbers', () => {
+  test('top 3, sorted by score, no two with the same route numbers or the same first ride', () => {
+    // d2 and d3 are ~140 m walking from d.
     const net: Network = {
       ...toyNetwork,
+      stops: [...toyNetwork.stops, stop('d2', 0, 3.1), stop('d3', 0.1, 3)],
       routes: [
         ...toyNetwork.routes,
-        route('r1x', '1', ['a', 'c', 'd'], 8), // same number as r1, more frequent: must replace it, not sit beside it
-        route('r6', '6', ['a', 'b', 'd'], 30),
-        route('r7', '7', ['a', 'd'], 60),
+        route('r1x', '1', ['a', 'c', 'd2'], 4), // same number as r1, more frequent: must replace it, not sit beside it
+        route('r6', '6', ['a', 'b', 'd3'], 30),
+        route('r7', '7', ['a', 'd'], 60), // a to d like 5, and slower: left out
       ],
     };
     const options = plan(net, s('a'), s('d'));
@@ -132,8 +133,8 @@ describe('plan on the toy network', () => {
     const scores = options.map((o) => o.scoreMin);
     expect(scores).toEqual([...scores].sort((x, y) => x - y));
     const expected = [
-      scoreTrip(0, [{ stops: 2, metres: ridden(net, ['a', 'c', 'd']), headwayMin: 8 }]),
-      scoreTrip(0, [{ stops: 2, metres: ridden(net, ['a', 'b', 'd']), headwayMin: 30 }]),
+      scoreTrip(options[0].walkMetres, [{ stops: 2, metres: ridden(net, ['a', 'c', 'd2']), headwayMin: 4 }]),
+      scoreTrip(options[1].walkMetres, [{ stops: 2, metres: ridden(net, ['a', 'b', 'd3']), headwayMin: 30 }]),
       scoreTrip(0, [{ stops: 2, metres: ridden(net, ['a', 'x', 'd']) }]),
     ];
     scores.forEach((min, k) => expect(min).toBeCloseTo(expected[k], 9));
