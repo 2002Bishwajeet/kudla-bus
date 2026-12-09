@@ -13,8 +13,11 @@ export const REPORTS_URL: string | undefined = import.meta.env.VITE_REPORTS_URL 
 
 type Post = (url: string, init: RequestInit) => Promise<Response>
 
-/** sent: the worker has it. offline: no answer, it waits on the phone. failed: the worker turned it down. */
-export type Outcome = 'sent' | 'offline' | 'failed'
+/** sent: the worker has it. queued: it waits on the phone to go later. failed: it is not sent and will not be. */
+export type Outcome = 'sent' | 'queued' | 'failed'
+
+/** busy: a 5xx or 429, worth trying again. rejected: a 400, never. */
+type Answer = 'sent' | 'offline' | 'busy' | 'rejected'
 
 interface Queued {
   id: string
@@ -45,13 +48,13 @@ export function clientId(): string {
   return id
 }
 
-async function deliver(url: string, post: Post, report: WorkerReport): Promise<Outcome | 'rejected'> {
+async function deliver(url: string, post: Post, report: WorkerReport): Promise<Answer> {
   const abort = new AbortController()
   const timer = setTimeout(() => abort.abort(), TIMEOUT_MS)
   try {
     const body = JSON.stringify(report)
     const res = await post(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: abort.signal })
-    return res.ok ? 'sent' : res.status === 400 ? 'rejected' : 'failed'
+    return res.ok ? 'sent' : res.status === 400 ? 'rejected' : 'busy'
   } catch {
     return 'offline'
   } finally {
@@ -59,18 +62,17 @@ async function deliver(url: string, post: Post, report: WorkerReport): Promise<O
   }
 }
 
-const shown = (outcome: Outcome | 'rejected'): Outcome => (outcome === 'rejected' ? 'failed' : outcome)
-
 async function drain(url: string, post: Post, now: number): Promise<Map<string, Outcome>> {
   write(QUEUE, pending().filter((q) => now - q.at < MAX_AGE_MS))
   const outcomes = new Map<string, Outcome>()
   const next = () => pending().find((q) => !outcomes.has(q.id))
   for (let q = next(); q; q = next()) {
-    const outcome = await deliver(url, post, q.report)
-    if (outcome === 'offline') break
-    outcomes.set(q.id, shown(outcome))
+    const answer = await deliver(url, post, q.report)
+    if (answer === 'offline') break
     const failures = q.failures + 1
-    replace(q.id, outcome === 'failed' && failures < MAX_FAILURES ? { ...q, failures } : undefined)
+    const kept = answer === 'busy' && failures < MAX_FAILURES
+    outcomes.set(q.id, answer === 'sent' ? 'sent' : kept ? 'queued' : 'failed')
+    replace(q.id, kept ? { ...q, failures } : undefined)
   }
   return outcomes
 }
@@ -83,15 +85,15 @@ export function flush(url = REPORTS_URL, post: Post = fetch, now = Date.now()): 
   return (draining ??= drain(url, post, now).finally(() => (draining = undefined)))
 }
 
-/** Keeps the report until the worker has it, and says whether it went now, waits for the network, or was turned down. */
+/** Keeps the report until the worker has it, and says whether it went now, waits on the phone to go later, or will not go. */
 export async function sendReport(report: WorkerReport, url = REPORTS_URL, post: Post = fetch, now = Date.now()): Promise<Outcome> {
   if (report.kind === 'stop-mark') write(MARK_NOTE_SEEN, true)
   const id = randomId()
   write(QUEUE, [...pending(), { id, at: now, failures: 0, report }])
-  if (!url) return 'offline'
-  if (!pending().some((q) => q.id === id)) return shown(await deliver(url, post, report))
+  if (!url) return 'queued'
+  if (!pending().some((q) => q.id === id)) return (await deliver(url, post, report)) === 'sent' ? 'sent' : 'failed'
   const earlier = await draining
-  return earlier?.get(id) ?? (await flush(url, post, now)).get(id) ?? 'offline'
+  return earlier?.get(id) ?? (await flush(url, post, now)).get(id) ?? 'queued'
 }
 
 export function startReportQueue(url = REPORTS_URL, post: Post = fetch): () => void {

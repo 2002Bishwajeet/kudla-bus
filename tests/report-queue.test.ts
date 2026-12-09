@@ -50,7 +50,7 @@ describe('sendReport', () => {
   });
 
   it('keeps the report on the phone when offline, and sends it on the next flush', async () => {
-    expect(await sendReport(report('kadri'), URL, offline())).toBe('offline');
+    expect(await sendReport(report('kadri'), URL, offline())).toBe('queued');
     expect(pending().map((q) => q.report)).toEqual([report('kadri')]);
 
     const post = answering(201);
@@ -72,9 +72,14 @@ describe('sendReport', () => {
     expect(sentStops(ok)).toEqual(['a', 'b']);
   });
 
-  it('says failed, not saved, when the worker answers with an error, and tries again later', async () => {
-    expect(await sendReport(report('kadri'), URL, answering(503))).toBe('failed');
+  it.each([503, 429])('says queued, not failed, when the worker answers %i, and sends that one copy later', async (status) => {
+    expect(await sendReport(report('kadri'), URL, answering(status))).toBe('queued');
     expect(pending().map((q) => q.failures)).toEqual([1]);
+
+    const post = answering(201);
+    await flush(URL, post);
+    expect(sentStops(post)).toEqual(['kadri']);
+    expect(pending()).toEqual([]);
   });
 
   it('drops a report the worker turns down as bad, since it can never go through', async () => {
@@ -104,12 +109,12 @@ describe('sendReport', () => {
     expect(sentStops(post)).toEqual(['old', 'new']);
   });
 
-  it('POSTs straight away and reports the real outcome when storage is blocked', async () => {
+  it('POSTs straight away and says failed unless it went, when storage is blocked and nothing can wait', async () => {
     vi.stubGlobal('localStorage', blocked());
     const post = answering(201);
     expect(await sendReport(report('kadri'), URL, post)).toBe('sent');
     expect(sentStops(post)).toEqual(['kadri']);
-    expect(await sendReport(report('kadri'), URL, offline())).toBe('offline');
+    expect(await sendReport(report('kadri'), URL, offline())).toBe('failed');
     expect(await sendReport(report('kadri'), URL, answering(500))).toBe('failed');
   });
 
@@ -117,7 +122,7 @@ describe('sendReport', () => {
     vi.useFakeTimers();
     const sending = sendReport(report('kadri'), URL, hanging());
     await vi.advanceTimersByTimeAsync(15_000);
-    expect(await sending).toBe('offline');
+    expect(await sending).toBe('queued');
     expect(pending().map((q) => q.report)).toEqual([report('kadri')]);
 
     const post = answering(201);
@@ -134,7 +139,7 @@ describe('flush', () => {
       await flush(URL, post);
       expect(pending().map((q) => q.failures)).toEqual([i]);
     }
-    await flush(URL, post);
+    expect([...(await flush(URL, post)).values()]).toEqual(['failed']);
     expect(pending()).toEqual([]);
     expect(post).toHaveBeenCalledTimes(5);
   });
