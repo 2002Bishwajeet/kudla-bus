@@ -13,7 +13,8 @@ interface PhotonFeature {
   properties: Partial<Record<'name' | 'housenumber' | 'street' | 'district' | 'locality' | 'city', string>>;
 }
 
-const NEAR_MANGALURU = `${PHOTON}?lat=12.87&lon=74.88&bbox=74.7,12.6,75.2,13.2&limit=8&q=`;
+export const MANGALURU = { lat: [12.6, 13.2], lon: [74.7, 75.2] } as const;
+const NEAR_MANGALURU = `${PHOTON}?lat=12.87&lon=74.88&bbox=${MANGALURU.lon[0]},${MANGALURU.lat[0]},${MANGALURU.lon[1]},${MANGALURU.lat[1]}&limit=8&q=`;
 
 export async function searchOnline(query: string, signal?: AbortSignal): Promise<Found[]> {
   const res = await fetch(NEAR_MANGALURU + encodeURIComponent(query), { signal });
@@ -38,6 +39,9 @@ const IN_URL = [
   /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/,
   /(?:@|[?&](?:q|ll|query|center|destination)=|\/(?:place|search)\/)(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/,
 ];
+const DESTINATION = /[?&]destination=(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/;
+const WAYPOINT = /!1d(-?\d{1,3}\.\d+)!2d(-?\d{1,2}\.\d+)/g;
+const DIRECTIONS = /\/maps\/dir\/([^?#]*)/;
 
 function decoded(text: string): string {
   try {
@@ -47,23 +51,55 @@ function decoded(text: string): string {
   }
 }
 
-/** The point in `lat,lon` text or a full Google Maps URL, read without the network. */
-export function parseLocation(text: string): LatLon | undefined {
-  const url = decoded(text);
-  for (const re of /^\s*https?:\/\//.test(text) ? IN_URL : [PLAIN]) {
-    const m = re.exec(url);
-    const [lat, lon] = m ? [+m[1], +m[2]] : [NaN, NaN];
-    if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return { lat, lon };
+const point = (lat: number, lon: number): LatLon | undefined => (Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : undefined);
+
+function firstPoint(rules: RegExp[], text: string): LatLon | undefined {
+  for (const re of rules) {
+    const m = re.exec(text);
+    const at = m ? point(+m[1], +m[2]) : undefined;
+    if (at) return at;
   }
+}
+
+const inMangaluru = (at: LatLon) =>
+  at.lat >= MANGALURU.lat[0] && at.lat <= MANGALURU.lat[1] && at.lon >= MANGALURU.lon[0] && at.lon <= MANGALURU.lon[1];
+
+/** The last waypoint a directions URL carries as `!1d<lon>!2d<lat>`, when it lies in Mangaluru. */
+function lastWaypoint(url: string): LatLon | undefined {
+  const all = [...url.matchAll(WAYPOINT)];
+  const last = all[all.length - 1];
+  const at = last && point(+last[2], +last[1]);
+  return at && inMangaluru(at) ? at : undefined;
+}
+
+/** A Google Maps directions URL's destination as written: '' when it has none or is My Location, undefined for other URLs. */
+export function directionsTo(url: string): string | undefined {
+  const m = DIRECTIONS.exec(url);
+  if (!m) return undefined;
+  const stops = m[1].replace(/\/$/, '').split('/');
+  const end = stops.findIndex((s) => s.startsWith('@') || s.startsWith('data='));
+  const names = stops.slice(0, end < 0 ? undefined : end);
+  const to = decoded(names[names.length - 1] ?? '').trim();
+  return /^my location$/i.test(to) ? '' : to;
+}
+
+/** The point in `lat,lon` text or a full Google Maps URL, read without the network; a directions URL's is its destination. */
+export function parseLocation(text: string): LatLon | undefined {
+  if (!/^\s*https?:\/\//.test(text)) return firstPoint([PLAIN], text);
+  const url = decoded(text);
+  const to = directionsTo(text);
+  if (to === undefined) return firstPoint(IN_URL, url);
+  return lastWaypoint(url) ?? firstPoint([PLAIN], to) ?? firstPoint([DESTINATION], url);
 }
 
 /** A Google Maps short link, which only its redirect turns into a point (GET /resolve on the worker). */
 export const isShortLink = (text: string): boolean => /^https:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps)\/\S+$/.test(text.trim());
 
-export async function resolveShortLink(link: string, workerUrl: string, signal?: AbortSignal): Promise<LatLon> {
+/** The point a short link leads to or, for directions without one, its destination's name. */
+export async function resolveShortLink(link: string, workerUrl: string, signal?: AbortSignal): Promise<LatLon | { name: string }> {
   const res = await fetch(new URL(`/resolve?url=${encodeURIComponent(link.trim())}`, workerUrl).href, { signal });
   if (!res.ok) throw new Error(`resolve: ${res.status}`);
-  return (await res.json()) as LatLon;
+  return (await res.json()) as LatLon | { name: string };
 }
 
 export const pointText = (at: LatLon): string => `${at.lat.toFixed(5)}, ${at.lon.toFixed(5)}`;
