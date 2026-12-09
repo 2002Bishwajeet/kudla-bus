@@ -31,7 +31,7 @@ test('saved places and recents survive the renames, and the map cache carries th
   const keys = execSync(`grep -rhoE "'mb:v1:[A-Za-z]+'" src index.html`, { encoding: 'utf8' }).split('\n').filter(Boolean);
   expect(new Set(keys)).toEqual(
     new Set(
-      ['theme', 'lang', 'lastfix', 'locationOk', 'recents', 'pinned', 'operator', 'reports', 'clientId', 'markNoteSeen', 'iosBanner', 'trip', 'offlineMap'].map(
+      ['theme', 'lang', 'lastfix', 'locationOk', 'recents', 'pinned', 'operator', 'reports', 'clientId', 'markNoteSeen', 'iosBanner', 'trip', 'offlineMap', 'appVersion'].map(
         (k) => `'mb:v1:${k}'`,
       ),
     ),

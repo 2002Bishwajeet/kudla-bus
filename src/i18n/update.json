@@ -1,0 +1,23 @@
+{
+  "en": {
+    "update.checking": "Checking…",
+    "update.current": "You have the latest version",
+    "update.updating": "Updating…",
+    "update.trip": "Update ready: it will install after your trip",
+    "update.offline": "You're offline: we'll check when you're back online"
+  },
+  "kn": {
+    "update.checking": "ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…",
+    "update.current": "ನಿಮ್ಮಲ್ಲಿ ಇತ್ತೀಚಿನ ಆವೃತ್ತಿ ಇದೆ",
+    "update.updating": "ಅಪ್‌ಡೇಟ್ ಆಗುತ್ತಿದೆ…",
+    "update.trip": "ಅಪ್‌ಡೇಟ್ ಸಿದ್ಧ: ನಿಮ್ಮ ಪ್ರಯಾಣದ ನಂತರ ಇನ್‌ಸ್ಟಾಲ್ ಆಗುತ್ತದೆ",
+    "update.offline": "ನೀವು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದೀರಿ: ಮತ್ತೆ ಆನ್‌ಲೈನ್ ಬಂದಾಗ ಪರಿಶೀಲಿಸುತ್ತೇವೆ"
+  },
+  "hi": {
+    "update.checking": "जाँच हो रही है…",
+    "update.current": "आपके पास नवीनतम संस्करण है",
+    "update.updating": "अपडेट हो रहा है…",
+    "update.trip": "अपडेट तैयार: यात्रा के बाद इंस्टॉल होगा",
+    "update.offline": "आप ऑफ़लाइन हैं: ऑनलाइन होने पर हम जाँचेंगे"
+  }
+}

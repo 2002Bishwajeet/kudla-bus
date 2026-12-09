@@ -1,7 +1,9 @@
 import { version as appVersion } from '../../package.json';
 import { useLoad } from '../data';
 import { longDate } from '../format';
-import { t, type Lang } from '../i18n/t';
+import { useState } from 'preact/hooks';
+import { addStrings, t, type Lang } from '../i18n/t';
+import { checkNow, tripActive } from '../pwa';
 import { feedback } from '../report';
 import { PRIVACY_HREF } from '../router';
 import type { Network } from '../types';
@@ -31,6 +33,35 @@ export function VersionNote({ version, lang }: { version: string | undefined; la
       <span aria-hidden="true"> · </span>
       {t('settings.appVersion', { version: appVersion })}
     </p>
+  );
+}
+
+/** The status key to show after the rider's check; a strings chunk that fails to load asks them to try again. */
+export async function checkStatus(checking: () => void): Promise<string> {
+  try {
+    addStrings((await import('../i18n/update.json')).default);
+    checking();
+    const result = await checkNow();
+    return 'update.' + (result === 'updating' && tripActive() ? 'trip' : result);
+  } catch {
+    return 'action.retry';
+  }
+}
+
+function UpdateCheck() {
+  const [status, setStatus] = useState('');
+  const check = async () => setStatus(await checkStatus(() => setStatus('update.checking')));
+  return (
+    <>
+      <div class="list">
+        <button class="list-item" type="button" onClick={check}>
+          {t('update.check')}
+        </button>
+      </div>
+      <p class="list-note" aria-live="polite">
+        {status && t(status)}
+      </p>
+    </>
   );
 }
 
@@ -84,6 +115,7 @@ export function About({ network, lang, wide, heading: H }: AboutProps) {
       <section>
         <H class="list-header">{BRAND}</H>
         <VersionNote version={network?.version} lang={lang} />
+        <UpdateCheck />
       </section>
       <div class="list">
         <a class="list-item" href={SITE} target="_blank" rel="noopener">

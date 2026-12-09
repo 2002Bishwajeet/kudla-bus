@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { t } from '../i18n/t';
 import { applyUpdate, tripActive } from '../pwa';
 
-type Item = { id: number; message: string; actionLabel?: string; onAction?: () => void; sticky: boolean };
+type Item = { id: number; message: string; vars?: Record<string, string>; actionLabel?: string; onAction?: () => void; sticky: boolean };
 
 const DISMISS_MS = 8000;
 let queue: Item[] = [];
@@ -68,7 +68,7 @@ export function SnackbarHost() {
     <div role="status">
       {item && (
         <div class="snackbar">
-          <span>{t(item.message)}</span>
+          <span>{t(item.message, item.vars)}</span>
           {item.actionLabel && (
             <button class="btn-text" type="button" onClick={() => activate(item)}>
               {t(item.actionLabel)}

@@ -41,7 +41,7 @@
     {
       "name": "MangaluruBus (mangaluru-bus.in)",
       "url": "https://mangaluru-bus.in/",
-      "licence": "Used with its maintainer's permission (December 2026), with credit",
+      "licence": "Taken from its public website, with credit; not under an open licence",
       "fetched": "2026-12-08",
       "sha256": "c517956084558b2fe054642e45610fe248e5acfa32e5d1ba7e9758615d794119",
       "file": "mangalurubus/network.json"

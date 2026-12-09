@@ -4,7 +4,7 @@ Mangalore Bus is MIT licensed (see `LICENSE`). It includes third-party material 
 
 ## MangaluruBus route data
 
-The routes in `public/data/network.json` (numbers, stop orders and bus-stop positions) come mainly from [MangaluruBus (mangaluru-bus.in)](https://mangaluru-bus.in/), used with its maintainer's permission (December 2026) and credited in the app's Settings. `scripts/fetch-mangalurubus.ts` snapshots its public pages into `data/raw/mangalurubus/`.
+The routes in `public/data/network.json` (numbers, stop orders and bus-stop positions) come mainly from [MangaluruBus (mangaluru-bus.in)](https://mangaluru-bus.in/), taken from its public website and credited in the app's Settings and on every page that shows it. It is not under an open licence and is not covered by this project's data licence. If you maintain MangaluruBus and want it credited differently or removed, open an issue and we will act on it. `scripts/fetch-mangalurubus.ts` snapshots its public pages into `data/raw/mangalurubus/`.
 
 ## Owner corrections
 
