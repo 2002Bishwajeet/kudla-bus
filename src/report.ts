@@ -5,7 +5,6 @@ const ROUGH_FIX_M = 50
 const MAX_ACCURACY_M = 10_000
 const MAX_TEXT = 1000
 
-/** What a rider says is wrong: the buses the app showed, the trip they searched, and the data version. */
 export interface Correction {
   routes: string[]
   trip?: { from: string; to: string }

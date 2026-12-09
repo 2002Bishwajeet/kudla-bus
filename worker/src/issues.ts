@@ -10,7 +10,6 @@ export interface GitHubEnv {
   GITHUB_REPO?: string
 }
 
-/** A problem report as filed: never the rider's location, accuracy, client id or rider key. */
 export interface ProblemRow {
   id: number
   createdAt: string
@@ -48,7 +47,6 @@ interface Issue {
 
 export const NO_NAMES: Names = { stops: new Map(), routes: new Map() }
 
-/** Stop names and positions and route numbers from the app's own network.json; none when it can't be fetched. */
 export async function names(): Promise<Names> {
   try {
     const net = (await (await fetch(`${APP_URL}data/network.json`)).json()) as { stops: NetworkStop[]; routes: { id: string; number: string }[] }
@@ -121,7 +119,6 @@ function marksTable(marks: MarkRow[], net: Names): string {
   return ['| Stop | Marks | Riders | Median position |', '| --- | ---: | ---: | --- |', ...rows].join('\n')
 }
 
-/** The day's digest: new stop marks per stop, and the problem reports past the day's issue cap. */
 export function digestBody(marks: MarkRow[], problems: ProblemRow[], net: Names): string {
   return [
     marks.length && `## New stop marks\n\nRun \`npm run data:crowd\` to apply them.\n\n${marksTable(marks, net)}`,
@@ -150,14 +147,12 @@ async function post(env: GitHubEnv, path: string, body: unknown): Promise<Respon
   }
 }
 
-/** Opens an issue labelled rider-report, making the label first if the repo lacks it; its number, or none on failure. */
 export async function createIssue(env: GitHubEnv, issue: Issue): Promise<number | undefined> {
   await post(env, '/labels', { name: LABEL, color: 'fbca04', description: 'Sent by a rider through the report worker' })
   const res = await post(env, '/issues', { ...issue, labels: [LABEL] })
   return res?.ok ? ((await res.json()) as { number: number }).number : undefined
 }
 
-/** Adds the digest to the "Rider stop marks" issue, or opens a new one when there is none or it was deleted. */
 export async function postDigest(env: GitHubEnv, known: number | undefined, body: string): Promise<number | undefined> {
   if (known) {
     const res = await post(env, `/issues/${known}/comments`, { body })

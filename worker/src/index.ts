@@ -99,7 +99,6 @@ async function readJson(request: Request): Promise<unknown> {
 
 const filing = (env: Env) => !!env.GITHUB_TOKEN && !!env.GITHUB_REPO
 
-/** Files a problem report as its own issue while today's cap allows; on a GitHub failure it waits for the daily retry. */
 async function fileProblem(env: Env, id: number): Promise<void> {
   const row = await env.DB.prepare(CLAIM_ISSUE_SLOT).bind(id).first<ProblemRow>()
   if (!row) return
@@ -108,7 +107,6 @@ async function fileProblem(env: Env, id: number): Promise<void> {
   else await env.DB.prepare('UPDATE reports SET filed_at = NULL WHERE id = ?1').bind(id).run()
 }
 
-/** New stop marks and the problem reports past the cap go to the one "Rider stop marks" issue. */
 async function digest(env: Env): Promise<void> {
   const { results } = await env.DB.prepare(DIGEST).all<ProblemRow & MarkRow & Pick<Report, 'kind'>>()
   if (!results.length) return
