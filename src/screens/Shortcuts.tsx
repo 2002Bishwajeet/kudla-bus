@@ -1,6 +1,6 @@
 import { withCurrentIds, type NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
-import { labelOf, targetOf } from '../names';
+import { pinName, targetOf } from '../names';
 import { recents, type Pinned } from '../storage';
 import { History, PushPin } from '../ui/icons';
 import { RoutePlate } from '../ui/RoutePlate';
@@ -8,10 +8,10 @@ import { RoutePlate } from '../ui/RoutePlate';
 export function Shortcuts({ data, pins }: { data: NetworkData; pins: Pinned[] }) {
   const lang = getLang();
   const shortcuts = [
-    ...pins.map((p) => ({ ...p, label: labelOf(data, p.kind, p.id, lang) || p.name, pin: true })),
+    ...pins.map((p) => ({ ...p, label: pinName(data, p, lang) || p.name, pin: true })),
     ...withCurrentIds(data, recents.get())
       .filter((r) => !pins.some((p) => p.kind === r.kind && p.id === r.id))
-      .map((r) => ({ ...r, label: labelOf(data, r.kind, r.id, lang) || r.label, pin: false })),
+      .map((r) => ({ ...r, label: pinName(data, r, lang) || r.label, pin: false })),
   ];
   if (!shortcuts.length) return null;
 

@@ -1,4 +1,5 @@
-import type { NetworkData } from './data';
+import { placeOf, type NetworkData } from './data';
+import { t } from './i18n/t';
 import type { Ref } from './router';
 import type { Stop } from './types';
 
@@ -9,8 +10,8 @@ export function walkEnds(
 ): { from?: Stop; to: Stop } {
   const end = (r: Ref): Stop => {
     if (r.kind === 'stop') return data.stopById.get(r.id)!;
-    const place = data.placeById.get(r.id)!;
-    return { id: `${r.kind}:${r.id}`, name: { en: place.name }, lat: place.lat, lon: place.lon, aliases: [] };
+    const place = placeOf(data, r.id)!;
+    return { id: `${r.kind}:${r.id}`, name: { en: place.name || t('search.pinned') }, lat: place.lat, lon: place.lon, aliases: [] };
   };
   return { from: ends.from && end(ends.from), to: end(ends.to) };
 }

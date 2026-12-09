@@ -22,6 +22,7 @@ export interface MapStageProps {
   onStopTap: (stop?: Stop) => void;
   /** Let the wheel zoom the map; off for a map inside a scrolling page, where Ctrl + wheel zooms and a hint says so. */
   scrollZoom?: boolean;
+  onReady?: (view: MapView) => void;
 }
 
 function useTheme(): string {
@@ -35,7 +36,7 @@ export function MapStage(props: MapStageProps) {
   return <Stage key={useTheme()} {...props} />;
 }
 
-function Stage({ answer, loc, follow, focus, onStale, tapped, onStopTap, scrollZoom = true }: MapStageProps) {
+function Stage({ answer, loc, follow, focus, onStale, tapped, onStopTap, scrollZoom = true, onReady }: MapStageProps) {
   const el = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<{ view: MapView; Controls: MapModule['MapControls'] }>();
   const [failed, setFailed] = useState(false);
@@ -49,7 +50,9 @@ function Stage({ answer, loc, follow, focus, onStale, tapped, onStopTap, scrollZ
       view = await m.mapView(el.current!, answer, liveFix(loc), [t('attr.osm'), t('attr.map')], scrollZoom);
       if (!live) return view.remove();
       await view.loaded;
-      if (live) setMap({ view, Controls: m.MapControls });
+      if (!live) return;
+      setMap({ view, Controls: m.MapControls });
+      onReady?.(view);
     })().catch(() => live && setFailed(true));
     return () => {
       live = false;

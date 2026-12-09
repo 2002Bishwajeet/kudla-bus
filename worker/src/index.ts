@@ -1,7 +1,10 @@
+import { isShortLink, parseLocation } from '../../src/geocode'
+
 const APP_ORIGINS = ['https://2002bishwajeet.github.io', 'http://localhost:5173']
 const MANGALURU = { lat: [12.6, 13.2], lon: [74.7, 75.2] } as const
 const REPORTS_PER_CLIENT_HOUR = 30
 const MAX_BODY_CHARS = 4096
+const MAX_REDIRECTS = 5
 
 interface Statement {
   bind(...values: unknown[]): Statement
@@ -100,13 +103,33 @@ async function exportReports(request: Request, env: Env, url: URL): Promise<Repl
   return [200, results]
 }
 
+const GOOGLE_HOST = /(^|\.)(goo\.gl|google\.(com|co\.[a-z]{2}|com\.[a-z]{2}|[a-z]{2}))$/
+const onGoogle = (link: URL) => link.protocol === 'https:' && GOOGLE_HOST.test(link.hostname)
+
+/** Follows a pasted Google Maps short link's redirects, keeping no body, to the point in the URL it ends at. */
+async function resolve(url: URL): Promise<Reply> {
+  const link = url.searchParams.get('url') ?? ''
+  if (!isShortLink(link)) return [400, { error: 'not a Google Maps short link' }]
+  let at = new URL(link.trim())
+  for (let hop = 0; hop < MAX_REDIRECTS && onGoogle(at); hop++) {
+    const res = await fetch(at.href, { redirect: 'manual' })
+    await res.body?.cancel()
+    const next = res.headers.get('Location')
+    if (!next) break
+    at = new URL(next, at)
+    const point = parseLocation(at.href)
+    if (point) return [200, point]
+  }
+  return [404, { error: 'no location in the link' }]
+}
+
 function corsHeaders(request: Request, env: Env): Record<string, string> {
   const origin = request.headers.get('Origin')
   const allowed = [...APP_ORIGINS, ...(env.APP_ORIGINS ?? '').split(',').map((o) => o.trim())]
   if (!origin || !allowed.includes(origin)) return {}
   return {
     'Access-Control-Allow-Origin': origin,
-    'Access-Control-Allow-Methods': 'POST',
+    'Access-Control-Allow-Methods': 'GET, POST',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
@@ -115,6 +138,7 @@ function corsHeaders(request: Request, env: Env): Record<string, string> {
 
 async function route(request: Request, env: Env): Promise<Reply> {
   const url = new URL(request.url)
+  if (url.pathname === '/resolve') return request.method === 'GET' ? resolve(url) : [405, { error: 'method not allowed' }]
   if (url.pathname !== '/reports') return [404, { error: 'not found' }]
   if (request.method === 'POST') return receive(request, env)
   if (request.method === 'GET') return exportReports(request, env, url)

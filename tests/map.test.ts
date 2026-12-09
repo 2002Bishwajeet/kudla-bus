@@ -480,6 +480,12 @@ describe('map style', () => {
     expect(frame(answer, near)).toEqual([[stop('a').lon, near.lat], route[1]]);
     expect(frame(answer, { lat: 19.07, lon: 72.87 })).toEqual(route);
   });
+
+  test('an empty answer, the map to choose a spot on, frames the city centre (#204)', () => {
+    const [[west, south], [east, north]] = frame({ lines: [], stops: [] }, { lat: 19.07, lon: 72.87 });
+    const hampankatta = { lat: 12.8698, lon: 74.8431 };
+    expect(west < hampankatta.lon && hampankatta.lon < east && south < hampankatta.lat && hampankatta.lat < north).toBe(true);
+  });
 });
 
 describe('credits collapse (#138)', () => {

@@ -2,7 +2,9 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { trapFocus } from '../src/ui/focusTrap';
 
 interface Fake {
+  hidden: boolean;
   focus: () => void;
+  closest: () => Fake | null;
 }
 
 function setup() {
@@ -14,7 +16,7 @@ function setup() {
   };
   vi.stubGlobal('document', doc);
   const make = (): Fake => {
-    const el: Fake = { focus: () => (doc.activeElement = el) };
+    const el: Fake = { hidden: false, focus: () => (doc.activeElement = el), closest: () => (el.hidden ? el : null) };
     return el;
   };
   const back = make();
@@ -68,6 +70,17 @@ describe('trapFocus', () => {
     outside.focus();
     press('Tab');
     expect(doc.activeElement).toBe(back);
+  });
+
+  test('elements in a hidden part of the box are skipped', () => {
+    const { box, press, back, input, clear, doc } = setup();
+    trapFocus(box, () => {});
+    back.hidden = true;
+    clear.focus();
+    press('Tab');
+    expect(doc.activeElement).toBe(input);
+    expect(press('Tab', true).preventDefault).toHaveBeenCalled();
+    expect(doc.activeElement).toBe(clear);
   });
 
   test('Escape closes wherever focus is, and cleanup stops listening', () => {

@@ -1,11 +1,14 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   STATE_BANK_BUS_STAND,
+  cardStopId,
   chooseStop,
+  detailPane,
   en,
   failGeolocation,
   fill,
   KAIKAMBA,
+  listPane,
   net,
   planEnd,
   planUrl,
@@ -14,6 +17,7 @@ import {
   searchDialog,
   settle,
   STATE_BANK,
+  stopCardLink,
   stopName,
   evidence,
   stillMap,
@@ -26,13 +30,9 @@ const ROUTE = `./#/route/${route.id}`;
 const DESKTOP = { isMobile: false, hasTouch: false, deviceScaleFactor: 1 };
 
 const rail = (page: Page) => page.locator('.rail');
-const listPane = (page: Page) => page.locator('.pane-list');
-const detailPane = (page: Page) => page.locator('.pane-detail');
 const nav = (page: Page) => page.getByRole('navigation');
 const plateLink = (scope: Locator, number: string) =>
   scope.getByRole('link').filter({ has: scope.page().getByRole('img', { name: plate(number), exact: true }) });
-const stopCardLink = (scope: Locator) =>
-  scope.getByRole('link').filter({ has: scope.page().getByRole('heading', { level: 2 }) }).first();
 const tripCard = (scope: Locator, number: string) =>
   scope.getByRole('article').filter({ has: scope.page().getByRole('img', { name: plate(number), exact: true }) }).first();
 
@@ -223,7 +223,7 @@ for (const viewport of [
     test('Plan from here asks where to, then plans from that stop', async ({ page }) => {
       await page.goto('./');
       const card = stopCardLink(listPane(page));
-      const stop = new URLSearchParams((await card.getAttribute('href'))!.split('?')[1]).get('stop')!;
+      const stop = await cardStopId(card);
       await card.click();
       const planFrom = detailPane(page).getByRole('button', { name: en['nearby.planFrom'] });
 

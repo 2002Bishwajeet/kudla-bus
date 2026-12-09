@@ -1046,6 +1046,39 @@ button.search-bar:focus-visible {
 .search-empty {
   padding: 24px var(--margin);
 }
+.search-actions {
+  margin-top: 24px;
+}
+.search-empty + .search-notes:empty + .search-actions {
+  margin-top: 0;
+}
+.map-pick-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.map-pick-title {
+  font: var(--title-large-em);
+}
+.map-pick-pin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 48px;
+  height: 48px;
+  color: var(--on-surface);
+  transform: translate(-50%, -92%);
+  pointer-events: none;
+}
+.map-pick-foot {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 12px var(--margin) calc(12px + env(safe-area-inset-bottom, 0px));
+}
+.map-pick-foot > .btn {
+  width: 100%;
+}
 
 .nearby {
   padding-top: 16px;

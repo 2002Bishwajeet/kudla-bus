@@ -1,5 +1,6 @@
 // The one loader for network.json: fetched once per page, lookup maps built once.
 import { useEffect, useState } from 'preact/hooks'
+import { spotPlace } from './geocode'
 import type { SearchKind } from './routing/search'
 import type { Network, Place, Route, Stop } from './types'
 
@@ -32,10 +33,13 @@ export function indexNetwork(network: Network): NetworkData {
   }
 }
 
+/** A place by id: one from the data, or a spot read from its id. */
+export const placeOf = (data: Pick<NetworkData, 'placeById'>, id: string): Place | undefined => data.placeById.get(id) ?? spotPlace(id)
+
 /** The id a stop, place or route has now: `id`, or the one it moved to; undefined when nothing has it. */
 export function currentId(data: NetworkData, kind: SearchKind, id: string): string | undefined {
-  const byKind = { stop: data.stopById, place: data.placeById, route: data.routeById }
-  return byKind[kind].get(id)?.id
+  if (kind === 'place') return placeOf(data, id)?.id
+  return (kind === 'stop' ? data.stopById : data.routeById).get(id)?.id
 }
 
 /** A `#/plan` trip key, the route ids of its rides joined by `>`, under the routes' current ids. */

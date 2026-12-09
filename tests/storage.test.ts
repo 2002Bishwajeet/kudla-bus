@@ -45,13 +45,13 @@ describe('storage', () => {
     recents.clear()
     expect(recents.get()).toEqual([])
   })
-  it('pinned: cap 5', () => {
+  it('pinned: cap 5, replaces by kind+id', () => {
     for (let i = 0; i < 5; i++)
       expect(pinned.add({ name: `P${i}`, kind: 'place', id: String(i), lat: 0, lon: 0 })).toBe(true)
     expect(pinned.add({ name: 'extra', kind: 'place', id: 'x', lat: 0, lon: 0 })).toBe(false)
-    expect(pinned.add({ name: 'P0', kind: 'place', id: 'y', lat: 0, lon: 0 })).toBe(true)
+    expect(pinned.add({ name: 'P0 renamed', kind: 'place', id: '0', lat: 0, lon: 0 })).toBe(true)
     expect(pinned.get()).toHaveLength(5)
-    pinned.remove('P0')
+    pinned.remove({ name: 'P0 renamed', kind: 'place', id: '0', lat: 0, lon: 0 })
     expect(pinned.get()).toHaveLength(4)
     pinned.clear()
     expect(pinned.get()).toEqual([])

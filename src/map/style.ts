@@ -267,9 +267,16 @@ export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined,
 
 type Bounds = [[number, number], [number, number]];
 
+const CITY_CENTRE: LatLon[] = [
+  { lat: 12.84, lon: 74.82 },
+  { lat: 12.92, lon: 74.9 },
+];
+
+/** The answer, with me when I am near one of its stops; an empty answer frames the city centre. */
 export function frame(answer: MapAnswer, me?: LatLon): Bounds {
   const near = me && answer.stops.some((s) => walkMetres(me, s) <= NEARBY_RADIUS);
-  return bounds([...answer.lines.flat(), ...answer.stops, ...(near ? [me] : [])]);
+  const points = [...answer.lines.flat(), ...answer.stops, ...(near ? [me] : [])];
+  return bounds(points.length ? points : CITY_CENTRE);
 }
 
 export function bounds(points: LatLon[]): Bounds {
