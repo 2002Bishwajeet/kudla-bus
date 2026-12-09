@@ -89,8 +89,8 @@ export async function sendReport(report: WorkerReport, url = REPORTS_URL, post: 
   if (report.kind === 'stop-mark') write(MARK_NOTE_SEEN, true)
   const id = randomId()
   write(QUEUE, [...pending(), { id, at: now, failures: 0, report }])
+  if (!pending().some((q) => q.id === id)) return url && (await deliver(url, post, report)) === 'sent' ? 'sent' : 'failed'
   if (!url) return 'queued'
-  if (!pending().some((q) => q.id === id)) return (await deliver(url, post, report)) === 'sent' ? 'sent' : 'failed'
   const earlier = await draining
   return earlier?.get(id) ?? (await flush(url, post, now)).get(id) ?? 'queued'
 }

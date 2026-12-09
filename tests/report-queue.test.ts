@@ -118,6 +118,18 @@ describe('sendReport', () => {
     expect(await sendReport(report('kadri'), URL, answering(500))).toBe('failed');
   });
 
+  it('says failed, not queued, when storage is blocked and there is no worker to send to', async () => {
+    vi.stubGlobal('localStorage', blocked());
+    const post = answering(201);
+    expect(await sendReport(report('kadri'), '', post)).toBe('failed');
+    expect(post).not.toHaveBeenCalled();
+  });
+
+  it('says queued when there is no worker yet but the report is kept', async () => {
+    expect(await sendReport(report('kadri'), '')).toBe('queued');
+    expect(pending().map((q) => q.report)).toEqual([report('kadri')]);
+  });
+
   it('gives up on a POST that hangs after 15 s, keeps the report, and lets later sends through', async () => {
     vi.useFakeTimers();
     const sending = sendReport(report('kadri'), URL, hanging());
