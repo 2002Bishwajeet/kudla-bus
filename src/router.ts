@@ -115,23 +115,25 @@ export function transition(update: () => void, nav = ''): void {
   })
 }
 
+export function navigated(oldURL: string, show: (to: AppRoute) => void): void {
+  const own = replacing
+  const was = depth
+  replacing = false
+  sync(history.state, own)
+  const from = parseRoute(new URL(oldURL).hash)
+  const to = parseRoute(location.hash)
+  const update = () => {
+    scrollTo(0, 0)
+    show(to)
+  }
+  const nav = navKind(from, to, own || depth < was)
+  nav ? transition(update, nav) : (clearMorph(), update())
+}
+
 export function useRoute(): AppRoute {
   const [route, setRoute] = useState(() => parseRoute(location.hash))
   useEffect(() => {
-    const on = (e: HashChangeEvent) => {
-      const own = replacing
-      const was = depth
-      replacing = false
-      sync(history.state, own)
-      const from = parseRoute(new URL(e.oldURL).hash)
-      const to = parseRoute(location.hash)
-      const update = () => {
-        scrollTo(0, 0)
-        setRoute(to)
-      }
-      const nav = navKind(from, to, depth < was)
-      nav ? transition(update, nav) : update()
-    }
+    const on = (e: HashChangeEvent) => navigated(e.oldURL, setRoute)
     addEventListener('hashchange', on)
     return () => removeEventListener('hashchange', on)
   }, [])

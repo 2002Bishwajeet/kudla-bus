@@ -1,4 +1,4 @@
-import { addProtocol, MapLibreMap, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
+import { addProtocol, MapLibreMap, Marker, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './map.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
@@ -10,6 +10,7 @@ import type { Stop } from '../types';
 import type { MapAnswer } from './answer';
 import { collapseOnce } from './credits';
 import { edges } from './padding';
+import { meRing } from './ring';
 import { BEAM, bounds, exitData, frame, ME_PX, ME_SPACE, meData, nameFilters, stopData, resolveStyle, pickedStopId, TAP_LAYERS, tappedStopId, withAnswer, type Style } from './style';
 import { theme } from './theme';
 
@@ -89,6 +90,10 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
   map.addImage(BEAM, beamImage(ink('--primary-container')), { pixelRatio: devicePixelRatio });
   const space = Math.round(ME_PX * devicePixelRatio);
   map.addImage(ME_SPACE, new ImageData(space, space), { pixelRatio: devicePixelRatio });
+  const ring = meRing();
+  const meMarker = new Marker({ element: ring.el });
+  const ringAt = (p?: LatLon) => void (p ? meMarker.setLngLat([p.lon, p.lat]).addTo(map) : meMarker.remove());
+  ringAt(me);
   const stops = new Map([...answer.stops, ...(answer.along || [])].map((s) => [s.id, s]));
   const named: { next?: string; exit?: string; lit?: string } = {};
   const nameOnce = () => {
@@ -113,7 +118,10 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
         return () => sub.unsubscribe();
       });
     }),
-    locate: (p, heading, walkTo) => map.getSource<GeoJSONSource>('me')?.setData(meData(p, heading, walkTo)),
+    locate: (p, heading, walkTo) => {
+      map.getSource<GeoJSONSource>('me')?.setData(meData(p, heading, walkTo));
+      ringAt(p);
+    },
     centre: (p, street) =>
       map.easeTo({ center: [p.lon, p.lat], zoom: street ? Math.max(map.getZoom(), STREET_ZOOM) : undefined, padding: padding() }),
     middle: () => {
@@ -147,6 +155,9 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
     },
     onStopTap: (cb) => onTap(tappedStopId, cb),
     onPinTap: (cb) => onTap(pickedStopId, (stop) => stop && cb(stop)),
-    remove: () => map.remove(),
+    remove: () => {
+      ring.stop();
+      map.remove();
+    },
   };
 }

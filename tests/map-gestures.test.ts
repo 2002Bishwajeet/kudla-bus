@@ -16,6 +16,9 @@ vi.mock('maplibre-gl', () => ({
       return new Promise(() => {});
     }
   },
+  Marker: class {
+    remove() {}
+  },
 }));
 vi.mock('maplibre-gl/dist/maplibre-gl.css', () => ({}));
 vi.mock('maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url', () => ({ default: '' }));
@@ -36,7 +39,12 @@ beforeAll(async () => {
   vi.stubGlobal('devicePixelRatio', 1);
   vi.stubGlobal('ImageData', class {});
   vi.stubGlobal('document', {
-    createElement: () => ({ getContext: () => ({ moveTo() {}, arc() {}, fill() {}, getImageData: () => ({}) }) }),
+    createElement: () => ({
+      getContext: () => ({ moveTo() {}, arc() {}, fill() {}, getImageData: () => ({}) }),
+      style: {},
+      classList: { toggle() {} },
+    }),
+    addEventListener() {},
   });
   ({ mapView } = await import('../src/map/index'));
 });

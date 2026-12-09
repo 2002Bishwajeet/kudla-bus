@@ -197,3 +197,49 @@ describe('transition', () => {
     expect(start).toHaveBeenCalledTimes(2)
   })
 })
+
+describe('navigated', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.resetModules()
+  })
+
+  async function page(hash: string, morph?: { removeAttribute: (a: string) => void }) {
+    const loc = { hash, replace: (h: string) => void (loc.hash = h) }
+    const html = { dataset: {} as Record<string, string> }
+    vi.stubGlobal('location', loc)
+    vi.stubGlobal('history', { state: null, replaceState: vi.fn(), back: vi.fn() })
+    vi.stubGlobal('scrollTo', vi.fn())
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    vi.stubGlobal('document', {
+      documentElement: html,
+      startViewTransition: vi.fn(),
+      querySelector: (s: string) => (s === '[data-morph]' ? morph ?? null : null),
+    })
+    vi.resetModules()
+    const router = await import('../src/router')
+    const go = (to: string, show = vi.fn()) => {
+      const old = `https://x/${loc.hash}`
+      loc.hash = to
+      router.navigated(old, show)
+      return show
+    }
+    return { router, loc, html, go }
+  }
+
+  it('slides back when the back arrow replaces a cold deep link with its parent', async () => {
+    const { router, loc, html } = await page('#/route/37')
+    router.back(parseRoute('#/routes'))
+    expect(loc.hash).toBe('#/routes')
+    router.navigated('https://x/#/route/37', vi.fn())
+    expect(html.dataset.nav).toBe('back')
+  })
+
+  it('drops the tapped plate’s shared name when the screen does not change', async () => {
+    const removeAttribute = vi.fn()
+    const { go } = await page('#/route/a', { removeAttribute })
+    const show = go('#/route/b')
+    expect(removeAttribute).toHaveBeenCalledWith('data-morph')
+    expect(show).toHaveBeenCalledWith(parseRoute('#/route/b'))
+  })
+})
