@@ -1,6 +1,6 @@
 export const meta = {
   name: 'implement-epic',
-  description: 'Implement → simplify → review + verify → fix → PR → land on green CI, starting each Kudla Bus issue as soon as its dependencies merge',
+  description: 'Implement → simplify → review + verify → fix → PR → land on green CI, starting each Mangalore Bus issue as soon as its dependencies merge',
   whenToUse: 'Run via /implement; args = { issues: [{number,title,size,area?,model?,effort?,dependsOn?,pr?,branch?}], repoRoot } — rows with pr/branch skip straight to Land',
   phases: [
     { title: 'Implement', detail: 'one worktree per issue, 3 issues at a time; model/effort follow Size' },
@@ -11,7 +11,7 @@ export const meta = {
   ],
 }
 
-const REPO = '2002Bishwajeet/kudla-bus'
+const REPO = '2002Bishwajeet/mangalore-bus'
 const MAX_FIX_ROUNDS = 2 // each round re-runs the reviewer + verifier; a third failure needs a human
 const OWNER_ISSUE = 30 // owner checklist: unchecked owner-only boxes are copied here instead of blocking
 const MAX_CI_ROUNDS = 2 // CI fix attempts per PR before it is left for the owner

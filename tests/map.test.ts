@@ -158,7 +158,7 @@ describe('trip focus (#78)', () => {
 });
 
 describe('map style', () => {
-  const DIR = 'https://example.org/kudla-bus/map/';
+  const DIR = 'https://example.org/mangalore-bus/map/';
   const style = JSON.parse(readFileSync(join(__dirname, '../public/map/style-light.json'), 'utf8')) as Style;
   const resolved = resolveStyle(style, DIR);
   const ink = { text: '#0b0b0b', brand: '#ffc928', surface: '#ffffff', alert: '#ba1a1a', onAlert: '#ffdad6' };

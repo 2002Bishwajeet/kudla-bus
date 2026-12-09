@@ -1,7 +1,7 @@
 import { read, write } from '../storage';
 import { mapSupported } from './support';
 
-export const MAP_CACHE = 'kudla-bus-map';
+export const MAP_CACHE = 'mangalore-bus-map';
 const SAVED = 'mb:v1:offlineMap';
 
 interface MapFile {

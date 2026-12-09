@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { haversine, type LatLon } from '../src/routing/geo';
 
-export const USER_AGENT = 'kudla-bus-data/0.1 (+https://github.com/2002Bishwajeet/kudla-bus)';
+export const USER_AGENT = 'mangalore-bus-data/0.1 (+https://github.com/2002Bishwajeet/mangalore-bus)';
 
 export const RAW_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'raw');
 

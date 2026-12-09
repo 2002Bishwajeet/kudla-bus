@@ -5,7 +5,7 @@
  "seed": 1854882294,
  "input": {
   "kind": "wallet",
-  "brief": "Kudla Bus: offline phone app telling people in Mangalore which city bus to take, where to catch it and where to get off; trilingual English/Kannada/Hindi; used standing at a bus stop in sun",
+  "brief": "Mangalore Bus: offline phone app telling people in Mangalore which city bus to take, where to catch it and where to get off; trilingual English/Kannada/Hindi; used standing at a bus stop in sun",
   "theme": null,
   "screens": [
    "home",

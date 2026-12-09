@@ -3,7 +3,7 @@
 # Runs a heavy command (build/test/typecheck/vitest) under a machine-wide lock so parallel
 # agents never run two at once on a 16 GB machine. macOS has no flock, so: mkdir lock.
 # One lock per machine for this repo.
-LOCK=/tmp/kudla-bus-heavy.lock
+LOCK=/tmp/mangalore-bus-heavy.lock
 while ! mkdir "$LOCK" 2>/dev/null; do
   pid=$(cat "$LOCK/pid" 2>/dev/null)
   # Stale: holder died, or held for over 60 minutes.

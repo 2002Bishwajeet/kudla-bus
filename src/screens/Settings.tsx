@@ -14,7 +14,7 @@ import { OperatorFilter, useBusFilter } from '../ui/OperatorFilter';
 type Theme = 'system' | 'light' | 'dark';
 // index.html reads the same key before first paint, so a saved theme never flashes.
 const THEME_KEY = 'mb:v1:theme';
-const REPO = 'https://github.com/2002Bishwajeet/kudla-bus/blob/main/';
+const REPO = 'https://github.com/2002Bishwajeet/mangalore-bus/blob/main/';
 const MBUS = 'https://mangaluru-bus.in/';
 const KSRTC = 'https://ksrtc.karnataka.gov.in/';
 

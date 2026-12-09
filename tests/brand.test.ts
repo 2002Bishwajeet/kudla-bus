@@ -1,6 +1,6 @@
 import { readFileSync, statSync } from 'node:fs';
 import { execSync } from 'node:child_process';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import config from '../vite.config';
 import { MAP_CACHE } from '../src/map/offline';
 import { BRAND, HOME_TITLE } from '../src/ui/BrandMark';
@@ -25,8 +25,8 @@ test('the manifest and iOS home-screen names match and fit under an app icon', (
   expect(iosName).toBe(shortName);
 });
 
-test('saved places, recents and the offline map survive the rename (#187)', () => {
-  expect(MAP_CACHE).toBe('kudla-bus-map');
+test('saved places and recents survive the renames, and the map cache carries the new name (#187, #207)', () => {
+  expect(MAP_CACHE).toBe('mangalore-bus-map');
   const keys = execSync(`grep -rhoE "'mb:v1:[A-Za-z]+'" src index.html`, { encoding: 'utf8' }).split('\n').filter(Boolean);
   expect(new Set(keys)).toEqual(
     new Set(
@@ -69,6 +69,15 @@ test('the link preview is a large image at an absolute URL under the deploy base
   expect(meta('name', 'twitter:image')).toBe('%SITE_URL%og.png');
   expect(meta('name', 'twitter:card')).toBe('summary_large_image');
   expect(config.define?.['import.meta.env.SITE_URL']).toBe(JSON.stringify(`https://2002bishwajeet.github.io${config.base}`));
+});
+
+test.each(['/kudla-bus/', '/mangalore-bus/'])('a build under %s gives the link preview its own absolute URL (#207)', async (base) => {
+  vi.stubEnv('BASE', base);
+  vi.resetModules();
+  const { default: built } = await import('../vite.config');
+  vi.unstubAllEnvs();
+  expect(built.base).toBe(base);
+  expect(built.define?.['import.meta.env.SITE_URL']).toBe(JSON.stringify(`https://2002bishwajeet.github.io${base}`));
 });
 
 test('the link preview is not precached for every rider (#195)', () => {

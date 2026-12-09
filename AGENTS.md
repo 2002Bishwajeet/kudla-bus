@@ -1,12 +1,12 @@
-# AGENTS.md — Kudla Bus
+# AGENTS.md — Mangalore Bus
 
-Kudla Bus is an offline-first PWA that tells people in Mangalore which bus to take and where to catch it. The full product spec, budgets and non-goals are in `docs/SPEC.md`; read the sections your task touches (`grep -n '^#' docs/SPEC.md`).
+Mangalore Bus is an offline-first PWA that tells people in Mangalore which bus to take and where to catch it. The full product spec, budgets and non-goals are in `docs/SPEC.md`; read the sections your task touches (`grep -n '^#' docs/SPEC.md`).
 
 ## Stack (decided — do not swap)
 
 Vite + Preact + TypeScript, plain CSS with Material 3 tokens, `vite-plugin-pwa` (Workbox), MapLibre GL JS + pmtiles as a lazy chunk, static deploy to GitHub Pages. Build target `es2019`, no top-level await. Dev-only: `@material/material-color-utilities` (token generation), `tsx` (scripts), Vitest, Playwright, size-limit.
 
-Pages serves the app under `/kudla-bus/` (`BASE` env overrides it; `/` once the custom domain is live). Always build URLs from `import.meta.env.BASE_URL`.
+Pages serves the app under `/mangalore-bus/` (the deploy sets `BASE=/<repo name>/`; `/` once the custom domain is live). Always build URLs from `import.meta.env.BASE_URL`.
 
 ## Layout
 
@@ -72,7 +72,7 @@ E2E specs that the issue wants as evidence save screenshots with `page.screensho
 
 ## Agent harness
 
-Work is tracked as GitHub issues in `2002Bishwajeet/kudla-bus`. `/implement <issue#…>` runs the `implement-epic` workflow (`.claude/workflows/implement-epic.js`):
+Work is tracked as GitHub issues in `2002Bishwajeet/mangalore-bus`. `/implement <issue#…>` runs the `implement-epic` workflow (`.claude/workflows/implement-epic.js`):
 
 1. **Implement** — one git worktree per issue; model and effort follow the issue's `Size`/`Model`/`Effort` metadata (S → Sonnet medium, M → Opus high, L → Opus xhigh).
 2. **Simplify** — a fresh agent cuts over-engineering, duplication and comment noise (comment-sicko rules) from the branch diff.

@@ -3,7 +3,7 @@
     "collect": {
       "startServerCommand": "npm run preview -- --port 4173 --strictPort",
       "startServerReadyPattern": "Local",
-      "url": ["http://localhost:4173/kudla-bus/"],
+      "url": ["http://localhost:4173/mangalore-bus/"],
       "numberOfRuns": 3,
       "settings": { "formFactor": "mobile", "throttlingMethod": "simulate" }
     },

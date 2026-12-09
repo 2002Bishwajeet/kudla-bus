@@ -8,7 +8,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['html', { open: 'never' }], ['github']] : 'list',
   use: {
-    baseURL: 'http://localhost:4173/kudla-bus/',
+    baseURL: 'http://localhost:4173/mangalore-bus/',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
@@ -18,7 +18,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npm run preview -- --port 4173 --strictPort',
-    url: 'http://localhost:4173/kudla-bus/',
+    url: 'http://localhost:4173/mangalore-bus/',
     reuseExistingServer: !process.env.CI,
   },
 });

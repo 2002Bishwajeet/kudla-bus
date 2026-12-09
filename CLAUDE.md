@@ -1,4 +1,4 @@
-# CLAUDE.md — Kudla Bus
+# CLAUDE.md — Mangalore Bus
 
 Read `AGENTS.md` for layout, conventions, testing and the agent harness. `docs/SPEC.md` is the product spec: what to build, the budgets, and what not to build.
 

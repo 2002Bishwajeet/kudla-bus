@@ -184,8 +184,8 @@ describe('CORS', () => {
   });
 
   it('allows the origins in APP_ORIGINS', async () => {
-    const { post } = setup({ origins: 'https://kudlabus.in, https://www.kudlabus.in' });
-    expect((await post(mark, { Origin: 'https://www.kudlabus.in' })).headers.get('Access-Control-Allow-Origin')).toBe('https://www.kudlabus.in');
+    const { post } = setup({ origins: 'https://mangalorebus.in, https://www.mangalorebus.in' });
+    expect((await post(mark, { Origin: 'https://www.mangalorebus.in' })).headers.get('Access-Control-Allow-Origin')).toBe('https://www.mangalorebus.in');
   });
 
   it('gives a disallowed origin no CORS header', async () => {
