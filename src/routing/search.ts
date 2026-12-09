@@ -185,9 +185,14 @@ export function searchPlaces(places: NamedPlace[], text: string, opts: Pick<Sear
   return ranked.slice(0, Math.min(opts.limit ?? MAX_RESULTS, MAX_RESULTS)).map((r) => ({ kind: 'place' as const, id: places[r.i].id, score: r.score }));
 }
 
-/** network.json's matches first, then places.json's in the slots left, MAX_RESULTS in all (docs/SPEC.md → Live search). */
+const tier = (score: number) => (score >= PREFIX ? score : VARIANT);
+
+/**
+ * network.json's and places.json's matches merged by tier, exact > prefix > fuzzy, network first at equal tier,
+ * MAX_RESULTS in all (docs/SPEC.md → Live search).
+ */
 export function searchAll(index: SearchIndex, places: NamedPlace[] | undefined, text: string, opts: SearchOptions = {}): SearchResult[] {
-  const top = search(index, text, opts);
-  const left = MAX_RESULTS - top.length;
-  return places && left > 0 ? [...top, ...searchPlaces(places, text, { near: opts.near, limit: left })] : top;
+  const network = search(index, text, opts);
+  if (!places) return network;
+  return [...network, ...searchPlaces(places, text, { near: opts.near })].sort((a, b) => tier(b.score) - tier(a.score)).slice(0, MAX_RESULTS);
 }
