@@ -55,14 +55,21 @@ export function VersionNote({ version, lang }: { version: string | undefined; la
   );
 }
 
+/** The status key to show after the rider's check; a strings chunk that fails to load asks them to try again. */
+export async function checkStatus(checking: () => void): Promise<string> {
+  try {
+    addStrings((await import('../i18n/update.json')).default);
+    checking();
+    const result = await checkNow();
+    return 'update.' + (result === 'updating' && tripActive() ? 'trip' : result);
+  } catch {
+    return 'action.retry';
+  }
+}
+
 function UpdateCheck() {
   const [status, setStatus] = useState('');
-  const check = async () => {
-    addStrings((await import('../i18n/update.json')).default);
-    setStatus('checking');
-    const result = await checkNow();
-    setStatus(result === 'updating' && tripActive() ? 'trip' : result);
-  };
+  const check = async () => setStatus(await checkStatus(() => setStatus('update.checking')));
   return (
     <>
       <div class="list">
@@ -71,7 +78,7 @@ function UpdateCheck() {
         </button>
       </div>
       <p class="list-note" aria-live="polite">
-        {status && t('update.' + status)}
+        {status && t(status)}
       </p>
     </>
   );

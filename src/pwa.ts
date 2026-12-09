@@ -68,8 +68,8 @@ export type Check = 'updating' | 'current' | 'offline'
 
 /** The rider's own check: ignores the 30-minute limit and applies a new version now, unless a trip is active. */
 export async function checkNow(): Promise<Check> {
-  if (!(await fetchUpdate())) return 'offline'
-  if (!updateWaiting && !activated && !registration?.installing) return 'current'
+  if (!registration || !(await fetchUpdate())) return 'offline'
+  if (!updateWaiting && !activated && !registration.installing) return 'current'
   applying = !tripActive()
   applyWhenSafe()
   return 'updating'

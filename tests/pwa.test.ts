@@ -266,6 +266,12 @@ describe('Check for updates', () => {
     expect(sw.update).toHaveBeenCalledOnce()
   })
 
+  it('never claims the latest version before the service worker has registered', async () => {
+    const { startPwa, checkNow } = await load()
+    startPwa(() => {})
+    expect(await checkNow()).toBe('offline')
+  })
+
   it('waits for the end of a trip', async () => {
     const registration = { update: vi.fn(async () => {}), installing: {} }
     const { checkNow } = await register(registration)
