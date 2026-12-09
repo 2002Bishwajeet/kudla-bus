@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { DESKTOP, en, evidence, read, STATE_BANK, STATE_BANK_BUS_STAND, stopName } from './helpers';
+import { DESKTOP, en, evidence, fixSheet, fixStrings, read, STATE_BANK, STATE_BANK_BUS_STAND, stopName } from './helpers';
 
 const legal = read<Record<string, string>>('src/i18n/legal/en.json');
 
@@ -31,9 +31,11 @@ test.describe('first stop mark', () => {
   test('the privacy note links to the privacy policy (#225)', async ({ page }) => {
     await page.goto('./');
     const card = page.getByRole('main').locator('.stop-card').filter({ hasText: stopName(STATE_BANK) });
-    await card.getByRole('button', { name: `${en['mark.button']}: ${stopName(STATE_BANK)}`, exact: true }).click();
-    await expect(card.getByText(en['mark.privacy'])).toBeVisible();
-    await card.getByRole('link', { name: en['legal.read'], exact: true }).click();
+    await card.getByRole('button', { name: en['fix.button'], exact: true }).click();
+    const sheet = fixSheet(page, STATE_BANK);
+    await sheet.getByRole('button', { name: fixStrings['fix.here'], exact: true }).click();
+    await expect(sheet.getByText(en['mark.privacy'])).toBeVisible();
+    await sheet.getByRole('link', { name: en['legal.read'], exact: true }).click();
     await expect(page).toHaveURL(/#\/privacy$/);
     await expect(page.getByRole('main').getByRole('heading', { level: 2, name: legal['privacy.title'] })).toBeVisible();
   });

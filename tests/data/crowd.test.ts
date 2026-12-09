@@ -36,13 +36,25 @@ describe('crowd', () => {
   test('one lone rider is a candidate, not a point, however many marks they send', () => {
     const c = crowd([mark('a', 0), mark('a', 5)], stops, []);
     expect(c.points).toEqual([]);
-    expect(c.candidates).toEqual([{ stopId: 'kankanady', lat: 12.87012, lon: 74.85, toward: 'falnir', riders: 1, marks: 2 }]);
+    expect(c.candidates).toEqual([{ stopId: 'kankanady', lat: 12.87012, lon: 74.85, toward: 'falnir', riders: 1, marks: 2, map: 0 }]);
   });
 
   test('marks apart by more than 25 m, or for another direction or route, do not agree', () => {
     const c = crowd([mark('a', 0), mark('b', 40), mark('c', 0, { toward: 'pumpwell' }), mark('d', 0, { route: '45c' })], stops, []);
     expect(c.points).toEqual([]);
     expect(c.candidates).toHaveLength(4);
+  });
+
+  test('two riders picking the spot on the map make only a candidate; one of them at the stop makes a point (#244)', () => {
+    const onMap = { source: 'map' as const };
+    const mapOnly = crowd([mark('a', 0, onMap), mark('b', 5, onMap)], stops, []);
+    expect(mapOnly.points).toEqual([]);
+    expect(mapOnly.candidates).toEqual([expect.objectContaining({ stopId: 'kankanady', riders: 2, marks: 2, map: 2 })]);
+    expect(renderCrowd(mapOnly)).toMatch(/\| kankanady \| falnir \|  \| [\d.]+ \| 74\.85 \| 2 \| 2 \| 2 \|/);
+
+    const both = crowd([mark('a', 0, { source: 'gps' }), mark('b', 5, onMap)], stops, []);
+    expect(both.points).toEqual([expect.objectContaining({ stopId: 'kankanady', source: 'rider marks: 2 riders, 2026-11-20' })]);
+    expect(both.candidates).toEqual([]);
   });
 
   test('a route-specific cluster lists its route', () => {
@@ -78,7 +90,7 @@ describe('crowd', () => {
 
   test('the report section names every list', () => {
     const md = renderCrowd(crowd([mark('a', 0), mark('b', 1), mark('c', 100), mark('d', 900)], stops, []));
-    for (const h of ['## Rider marks', '### New boarding points', '### Candidates (1 rider): check', '### Far marks: check', '### Problem reports'])
+    for (const h of ['## Rider marks', '### New boarding points', '### Candidates (1 rider or map picks only): check', '### Far marks: check', '### Problem reports'])
       expect(md).toContain(h);
   });
 });

@@ -65,6 +65,24 @@ describe('POST /reports', () => {
     expect(row).toMatchObject({ kind: 'stop-mark', app_version: '1.0.0', lat: 12.8679, lon: 74.8389, accuracy: 12, stop_id: 'balebail', route: '9', toward: null, text: null, status: 'new' });
   });
 
+  it('stores where a stop mark came from: gps when the app does not say, or a spot picked on the map (#244)', async () => {
+    const { db, post } = setup();
+    await post(mark);
+    const { accuracy: _, ...picked } = mark;
+    expect((await post({ ...picked, source: 'map' })).status).toBe(201);
+    expect(db.prepare('SELECT source, accuracy FROM reports ORDER BY id').all().map((r) => ({ ...r }))).toEqual([
+      { source: 'gps', accuracy: 12 },
+      { source: 'map', accuracy: null },
+    ]);
+  });
+
+  it('rejects a source other than gps or map, and a source on a problem report, with 400', async () => {
+    const { db, post } = setup();
+    expect((await post({ ...mark, source: 'wifi' })).status).toBe(400);
+    expect((await post({ kind: 'problem', appVersion: '1.0.0', text: 'Closed', clientId: mark.clientId, source: 'map' })).status).toBe(400);
+    expect(db.prepare('SELECT COUNT(*) AS n FROM reports').get()).toEqual({ n: 0 });
+  });
+
   it('stores a problem report without a location', async () => {
     const { post } = setup();
     expect((await post({ kind: 'problem', appVersion: '1.0.0', route: '37A', text: 'Does not stop at Kankanadi', clientId: mark.clientId })).status).toBe(201);
@@ -149,7 +167,7 @@ describe('GET /reports', () => {
     expect(res.status).toBe(200);
     const reports = (await res.json()) as Record<string, unknown>[];
     expect(reports).toHaveLength(1);
-    expect(reports[0]).toMatchObject({ id: 2, kind: 'stop-mark', appVersion: '1.0.0', stopId: 'pumpwell', status: 'new' });
+    expect(reports[0]).toMatchObject({ id: 2, kind: 'stop-mark', appVersion: '1.0.0', stopId: 'pumpwell', source: 'gps', status: 'new' });
     expect(reports[0]).not.toHaveProperty('clientId');
     expect(reports[0]).not.toHaveProperty('client_id');
   });
@@ -504,14 +522,14 @@ describe('GitHub issues for rider reports', () => {
     const { env, post } = setup({ github: true });
     await post({ ...mark, lat: 12.8801, lon: 74.8501 });
     await post({ ...mark, lat: 12.8803, lon: 74.8503 });
-    await post({ ...mark, clientId: 'c-another-phone', lat: 12.8805, lon: 74.8505 });
+    await post({ ...mark, clientId: 'c-another-phone', lat: 12.8805, lon: 74.8505, source: 'map' });
     await post({ ...mark, stopId: undefined, text: 'Kodical Cross' });
     await worker.scheduled(undefined, env);
     expect(gh.issues).toHaveLength(1);
     const [digest] = gh.issues;
     expect(digest.title).toBe('Rider stop marks');
-    expect(digest.body).toContain('| Balebail (`balebail`) | 3 | 2 | 12.8803, 74.8503 |');
-    expect(digest.body).toContain('| `Kodical Cross` | 1 | 1 | 12.8679, 74.8389 |');
+    expect(digest.body).toContain('| Balebail (`balebail`) | 3 | 2 | 12.8803, 74.8503 | 2 gps, 1 map |');
+    expect(digest.body).toContain('| `Kodical Cross` | 1 | 1 | 12.8679, 74.8389 | 1 gps |');
     expect(digest.body).toContain('npm run data:crowd');
 
     await worker.scheduled(undefined, env);
@@ -519,18 +537,20 @@ describe('GitHub issues for rider reports', () => {
     await post({ ...mark, stopId: 'kankanady', lat: 12.871, lon: 74.855 });
     await worker.scheduled(undefined, env);
     expect(gh.issues).toHaveLength(1);
-    expect(gh.comments).toEqual([{ issue: digest.number, body: expect.stringContaining('| Kankanady (`kankanady`) | 1 | 1 | 12.871, 74.855 |') }]);
+    expect(gh.comments).toEqual([{ issue: digest.number, body: expect.stringContaining('| Kankanady (`kankanady`) | 1 | 1 | 12.871, 74.855 | 1 gps |') }]);
     expect(gh.comments[0].body).not.toContain('Balebail');
   });
 });
 
 describe('schema', () => {
-  it('the migration brings a table made before #226 to the current schema', () => {
+  it('the migrations bring a table made before #226 to the current schema, every earlier stop mark from gps (#244)', () => {
     const columns = (db: DatabaseSync) => db.prepare('PRAGMA table_info(reports)').all().map((c) => ({ ...c }));
     const current = setup().db;
     const old = setup().db;
-    for (const column of ['issue', 'issue_tries', 'filed_at']) old.exec(`ALTER TABLE reports DROP COLUMN ${column}`);
-    old.exec(readFileSync('worker/migrations/0001_report_issue.sql', 'utf8'));
+    for (const column of ['issue', 'issue_tries', 'filed_at', 'source']) old.exec(`ALTER TABLE reports DROP COLUMN ${column}`);
+    old.exec("INSERT INTO reports (kind, app_version, lat, lon) VALUES ('stop-mark', '1.0.0', 12.87, 74.85)");
+    for (const file of ['0001_report_issue.sql', '0002_stop_mark_source.sql']) old.exec(readFileSync(`worker/migrations/${file}`, 'utf8'));
     expect(columns(old)).toEqual(columns(current));
+    expect(old.prepare('SELECT source FROM reports').get()).toEqual({ source: 'gps' });
   });
 });

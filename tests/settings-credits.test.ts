@@ -6,7 +6,7 @@ import { setLang, type Lang } from '../src/i18n/t';
 import { version } from '../package.json';
 import { About, Credits, REPO, SITE, SOURCE, VersionNote, dataVersion } from '../src/screens/About';
 import { OfflineMapCard } from '../src/screens/Settings';
-import { Report } from '../src/ui/Report';
+import { ProblemReport } from '../src/screens/ProblemReport';
 import { nodes, type Node } from './helpers/vnodes';
 
 const text = (n: ComponentChildren): string =>
@@ -40,17 +40,17 @@ test('credits sit one heading level down inside the desktop About group (#213)',
 });
 
 test('About lists the app and its version, the website, privacy and terms, Report a problem, credits, then the source code (#234)', () => {
-  const tree = About({ network: undefined, lang: 'en', heading: 'h3' });
+  const tree = About({ data: undefined, lang: 'en', heading: 'h3' });
   const items = nodes(tree).flatMap((n): string[] => {
     const type: unknown = n.type;
     if (type === 'h3') return [`heading ${text(n.props.children)}`];
     if (type === 'a') return [String(n.props.href)];
-    if (type === Report) return [`report ${String(n.props.label)}`];
+    if (type === ProblemReport) return ['report'];
     if (type === VersionNote) return ['version'];
     if (type === Credits) return ['credits'];
     return [];
   });
-  expect(items).toEqual(['heading Mangalore Bus', 'version', 'https://mangalorebus.in/', '#/privacy', 'report report.problem', 'credits', SOURCE]);
+  expect(items).toEqual(['heading Mangalore Bus', 'version', 'https://mangalorebus.in/', '#/privacy', 'report', 'credits', SOURCE]);
   expect(SITE).toBe('https://mangalorebus.in/');
   expect(text(nodes(tree).find((n) => n.props.href === SITE)?.props.children)).toBe('mangalorebus.in');
   expect(en['report.problem']).toBe('Report a problem');

@@ -6,10 +6,10 @@ import { stopAnswer } from '../map/answer';
 import { ShowMap } from '../map/ShowMap';
 import { stopName } from '../names';
 import { href } from '../router';
-import { HereButton, HereReport } from '../screens/HereReport';
 import type { Route, Stop } from '../types';
 import { AllBusesToggle, allBusesLabel, BUS_FOLD } from './AllBuses';
-import { ChevronRight, DirectionsWalk, PushPin } from './icons';
+import { FixStopButton } from './FixStopButton';
+import { ChevronRight, DirectionsWalk, LocationOn, PushPin } from './icons';
 import { MapsLink } from './MapsLink';
 import { RoutePlate } from './RoutePlate';
 
@@ -29,7 +29,6 @@ interface StopCardProps {
 export function StopCard({ stop, metres, routes, stopHref, wide, selected, pinned, onPin, data }: StopCardProps) {
   const lang = getLang();
   const [open, setOpen] = useState(false);
-  const [marking, setMarking] = useState(false);
   const name = stopName(stop, lang);
   return (
     <li class="card stop-card" data-stop={stop.id}>
@@ -55,7 +54,10 @@ export function StopCard({ stop, metres, routes, stopHref, wide, selected, pinne
         <button class="icon-btn" type="button" aria-label={t('nearby.pin', { name })} aria-pressed={pinned} onClick={onPin}>
           <PushPin />
         </button>
-        <HereButton open={marking} onToggle={setMarking} name={name} label="mark.button" icon />
+        <FixStopButton stop={stop} data={data} class={wide ? 'btn-text' : 'icon-btn'}>
+          <LocationOn />
+          <span class={wide ? undefined : 'visually-hidden'}>{t('fix.button')}</span>
+        </FixStopButton>
       </div>
       {routes.length > 0 && (
         <ul class="plate-row" aria-label={t('nearby.routesAt', { name })}>
@@ -81,7 +83,6 @@ export function StopCard({ stop, metres, routes, stopHref, wide, selected, pinne
       )}
       <MapsLink mode="directions" label="maps.walk" stop={stop} name={name} />
       {!wide && <ShowMap answer={stopAnswer(stop)} title={name} />}
-      {marking && <HereReport stopId={stop.id} name={stop.name.en} data={data} onSent={() => setMarking(false)} />}
     </li>
   );
 }

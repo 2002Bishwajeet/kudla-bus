@@ -1,0 +1,23 @@
+{
+  "en": {
+    "fix.here": "I'm at the stop now",
+    "fix.map": "Show the right spot on the map",
+    "fix.mapNote": "Sends only the spot you choose, not your location",
+    "fix.other": "Something else is wrong",
+    "fix.otherNote": "Wrong name, buses missing, stop closed"
+  },
+  "kn": {
+    "fix.here": "ನಾನು ಈಗ ನಿಲ್ದಾಣದಲ್ಲಿದ್ದೇನೆ",
+    "fix.map": "ಸರಿಯಾದ ಜಾಗವನ್ನು ನಕ್ಷೆಯಲ್ಲಿ ತೋರಿಸಿ",
+    "fix.mapNote": "ನೀವು ಆರಿಸಿದ ಜಾಗ ಮಾತ್ರ ಕಳುಹಿಸಲಾಗುತ್ತದೆ, ನಿಮ್ಮ ಸ್ಥಳವಲ್ಲ",
+    "fix.other": "ಬೇರೆ ಏನೋ ತಪ್ಪಾಗಿದೆ",
+    "fix.otherNote": "ತಪ್ಪು ಹೆಸರು, ಬಸ್‌ಗಳು ಇಲ್ಲ, ನಿಲ್ದಾಣ ಮುಚ್ಚಿದೆ"
+  },
+  "hi": {
+    "fix.here": "मैं अभी स्टॉप पर हूँ",
+    "fix.map": "नक्शे पर सही जगह दिखाएँ",
+    "fix.mapNote": "सिर्फ़ आपकी चुनी जगह भेजी जाती है, आपकी लोकेशन नहीं",
+    "fix.other": "कुछ और गलत है",
+    "fix.otherNote": "गलत नाम, बसें नहीं दिखतीं, स्टॉप बंद है"
+  }
+}

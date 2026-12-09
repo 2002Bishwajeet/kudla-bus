@@ -11,7 +11,6 @@ import { clientId, firstStopMark } from '../report-queue';
 import type { Route } from '../types';
 import { AllBusesToggle, BUS_FOLD } from '../ui/AllBuses';
 import { ChipGroup } from '../ui/ChipGroup';
-import { LocationOn } from '../ui/icons';
 import { LocationHelp } from '../ui/LocationPrompt';
 import { deliver, useToggleFocus } from '../ui/Report';
 import { RoutePlate } from '../ui/RoutePlate';
@@ -127,17 +126,16 @@ interface HereButtonProps {
   open: boolean;
   onToggle: (open: boolean) => void;
   name?: string;
-  label?: 'here.button' | 'mark.button' | 'approx.mark';
-  icon?: boolean;
+  label?: 'here.button' | 'approx.mark';
 }
 
-export function HereButton({ open, onToggle, name, label = 'here.button', icon }: HereButtonProps) {
+export function HereButton({ open, onToggle, name, label = 'here.button' }: HereButtonProps) {
   const toggle = useToggleFocus(open);
   const text = t(label);
   return (
     <button
       ref={toggle}
-      class={icon ? 'icon-btn here-btn' : 'btn-text here-btn'}
+      class="btn-text here-btn"
       type="button"
       aria-label={name && `${text}: ${name}`}
       aria-expanded={open}
@@ -146,7 +144,7 @@ export function HereButton({ open, onToggle, name, label = 'here.button', icon }
         onToggle(!open);
       }}
     >
-      {icon ? <LocationOn /> : text}
+      {text}
     </button>
   );
 }

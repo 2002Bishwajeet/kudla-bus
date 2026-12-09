@@ -3,11 +3,11 @@ import { longDate } from '../format';
 import { useState } from 'preact/hooks';
 import { addStrings, t, type Lang } from '../i18n/t';
 import { checkNow, tripActive } from '../pwa';
-import { feedback } from '../report';
 import { PRIVACY_HREF } from '../router';
+import type { NetworkData } from '../data';
 import type { Network } from '../types';
 import { BRAND } from '../ui/BrandMark';
-import { Report } from '../ui/Report';
+import { ProblemReport } from './ProblemReport';
 
 export const SOURCE = 'https://github.com/2002Bishwajeet/mangalore-bus';
 export const REPO = `${SOURCE}/blob/main/`;
@@ -91,12 +91,13 @@ export function Credits({ sources, heading: H = 'h2' }: { sources: Network['sour
 }
 
 interface AboutProps {
-  network: Network | undefined;
+  data: NetworkData | undefined;
   lang: Lang;
   heading: Heading;
 }
 
-export function About({ network, lang, heading: H }: AboutProps) {
+export function About({ data, lang, heading: H }: AboutProps) {
+  const network = data?.network;
   return (
     <>
       <section>
@@ -112,7 +113,7 @@ export function About({ network, lang, heading: H }: AboutProps) {
           {t('legal.title')}
         </a>
       </div>
-      <Report label="report.problem" toReport={feedback} />
+      <ProblemReport data={data} />
       <Credits sources={network?.sources ?? []} heading={H} />
       <div class="list">
         <a class="list-item" href={SOURCE} target="_blank" rel="noopener">

@@ -811,6 +811,7 @@ label.list-item {
 .here > p,
 .here > fieldset,
 .here > label,
+.here > input,
 .here > textarea {
   flex: 1 1 100%;
 }
@@ -823,20 +824,21 @@ label.list-item {
 .here .filter-chips {
   margin: 0;
 }
+.here > input,
 .here > textarea {
-  min-height: 96px;
   padding: 12px;
   border: 1px solid var(--outline);
   border-radius: var(--corner-extra-small);
   background: var(--surface);
   color: var(--on-surface);
   font: var(--body-large);
+}
+.here > textarea {
+  min-height: 96px;
   resize: vertical;
 }
-.stop-card .here {
-  margin: 16px 12px 0 0;
-}
-.report .here {
+.report .here,
+.fix-stop .here {
   margin: 0;
 }
 
@@ -1464,6 +1466,16 @@ body[data-snackbar] .nearby-fab {
 }
 .sheet-dialog.closing {
   opacity: 0;
+}
+.fix-stop {
+  background: none;
+}
+.fix-stop > .sheet-behind {
+  background: var(--plate);
+  opacity: 0.32;
+}
+.fix-stop .list {
+  margin: 0;
 }
 .sheet-behind {
   position: relative;

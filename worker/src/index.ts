@@ -39,18 +39,19 @@ interface Report {
   route?: string
   toward?: string
   text?: string
+  source?: 'gps' | 'map'
 }
 
 type Reply = [status: number, body: unknown]
 
 const ago = (span: string) => `strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '${span}')`
 
-const INSERT_UNDER_LIMIT = `INSERT INTO reports (kind, app_version, client_id, lat, lon, accuracy, stop_id, route, toward, text, rider)
-  SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11
+const INSERT_UNDER_LIMIT = `INSERT INTO reports (kind, app_version, client_id, lat, lon, accuracy, stop_id, route, toward, text, rider, source)
+  SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12
   WHERE (SELECT COUNT(*) FROM reports WHERE client_id = ?3 AND created_at > ${ago('-1 hour')}) < ${REPORTS_PER_CLIENT_HOUR}
   RETURNING id`
 const EXPORT = `SELECT id, created_at AS createdAt, kind, app_version AS appVersion, lat, lon, accuracy,
-  stop_id AS stopId, route, toward, text, rider, status FROM reports WHERE created_at > ?1 ORDER BY id`
+  stop_id AS stopId, route, toward, text, rider, source, status FROM reports WHERE created_at > ?1 ORDER BY id`
 const PROBLEM_FIELDS = 'id, created_at AS createdAt, app_version AS appVersion, stop_id AS stopId, route, toward, text'
 const CLAIM_ISSUE_SLOT = `UPDATE reports SET filed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), issue_tries = issue_tries + 1
   WHERE id = ?1 AND kind = 'problem' AND issue IS NULL AND issue_tries < ${ISSUE_TRIES}
@@ -58,7 +59,7 @@ const CLAIM_ISSUE_SLOT = `UPDATE reports SET filed_at = strftime('%Y-%m-%dT%H:%M
   RETURNING ${PROBLEM_FIELDS}`
 const RETRIES = `SELECT id FROM reports WHERE kind = 'problem' AND issue IS NULL AND issue_tries BETWEEN 1 AND ${ISSUE_TRIES - 1} ORDER BY id`
 const UNDIGESTED = 'issue IS NULL AND issue_tries = 0'
-const DIGEST = `SELECT kind, lat, lon, rider, ${PROBLEM_FIELDS} FROM reports WHERE ${UNDIGESTED} AND status = 'new' ORDER BY id`
+const DIGEST = `SELECT kind, lat, lon, rider, source, ${PROBLEM_FIELDS} FROM reports WHERE ${UNDIGESTED} AND status = 'new' ORDER BY id`
 const DIGEST_ISSUE = 'SELECT issue FROM reports WHERE issue IS NOT NULL AND filed_at IS NULL ORDER BY id DESC LIMIT 1'
 
 const isText = (v: unknown, max: number) => typeof v === 'string' && v.length > 0 && v.length <= max
@@ -76,7 +77,8 @@ function parseReport(body: unknown): Report | null {
     ((r.kind === 'problem' && unlocated) || (inRange(r.lat, MANGALURU.lat) && inRange(r.lon, MANGALURU.lon))) &&
     optional(r.accuracy, (v) => inRange(v, [0, 10_000])) &&
     [r.stopId, r.route, r.toward].every((v) => optional(v, (s) => isText(s, 100))) &&
-    optional(r.text, (s) => isText(s, 1000))
+    optional(r.text, (s) => isText(s, 1000)) &&
+    optional(r.source, (s) => r.kind === 'stop-mark' && (s === 'gps' || s === 'map'))
   return valid ? (r as unknown as Report) : null
 }
 
@@ -122,10 +124,10 @@ async function receive(request: Request, env: Env, ctx: Context): Promise<Reply>
   if (!success) return [429, { error: 'too many reports' }]
   const report = parseReport(await readJson(request))
   if (!report) return [400, { error: 'invalid report' }]
-  const { kind, appVersion, clientId, lat, lon, accuracy, stopId, route, toward, text } = report
+  const { kind, appVersion, clientId, lat, lon, accuracy, stopId, route, toward, text, source = 'gps' } = report
   const rider = await riderKey(env.RIDER_SALT, clientId)
   const row = await env.DB.prepare(INSERT_UNDER_LIMIT)
-    .bind(...[kind, appVersion, clientId, lat, lon, accuracy, stopId, route, toward, text, rider].map((v) => v ?? null))
+    .bind(...[kind, appVersion, clientId, lat, lon, accuracy, stopId, route, toward, text, rider, source].map((v) => v ?? null))
     .first<{ id: number }>()
   if (!row) return [429, { error: 'too many reports' }]
   if (kind === 'problem' && filing(env)) ctx.waitUntil(fileProblem(env, row.id))

@@ -57,6 +57,8 @@ export const stopCardLink = (scope: Locator) =>
 export const cardStopId = async (card: Locator) =>
   new URLSearchParams((await card.getAttribute('href'))!.split('?')[1]).get('stop')!;
 export const searchDialog = (page: Page) => page.getByRole('dialog', { name: en['search.hint'] });
+export const fixStrings = read<{ en: Record<string, string> }>('src/i18n/fix.json').en;
+export const fixSheet = (page: Page, id: string) => page.getByRole('dialog', { name: `${en['fix.button']}: ${stopName(id)}` });
 export const planEnd = (page: Page, key: 'plan.from' | 'plan.to') =>
   page.getByRole('button', { name: new RegExp(`^${en[key]}`) });
 

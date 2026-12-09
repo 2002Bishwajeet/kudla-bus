@@ -3,6 +3,7 @@ import en from '../src/i18n/en.json'
 import kn from '../src/i18n/kn.json'
 import hi from '../src/i18n/hi.json'
 import update from '../src/i18n/update.json'
+import fix from '../src/i18n/fix.json'
 
 const keys = (o: object) => Object.keys(o).sort()
 
@@ -18,6 +19,10 @@ describe('i18n', () => {
   it('has identical key sets for the lazy update-check strings', () => {
     expect(keys(update.kn)).toEqual(keys(update.en))
     expect(keys(update.hi)).toEqual(keys(update.en))
+  })
+  it('has identical key sets for the lazy Fix this stop strings (#244)', () => {
+    expect(keys(fix.kn)).toEqual(keys(fix.en))
+    expect(keys(fix.hi)).toEqual(keys(fix.en))
   })
   it('detects language from navigator', async () => {
     vi.stubGlobal('navigator', { language: 'kn-IN' })

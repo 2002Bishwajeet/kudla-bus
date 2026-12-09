@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { version } from '../package.json';
-import { feedback, isRough, problem, stopMark, towards } from '../src/report';
+import { feedback, isRough, mapMark, problem, stopMark, towards } from '../src/report';
 import type { Route } from '../src/types';
 import { files, srcDir } from './helpers/files';
 
@@ -74,6 +74,35 @@ describe('feedback', () => {
   it('is a problem report about no route, in the rider\'s words, cut to the 1000 characters the worker takes (#234)', () => {
     expect(feedback('The app shows the wrong fare.', 'c-1')).toEqual({ kind: 'problem', appVersion: version, clientId: 'c-1', text: 'The app shows the wrong fare.' });
     expect(feedback('x'.repeat(2000), 'c-1').text).toHaveLength(1000);
+  });
+
+  it('names the stop and bus it is about, when the rider chose them (#244)', () => {
+    expect(feedback('Stop closed', 'c-1', { stopId: 'balebail', route: '9' })).toEqual({
+      kind: 'problem',
+      appVersion: version,
+      clientId: 'c-1',
+      stopId: 'balebail',
+      route: '9',
+      text: 'Stop closed',
+    });
+  });
+});
+
+describe('mapMark', () => {
+  it('is a stop mark from the map: the picked point, rounded, with no accuracy and source map (#244)', () => {
+    expect(JSON.parse(JSON.stringify(mapMark('balebail', undefined, { lat: 12.8912345, lon: 74.8567891 }, 'c-1')))).toEqual({
+      kind: 'stop-mark',
+      appVersion: version,
+      clientId: 'c-1',
+      lat: 12.89123,
+      lon: 74.85679,
+      stopId: 'balebail',
+      source: 'map',
+    });
+  });
+
+  it('keeps the bus when the pick comes from its route page', () => {
+    expect(mapMark('balebail', '9', fix, 'c-1').route).toBe('9');
   });
 });
 

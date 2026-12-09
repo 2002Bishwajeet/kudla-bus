@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n/t';
 import { problem, type Correction, type WorkerReport } from '../report';
@@ -39,26 +40,47 @@ export const WrongBus = ({ report }: { report: Correction }) => (
   <Report label="report.wrongBus" toReport={(text, client) => problem(report, text, client)} />
 );
 
-interface ReportProps {
-  label: string;
+interface ReportFormProps {
   toReport: (text: string, clientId: string) => WorkerReport;
+  onSent: () => void;
+  children?: ComponentChildren;
 }
 
-export function Report({ label, toReport }: ReportProps) {
-  const [open, setOpen] = useState(false);
-  const toggle = useToggleFocus(open);
+export function ReportForm({ toReport, onSent, children }: ReportFormProps) {
   const field = useId();
   const send = (e: Event) => {
     e.preventDefault();
     const form = e.currentTarget as HTMLFormElement;
-    const text = String(new FormData(form).get('text')).trim();
+    const input = form.text as HTMLTextAreaElement;
+    const text = input.value.trim();
     if (!text) {
-      form.text.value = '';
+      input.value = '';
       return void form.reportValidity();
     }
     deliver(toReport(text, clientId()));
-    setOpen(false);
+    onSent();
   };
+  return (
+    <form class="here" onSubmit={send}>
+      {children}
+      <label for={field}>{t('report.what')}</label>
+      <textarea id={field} name="text" rows={3} maxLength={800} required />
+      <button class="btn" type="submit">
+        {t('report.send')}
+      </button>
+    </form>
+  );
+}
+
+interface ReportProps {
+  label: string;
+  toReport: ReportFormProps['toReport'];
+  children?: ComponentChildren;
+}
+
+export function Report({ label, toReport, children }: ReportProps) {
+  const [open, setOpen] = useState(false);
+  const toggle = useToggleFocus(open);
   return (
     <div class="report">
       <button ref={toggle} class="btn-text" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -66,13 +88,9 @@ export function Report({ label, toReport }: ReportProps) {
         {t(label)}
       </button>
       {open && (
-        <form class="here" onSubmit={send}>
-          <label for={field}>{t('report.what')}</label>
-          <textarea id={field} name="text" rows={3} maxLength={800} required />
-          <button class="btn" type="submit">
-            {t('report.send')}
-          </button>
-        </form>
+        <ReportForm toReport={toReport} onSent={() => setOpen(false)}>
+          {children}
+        </ReportForm>
       )}
     </div>
   );
