@@ -233,14 +233,14 @@ function toOption(ix: Index, segments: Segment[], walkEnd: number, start: LatLon
   const walks: number[] = [];
   let prev: string | undefined; // undefined = the origin point
   let at = start;
-  for (const { walkBefore, ride } of segments) {
+  for (const { ride } of segments) {
     const { route, i, j } = ride;
     const stopIds = i < j ? route.stopIds.slice(i, j + 1) : route.stopIds.slice(j, i + 1).reverse();
     const board = stopIds[0];
     const alight = stopIds[stopIds.length - 1];
     const leg = { kind: 'ride' as const, routeId: route.id, boardStopId: board, alightStopId: alight, stopIds, stops: stopIds.length - 1 };
     const ends = rideEnds(ix.stops, leg, route);
-    const metres = walkBefore && walkMetres(at, ends.board);
+    const metres = walkMetres(at, ends.board);
     if (metres > 0 || (prev !== undefined && prev !== board)) legs.push({ kind: 'walk', fromStop: prev, toStop: board, metres });
     legs.push(leg);
     walks.push(metres);
