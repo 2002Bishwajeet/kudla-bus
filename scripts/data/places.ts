@@ -5,7 +5,6 @@ import { PLACE_KEYS, type SlimElement } from '../fetch-raw';
 import { SAME_STOP_M } from './match';
 import { byText, nearStopIds, round5 } from './merge';
 
-/** The first place key it has, as words: "restaurant", "place of worship"; the key itself for "yes". */
 function kindOf(tags: Record<string, string>): string {
   const key = PLACE_KEYS.find((k) => tags[k])!;
   return (tags[key] === 'yes' ? key : tags[key]).replace(/_/g, ' ');
@@ -13,10 +12,6 @@ function kindOf(tags: Record<string, string>): string {
 
 const onlyBuilding = (tags: Record<string, string>) => !PLACE_KEYS.some((k) => k !== 'building' && tags[k]);
 
-/**
- * Places with a stop within 800 m, nearest stops first like network.json's places. Skips one that shares its name with
- * a stop, a network place or an earlier place within 150 m; a tagged feature goes before a bare building.
- */
 export function buildPlaces(elements: SlimElement[], network: Pick<Network, 'stops' | 'places'>, version: string): PlacesFile {
   const taken: { key: string; at: LatLon }[] = [...network.stops.map((s) => ({ key: normalise(s.name.en), at: s })), ...network.places.map((p) => ({ key: normalise(p.name), at: p }))];
   const places: NamedPlace[] = [];

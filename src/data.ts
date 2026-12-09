@@ -50,7 +50,6 @@ export function withCurrentIds<T extends { kind: SearchKind; id: string }>(data:
     .filter((x) => !seen.has(`${x.kind}:${x.id}`) && !!seen.add(`${x.kind}:${x.id}`))
 }
 
-/** public/data/<file>, fetched once per page. */
 export function fetchDataOnce<T>(file: string): Promise<T> {
   let pending = fetched.get(file)
   if (!pending) {
@@ -68,7 +67,6 @@ export function fetchDataOnce<T>(file: string): Promise<T> {
 export const loadNetwork = (): Promise<NetworkData> =>
   fetchDataOnce<Network>('network.json').then((network) => (loaded ??= indexNetwork(network)))
 
-/** Runs `load` once `wanted`, and again on `retry` after it failed. */
 export function useLoad<T>(load: () => Promise<T>, wanted = true, initial?: T): Loadable<T> & { retry: () => void } {
   const [state, setState] = useState<Loadable<T>>(() => (initial ? { status: 'ready', data: initial } : { status: 'loading' }))
   useEffect(() => {

@@ -148,7 +148,6 @@ export function search(index: SearchIndex, text: string, opts: SearchOptions = {
 
 const TYPO_MIN_LENGTH = 5;
 
-/** Whether a becomes b by one insertion, deletion or substitution, or not at all. */
 function withinOneEdit(a: string, b: string): boolean {
   if (Math.abs(a.length - b.length) > 1) return false;
   let i = 0;

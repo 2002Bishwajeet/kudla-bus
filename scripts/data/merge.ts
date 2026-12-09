@@ -101,7 +101,6 @@ export interface Report {
 export const round5 = (x: number) => Math.round(x * 1e5) / 1e5;
 export const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-/** The stops within NEAR_STOP_M of p, nearest first. */
 export const nearStopIds = (p: LatLon, stops: Stop[]): string[] =>
   stops
     .map((s) => ({ id: s.id, d: haversine(p, s) }))

@@ -65,11 +65,9 @@ export interface Place {
   lat: number;
   lon: number;
   nearStopIds: string[];
-  /** What it is, e.g. "restaurant"; only places from places.json have one. */
   kind?: string;
 }
 
-/** A named OSM feature from public/data/places.json: a restaurant, shop, hospital… */
 export interface NamedPlace extends Place {
   kind: string;
   kn?: string;
