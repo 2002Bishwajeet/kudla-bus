@@ -84,3 +84,32 @@ png(maskable, [512, 512], 'public/icons/icon-maskable-512.png');
 png(any, [180, 180], 'public/icons/apple-touch-icon.png');
 png(og, [1200, 630], 'public/og.png');
 png(banner, [1280, 320], 'docs/brand/banner.png');
+
+const FONT = /--font: ([^;]+);/.exec(readFileSync(at('src/styles/tokens.css'), 'utf8'))[1];
+const SPLASH_SCHEMES = {
+  light: { field: YELLOW, art: PLATE, text: PLATE },
+  dark: { field: '#171309', art: YELLOW, text: '#ebe1d1' },
+};
+const SPLASH_SIZES = JSON.parse(readFileSync(at('src/splash-sizes.json'), 'utf8'));
+
+function splash(w, h, { field, art, text }) {
+  const gw = w * 0.25;
+  const gh = (gw * glyph.height) / glyph.width;
+  const font = w * 0.075;
+  const top = (h - gh - font * 2) / 2;
+  return svg(
+    w,
+    h,
+    `<rect width="${w}" height="${h}" fill="${field}"/>` +
+      `<path transform="translate(${num((w - gw) / 2)} ${num(top)}) scale(${num(gw / glyph.width)})" fill="${art}" fill-rule="evenodd" d="${glyph.d}"/>` +
+      `<text x="${w / 2}" y="${num(top + gh + font * 2)}" text-anchor="middle" font-family="${FONT}" font-weight="500" font-size="${num(font)}" fill="${text}">Mangalore Bus</text>`,
+  );
+}
+
+for (const [w, h] of SPLASH_SIZES) {
+  for (const [scheme, colours] of Object.entries(SPLASH_SCHEMES)) {
+    const path = fileURLToPath(at(`public/splash/${w}x${h}-${scheme}.png`));
+    const full = execFileSync('rsvg-convert', ['--width', String(w), '--height', String(h)], { input: splash(w, h, colours) });
+    execFileSync('magick', ['png:-', '-colors', '32', '-strip', `PNG8:${path}`], { input: full });
+  }
+}
