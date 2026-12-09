@@ -1,4 +1,4 @@
-import { render, type ComponentChildren } from 'preact';
+import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { getLang, t } from '../i18n/t';
 import { useLocation } from '../location';
@@ -6,6 +6,7 @@ import { stopName } from '../names';
 import type { Stop } from '../types';
 import { BottomSheet } from '../ui/BottomSheet';
 import { MapIcon } from '../ui/icons';
+import { openSheet } from '../ui/openSheet';
 import { useOnline } from '../ui/Report';
 import { InDetailPane } from '../ui/TwoPane';
 import type { MapAnswer } from './answer';
@@ -85,19 +86,6 @@ function MapSheet({ answer, title, follow, onClose }: MapSheetProps) {
   );
 }
 
-/**
- * The sheet gets its own root under <body>: moving or removing the list item that opened it would
- * otherwise drop the modal <dialog> out of the top layer or close it mid-use.
- */
-function openMap(answer: MapAnswer, title: ComponentChildren, follow: boolean) {
-  const host = document.body.appendChild(document.createElement('div'));
-  const close = () => {
-    render(null, host);
-    host.remove();
-  };
-  render(<MapSheet answer={answer} title={title} follow={follow} onClose={close} />, host);
-}
-
 interface ShowMapProps extends PaneMapProps {
   answer: MapAnswer;
   title: ComponentChildren;
@@ -116,7 +104,7 @@ export function ShowMap({ answer, title, follow = false, outlined = false, scrol
         inPane ? (
           <InlineMap key={answerKey(answer)} answer={answer} follow={follow} scrollZoom={scrollZoom} {...pane} />
         ) : (
-          <button class={`${outlined ? 'btn-secondary' : 'btn-text'} map-toggle`} type="button" aria-haspopup="dialog" onClick={() => openMap(answer, title, follow)}>
+          <button class={`${outlined ? 'btn-secondary' : 'btn-text'} map-toggle`} type="button" aria-haspopup="dialog" onClick={() => openSheet((close) => <MapSheet answer={answer} title={title} follow={follow} onClose={close} />)}>
             <MapIcon />
             {t('map.show')}
           </button>

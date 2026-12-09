@@ -178,19 +178,20 @@ describe('where Fix this stop is found (#244)', () => {
     expect(text(icon.props.children)).toBe('Fix this stop');
     expect(drawn.find((n) => n.props.class === 'visually-hidden')).toBeDefined();
 
-    const body: unknown[] = [];
-    vi.stubGlobal('document', { body: { appendChild: (el: unknown) => (body.push(el), el) }, createElement: (tag: string) => ({ tag }) });
+    const body = new Set<object>();
+    vi.stubGlobal('document', { body: { appendChild: (el: object) => (body.add(el), el) }, createElement: () => ({ remove: () => body.clear() }) });
+    vi.stubGlobal('addEventListener', () => {});
+    vi.stubGlobal('removeEventListener', () => {});
     await (icon.props.onClick as () => Promise<void>)();
     expect(ofType(draw(FixStopButton, phone.props as unknown as FixStopButtonProps), FixStop)).toBeUndefined();
     const [[host, sheet]] = roots;
-    expect(body).toEqual([host]);
+    expect([...body]).toEqual([host]);
     expect((sheet as Node).type).toBe(FixStop);
     expect((sheet as Node).props).toMatchObject({ stop: stopB, data });
 
-    await (icon.props.onClick as () => Promise<void>)();
-    expect([...roots.keys()]).toEqual([host]);
     ((sheet as Node).props.onClose as () => void)();
     expect(roots.get(host)).toBeNull();
+    expect(body.size).toBe(0);
     vi.unstubAllGlobals();
 
     const wide = fixIn(true);

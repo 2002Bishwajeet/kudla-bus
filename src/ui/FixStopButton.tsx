@@ -1,7 +1,8 @@
-import { render, type ComponentChildren } from 'preact';
+import type { ComponentChildren } from 'preact';
 import type { NetworkData } from '../data';
 import { addStrings } from '../i18n/t';
 import type { Route, Stop } from '../types';
+import { openSheet } from './openSheet';
 import { showSnackbar } from './Snackbar';
 
 const loadSheet = () =>
@@ -9,8 +10,6 @@ const loadSheet = () =>
     addStrings(strings.default);
     return m.FixStop;
   });
-
-let sheetRoot: HTMLElement | undefined;
 
 interface FixStopButtonProps {
   stop: Stop;
@@ -25,10 +24,7 @@ interface FixStopButtonProps {
 export function FixStopButton({ stop, route, data, class: cls, label, children }: FixStopButtonProps) {
   const open = () =>
     loadSheet().then(
-      (Sheet) => {
-        const root = (sheetRoot ??= document.body.appendChild(document.createElement('div')));
-        render(<Sheet stop={stop} route={route} data={data} onClose={() => render(null, root)} />, root);
-      },
+      (Sheet) => openSheet((close) => <Sheet stop={stop} route={route} data={data} onClose={close} />),
       () => showSnackbar({ message: 'state.offlineFirst' }),
     );
   return (
