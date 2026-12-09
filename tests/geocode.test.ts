@@ -1,14 +1,15 @@
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { currentId, indexNetwork, placeOf } from '../src/data';
 import { directionsTo, isShortLink, parseLocation, resolveShortLink, searchOnline, spotId, spotPlace } from '../src/geocode';
 import en from '../src/i18n/en.json';
 import kn from '../src/i18n/kn.json';
-import { setLang } from '../src/i18n/t';
+import { loadLang, setLang } from '../src/i18n/t';
 import { labelOf, targetOf } from '../src/names';
 import { parseRoute } from '../src/router';
 import { plan } from '../src/routing/plan';
 import { toyNetwork } from './fixtures/toy-network';
 
+beforeAll(() => loadLang('kn'));
 afterEach(() => vi.unstubAllGlobals());
 
 const photon = {

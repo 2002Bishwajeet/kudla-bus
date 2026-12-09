@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import { haptic } from '../haptics';
 import { t } from '../i18n/t';
 import { problem, type Correction, type WorkerReport } from '../report';
 import { clientId, sendReport, type Outcome } from '../report-queue';
@@ -34,7 +35,11 @@ export function useRefocus<T extends HTMLElement>(step: unknown) {
 const OUTCOME_MESSAGE: Record<Outcome, string> = { sent: 'report.sent', queued: 'report.queued', failed: 'report.failed' };
 
 export const deliver = (report: WorkerReport): void =>
-  void sendReport(report).then((outcome) => showSnackbar({ message: OUTCOME_MESSAGE[outcome] }));
+  void sendReport(report).then((outcome) => {
+    const done = outcome !== 'failed';
+    if (done) haptic();
+    showSnackbar({ message: OUTCOME_MESSAGE[outcome], done });
+  });
 
 export const WrongBus = ({ report }: { report: Correction }) => (
   <Report label="report.wrongBus" toReport={(text, client) => problem(report, text, client)} />

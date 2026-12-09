@@ -1,6 +1,8 @@
-import { describe, it, expect } from 'vitest'
+import { beforeAll, describe, it, expect } from 'vitest'
 import { atStop, distance, walkMinutes, minutes, number, unit, longDate, stopDistance } from '../src/format'
-import { setLang } from '../src/i18n/t'
+import { loadLang, setLang } from '../src/i18n/t'
+
+beforeAll(() => loadLang('kn'))
 
 describe('format', () => {
   it('formats numbers in the reader\'s language', () => {

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { backTarget, href, nextDepth, parseRoute, PRIVACY_HREF } from '../src/router'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { backTarget, href, navKind, nextDepth, parseRoute, PRIVACY_HREF, transition } from '../src/router'
 import { targetOf } from '../src/names'
 
 describe('parseRoute', () => {
@@ -119,5 +119,127 @@ describe('back after a cold deep link', () => {
     expect(backTarget(d, detail, routes)).toBeNull()
     d = nextDepth({ d: 0 }, d, false)
     expect(backTarget(d, routes, routes)).toEqual(nearby)
+  })
+})
+
+describe('navKind', () => {
+  const r = parseRoute
+
+  it('fades through between tabs', () => {
+    expect(navKind(r('#/nearby'), r('#/routes'), false)).toBe('tab')
+    expect(navKind(r('#/routes'), r('#/plan'), true)).toBe('tab')
+  })
+
+  it('moves along the shared axis into and out of a detail', () => {
+    expect(navKind(r('#/routes'), r('#/route/37'), false)).toBe('fwd')
+    expect(navKind(r('#/route/37'), r('#/routes'), true)).toBe('back')
+    expect(navKind(r('#/plan'), r('#/trip'), false)).toBe('fwd')
+    expect(navKind(r('#/nearby'), r('#/settings'), false)).toBe('fwd')
+  })
+
+  it('leaves changes within one screen alone', () => {
+    expect(navKind(r('#/nearby'), r('#/nearby?stop=a'), false)).toBeUndefined()
+    expect(navKind(r('#/plan?to=stop:a'), r('#/plan?to=stop:b'), false)).toBeUndefined()
+  })
+})
+
+describe('transition', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const motion = (reduce: boolean) => vi.stubGlobal('matchMedia', () => ({ matches: reduce }))
+  const page = (startViewTransition?: (cb: () => Promise<void>) => void, querySelector: (s: string) => unknown = () => null) =>
+    vi.stubGlobal('document', { documentElement: { dataset: {} }, startViewTransition, querySelector })
+
+  it('falls back to a plain update without startViewTransition', () => {
+    page()
+    motion(false)
+    const update = vi.fn()
+    transition(update, 'tab')
+    expect(update).toHaveBeenCalledOnce()
+  })
+
+  it('updates plainly under reduced motion', () => {
+    const start = vi.fn()
+    page(start)
+    motion(true)
+    const update = vi.fn()
+    transition(update)
+    expect(update).toHaveBeenCalledOnce()
+    expect(start).not.toHaveBeenCalled()
+  })
+
+  it('drops the tapped plate’s shared name once the old screen is captured, so the detail header owns it', async () => {
+    let capture: (() => Promise<void>) | undefined
+    const removeAttribute = vi.fn()
+    const querySelector = vi.fn((s: string) => (s === '[data-morph]' ? { removeAttribute } : null))
+    page((cb) => void (capture = cb), querySelector)
+    motion(false)
+    const update = vi.fn(() => expect(removeAttribute).toHaveBeenCalledWith('data-morph'))
+    transition(update, 'fwd')
+    expect(removeAttribute).not.toHaveBeenCalled()
+    await capture!()
+    expect(update).toHaveBeenCalledOnce()
+  })
+
+  it('runs updates made before the capture in one transition, tagged with the last kind', async () => {
+    let capture: (() => Promise<void>) | undefined
+    const start = vi.fn((cb: () => Promise<void>) => void (capture = cb))
+    page(start)
+    motion(false)
+    const order: string[] = []
+    transition(() => order.push('close search'))
+    transition(() => order.push('route'), 'fwd')
+    expect(order).toEqual([])
+    expect(document.documentElement.dataset.nav).toBe('fwd')
+    await capture!()
+    expect(order).toEqual(['close search', 'route'])
+    expect(start).toHaveBeenCalledOnce()
+    transition(() => order.push('next'))
+    expect(start).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('navigated', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.resetModules()
+  })
+
+  async function page(hash: string, morph?: { removeAttribute: (a: string) => void }) {
+    const loc = { hash, replace: (h: string) => void (loc.hash = h) }
+    const html = { dataset: {} as Record<string, string> }
+    vi.stubGlobal('location', loc)
+    vi.stubGlobal('history', { state: null, replaceState: vi.fn(), back: vi.fn() })
+    vi.stubGlobal('scrollTo', vi.fn())
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    vi.stubGlobal('document', {
+      documentElement: html,
+      startViewTransition: vi.fn(),
+      querySelector: (s: string) => (s === '[data-morph]' ? morph ?? null : null),
+    })
+    vi.resetModules()
+    const router = await import('../src/router')
+    const go = (to: string, show = vi.fn()) => {
+      const old = `https://x/${loc.hash}`
+      loc.hash = to
+      router.navigated(old, show)
+      return show
+    }
+    return { router, loc, html, go }
+  }
+
+  it('slides back when the back arrow replaces a cold deep link with its parent', async () => {
+    const { router, loc, html } = await page('#/route/37')
+    router.back(parseRoute('#/routes'))
+    expect(loc.hash).toBe('#/routes')
+    router.navigated('https://x/#/route/37', vi.fn())
+    expect(html.dataset.nav).toBe('back')
+  })
+
+  it('drops the tapped plate’s shared name when the screen does not change', async () => {
+    const removeAttribute = vi.fn()
+    const { go } = await page('#/route/a', { removeAttribute })
+    const show = go('#/route/b')
+    expect(removeAttribute).toHaveBeenCalledWith('data-morph')
+    expect(show).toHaveBeenCalledWith(parseRoute('#/route/b'))
   })
 })

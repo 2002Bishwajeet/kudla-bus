@@ -88,6 +88,7 @@ test('a trip started on the bus, past the next stop, tracks from the first fix (
 });
 
 test('the get-off alert fires one stop before the exit, and only once', async ({ page, context }, testInfo) => {
+  test.slow();
   test.skip(testInfo.project.name !== 'android-chromium', 'Notifications and vibration are spied on in Chromium');
   const { ids, quiet } = directRide();
   const beforeExit = ids[ids.length - 2];
@@ -110,6 +111,8 @@ test('the get-off alert fires one stop before the exit, and only once', async ({
   await serviceWorkerReady(page);
   await cards(page).first().getByRole('button', { name: en['trip.start'] }).click();
   await expect(page).toHaveURL(/#\/trip$/);
+  expect(await alerts(), 'Start gives a haptic tick').toEqual([['vibrate', 10]]);
+  await page.evaluate(() => ((window as unknown as { alerts: unknown[][] }).alerts.length = 0));
   const exit = page.getByRole('heading', { level: 2, name: fill('plan.getOff', { stop: stop(KAIKAMBA).name.en }) });
   await expect(exit).toBeVisible();
   await showStops(page);

@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import fares from '../data/manual/fares.json'
 import { fareText, quoteFare } from '../src/fares'
 import en from '../src/i18n/en.json'
-import { setLang } from '../src/i18n/t'
+import { loadLang, setLang } from '../src/i18n/t'
 import type { Fare } from '../src/types'
 
 const privateFare: Fare = {
@@ -23,7 +23,10 @@ const staged: Fare = {
   ],
 }
 
-beforeAll(() => setLang('en'))
+beforeAll(() => {
+  setLang('en')
+  return Promise.all([loadLang('kn'), loadLang('hi')])
+})
 
 describe('quoteFare', () => {
   it('quotes "from" the minimum while no stage fares are collected', () => {

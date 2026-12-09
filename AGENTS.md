@@ -20,7 +20,7 @@ public/data/         network.json (generated, committed)
 src/app.tsx          shell + router: Nearby, Plan, Routes tabs; RouteDetail; Settings
 src/screens/         one file per screen
 src/routing/         worker.ts (Web Worker), plan.ts, search.ts, score.ts — pure functions, unit-tested
-src/i18n/            en.json kn.json hi.json (flat keys) + t.ts (~20 lines)
+src/i18n/            en.json kn.json hi.json (flat keys) + t.ts; only English is in the shell, kn and hi load as their own chunks (loadLang)
 src/i18n/legal/      privacy and terms text, loaded with the lazy Privacy screen (never from the shell)
 src/styles/          tokens.css (generated), base.css, components.css
 src/map/             lazy MapView (never imported from the shell)

@@ -142,14 +142,14 @@ export async function controlledByServiceWorker(page: Page) {
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
 }
 
-/** Waits for the map in `scope` to load and its canvas to stop changing: tiles drawn, camera at rest. */
+/** Waits for the map in `scope` to load and its canvas to stop changing: tiles drawn, camera at rest. CSS animations (the breathing ring) are frozen for the comparison. */
 export async function stillMap(scope: Locator) {
   await expect(scope.getByText(en['state.loading'])).toHaveCount(0, { timeout: 20_000 });
   let last: Buffer = Buffer.alloc(0);
   await expect
     .poll(
       async () => {
-        const next = await scope.locator('canvas').screenshot();
+        const next = await scope.locator('canvas').screenshot({ animations: 'disabled' });
         const same = next.equals(last);
         last = next;
         return same;

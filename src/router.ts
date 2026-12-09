@@ -1,6 +1,8 @@
 // Hash router: #/nearby?stop=<id> (default), #/plan?to=<kind>:<id>&from=<kind>:<id>&trip=<key>, #/routes,
 // #/route/<id>, #/settings, #/privacy, #/trip. stop and trip select the detail shown beside the list on wide screens.
 import { useEffect, useState } from 'preact/hooks'
+import { reducedMotion } from './haptics'
+import { clearMorph } from './ui/morph'
 
 export interface Ref {
   kind: 'stop' | 'place'
@@ -90,15 +92,48 @@ function sync(state: unknown, own: boolean) {
 
 if (typeof history !== 'undefined') sync(history.state, true)
 
+export type Nav = 'tab' | 'fwd' | 'back'
+
+const TABS = ['nearby', 'plan', 'routes']
+
+export function navKind(from: AppRoute, to: AppRoute, back: boolean): Nav | undefined {
+  if (from.name === to.name) return undefined
+  return TABS.includes(from.name) && TABS.includes(to.name) ? 'tab' : back ? 'back' : 'fwd'
+}
+
+let batch: (() => void)[] | undefined
+
+export function transition(update: () => void, nav = ''): void {
+  if (!document.startViewTransition || reducedMotion()) return update()
+  document.documentElement.dataset.nav = nav
+  if (batch) return void batch.push(update)
+  const updates = (batch = [update])
+  document.startViewTransition(async () => {
+    batch = undefined
+    clearMorph()
+    updates.forEach((u) => u())
+  })
+}
+
+export function navigated(oldURL: string, show: (to: AppRoute) => void): void {
+  const own = replacing
+  const was = depth
+  replacing = false
+  sync(history.state, own)
+  const from = parseRoute(new URL(oldURL).hash)
+  const to = parseRoute(location.hash)
+  const update = () => {
+    scrollTo(0, 0)
+    show(to)
+  }
+  const nav = navKind(from, to, own || depth < was)
+  nav ? transition(update, nav) : (clearMorph(), update())
+}
+
 export function useRoute(): AppRoute {
   const [route, setRoute] = useState(() => parseRoute(location.hash))
   useEffect(() => {
-    const on = () => {
-      const own = replacing
-      replacing = false
-      sync(history.state, own)
-      setRoute(parseRoute(location.hash))
-    }
+    const on = (e: HashChangeEvent) => navigated(e.oldURL, setRoute)
     addEventListener('hashchange', on)
     return () => removeEventListener('hashchange', on)
   }, [])

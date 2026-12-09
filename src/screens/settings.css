@@ -1,0 +1,63 @@
+.list-item-trailing {
+  padding-right: 4px;
+}
+
+.offline-map {
+  display: grid;
+  gap: 12px;
+  margin: 24px var(--margin) 0;
+}
+.offline-map-title {
+  font: var(--title-medium);
+}
+.offline-map-status {
+  color: var(--on-surface-variant);
+  font: var(--body-medium);
+}
+.offline-map progress {
+  width: 100%;
+  height: 4px;
+  appearance: none;
+  border: 0;
+  border-radius: var(--corner-extra-small);
+  background: var(--surface-container-highest);
+  color: var(--primary);
+  overflow: hidden;
+}
+.offline-map progress::-webkit-progress-bar {
+  background: var(--surface-container-highest);
+}
+.offline-map progress::-webkit-progress-value {
+  background: var(--primary);
+}
+.offline-map progress::-moz-progress-bar {
+  background: var(--primary);
+}
+.offline-map .btn,
+.offline-map .btn-secondary {
+  justify-self: start;
+}
+
+@media (min-width: 1024px) {
+  .shell-main > .settings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+    align-items: start;
+    max-width: 1144px;
+  }
+  .settings-group {
+    margin-top: 24px;
+    padding-bottom: 16px;
+    border-radius: var(--corner-large);
+    background: var(--surface-container-low);
+  }
+  .settings-group-title {
+    padding: 20px var(--margin) 0;
+    font: var(--title-medium);
+  }
+  .settings .offline-map {
+    margin: 24px 0 0;
+    background: var(--surface-container-low);
+  }
+}
