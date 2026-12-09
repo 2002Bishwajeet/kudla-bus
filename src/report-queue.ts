@@ -16,7 +16,6 @@ type Post = (url: string, init: RequestInit) => Promise<Response>
 /** sent: the worker has it. queued: it waits on the phone to go later. failed: it is not sent and will not be. */
 export type Outcome = 'sent' | 'queued' | 'failed'
 
-/** busy: a 5xx or 429, worth trying again. rejected: a 400, never. */
 type Answer = 'sent' | 'offline' | 'busy' | 'rejected'
 
 interface Queued {
