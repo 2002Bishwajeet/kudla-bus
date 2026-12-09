@@ -1867,6 +1867,24 @@ p.map-float {
     align-items: start;
     max-width: 1144px;
   }
+  .page-title {
+    grid-column: 1 / -1;
+    padding: 24px var(--margin) 0;
+  }
+  .settings-group {
+    margin-top: 24px;
+    padding-bottom: 16px;
+    border-radius: var(--corner-large);
+    background: var(--surface-container-low);
+  }
+  .settings-group-title {
+    padding: 20px var(--margin) 0;
+    font: var(--title-medium);
+  }
+  .settings .offline-map {
+    margin: 24px 0 0;
+    background: var(--surface-container-low);
+  }
 
   .trip-pinned {
     top: 0;
@@ -1969,15 +1987,28 @@ p.map-float {
   }
 }
 
+@media (min-width: 1440px) {
+  .card-meta,
+  .list-note,
+  .list-item-supporting,
+  .route-meta,
+  .nearby-status,
+  .plan-note,
+  .trip-cards .ride-aside {
+    font: var(--body-large);
+  }
+  .route-list .list-item-text,
+  .stops .list-item-text {
+    font: var(--title-medium);
+  }
+}
+
 @media (min-width: 1600px) {
   .pane-detail {
     --detail: min(560px, calc((100vw - 264px - 12px - 480px - 12px - 24px - 24px) / 2));
   }
-  .pane-detail > :not(.map-inline, .pane-empty) {
+  .pane-detail:has(> * .map-inline) > * {
     max-width: var(--detail);
-  }
-  .pane-detail > :not(.map-inline, .pane-empty, :has(.map-inline)) {
-    max-width: 640px;
   }
   .pane-detail > * .map-inline {
     position: fixed;

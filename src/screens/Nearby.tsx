@@ -139,6 +139,18 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
     </div>
   );
   const picked = selected ? data.stopById.get(selected) : undefined;
+  const listed = off || !near ? [] : near.stops.map(({ stop }) => stop);
+  const mapped = picked && !listed.some((s) => s.id === picked.id) ? [picked, ...listed] : listed;
+  const stopsMap = (scrollZoom: boolean) => (
+    <ShowMap
+      answer={stopAnswer(...mapped)}
+      title={t('nav.nearby')}
+      scrollZoom={scrollZoom}
+      lit={lit ?? picked}
+      centre={picked}
+      onReady={(view) => view.onPinTap((stop) => (location.hash = href({ name: 'nearby', params: { stop: stop.id } })))}
+    />
+  );
   const closePlanFrom = () => {
     setPlanningFrom(false);
     planFrom.current?.focus();
@@ -148,27 +160,17 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
     <>
       {wide ? (
         <TwoPane
+          title={t('page.nearby')}
           list={list}
           detail={
             picked ? (
-              <StopDetail stop={picked} routes={routesNear(picked.id)} data={data}>
+              <StopDetail stop={picked} routes={routesNear(picked.id)} data={data} map={stopsMap(false)}>
                 <button class="btn" type="button" ref={planFrom} onClick={() => setPlanningFrom(true)}>
                   {t('nearby.planFrom')}
                 </button>
               </StopDetail>
             ) : (
-              !off &&
-              !!near?.stops.length &&
-              mapSupported() &&
-              reachable && (
-                <ShowMap
-                  answer={stopAnswer(...near.stops.map((s) => s.stop))}
-                  title={t('nav.nearby')}
-                  scrollZoom
-                  focus={{ next: lit }}
-                  onReady={(view) => view.onPinTap((stop) => (location.hash = href({ name: 'nearby', params: { stop: stop.id } })))}
-                />
-              )
+              !!listed.length && mapSupported() && reachable && stopsMap(true)
             )
           }
           selected={selected}

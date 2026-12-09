@@ -114,12 +114,12 @@ test('Locate me stays in the list; only the pane map\'s own Locate button, once 
   expect(hiders).toEqual(['.two-pane:has(.pane-detail .map-locate) .nearby-fab']);
 });
 
-test('hovering or focusing a stop card rings its pin on the map, and leaving clears it (#208)', () => {
+test('hovering or focusing a stop card lights its pin on the map, and leaving clears it (#208, #213)', () => {
   const cards = () => nodes(renderNearby().list).find((n) => n.props.class === 'stop-cards')!;
   const card = nodes(cards()).find((n) => n.type === (StopCard as unknown))!;
   const li = StopCard(card.props as unknown as Parameters<typeof StopCard>[0]) as Node;
   const event = { target: { closest: (sel: string) => (sel === '[data-stop]' ? { dataset: { stop: li.props['data-stop'] } } : null) } };
-  const lit = () => ((renderNearby().detail as Node).props.focus as { next?: { id: string } }).next?.id;
+  const lit = () => ((renderNearby().detail as Node).props.lit as { id: string } | undefined)?.id;
 
   for (const [enter, leave] of [
     ['onMouseOver', 'onMouseLeave'],
@@ -140,4 +140,54 @@ test('a click on a pin in the Nearby map opens that stop beside the list (#208)'
   tap(a);
   expect(globalThis.location.hash).toBe('#/nearby?stop=a');
   vi.unstubAllGlobals();
+});
+
+const listedIds = (list: Node) => nodes(list).filter((n) => n.type === (StopCard as unknown)).map((n) => (n.props.stop as { id: string }).id);
+const mapOfChosen = (selected: string) => {
+  const { list, detail } = renderNearby({ selected });
+  return { listed: listedIds(list), map: (detail as Node).props.map as Node };
+};
+const answerIds = (map: Node) => (map.props.answer as { stops: { id: string }[] }).stops.map((s) => s.id);
+
+test('a chosen stop is lit and centred on the map of the listed stops, so the list stays linked to the map (#213)', () => {
+  const { listed, map } = mapOfChosen('a');
+  expect(listed.length).toBeGreaterThan(1);
+  expect(map.type).toBe(ShowMap);
+  expect(answerIds(map)).toEqual(listed);
+  expect((map.props.lit as { id: string }).id).toBe('a');
+  expect((map.props.centre as { id: string }).id).toBe('a');
+  expect(map.props.scrollZoom).toBe(false);
+});
+
+test('a chosen stop far from me is mapped too, beside the listed ones (#213)', () => {
+  const { listed, map } = mapOfChosen('l');
+  expect(listed).not.toContain('l');
+  expect(answerIds(map)).toEqual(['l', ...listed]);
+  expect((map.props.centre as { id: string }).id).toBe('l');
+});
+
+test('a pointed-at card outranks the chosen stop for the light, but the map stays centred on the chosen one (#213)', () => {
+  const cards = () => nodes(renderNearby({ selected: 'a' }).list).find((n) => n.props.class === 'stop-cards')!;
+  const other = listedIds(renderNearby({ selected: 'a' }).list).find((id) => id !== 'a')!;
+  (cards().props.onMouseOver as (e: unknown) => void)({ target: { closest: () => ({ dataset: { stop: other } }) } });
+  const map = (renderNearby({ selected: 'a' }).detail as Node).props.map as Node;
+  expect((map.props.lit as { id: string }).id).toBe(other);
+  expect((map.props.centre as { id: string }).id).toBe('a');
+});
+
+test('a click on a pin in the map beside a chosen stop opens that stop (#213)', () => {
+  vi.stubGlobal('location', { hash: '' });
+  const { map } = mapOfChosen('a');
+  let tap: (stop: { id: string }) => void = () => {};
+  (map.props.onReady as (view: { onPinTap: (cb: typeof tap) => void }) => void)({ onPinTap: (cb) => (tap = cb) });
+  tap({ id: 'b' });
+  expect(globalThis.location.hash).toBe('#/nearby?stop=b');
+  vi.unstubAllGlobals();
+});
+
+test('the list pane is titled for desktop, where no app bar names the screen (#213)', () => {
+  hooks.i = 0;
+  const page = Nearby({ data, wide: true, pins: [], onPins: () => {}, onSearch: () => {}, searchOverlay: () => null }) as Node;
+  const twoPane = nodes(page).find((n) => n.type === (TwoPane as unknown))!;
+  expect(twoPane.props.title).toBe('Nearby stops');
 });

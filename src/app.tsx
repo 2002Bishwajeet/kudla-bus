@@ -109,7 +109,7 @@ export function App() {
   const routeId = route.name === 'route' ? (ready && currentId(ready, 'route', route.params.id)) || route.params.id : undefined;
   const body =
     route.name === 'settings' ? (
-      <Settings lang={lang} onLang={changeLang} net={net} pins={pins} onPins={setPins} />
+      <Settings wide={wide} lang={lang} onLang={changeLang} net={net} pins={pins} onPins={setPins} />
     ) : net.status === 'error' ? (
       <div class="page">
         <EmptyState message={t('state.offlineFirst')} action={t('action.retry')} onAction={net.retry} />
@@ -129,6 +129,7 @@ export function App() {
     ) : route.name === 'routes' || routeId ? (
       wide ? (
         <TwoPane
+          title={t('nav.routes')}
           list={<Routes data={net.data} selected={routeId} />}
           detail={
             routeId && (

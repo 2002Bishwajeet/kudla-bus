@@ -92,6 +92,12 @@ async function expectSearchDocked(page: Page, where: string) {
   }
 }
 
+const tripHeading = (page: Page) => detailPane(page).getByRole('article').getByRole('heading', { level: 3 });
+const rideStops = (page: Page) => detailPane(page).getByRole('region', { name: en['route.stops'] });
+const pageHeading = (page: Page, name: string) => page.getByRole('main').getByRole('heading', { level: 1, name, exact: true });
+const settingsGroup = (page: Page, key: string) =>
+  page.locator('main section', { has: page.getByRole('heading', { level: 2, name: en[key], exact: true }) }).first();
+
 const nearbyPane = (page: Page) => detailPane(page).locator('canvas').or(detailPane(page).getByText(en['pane.stop']));
 
 test.use({ geolocation: STATE_BANK_BUS_STAND, permissions: ['geolocation'] });
@@ -135,6 +141,50 @@ for (const viewport of [
       const column = (await page.locator('main .settings').boundingBox())!;
       const vw = await page.evaluate(() => document.documentElement.clientWidth);
       expect(column.x + column.width / 2, 'Settings is centred in the content area').toBeCloseTo((264 + vw) / 2, 0);
+    });
+
+    test('each screen starts with its headline, and a chosen stop or route names the detail pane (#213)', async ({ page }) => {
+      for (const [url, key] of [
+        ['./#/nearby', 'page.nearby'],
+        ['./#/plan', 'page.plan'],
+        ['./#/routes', 'nav.routes'],
+        ['./#/settings', 'nav.settings'],
+      ] as const) {
+        await page.goto(url);
+        await expect(pageHeading(page, en[key]), url).toBeVisible();
+        await expect(page.getByRole('main').getByRole('heading', { level: 1 }), url).toHaveCount(1);
+      }
+
+      await page.goto('./');
+      const card = stopCardLink(listPane(page));
+      const name = (await card.getByRole('heading', { level: 2 }).textContent())!;
+      await card.click();
+      await expect(detailPane(page).getByRole('heading', { level: 2 })).toHaveText(name);
+
+      await page.goto(ROUTE);
+      await expect(detailPane(page).getByRole('heading', { level: 2 }).first()).toHaveText(`${stopName(route.from)} → ${stopName(route.to)}`);
+    });
+
+    test('Settings groups Display, Buses, Your data and About into titled cards, in that order (#213)', async ({ page }) => {
+      await page.goto('./#/settings');
+      const display = settingsGroup(page, 'settings.display');
+      await expect(display.getByRole('group', { name: en['settings.language'] })).toBeVisible();
+      await expect(display.getByRole('group', { name: en['settings.theme'] })).toBeVisible();
+      await expect(settingsGroup(page, 'settings.buses').getByRole('group', { name: en['filter.label'] })).toBeVisible();
+      const yours = settingsGroup(page, 'settings.yourData');
+      await expect(yours.getByRole('heading', { name: en['settings.pinned'] })).toBeVisible();
+      await expect(yours.getByRole('button', { name: en['settings.clearRecents'] })).toBeVisible();
+      const about = settingsGroup(page, 'settings.about');
+      await expect(about.getByRole('heading', { name: en['settings.dataVersion'] })).toBeVisible();
+      await expect(about.getByRole('heading', { name: en['settings.attribution'] })).toBeVisible();
+      await expect(about.getByRole('link', { name: en['settings.codeLicence'] })).toBeVisible();
+
+      const order = await page
+        .getByRole('main')
+        .getByRole('heading', { level: 2 })
+        .evaluateAll((all) => all.map((h) => h.textContent));
+      const groups = [en['settings.display'], en['settings.buses'], en['settings.yourData'], en['settings.about']];
+      expect(order.filter((t) => groups.includes(t!))).toEqual(groups);
     });
 
     test('pinned places sit in one column under the search, one line each; recents stay in the search view (#208)', async ({ page }) => {
@@ -362,6 +412,13 @@ for (const viewport of [
       await expect(trip.getByRole('button', { name: en['trip.start'] })).toBeVisible();
       await expect(trip.getByRole('heading', { level: 3 })).toBeFocused();
 
+      const stops = rideStops(page).getByRole('listitem');
+      await expect(stops.first()).toHaveText(fill('plan.board', { stop: stopName(STATE_BANK) }));
+      await expect(stops.last()).toHaveText(fill('plan.getOff', { stop: stopName(KAIKAMBA) }));
+      await expect(stops.first().locator('strong')).toHaveCount(1);
+      await expect(stops.last().locator('strong')).toHaveCount(1);
+      expect(await stops.count(), 'every stop of the ride, not just its ends').toBeGreaterThan(2);
+
       await page.keyboard.press('Escape');
       await expect(pick).toBeFocused();
     });
@@ -409,7 +466,7 @@ for (const viewport of [
       await page.goto(PLAN);
       await tripCard(listPane(page), '45C').getByRole('link', { name: TRIP_LINK }).click();
       const start = detailPane(page).getByRole('button', { name: en['trip.start'] });
-      await expect(detailPane(page).getByRole('heading', { level: 3 })).toBeFocused();
+      await expect(tripHeading(page)).toBeFocused();
 
       const operator = listPane(page).getByRole('radio', { name: en[`operator.${route.operator}`] });
       await operator.focus();
@@ -423,7 +480,7 @@ for (const viewport of [
       await page.reload();
       await expect(start).toBeVisible();
       await settle(page);
-      await expect(detailPane(page).getByRole('heading', { level: 3 })).not.toBeFocused();
+      await expect(tripHeading(page)).not.toBeFocused();
     });
 
     test('the nav keeps focus when it switches tabs', async ({ page, browserName }) => {
@@ -558,6 +615,10 @@ test.describe('phone 390 px', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test('keeps the top bar, the bottom nav bar and one column', async ({ page }) => {
+    for (const url of ['./#/nearby', './#/plan', './#/routes', './#/settings']) {
+      await page.goto(url);
+      await expect(page.getByRole('main').getByRole('heading', { level: 1 }), `${url} keeps its title in the app bar`).toHaveCount(0);
+    }
     await page.goto('./');
     await expect(page.getByRole('banner').getByRole('link', { name: en['nav.settings'] })).toBeVisible();
     await expect(page.getByRole('main').getByRole('list', { name: prefix('nearby.routesAt') })).toHaveCount(3);
@@ -740,10 +801,31 @@ test.describe('ultrawide 2048×1080 (#208)', () => {
     expect(await mapIsLast(), 'the trip').toBe(true);
   });
 
-  test('Settings: two columns, centred', async ({ page }) => {
+  test('Settings: two columns of cards, centred', async ({ page }) => {
     await page.goto('./#/settings');
-    await beside(page.getByRole('group', { name: en['settings.language'] }), page.getByRole('group', { name: en['filter.label'] }));
+    await beside(settingsGroup(page, 'settings.display'), settingsGroup(page, 'settings.yourData'));
     await expectWidthUsed(rail(page), page.locator('main .settings'));
+  });
+
+  test("Plan: the ride's stops fill the column under the chosen trip, beside the map (#213)", async ({ page }) => {
+    await page.goto(PLAN);
+    await listPane(page).getByRole('article').first().getByRole('link', { name: TRIP_LINK }).click();
+    await expect(paneMap(page)).toBeVisible();
+    const [card, stops] = await Promise.all([detail(page).boundingBox(), rideStops(page).boundingBox()]);
+    expect(stops!.y, 'the stops come under the trip card').toBeGreaterThan(card!.y + card!.height);
+    expect(stops!.x).toBe(card!.x);
+    expect(stops!.width).toBe(card!.width);
+    await beside(rideStops(page), paneMap(page));
+  });
+
+  test('type steps up a size beside the list: body text 16 px, stop and route names title-medium (#213)', async ({ page }) => {
+    await page.goto(ROUTE);
+    const font = (l: Locator) => l.evaluate((el) => [getComputedStyle(el).fontSize, getComputedStyle(el).fontWeight]);
+    await expect(listPane(page).locator('.list-item-supporting').first()).toBeVisible();
+    expect(await font(listPane(page).locator('.list-note').first())).toEqual(['16px', '400']);
+    expect(await font(listPane(page).locator('.list-item-supporting').first())).toEqual(['16px', '400']);
+    expect(await font(listPane(page).locator('.route-list .list-item-text').first())).toEqual(['16px', '500']);
+    expect(await font(detailPane(page).locator('.stops .list-item-text').first())).toEqual(['16px', '500']);
   });
 });
 
@@ -774,6 +856,12 @@ test.describe('evidence screenshots', () => {
         await expect(page.getByText(en['locating'])).toHaveCount(0);
         if (wide) await stillMap(detailPane(page));
         await shot(`nearby-${colorScheme}`);
+
+        if (wide) {
+          await listPane(page).getByRole('link').filter({ has: page.getByRole('heading', { level: 2 }) }).nth(1).focus();
+          await stillMap(detailPane(page));
+          await evidence(page, testInfo, `${size}-nearby-lit-${colorScheme}`);
+        }
 
         if (wide) {
           await stopCardLink(listPane(page)).click();

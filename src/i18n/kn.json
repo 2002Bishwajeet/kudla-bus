@@ -217,5 +217,11 @@
   "report.failed": "ಕ್ಷಮಿಸಿ, ಕಳುಹಿಸಲು ಆಗಲಿಲ್ಲ",
   "report.wrongBus": "ತಪ್ಪು ಬಸ್?",
   "notice.data": "ಬಸ್ ಸಂಖ್ಯೆಗಳು ಸಮುದಾಯ ಮೂಲಗಳಿಂದ ಬಂದಿವೆ, ಹಳೆಯದಾಗಿರಬಹುದು. ಬಸ್ಸಿನ ಮೇಲಿನ ಫಲಕ ನೋಡಿ.",
-  "notice.fix": "ಸರಿಪಡಿಸಲು ಸಹಾಯ ಮಾಡಿ"
+  "notice.fix": "ಸರಿಪಡಿಸಲು ಸಹಾಯ ಮಾಡಿ",
+  "page.nearby": "ಹತ್ತಿರದ ನಿಲ್ದಾಣಗಳು",
+  "page.plan": "ಪ್ರಯಾಣ ಯೋಜಿಸಿ",
+  "settings.display": "ಪ್ರದರ್ಶನ",
+  "settings.buses": "ಬಸ್‌ಗಳು",
+  "settings.yourData": "ನಿಮ್ಮ ಡೇಟಾ",
+  "settings.about": "ಆ್ಯಪ್ ಬಗ್ಗೆ"
 }

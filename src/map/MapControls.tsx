@@ -15,6 +15,8 @@ interface MapControlsProps {
   loc: LocationState & { request: () => void };
   follow: boolean;
   focus?: TripFocus;
+  lit?: Stop;
+  centre?: Stop;
   tapped?: Stop;
   onStopTap: (stop?: Stop) => void;
 }
@@ -35,7 +37,7 @@ function useCompass(on: boolean): number | undefined {
   return on ? heading : undefined;
 }
 
-export function MapControls({ view, loc, follow: followFromStart, focus = {}, tapped, onStopTap }: MapControlsProps) {
+export function MapControls({ view, loc, follow: followFromStart, focus = {}, lit, centre, tapped, onStopTap }: MapControlsProps) {
   const me = liveFix(loc);
   const [follow, setFollow] = useState(followFromStart);
   const [asked, setAsked] = useState(false);
@@ -61,6 +63,12 @@ export function MapControls({ view, loc, follow: followFromStart, focus = {}, ta
   useEffect(() => {
     view.markExit(exit, getOffSoon);
   }, [exit, getOffSoon]);
+  useEffect(() => {
+    view.highlight(lit);
+  }, [lit]);
+  useEffect(() => {
+    if (centre) view.centre(centre);
+  }, [centre]);
   useEffect(() => {
     if (!follow || !me) return;
     aim(me, zoomIn.current);

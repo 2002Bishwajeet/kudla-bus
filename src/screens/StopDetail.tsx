@@ -1,8 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import type { NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
-import { stopAnswer } from '../map/answer';
-import { ShowMap } from '../map/ShowMap';
 import { stopName } from '../names';
 import type { Route, Stop } from '../types';
 import { RouteList } from './Routes';
@@ -11,10 +9,11 @@ interface StopDetailProps {
   stop: Stop;
   routes: Route[];
   data: NetworkData;
+  map: ComponentChildren;
   children?: ComponentChildren;
 }
 
-export function StopDetail({ stop, routes, data, children }: StopDetailProps) {
+export function StopDetail({ stop, routes, data, map, children }: StopDetailProps) {
   const name = stopName(stop, getLang());
   return (
     <article>
@@ -23,7 +22,7 @@ export function StopDetail({ stop, routes, data, children }: StopDetailProps) {
         <p class="route-meta">{children}</p>
       </header>
       {routes.length > 0 && <RouteList routes={routes} data={data} label={t('nearby.routesAt', { name })} />}
-      <ShowMap answer={stopAnswer(stop)} title={name} />
+      {map}
     </article>
   );
 }

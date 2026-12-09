@@ -16,6 +16,10 @@ export interface MapStageProps {
   /** Keep my location in view as it moves (the trip in progress). */
   follow: boolean;
   focus?: TripFocus;
+  /** Drawn larger and named: the stop pointed at in a list, or the one chosen. */
+  lit?: Stop;
+  /** Eased into the middle of the map whenever it changes. */
+  centre?: Stop;
   onStale: () => void;
   /** The approximate stop explained over the map; a tap on the map sets or clears it. */
   tapped?: Stop;
@@ -36,7 +40,7 @@ export function MapStage(props: MapStageProps) {
   return <Stage key={useTheme()} {...props} />;
 }
 
-function Stage({ answer, loc, follow, focus, onStale, tapped, onStopTap, scrollZoom = true, onReady }: MapStageProps) {
+function Stage({ answer, loc, follow, focus, lit, centre, onStale, tapped, onStopTap, scrollZoom = true, onReady }: MapStageProps) {
   const el = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<{ view: MapView; Controls: MapModule['MapControls'] }>();
   const [failed, setFailed] = useState(false);
@@ -65,7 +69,7 @@ function Stage({ answer, loc, follow, focus, onStale, tapped, onStopTap, scrollZ
       <div class="map" ref={el} />
       {tapped && <ApproxStop key={tapped.id} stop={tapped} onClose={() => onStopTap()} />}
       {map ? (
-        <map.Controls view={map.view} loc={loc} follow={follow} focus={focus} tapped={tapped} onStopTap={onStopTap} />
+        <map.Controls view={map.view} loc={loc} follow={follow} focus={focus} lit={lit} centre={centre} tapped={tapped} onStopTap={onStopTap} />
       ) : (
         <p class="map-status" role="status">
           {t(failed ? 'map.failed' : 'state.loading')}

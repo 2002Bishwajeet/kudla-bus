@@ -217,5 +217,11 @@
   "report.failed": "माफ़ कीजिए, भेजा नहीं जा सका",
   "report.wrongBus": "गलत बस?",
   "notice.data": "बस नंबर सामुदायिक स्रोतों से लिए गए हैं और पुराने हो सकते हैं। बस पर लगा बोर्ड देखें।",
-  "notice.fix": "ठीक करने में मदद करें"
+  "notice.fix": "ठीक करने में मदद करें",
+  "page.nearby": "आस-पास के स्टॉप",
+  "page.plan": "यात्रा की योजना बनाएँ",
+  "settings.display": "डिस्प्ले",
+  "settings.buses": "बसें",
+  "settings.yourData": "आपका डेटा",
+  "settings.about": "ऐप के बारे में"
 }
