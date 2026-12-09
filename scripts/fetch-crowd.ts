@@ -1,4 +1,3 @@
-// npm run data:crowd: rider stop marks from the report worker → data/manual/boarding.json, then rebuild with a "Rider marks" report section (#186).
 import { readFile, writeFile } from 'node:fs/promises';
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';

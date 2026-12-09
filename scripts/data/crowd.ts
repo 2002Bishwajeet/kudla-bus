@@ -1,4 +1,3 @@
-// Turn rider stop marks from the report worker into boarding points for review (#186; docs/SPEC.md → Boarding points, Report worker).
 import { haversine, type LatLon } from '../../src/routing/geo';
 import type { ManualBoarding } from './merge';
 import { table } from './report';
