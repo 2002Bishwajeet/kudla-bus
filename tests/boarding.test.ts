@@ -1,4 +1,3 @@
-import type { ComponentChildren, VNode } from 'preact';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { indexNetwork } from '../src/data';
 import { setLang } from '../src/i18n/t';
@@ -11,6 +10,7 @@ import type { BoardingPoint, Network, Stop } from '../src/types';
 import { MapsLink } from '../src/ui/MapsLink';
 import { TripCard } from '../src/ui/TripCard';
 import { route, toyNetwork } from './fixtures/toy-network';
+import { nodes, type Node } from './helpers/vnodes';
 
 beforeAll(() => setLang('en'));
 
@@ -97,14 +97,7 @@ describe('placed', () => {
   });
 });
 
-type Node = VNode<Record<string, unknown>>;
 const is = (component: unknown) => (n: Node) => n.type === component;
-function nodes(tree: ComponentChildren): Node[] {
-  if (tree == null || typeof tree !== 'object') return [];
-  if (Array.isArray(tree)) return tree.flatMap(nodes);
-  const v = tree as Node;
-  return [v, ...nodes(v.props.children as ComponentChildren)];
-}
 
 describe('Plan with a two-sided Kankanady (#183)', () => {
   const trip = (to: string) => plan(net, north, { stopId: to })[0];
