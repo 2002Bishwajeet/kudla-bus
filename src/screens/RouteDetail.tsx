@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect } from 'preact/hooks';
+import { useContext, useEffect } from 'preact/hooks';
 import type { NetworkData } from '../data';
 import { frequency, upcoming } from '../departures';
 import { fareText } from '../fares';
@@ -14,6 +14,7 @@ import { EmptyState } from '../ui/EmptyState';
 import { OperatorBadge } from '../ui/OperatorBadge';
 import { shownRide, WrongBus } from '../ui/Report';
 import { RoutePlate } from '../ui/RoutePlate';
+import { InDetailPane } from '../ui/TwoPane';
 import { RouteStops } from './RouteStops';
 
 function byStop(departures: Departures[]): Departures[][] {
@@ -24,6 +25,7 @@ function byStop(departures: Departures[]): Departures[][] {
 
 export function RouteDetail({ id, data, children }: { id: string; data: NetworkData; children?: ComponentChildren }) {
   const route = data.routeById.get(id);
+  const inPane = useContext(InDetailPane);
 
   useEffect(() => {
     if (route) recents.add({ kind: 'route', id: route.id, label: route.number });
@@ -46,6 +48,17 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
   });
   const fare = fareText(data.network.fares, route.operator);
   const often = frequency(route);
+  const map = (
+    <ShowMap
+      outlined
+      answer={routeAnswer(data, route)}
+      title={
+        <>
+          <RoutePlate number={route.number} /> {name(route.from)} → {name(route.to)}
+        </>
+      }
+    />
+  );
 
   return (
     <article class="route-detail">
@@ -59,15 +72,7 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
           {often && <span>{often}</span>}
           {fare && <span>{fare.student ? `${fare.fare} · ${fare.student}` : fare.fare}</span>}
           {route.numberConfidence === 'old' && <span>{t('numberChanged')}</span>}
-          <ShowMap
-            outlined
-            answer={routeAnswer(data, route)}
-            title={
-              <>
-                <RoutePlate number={route.number} /> {name(route.from)} → {name(route.to)}
-              </>
-            }
-          />
+          {!inPane && map}
         </div>
       </header>
 
@@ -85,6 +90,7 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
       <RouteStops key={route.id} route={route} data={data} name={name} />
 
       <WrongBus report={{ shown: [shownRide(data, route.number, route.stopIds)], version: data.network.version }} />
+      {inPane && map}
     </article>
   );
 }

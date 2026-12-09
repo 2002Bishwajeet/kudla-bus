@@ -1,15 +1,18 @@
 import type { ComponentChildren, VNode } from 'preact';
-import { expect, test, vi } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import { indexNetwork } from '../src/data';
 import type { LocationState } from '../src/location';
 import { ShowMap } from '../src/map/ShowMap';
 import { Nearby } from '../src/screens/Nearby';
+import { StopDetail } from '../src/screens/StopDetail';
+import { StopCard } from '../src/ui/StopCard';
 import { TwoPane } from '../src/ui/TwoPane';
 import { toyNetwork } from './fixtures/toy-network';
 
 const location = vi.hoisted(() => ({ state: {} as LocationState }));
 const map = vi.hoisted(() => ({ reachable: true }));
 const net = vi.hoisted(() => ({ online: false }));
+const hooks = vi.hoisted(() => ({ state: [] as unknown[], i: 0 }));
 
 vi.mock('../src/map/support', () => ({ mapSupported: () => true }));
 vi.mock('../src/map/offline', () => ({ mapReachable: () => map.reachable }));
@@ -23,7 +26,11 @@ vi.mock('../src/location', async (actual) => ({
 }));
 vi.mock('preact/hooks', async (actual) => ({
   ...(await actual<typeof import('preact/hooks')>()),
-  useState: <T>(init: T | (() => T)) => [typeof init === 'function' ? (init as () => T)() : init, () => {}],
+  useState: <T>(init: T | (() => T)) => {
+    const i = hooks.i++;
+    if (!(i in hooks.state)) hooks.state[i] = typeof init === 'function' ? (init as () => T)() : init;
+    return [hooks.state[i], (v: T) => (hooks.state[i] = v)];
+  },
   useRef: () => ({ current: null }),
 }));
 
@@ -32,14 +39,31 @@ type Node = VNode<Record<string, unknown>>;
 const data = indexNetwork(toyNetwork);
 const a = toyNetwork.stops.find((s) => s.id === 'a')!;
 
-function detailPane(status: LocationState['status'], reachable = true, online = false) {
+beforeEach(() => {
+  hooks.state = [];
+  hooks.i = 0;
+});
+
+interface Render {
+  wide?: boolean;
+  status?: LocationState['status'];
+  reachable?: boolean;
+  online?: boolean;
+  selected?: string;
+}
+
+function renderNearby({ wide = true, status = 'fresh', reachable = true, online = false, selected }: Render = {}) {
   map.reachable = reachable;
   net.online = online;
   location.state = { status, fix: { lat: a.lat, lon: a.lon, t: 0 } };
-  const page = Nearby({ data, wide: true, pins: [], onPins: () => {}, onSearch: () => {}, searchOverlay: () => null }) as Node;
+  hooks.i = 0;
+  const page = Nearby({ data, wide, selected, pins: [], onPins: () => {}, onSearch: () => {}, searchOverlay: () => null }) as Node;
   const panes = ([] as ComponentChildren[]).concat(page.props.children as ComponentChildren) as Node[];
-  return panes.find((n) => n?.type === (TwoPane as unknown))!.props.detail as Node | false;
+  const twoPane = panes.find((n) => n?.type === (TwoPane as unknown));
+  return { list: (twoPane ? twoPane.props.list : panes[0]) as Node, detail: twoPane?.props.detail as Node | false };
 }
+
+const detailPane = (status: LocationState['status'], reachable = true, online = false) => renderNearby({ status, reachable, online }).detail;
 
 test('on desktop the detail pane maps the stops near me, and the wheel zooms that map (#139)', () => {
   const detail = detailPane('fresh') as Node;
@@ -79,28 +103,54 @@ test('back online with no saved map, a map in the detail pane is drawn again (#1
   expect(drawn(paneMap(false, true))).not.toBeNull();
 });
 
-function listPane(wide: boolean, reachable = true) {
-  map.reachable = reachable;
-  net.online = false;
-  location.state = { status: 'fresh', fix: { lat: a.lat, lon: a.lon, t: 0 } };
-  const page = Nearby({ data, wide, pins: [], onPins: () => {}, onSearch: () => {}, searchOverlay: () => null }) as Node;
-  const panes = ([] as ComponentChildren[]).concat(page.props.children as ComponentChildren) as Node[];
-  return wide ? (panes.find((n) => n?.type === (TwoPane as unknown))!.props.list as Node) : panes[0];
-}
+const nodes = (node: ComponentChildren): Node[] =>
+  !node || typeof node !== 'object'
+    ? []
+    : [node as Node, ...([] as ComponentChildren[]).concat((node as Node).props?.children as ComponentChildren).flatMap(nodes)];
+const hasLocateMe = (node: Node) => nodes(node).some((n) => n.props?.class === 'fab nearby-fab');
+const drawMap = (detail: Node | false, ready = 'onReady') => (detail as Node).props[ready] as (view: unknown) => void;
+const fakeView = { onPinTap: () => () => {} };
 
-const hasLocateMe = (node: ComponentChildren): boolean =>
-  !!node &&
-  typeof node === 'object' &&
-  ((node as Node).props?.class === 'fab nearby-fab' ||
-    ([] as ComponentChildren[]).concat((node as Node).props?.children as ComponentChildren).some(hasLocateMe));
+test('a pane map that has not drawn (still loading, an old map chunk after a deploy, a failed style) leaves Locate me in the list (#208)', () => {
+  expect((renderNearby().detail as Node).type).toBe(ShowMap);
+  expect(hasLocateMe(renderNearby().list)).toBe(true);
+});
 
-test('on desktop the map in the pane has the Locate button, so none floats over the cards (#208)', () => {
-  expect(hasLocateMe(listPane(true))).toBe(false);
-  expect(hasLocateMe(listPane(false))).toBe(true);
+test('on desktop the drawn map in the pane has the Locate button, so none floats over the cards (#208)', () => {
+  drawMap(renderNearby().detail)(fakeView);
+  expect(hasLocateMe(renderNearby().list)).toBe(false);
+  expect(hasLocateMe(renderNearby({ wide: false }).list)).toBe(true);
+});
+
+test("a chosen stop's drawn map takes over the Locate button (#208)", () => {
+  const detail = renderNearby({ selected: 'a' }).detail;
+  expect((detail as Node).type).toBe(StopDetail);
+  expect(hasLocateMe(renderNearby({ selected: 'a' }).list)).toBe(true);
+  drawMap(detail, 'onMapReady')(fakeView);
+  expect(hasLocateMe(renderNearby({ selected: 'a' }).list)).toBe(false);
 });
 
 test('on desktop with no map in the pane, Locate me stays in the list (#208)', () => {
-  expect(hasLocateMe(listPane(true, false))).toBe(true);
+  drawMap(renderNearby().detail)(fakeView);
+  expect(hasLocateMe(renderNearby({ reachable: false }).list)).toBe(true);
+});
+
+test('hovering or focusing a stop card rings its pin on the map, and leaving clears it (#208)', () => {
+  const cards = () => nodes(renderNearby().list).find((n) => n.props.class === 'stop-cards')!;
+  const card = nodes(cards()).find((n) => n.type === (StopCard as unknown))!;
+  const li = StopCard(card.props as unknown as Parameters<typeof StopCard>[0]) as Node;
+  const event = { target: { closest: (sel: string) => (sel === '[data-stop]' ? { dataset: { stop: li.props['data-stop'] } } : null) } };
+  const lit = () => ((renderNearby().detail as Node).props.focus as { next?: { id: string } }).next?.id;
+
+  for (const [enter, leave] of [
+    ['onMouseOver', 'onMouseLeave'],
+    ['onFocusIn', 'onFocusOut'],
+  ] as const) {
+    (cards().props[enter] as (e: unknown) => void)(event);
+    expect(lit(), enter).toBe((card.props.stop as { id: string }).id);
+    (cards().props[leave] as () => void)();
+    expect(lit(), leave).toBeUndefined();
+  }
 });
 
 test('a click on a pin in the Nearby map opens that stop beside the list (#208)', () => {

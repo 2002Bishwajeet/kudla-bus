@@ -583,6 +583,40 @@ test.describe('ultrawide 2048×1080 (#208)', () => {
     await expectWidthUsed(rail(page), listPane(page), detail(page), paneMap(page));
   });
 
+  test('with nothing chosen, the detail pane is a placeholder as wide as the pane (#208)', async ({ page }) => {
+    for (const [url, key] of [
+      ['./#/routes', 'pane.route'],
+      ['./#/plan', 'pane.trip'],
+    ] as const) {
+      await page.goto(url);
+      const empty = detailPane(page).getByText(en[key]);
+      await expect(empty).toBeVisible();
+      await expectWidthUsed(rail(page), listPane(page), empty);
+    }
+
+    await failGeolocation(page, 1);
+    await page.goto('./');
+    await expect(listPane(page).getByRole('region', { name: en['location.offTitle'] })).toBeVisible();
+    await expectWidthUsed(rail(page), listPane(page), detailPane(page).getByText(en['pane.stop']));
+  });
+
+  test('focus reaches a route or a trip before its map, the way they read (#208)', async ({ page }) => {
+    const mapIsLast = () =>
+      detailPane(page).evaluate((pane) => {
+        const inMap = [...pane.querySelectorAll('a[href], button, [tabindex]:not([tabindex="-1"])')].map((el) => !!el.closest('.map-inline'));
+        return inMap.includes(true) && inMap.indexOf(true) > inMap.lastIndexOf(false);
+      });
+
+    await page.goto(ROUTE);
+    await expect(paneMap(page)).toBeVisible();
+    expect(await mapIsLast(), 'the route').toBe(true);
+
+    await page.goto(PLAN);
+    await listPane(page).getByRole('article').first().getByRole('link', { name: TRIP_LINK }).click();
+    await expect(paneMap(page)).toBeVisible();
+    expect(await mapIsLast(), 'the trip').toBe(true);
+  });
+
   test('Settings: two columns, centred', async ({ page }) => {
     await page.goto('./#/settings');
     await beside(page.getByRole('group', { name: en['settings.language'] }), page.getByRole('group', { name: en['filter.label'] }));

@@ -1819,10 +1819,11 @@ p.map-float {
   .pane-detail > .card {
     margin-top: 24px;
   }
-  .pane-detail > :not(.map-inline) {
+  .pane-detail > :not(.map-inline, .pane-empty) {
     max-width: 640px;
   }
-  .pane-detail > .map-inline {
+  .pane-detail > .map-inline,
+  .pane-empty {
     position: sticky;
     top: 24px;
     height: calc(100vh - 48px);
@@ -1833,8 +1834,13 @@ p.map-float {
     max-width: 360px;
   }
   .pane-empty {
-    padding-top: 24px;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    border-radius: var(--corner-large);
+    background: var(--surface-container-low);
     color: var(--on-surface-variant);
+    text-align: center;
   }
   .nearby {
     padding-top: 24px;
@@ -1883,7 +1889,7 @@ p.map-float {
   .pane-detail {
     --detail: min(560px, calc((100vw - 264px - 12px - 480px - 12px - 24px - 24px) / 2));
   }
-  .pane-detail > :not(.map-inline) {
+  .pane-detail > :not(.map-inline, .pane-empty) {
     max-width: var(--detail);
   }
   .pane-detail > * .map-inline {

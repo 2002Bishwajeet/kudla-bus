@@ -102,10 +102,12 @@ interface TripCardProps {
   fromName: string;
   toName: string;
   select?: Select;
+  /** In the detail pane the map is drawn in place, after the rest of the card, so focus reaches it last. */
+  inPane?: boolean;
   children?: ComponentChildren;
 }
 
-export function TripCard({ option, data, fromName, toName, select, children }: TripCardProps) {
+export function TripCard({ option, data, fromName, toName, select, inPane, children }: TripCardProps) {
   const lang = getLang();
   const now = new Date();
   const stop = (id: string) => stopLabel(data, id, lang);
@@ -162,6 +164,19 @@ export function TripCard({ option, data, fromName, toName, select, children }: T
   );
   if (select) return <article class="card">{head}</article>;
 
+  const map = (
+    <ShowMap
+      answer={tripAnswer(data, option)}
+      title={
+        <>
+          {tripRides.map((r) => (
+            <RoutePlate key={rideKey(r)} number={routeNumber(data, r)} />
+          ))}
+          → {toName}
+        </>
+      }
+    />
+  );
   return (
     <article class="card">
       {head}
@@ -197,17 +212,7 @@ export function TripCard({ option, data, fromName, toName, select, children }: T
       )}
       {children}
       <div class="trip-actions">
-        <ShowMap
-          answer={tripAnswer(data, option)}
-          title={
-            <>
-              {tripRides.map((r) => (
-                <RoutePlate key={rideKey(r)} number={routeNumber(data, r)} />
-              ))}
-              → {toName}
-            </>
-          }
-        />
+        {!inPane && map}
         <WrongBus
           report={{
             shown: tripRides.map((r) => shownRide(data, routeOf(r.routeId).number, r.stopIds)),
@@ -215,6 +220,7 @@ export function TripCard({ option, data, fromName, toName, select, children }: T
             version: data.network.version,
           }}
         />
+        {inPane && map}
       </div>
     </article>
   );

@@ -32,7 +32,7 @@ export function StopCard({ stop, metres, routes, stopHref, wide, selected, pinne
   const [marking, setMarking] = useState(false);
   const name = stopName(stop, lang);
   return (
-    <li class="card stop-card">
+    <li class="card stop-card" data-stop={stop.id}>
       <div class="stop-card-head">
         <a class="stop-card-link card-link" href={stopHref} aria-current={selected ? 'true' : undefined}>
           <h2 class="card-title">

@@ -9,7 +9,7 @@ import { routeAnswer, stopAnswer, tripAnswer, tripFocus } from '../src/map/answe
 import { compassHeading } from '../src/map/compass';
 import { EDGES, edges } from '../src/map/padding';
 import { collapseOnce } from '../src/map/credits';
-import { AREA_LAYERS, AREA_METRES, approximate, ME_PX, ME_SPACE, TAP_LAYERS, tappedStopId, exitData, frame, meData, nameFilters, nextData, resolveStyle, withAnswer, type Style } from '../src/map/style';
+import { AREA_LAYERS, AREA_METRES, approximate, ME_PX, ME_SPACE, pickedStopId, TAP_LAYERS, tappedStopId, exitData, frame, meData, nameFilters, nextData, resolveStyle, withAnswer, type Style } from '../src/map/style';
 import { haversine } from '../src/routing/geo';
 import { loadMap } from '../src/map/load';
 import { plan } from '../src/routing/plan';
@@ -404,6 +404,14 @@ describe('map style', () => {
       expect(tappedStopId([{ properties: {} }, areaB])).toBeUndefined();
       expect(tappedStopId([pinC])).toBeUndefined();
       expect(tappedStopId([])).toBeUndefined();
+    });
+
+    test('a click on a map of stops to choose from picks the stop drawn on top, pin, area or name alike (#208)', () => {
+      const [areaB, pinA, , pinC] = features('answer-stops');
+      expect(pickedStopId([pinA, areaB])).toBe('a');
+      expect(pickedStopId([areaB])).toBe('b');
+      expect(pickedStopId([pinC, areaB])).toBe('c');
+      expect(pickedStopId([])).toBeUndefined();
     });
 
     test('a trip draws no small dot for an approximate stop along the ride', () => {

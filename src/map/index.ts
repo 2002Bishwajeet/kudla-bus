@@ -9,7 +9,7 @@ import type { Stop } from '../types';
 import type { MapAnswer } from './answer';
 import { collapseOnce } from './credits';
 import { edges } from './padding';
-import { BEAM, bounds, exitData, frame, ME_PX, ME_SPACE, meData, nameFilters, nextData, resolveStyle, TAP_LAYERS, tappedStopId, withAnswer, type Style } from './style';
+import { BEAM, bounds, exitData, frame, ME_PX, ME_SPACE, meData, nameFilters, nextData, resolveStyle, pickedStopId, TAP_LAYERS, tappedStopId, withAnswer, type Style } from './style';
 import { theme } from './theme';
 
 export { MapControls } from './MapControls';
@@ -93,6 +93,13 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
     for (const [layer, filter] of Object.entries(nameFilters(named.next, named.exit))) map.setFilter(layer, filter);
   };
   const collapseCredits = () => el.querySelector('.maplibregl-compact-show')?.classList.remove('maplibregl-compact-show');
+  const onTap = (pick: typeof tappedStopId, cb: (stop?: Stop) => void) => {
+    const sub = map.on('click', (e) => {
+      const id = pick(map.queryRenderedFeatures(e.point, { layers: TAP_LAYERS }));
+      cb(id ? stops.get(id) : undefined);
+    });
+    return () => sub.unsubscribe();
+  };
   return {
     loaded: map.once('load').then(async () => {
       map.resize();
@@ -131,20 +138,8 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
       const sub = map.on('dragstart', cb);
       return () => sub.unsubscribe();
     },
-    onStopTap: (cb) => {
-      const sub = map.on('click', (e) => {
-        const id = tappedStopId(map.queryRenderedFeatures(e.point, { layers: TAP_LAYERS }));
-        cb(id ? stops.get(id) : undefined);
-      });
-      return () => sub.unsubscribe();
-    },
-    onPinTap: (cb) => {
-      const sub = map.on('click', (e) => {
-        const stop = stops.get(map.queryRenderedFeatures(e.point, { layers: TAP_LAYERS })[0]?.properties.id);
-        if (stop) cb(stop);
-      });
-      return () => sub.unsubscribe();
-    },
+    onStopTap: (cb) => onTap(tappedStopId, cb),
+    onPinTap: (cb) => onTap(pickedStopId, (stop) => stop && cb(stop)),
     remove: () => map.remove(),
   };
 }

@@ -211,4 +211,13 @@ describe('TripCard with two buses', () => {
     expect(parts.findIndex((n) => n.props.class === 'trip-start')).toBeLessThan(parts.indexOf(actions));
     expect(nodes(actions).map((n) => n.type)).toEqual(expect.arrayContaining([ShowMap, WrongBus]));
   });
+
+  it('in the detail pane draws the map after Wrong bus, so focus reaches the map last (#208)', () => {
+    const order = (inPane: boolean) =>
+      nodes(TripCard({ option: trip, data, fromName: 'Stop A', toName: 'Stop F', inPane }) as Node)
+        .filter((n) => is(ShowMap)(n) || is(WrongBus)(n))
+        .map((n) => n.type);
+    expect(order(false)).toEqual([ShowMap, WrongBus]);
+    expect(order(true)).toEqual([WrongBus, ShowMap]);
+  });
 });
