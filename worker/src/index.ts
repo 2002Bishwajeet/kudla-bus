@@ -1,7 +1,7 @@
 import { isShortLink, parseLocation } from '../../src/geocode'
 import { createIssue, digest, type GitHubEnv, type MarkRow, names, NO_NAMES, postDigest, problemIssue, type ProblemRow } from './issues'
 
-const APP_ORIGINS = ['https://2002bishwajeet.github.io', 'http://localhost:5173']
+const APP_ORIGINS = ['https://mangalorebus.in', 'https://www.mangalorebus.in', 'http://localhost:5173']
 const MANGALURU = { lat: [12.6, 13.2], lon: [74.7, 75.2] } as const
 const REPORTS_PER_CLIENT_HOUR = 30
 const MAX_BODY_CHARS = 4096

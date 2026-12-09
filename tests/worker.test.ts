@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { problem } from '../src/report';
 import worker, { type Env } from '../worker/src/index';
 
-const APP = 'https://2002bishwajeet.github.io';
+const APP = 'https://mangalorebus.in';
 const API = 'https://reports.example';
 
 function fakeD1(db: DatabaseSync): Env['DB'] {
@@ -188,9 +188,20 @@ describe('CORS', () => {
     expect(res.headers.get('Access-Control-Allow-Methods')).toContain('POST');
   });
 
+  it.each(['https://mangalorebus.in', 'https://www.mangalorebus.in'])('allows %s without APP_ORIGINS (#230)', async (origin) => {
+    const { post } = setup();
+    expect((await post(mark, { Origin: origin })).headers.get('Access-Control-Allow-Origin')).toBe(origin);
+  });
+
+  it('serves on api.mangalorebus.in only, with no workers.dev URL (#230)', () => {
+    const toml = readFileSync('worker/wrangler.toml', 'utf8');
+    expect(toml).toMatch(/^workers_dev = false$/m);
+    expect(toml).toMatch(/^routes = \[\{ pattern = "api\.mangalorebus\.in", custom_domain = true \}\]$/m);
+  });
+
   it('allows the origins in APP_ORIGINS', async () => {
-    const { post } = setup({ origins: 'https://mangalorebus.in, https://www.mangalorebus.in' });
-    expect((await post(mark, { Origin: 'https://www.mangalorebus.in' })).headers.get('Access-Control-Allow-Origin')).toBe('https://www.mangalorebus.in');
+    const { post } = setup({ origins: 'https://staging.example, https://preview.example' });
+    expect((await post(mark, { Origin: 'https://preview.example' })).headers.get('Access-Control-Allow-Origin')).toBe('https://preview.example');
   });
 
   it('gives a disallowed origin no CORS header', async () => {
@@ -281,7 +292,7 @@ describe('GitHub issues for rider reports', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   const REPO = 'https://api.github.com/repos/2002Bishwajeet/mangalore-bus';
-  const NETWORK = 'https://2002bishwajeet.github.io/mangalore-bus/data/network.json';
+  const NETWORK = 'https://mangalorebus.in/data/network.json';
   const network = {
     stops: [
       { id: 'balebail', name: { en: 'Balebail' }, lat: 12.8801, lon: 74.8502 },
@@ -354,7 +365,7 @@ describe('GitHub issues for rider reports', () => {
     for (const part of [
       'Balebail (`balebail`)',
       '12.8801, 74.8502',
-      'https://2002bishwajeet.github.io/mangalore-bus/#/nearby?stop=balebail',
+      'https://mangalorebus.in/#/nearby?stop=balebail',
       '`9`, toward `Kankanady`',
       '1.0.0',
       new Date().toISOString().slice(0, 10),

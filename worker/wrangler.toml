@@ -1,6 +1,8 @@
 name = "mangalore-bus-reports"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "api.mangalorebus.in", custom_domain = true }]
 
 [vars]
 APP_ORIGINS = ""

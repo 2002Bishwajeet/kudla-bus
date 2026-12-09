@@ -6,7 +6,7 @@ Mangalore Bus is an offline-first PWA that tells people in Mangalore which bus t
 
 Vite + Preact + TypeScript, plain CSS with Material 3 tokens, `vite-plugin-pwa` (Workbox), MapLibre GL JS + pmtiles as a lazy chunk, static deploy to GitHub Pages. Build target `es2019`, no top-level await. Dev-only: `@material/material-color-utilities` (token generation), `tsx` (scripts), Vitest, Playwright, size-limit.
 
-Pages serves the app under `/mangalore-bus/` (the deploy sets `BASE=/<repo name>/`; `/` once the custom domain is live). Always build URLs from `import.meta.env.BASE_URL`.
+Pages serves the app at the root of https://mangalorebus.in/ (the deploy sets `BASE=/`). Always build URLs from `import.meta.env.BASE_URL`.
 
 ## Layout
 

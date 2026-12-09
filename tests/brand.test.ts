@@ -68,16 +68,21 @@ test('the link preview is a large image at an absolute URL under the deploy base
   expect(meta('property', 'og:image')).toBe('%SITE_URL%og.png');
   expect(meta('name', 'twitter:image')).toBe('%SITE_URL%og.png');
   expect(meta('name', 'twitter:card')).toBe('summary_large_image');
-  expect(config.define?.['import.meta.env.SITE_URL']).toBe(JSON.stringify(`https://2002bishwajeet.github.io${config.base}`));
+  expect(config.define?.['import.meta.env.SITE_URL']).toBe(JSON.stringify(`https://mangalorebus.in${config.base}`));
 });
 
-test.each(['/kudla-bus/', '/mangalore-bus/'])('a build under %s gives the link preview its own absolute URL (#207)', async (base) => {
-  vi.stubEnv('BASE', base);
+test('the deploy build serves the app, its manifest and service worker from the root of mangalorebus.in (#230)', async () => {
+  const deploy = read('.github/workflows/deploy.yml');
+  const env = (name: string) => new RegExp(`${name}: (\\S+)`).exec(deploy)?.[1];
+  vi.stubEnv('BASE', env('BASE'));
+  vi.stubEnv('ORIGIN', env('ORIGIN'));
   vi.resetModules();
   const { default: built } = await import('../vite.config');
   vi.unstubAllEnvs();
-  expect(built.base).toBe(base);
-  expect(built.define?.['import.meta.env.SITE_URL']).toBe(JSON.stringify(`https://2002bishwajeet.github.io${base}`));
+  expect(built.base).toBe('/');
+  expect(built.define?.['import.meta.env.SITE_URL']).toBe(JSON.stringify('https://mangalorebus.in/'));
+  expect(read('vite.config.ts')).toMatch(/start_url: base,\s+scope: base,/);
+  expect(read('public/CNAME').trim()).toBe('mangalorebus.in');
 });
 
 test('the link preview is not precached for every rider (#195)', () => {

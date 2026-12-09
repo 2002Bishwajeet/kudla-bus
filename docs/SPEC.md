@@ -1,6 +1,6 @@
 # Mangalore Bus — product spec
 
-Source of truth for what the app does. Mirrored from the owner's handoff doc (2026-12-08). The product name is **Mangalore Bus** (#187, #207); the repo and the GitHub Pages path are `mangalore-bus` until the mangalorebus.in domain is live, and storage keys keep `mb:v1:`. Route data comes from a separate site, MangaluruBus (mangaluru-bus.in). Change this file only through a PR the owner approves.
+Source of truth for what the app does. Mirrored from the owner's handoff doc (2026-12-08). The product name is **Mangalore Bus** (#187, #207); the repo is `mangalore-bus`, the app is served at the root of https://mangalorebus.in/ (`www` is a CNAME to `2002bishwajeet.github.io`), and storage keys keep `mb:v1:`. Route data comes from a separate site, MangaluruBus (mangaluru-bus.in). Change this file only through a PR the owner approves.
 
 ## Goal and scope
 
@@ -291,7 +291,8 @@ The app's only backend: a Cloudflare Worker with a D1 database in `worker/`, dep
 - `POST /reports`: JSON `{ kind: "stop-mark" | "problem", appVersion, lat?, lon?, accuracy?, stopId?, route?, toward?, text?, clientId }`. A stop mark needs `lat`/`lon` inside Mangaluru (lat 12.6–13.2, lon 74.7–75.2); a problem report may leave them out. `text` is at most 1000 characters. Answers 201 `{ id }`, 400 for an invalid report, 429 past the rate limit.
 - Rate limits: 30 reports an hour per `clientId` (a random id the app makes and keeps on the phone), and a per-IP limit from Cloudflare's rate-limiting binding keyed by `CF-Connecting-IP`. The IP is never written to the database.
 - `GET /reports?since=<iso>`: the reports as JSON for the import script, with `rider` and without `clientId`. Needs `Authorization: Bearer <ADMIN_TOKEN>` (a Worker secret); 401 otherwise.
-- CORS: only `https://2002bishwajeet.github.io`, `http://localhost:5173` and the comma-separated `APP_ORIGINS` var.
+- Served at `https://api.mangalorebus.in`, a Cloudflare custom domain.
+- CORS: only `https://mangalorebus.in`, `https://www.mangalorebus.in`, `http://localhost:5173` and the comma-separated `APP_ORIGINS` var.
 - Stored: one `reports` table (`worker/schema.sql`) with id, created_at, the fields above, `rider` and `status` (`new` | `accepted` | `rejected`). No IP, no account, no personal data. A rider's location is stored only when they send a report themselves.
 - Retention: a daily cron clears `clientId` from reports older than a day (it is only needed for the hourly limit) and deletes reports older than 180 days.
 - Rider key (#194): `rider` is HMAC-SHA256 of `clientId` keyed by `RIDER_SALT` (a Worker secret), hex, first 16 characters. It is a one-way keyed hash: it can't be reversed to the phone's id, and it is used only to count how many different riders agree on a spot (#186). It is kept as long as the report. Without `RIDER_SALT` the Worker answers every `POST /reports` with 503 and stores nothing. A `reports` table made before #194 needs `ALTER TABLE reports ADD COLUMN rider TEXT` run once by hand; `CREATE TABLE IF NOT EXISTS` won't add it.
