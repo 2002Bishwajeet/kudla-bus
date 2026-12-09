@@ -1,0 +1,126 @@
+const APP_ORIGINS = ['https://2002bishwajeet.github.io', 'http://localhost:5173']
+const MANGALURU = { lat: [12.6, 13.2], lon: [74.7, 75.2] } as const
+const REPORTS_PER_CLIENT_HOUR = 30
+const MAX_BODY_CHARS = 4096
+
+interface Statement {
+  bind(...values: unknown[]): Statement
+  first<T>(): Promise<T | null>
+  all<T>(): Promise<{ results: T[] }>
+  run(): Promise<unknown>
+}
+
+export interface Env {
+  DB: { prepare(sql: string): Statement }
+  IP_LIMIT: { limit(options: { key: string }): Promise<{ success: boolean }> }
+  ADMIN_TOKEN: string
+  APP_ORIGINS?: string
+}
+
+interface Report {
+  kind: 'stop-mark' | 'problem'
+  appVersion: string
+  clientId: string
+  lat?: number
+  lon?: number
+  accuracy?: number
+  stopId?: string
+  route?: string
+  toward?: string
+  text?: string
+}
+
+type Reply = [status: number, body: unknown]
+
+const ago = (span: string) => `strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '${span}')`
+
+const INSERT_UNDER_LIMIT = `INSERT INTO reports (kind, app_version, client_id, lat, lon, accuracy, stop_id, route, toward, text)
+  SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10
+  WHERE (SELECT COUNT(*) FROM reports WHERE client_id = ?3 AND created_at > ${ago('-1 hour')}) < ${REPORTS_PER_CLIENT_HOUR}
+  RETURNING id`
+const EXPORT = `SELECT id, created_at AS createdAt, kind, app_version AS appVersion, lat, lon, accuracy,
+  stop_id AS stopId, route, toward, text, status FROM reports WHERE created_at > ?1 ORDER BY id`
+
+const isText = (v: unknown, max: number) => typeof v === 'string' && v.length > 0 && v.length <= max
+const inRange = (v: unknown, [min, max]: readonly [number, number]) => typeof v === 'number' && v >= min && v <= max
+const optional = (v: unknown, valid: (v: unknown) => boolean) => v == null || valid(v)
+
+function parseReport(body: unknown): Report | null {
+  if (typeof body !== 'object' || body === null) return null
+  const r = body as Record<string, unknown>
+  const unlocated = r.lat == null && r.lon == null
+  const valid =
+    (r.kind === 'stop-mark' || r.kind === 'problem') &&
+    isText(r.appVersion, 32) &&
+    isText(r.clientId, 64) &&
+    ((r.kind === 'problem' && unlocated) || (inRange(r.lat, MANGALURU.lat) && inRange(r.lon, MANGALURU.lon))) &&
+    optional(r.accuracy, (v) => inRange(v, [0, 10_000])) &&
+    [r.stopId, r.route, r.toward].every((v) => optional(v, (s) => isText(s, 100))) &&
+    optional(r.text, (s) => isText(s, 1000))
+  return valid ? (r as unknown as Report) : null
+}
+
+async function readJson(request: Request): Promise<unknown> {
+  const body = await request.text()
+  if (body.length > MAX_BODY_CHARS) return null
+  try {
+    return JSON.parse(body)
+  } catch {
+    return null
+  }
+}
+
+async function receive(request: Request, env: Env): Promise<Reply> {
+  const { success } = await env.IP_LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') ?? '' })
+  if (!success) return [429, { error: 'too many reports' }]
+  const report = parseReport(await readJson(request))
+  if (!report) return [400, { error: 'invalid report' }]
+  const { kind, appVersion, clientId, lat, lon, accuracy, stopId, route, toward, text } = report
+  const row = await env.DB.prepare(INSERT_UNDER_LIMIT)
+    .bind(...[kind, appVersion, clientId, lat, lon, accuracy, stopId, route, toward, text].map((v) => v ?? null))
+    .first<{ id: number }>()
+  return row ? [201, { id: row.id }] : [429, { error: 'too many reports' }]
+}
+
+async function exportReports(request: Request, env: Env, url: URL): Promise<Reply> {
+  if (!env.ADMIN_TOKEN || request.headers.get('Authorization') !== `Bearer ${env.ADMIN_TOKEN}`) return [401, { error: 'unauthorized' }]
+  const since = Date.parse(url.searchParams.get('since') ?? '1970-01-01T00:00:00Z')
+  if (Number.isNaN(since)) return [400, { error: 'since must be an ISO date' }]
+  const { results } = await env.DB.prepare(EXPORT).bind(new Date(since).toISOString()).all()
+  return [200, results]
+}
+
+function corsHeaders(request: Request, env: Env): Record<string, string> {
+  const origin = request.headers.get('Origin')
+  const allowed = [...APP_ORIGINS, ...(env.APP_ORIGINS ?? '').split(',').map((o) => o.trim())]
+  if (!origin || !allowed.includes(origin)) return {}
+  return {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Methods': 'POST',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Max-Age': '86400',
+    Vary: 'Origin',
+  }
+}
+
+async function route(request: Request, env: Env): Promise<Reply> {
+  const url = new URL(request.url)
+  if (url.pathname !== '/reports') return [404, { error: 'not found' }]
+  if (request.method === 'POST') return receive(request, env)
+  if (request.method === 'GET') return exportReports(request, env, url)
+  return [405, { error: 'method not allowed' }]
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const headers = corsHeaders(request, env)
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers })
+    const [status, body] = await route(request, env)
+    return Response.json(body, { status, headers })
+  },
+
+  async scheduled(_controller: unknown, env: Env): Promise<void> {
+    await env.DB.prepare(`DELETE FROM reports WHERE created_at < ${ago('-180 days')}`).run()
+    await env.DB.prepare(`UPDATE reports SET client_id = NULL WHERE created_at < ${ago('-1 day')}`).run()
+  },
+}

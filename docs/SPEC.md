@@ -19,7 +19,7 @@ Why it should exist: Google Maps has no bus data for Mangalore, Chalo is not ava
 7. **Get-off alert:** during a trip, the phone vibrates and shows a notification one stop before you need to get off.
 8. **Report:** a "this is wrong" button that opens a prefilled GitHub issue or email when online.
 
-**Non-goals (do not build):** live bus positions or live arrival predictions, server-sent push notifications, ticketing, accounts, analytics, turn-by-turn walking directions, a backend of any kind. No real-time feed of Mangalore city buses is public, so the app shows scheduled departure times where a timetable exists and frequency ("about every 10 min") everywhere else, never a predicted arrival.
+**Non-goals (do not build):** live bus positions or live arrival predictions, server-sent push notifications, ticketing, accounts, analytics, turn-by-turn walking directions, a backend of any kind except the report worker (owner decision 2026-12-09: a small backend for crowdsourced reports is allowed; see Report worker). No real-time feed of Mangalore city buses is public, so the app shows scheduled departure times where a timetable exists and frequency ("about every 10 min") everywhere else, never a predicted arrival.
 
 ## Hard constraints
 
@@ -283,6 +283,17 @@ mangalore-bus/
 ```
 
 Attribution shown in Settings and on the map: "© OpenStreetMap contributors", "Route data: MangaluruBus (mangaluru-bus.in), Wikipedia contributors (CC BY-SA 4.0), Mangalore-Bus-Routes (MIT)" with a link to https://mangaluru-bus.in/, "Map: Protomaps".
+
+## Report worker
+
+The app's only backend: a Cloudflare Worker with a D1 database in `worker/`, deployed from CI (`.github/workflows/worker.yml`). It takes rider reports without a GitHub account.
+
+- `POST /reports`: JSON `{ kind: "stop-mark" | "problem", appVersion, lat?, lon?, accuracy?, stopId?, route?, toward?, text?, clientId }`. A stop mark needs `lat`/`lon` inside Mangaluru (lat 12.6–13.2, lon 74.7–75.2); a problem report may leave them out. `text` is at most 1000 characters. Answers 201 `{ id }`, 400 for an invalid report, 429 past the rate limit.
+- Rate limits: 30 reports an hour per `clientId` (a random id the app makes and keeps on the phone), and a per-IP limit from Cloudflare's rate-limiting binding keyed by `CF-Connecting-IP`. The IP is never written to the database.
+- `GET /reports?since=<iso>`: the reports as JSON for the import script, without `clientId`. Needs `Authorization: Bearer <ADMIN_TOKEN>` (a Worker secret); 401 otherwise.
+- CORS: only `https://2002bishwajeet.github.io`, `http://localhost:5173` and the comma-separated `APP_ORIGINS` var.
+- Stored: one `reports` table (`worker/schema.sql`) with id, created_at, the fields above and `status` (`new` | `accepted` | `rejected`). No IP, no account, no personal data. A rider's location is stored only when they send a report themselves.
+- Retention: a daily cron clears `clientId` from reports older than a day (it is only needed for the hourly limit) and deletes reports older than 180 days.
 
 ## Build order
 
