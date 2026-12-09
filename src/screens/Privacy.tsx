@@ -22,7 +22,7 @@ export const PRIVACY: Doc = {
   sections: [
     [null, ['privacy.none', 'privacy.location']],
     ['privacy.reports', ['privacy.reportsWhen', 'privacy.reportsWhat', 'privacy.reportsKept', 'privacy.reportsUse']],
-    ['privacy.others', ['privacy.photon', 'privacy.google']],
+    ['privacy.others', ['privacy.photon', 'privacy.google', 'privacy.upi']],
     [null, ['privacy.children', 'privacy.changes']],
   ],
 };

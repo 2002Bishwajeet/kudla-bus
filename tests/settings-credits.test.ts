@@ -4,7 +4,7 @@ import { afterEach, expect, test } from 'vitest';
 import en from '../src/i18n/en.json';
 import { setLang, type Lang } from '../src/i18n/t';
 import { version } from '../package.json';
-import { About, Credits, REPO, SITE, SOURCE, VersionNote, dataVersion } from '../src/screens/About';
+import { About, Credits, LazySupport, REPO, SITE, SOURCE, VersionNote, dataVersion } from '../src/screens/About';
 import { OfflineMapCard } from '../src/screens/Settings';
 import { Report } from '../src/ui/Report';
 import { nodes, type Node } from './helpers/vnodes';
@@ -39,8 +39,8 @@ test('credits sit one heading level down inside the desktop About group (#213)',
   expect(level('h3')).toBe('h3');
 });
 
-test('About lists the app and its version, the website, privacy and terms, Report a problem, credits, then the source code (#234)', () => {
-  const tree = About({ network: undefined, lang: 'en', heading: 'h3' });
+test('About lists the app and its version, the website, privacy and terms, Report a problem, credits, the source code, then Support (#234, #239)', () => {
+  const tree = About({ network: undefined, lang: 'en', wide: false, heading: 'h3' });
   const items = nodes(tree).flatMap((n): string[] => {
     const type: unknown = n.type;
     if (type === 'h3') return [`heading ${text(n.props.children)}`];
@@ -48,9 +48,10 @@ test('About lists the app and its version, the website, privacy and terms, Repor
     if (type === Report) return [`report ${String(n.props.label)}`];
     if (type === VersionNote) return ['version'];
     if (type === Credits) return ['credits'];
+    if (type === LazySupport) return ['support'];
     return [];
   });
-  expect(items).toEqual(['heading Mangalore Bus', 'version', 'https://mangalorebus.in/', '#/privacy', 'report report.problem', 'credits', SOURCE]);
+  expect(items).toEqual(['heading Mangalore Bus', 'version', 'https://mangalorebus.in/', '#/privacy', 'report report.problem', 'credits', SOURCE, 'support']);
   expect(SITE).toBe('https://mangalorebus.in/');
   expect(text(nodes(tree).find((n) => n.props.href === SITE)?.props.children)).toBe('mangalorebus.in');
   expect(en['report.problem']).toBe('Report a problem');

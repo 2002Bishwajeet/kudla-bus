@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { rideMin, scoreTrip } from '../src/routing/score';
+import { boardingExtraMin, rideMin, scoreTrip } from '../src/routing/score';
 
 describe('rideMin', () => {
   test('stops close together: stops × 2.5, plus half the headway', () => {
@@ -20,4 +20,13 @@ describe('scoreTrip', () => {
     expect(scoreTrip(0, [{ stops: 3, metres: 900, headwayMin: 10 }])).toBe(12.5);
     expect(scoreTrip(150, [{ stops: 4, metres: 1500, headwayMin: 10 }, { stops: 2, metres: 4500 }])).toBe(2 + 10 + (10 + 5) + (15 + 20));
   });
+});
+
+test('boardingExtraMin: the walk to the first stop once more, plus 1 min per nearer stop', () => {
+  const origins = [
+    { stopId: 'a', metres: 0 },
+    { stopId: 'b', metres: 150 },
+    { stopId: 'c', metres: 300 },
+  ];
+  expect(boardingExtraMin(origins)).toEqual(new Map([['a', 0], ['b', 2 + 1], ['c', 4 + 2]]));
 });

@@ -1598,10 +1598,9 @@
    "name": {
     "en": "Valencia"
    },
-   "lat": 12.8638,
-   "lon": 74.86066,
-   "aliases": [],
-   "approx": true
+   "lat": 12.8646,
+   "lon": 74.8581,
+   "aliases": []
   },
   {
    "id": "vamanjoor",
@@ -7236,8 +7235,8 @@
    "lon": 74.8616,
    "nearStopIds": [
     "pumpwell",
-    "valencia",
     "kankanady",
+    "valencia",
     "esi"
    ]
   },
@@ -7247,8 +7246,8 @@
    "lat": 12.86622,
    "lon": 74.85959,
    "nearStopIds": [
-    "kankanady",
     "valencia",
+    "kankanady",
     "pumpwell",
     "bendoorwell"
    ]
@@ -7273,8 +7272,8 @@
    "lon": 74.86239,
    "nearStopIds": [
     "pumpwell",
-    "valencia",
     "kankanady",
+    "valencia",
     "esi"
    ]
   },
@@ -7653,9 +7652,9 @@
    "lon": 74.85466,
    "nearStopIds": [
     "kankanady",
+    "valencia",
     "falnir",
-    "bendoorwell",
-    "valencia"
+    "bendoorwell"
    ]
   },
   {
@@ -8132,8 +8131,7 @@
    "lat": 12.86768,
    "lon": 74.86642,
    "nearStopIds": [
-    "pumpwell",
-    "valencia"
+    "pumpwell"
    ]
   },
   {
@@ -9073,6 +9071,7 @@
     "falnir",
     "kankanady",
     "bendoorwell",
+    "valencia",
     "balmatta"
    ]
   },
@@ -9503,6 +9502,7 @@
     "kankanady",
     "bendoorwell",
     "balmatta",
+    "valencia",
     "jyothi"
    ]
   },
@@ -10017,7 +10017,8 @@
     "kankanady",
     "bendoorwell",
     "balmatta",
-    "jyothi"
+    "jyothi",
+    "valencia"
    ]
   },
   {
@@ -11096,9 +11097,9 @@
    "nearStopIds": [
     "kankanady",
     "bendoorwell",
+    "valencia",
     "esi",
-    "pumpwell",
-    "valencia"
+    "pumpwell"
    ]
   },
   {
@@ -11139,6 +11140,7 @@
     "falnir",
     "kankanady",
     "bendoorwell",
+    "valencia",
     "balmatta"
    ]
   },
@@ -11617,7 +11619,6 @@
    "lon": 74.86593,
    "nearStopIds": [
     "pumpwell",
-    "valencia",
     "ekkur"
    ]
   },

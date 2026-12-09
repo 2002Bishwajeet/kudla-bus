@@ -13,8 +13,8 @@ import { nodes, type Node } from './helpers/vnodes';
 const text = (n: ComponentChildren): string =>
   Array.isArray(n) ? n.map(text).join('') : n && typeof n === 'object' ? text((n as Node).props.children) : n == null || typeof n === 'boolean' ? '' : String(n);
 
-/** Attribution and licence pages the rider opens from Settings: they get nothing of the rider's. */
-const CREDIT_LINKS = ['github.com', 'mangaluru-bus.in', 'ksrtc.karnataka.gov.in'];
+/** Attribution, licence and support pages the rider opens from Settings: they get nothing of the rider's. */
+const CREDIT_LINKS = ['github.com', 'mangaluru-bus.in', 'ksrtc.karnataka.gov.in', 'buymeacoffee.com'];
 
 const sources = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
