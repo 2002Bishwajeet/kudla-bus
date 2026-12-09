@@ -200,6 +200,12 @@ describe('npm run data:build', () => {
     expect(report.timetable!.conflicts).toContainEqual(expect.objectContaining({ route: 'polali', stop: 'ksrtc-bus-stand', dropped: `${TIMETABLE_SOURCE} (2025-06-25): 07:00, 17:00` }));
   });
 
+  test('builds the Nanthoor stop from the OSM place with its Kannada name, so search lists it once (#180)', () => {
+    const { stops, places } = build().network;
+    expect(stops.find((s) => s.id === 'nanthoor')!.name).toEqual({ en: 'Nanthoor', kn: 'ನಂತೂರು' });
+    expect(places.filter((p) => p.name === 'Nanthoor')).toEqual([]);
+  });
+
   test('runs every timetable route along stops another route already runs in that order, up to its destination (#178)', () => {
     const { routes } = build().network;
     const fromTable = (read('data/manual/ksrtc.json') as ManualRoute[]).filter((k) => k.source.includes(TIMETABLE_URL));

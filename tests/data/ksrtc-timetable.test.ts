@@ -56,8 +56,8 @@ describe('matchTimetable', () => {
     ]);
   });
 
-  test('matches a route that ends at the stand, and leaves a row two routes fit to the report', () => {
-    const back = { ...route('bondel-back', ['bondel', 'urwa-store', 'ksrtc-bus-stand']), number: 'Bondel' };
+  test('matches a two-way route that ends at the stand by its far end, and leaves a row two routes fit to the report', () => {
+    const back = { ...route('bondel-back', ['bondel', 'urwa-store', 'ksrtc-bus-stand']), number: 'Back' };
     expect(match([back]).timed.map((t) => t.route.id)).toEqual(['bondel-back']);
     const m = match([bondel, back]);
     expect(m.timed).toEqual([]);
@@ -71,11 +71,13 @@ describe('matchTimetable', () => {
     expect(m.unmatched.find((u) => u.via === 'Thokkottu')).toEqual({ to: 'Bondel', via: 'Thokkottu', departures: 1, why: 'not via Thokkottu' });
   });
 
-  test('times a route named otherwise that runs from the stand on to the row destination, never one that reaches it before the stand', () => {
+  test('times a route named otherwise that runs from the stand to the row destination: either way on a two-way route, only onward on a one-way one', () => {
     const north = { ...route('north', ['ksrtc-bus-stand', 'surathkal', 'kaikamba']), number: 'North' };
     expect(match([north]).timed.map((t) => [t.route.id, t.departures.times])).toEqual([['north', ['05:00']]]);
     const behind = { ...route('behind', ['kaikamba', 'surathkal', 'ksrtc-bus-stand']), number: 'Behind' };
-    expect(match([behind]).unmatched.find((u) => u.to === 'Kaikamba')?.why).toBe('no KSRTC route from the stand goes there');
+    expect(match([behind]).timed.map((t) => [t.route.id, t.departures.times])).toEqual([['behind', ['05:00']]]);
+    const through = { ...route('through', ['kaikamba', 'surathkal', 'ksrtc-bus-stand', 'urwa-store']), number: 'Through', oneWay: true };
+    expect(match([through]).unmatched.find((u) => u.to === 'Kaikamba')?.why).toBe('no KSRTC route from the stand goes there');
   });
 
   test('never times a one-way route at the stand it only arrives at', () => {
