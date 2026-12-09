@@ -79,6 +79,7 @@ async function readJson(request: Request): Promise<unknown> {
 }
 
 async function receive(request: Request, env: Env): Promise<Reply> {
+  if (!env.RIDER_SALT) return [503, { error: 'not configured' }]
   const { success } = await env.IP_LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') ?? '' })
   if (!success) return [429, { error: 'too many reports' }]
   const report = parseReport(await readJson(request))

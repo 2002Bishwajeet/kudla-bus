@@ -294,7 +294,7 @@ The app's only backend: a Cloudflare Worker with a D1 database in `worker/`, dep
 - CORS: only `https://2002bishwajeet.github.io`, `http://localhost:5173` and the comma-separated `APP_ORIGINS` var.
 - Stored: one `reports` table (`worker/schema.sql`) with id, created_at, the fields above, `rider` and `status` (`new` | `accepted` | `rejected`). No IP, no account, no personal data. A rider's location is stored only when they send a report themselves.
 - Retention: a daily cron clears `clientId` from reports older than a day (it is only needed for the hourly limit) and deletes reports older than 180 days.
-- Rider key (#194): `rider` is HMAC-SHA256 of `clientId` keyed by `RIDER_SALT` (a Worker secret), hex, first 16 characters. It is a one-way keyed hash: it can't be reversed to the phone's id, and it is used only to count how many different riders agree on a spot (#186). It is kept as long as the report.
+- Rider key (#194): `rider` is HMAC-SHA256 of `clientId` keyed by `RIDER_SALT` (a Worker secret), hex, first 16 characters. It is a one-way keyed hash: it can't be reversed to the phone's id, and it is used only to count how many different riders agree on a spot (#186). It is kept as long as the report. Without `RIDER_SALT` the Worker answers every `POST /reports` with 503 and stores nothing. A `reports` table made before #194 needs `ALTER TABLE reports ADD COLUMN rider TEXT` run once by hand; `CREATE TABLE IF NOT EXISTS` won't add it.
 
 ## Build order
 

@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS reports (
   route TEXT,
   toward TEXT,
   text TEXT,
-  rider TEXT NOT NULL,
+  rider TEXT,
   status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'accepted', 'rejected'))
 );
 

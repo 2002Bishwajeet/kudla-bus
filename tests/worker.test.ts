@@ -65,6 +65,13 @@ describe('POST /reports', () => {
     expect((await post({ kind: 'problem', appVersion: '1.0.0', route: '37A', text: 'Does not stop at Kankanadi', clientId: mark.clientId })).status).toBe(201);
   });
 
+  it('fails closed with 503 and stores nothing when RIDER_SALT is not set', async () => {
+    const { db, env, post } = setup();
+    env.RIDER_SALT = '';
+    expect((await post(mark)).status).toBe(503);
+    expect(db.prepare('SELECT COUNT(*) AS n FROM reports').get()).toEqual({ n: 0 });
+  });
+
   it('never stores the IP address', async () => {
     const { db, post } = setup();
     await post(mark);
