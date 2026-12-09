@@ -218,6 +218,76 @@ describe('updates', () => {
   })
 })
 
+describe('Check for updates', () => {
+  const register = async (registration: { update: () => Promise<void>; installing?: object | null }) => {
+    const pwa = await load()
+    pwa.startPwa(() => {})
+    sw.options.onRegisteredSW!('sw.js', registration as unknown as ServiceWorkerRegistration)
+    return pwa
+  }
+
+  it('checks now, ignoring the 30-minute limit, and finds nothing new', async () => {
+    const registration = { update: vi.fn(async () => {}), installing: null }
+    const { checkNow } = await register(registration)
+    fire('pointerdown')
+    expect(await checkNow()).toBe('current')
+    expect(registration.update).toHaveBeenCalledTimes(2)
+    expect(sw.update).not.toHaveBeenCalled()
+  })
+
+  it('reports offline, and checks again once back online', async () => {
+    const registration = { update: vi.fn(async () => {}) }
+    const { checkNow } = await register(registration)
+    registration.update.mockRejectedValueOnce(new TypeError('offline'))
+    expect(await checkNow()).toBe('offline')
+    fire('online')
+    expect(registration.update).toHaveBeenCalledTimes(3)
+  })
+
+  it('applies a new version straight away, even while the app is in use', async () => {
+    const registration = { update: vi.fn(async () => {}), installing: {} }
+    const { checkNow } = await register(registration)
+    fire('pointerdown')
+    focusField('')
+    expect(await checkNow()).toBe('updating')
+    sw.options.onNeedRefresh!()
+    expect(sw.update).toHaveBeenCalledOnce()
+    sw.options.onNeedReload!()
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
+  it('applies a version that is already waiting', async () => {
+    const registration = { update: vi.fn(async () => {}), installing: null }
+    const { checkNow } = await register(registration)
+    fire('pointerdown')
+    sw.options.onNeedRefresh!()
+    expect(sw.update).not.toHaveBeenCalled()
+    expect(await checkNow()).toBe('updating')
+    expect(sw.update).toHaveBeenCalledOnce()
+  })
+
+  it('waits for the end of a trip', async () => {
+    const registration = { update: vi.fn(async () => {}), installing: {} }
+    const { checkNow } = await register(registration)
+    await startTrip()
+    expect(await checkNow()).toBe('updating')
+    sw.options.onNeedRefresh!()
+    sw.options.onNeedReload!()
+    expect(sw.update).not.toHaveBeenCalled()
+    expect(reload).not.toHaveBeenCalled()
+  })
+})
+
+describe('the "Updated to" note', () => {
+  it('shows once per new version, and not on the first install', async () => {
+    const { isNewVersion } = await load()
+    expect(isNewVersion('1.0.0')).toBe(false)
+    expect(isNewVersion('1.0.0')).toBe(false)
+    expect(isNewVersion('1.1.0')).toBe(true)
+    expect(isNewVersion('1.1.0')).toBe(false)
+  })
+})
+
 describe('an active trip', () => {
   it('counts when only this page holds it, with storage blocked', async () => {
     const blocked = () => {

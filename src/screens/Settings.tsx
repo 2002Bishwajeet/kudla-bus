@@ -4,10 +4,11 @@ import { version as appVersion } from '../../package.json';
 import type { NetworkState } from '../data';
 import type { Network } from '../types';
 import { longDate, number, unit } from '../format';
-import { t, type Lang } from '../i18n/t';
+import { addStrings, t, type Lang } from '../i18n/t';
 import { downloadOfflineMap, removeOfflineMap, watchOfflineMap, type OfflineMap } from '../map/offline';
 import { mapSupported } from '../map/support';
 import { PRIVACY_HREF } from '../router';
+import { checkNow, tripActive } from '../pwa';
 import { pinned, read, recents, write, type Pinned } from '../storage';
 import { Close, History, PushPin } from '../ui/icons';
 import { showSnackbar } from '../ui/Snackbar';
@@ -51,6 +52,28 @@ export function VersionNote({ version, lang }: { version: string | undefined; la
       <span aria-hidden="true"> · </span>
       {t('settings.appVersion', { version: appVersion })}
     </p>
+  );
+}
+
+function UpdateCheck() {
+  const [status, setStatus] = useState('');
+  const check = async () => {
+    addStrings((await import('../i18n/update.json')).default);
+    setStatus('checking');
+    const result = await checkNow();
+    setStatus(result === 'updating' && tripActive() ? 'trip' : result);
+  };
+  return (
+    <>
+      <div class="list">
+        <button class="list-item" type="button" onClick={check}>
+          {t('update.check')}
+        </button>
+      </div>
+      <p class="list-note" aria-live="polite">
+        {status && t('update.' + status)}
+      </p>
+    </>
   );
 }
 
@@ -256,6 +279,7 @@ export function Settings({ wide, lang, onLang, net, pins, onPins }: SettingsProp
           <section>
             <Sub class="list-header">{t('settings.dataVersion')}</Sub>
             <VersionNote version={net.status === 'ready' ? net.data.network.version : undefined} lang={lang} />
+            <UpdateCheck />
           </section>
 
           <div class="list">

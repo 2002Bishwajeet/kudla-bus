@@ -4,6 +4,7 @@ import { read, write } from './storage'
 import { loadTrip } from './trip'
 
 const IOS_BANNER_KEY = 'mb:v1:iosBanner'
+const VERSION_KEY = 'mb:v1:appVersion'
 const FRESH_MS = 3000
 const CHECK_EVERY_MS = 30 * 60 * 1000
 const TEXT_FIELDS = 'input:not([type=radio]):not([type=checkbox]), textarea'
@@ -45,13 +46,40 @@ const currentMoment = (): Moment => ({
 })
 
 function applyWhenSafe(): void {
-  if ((updateWaiting || activated) && safeToReload(currentMoment())) applyUpdate()
+  if ((updateWaiting || activated) && (applying || safeToReload(currentMoment()))) applyUpdate()
+}
+
+async function fetchUpdate(): Promise<boolean> {
+  checkedAt = Date.now()
+  try {
+    await registration?.update()
+    return true
+  } catch {
+    checkedAt = -Infinity
+    return false
+  }
 }
 
 function checkForUpdate(): void {
-  if (!registration || Date.now() - checkedAt < CHECK_EVERY_MS) return
-  checkedAt = Date.now()
-  registration.update().catch(() => {})
+  if (registration && Date.now() - checkedAt >= CHECK_EVERY_MS) void fetchUpdate()
+}
+
+export type Check = 'updating' | 'current' | 'offline'
+
+/** The rider's own check: ignores the 30-minute limit and applies a new version now, unless a trip is active. */
+export async function checkNow(): Promise<Check> {
+  if (!(await fetchUpdate())) return 'offline'
+  if (!updateWaiting && !activated && !registration?.installing) return 'current'
+  applying = !tripActive()
+  applyWhenSafe()
+  return 'updating'
+}
+
+/** True on the first load of a new version, once; false on the first install. */
+export function isNewVersion(version: string): boolean {
+  const seen = read<string | null>(VERSION_KEY, null)
+  write(VERSION_KEY, version)
+  return seen !== null && seen !== version
 }
 
 const opened = (): void => {
@@ -67,6 +95,7 @@ export function startPwa(onUpdate: () => void): void {
   opened()
   addEventListener('pointerdown', touch, true)
   addEventListener('keydown', touch, true)
+  addEventListener('online', checkForUpdate)
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       opened()

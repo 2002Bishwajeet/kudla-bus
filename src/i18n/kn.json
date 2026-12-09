@@ -36,6 +36,8 @@
   "action.reload": "ಮರುಲೋಡ್",
   "action.gotIt": "ಸರಿ",
   "pwa.updated": "ಅಪ್‌ಡೇಟ್ ಆಗಿದೆ, ಮರುಲೋಡ್ ಮಾಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ",
+  "update.check": "ಅಪ್‌ಡೇಟ್ ನೋಡಿ",
+  "pwa.updatedTo": "v{version} ಗೆ ಅಪ್‌ಡೇಟ್",
   "pwa.iosInstall": "ಆಫ್‌ಲೈನ್‌ನಲ್ಲೂ ಬಳಸಲು, ಹಂಚಿಕೊಳ್ಳಿ{icon} ಒತ್ತಿ, ನಂತರ ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಿ.",
   "settings.pinnedEmpty": "ಇಲ್ಲಿ ಕಾಣಲು ಯೋಜನೆ ಅಥವಾ ಹುಡುಕಾಟದಿಂದ ಸ್ಥಳವನ್ನು ಪಿನ್ ಮಾಡಿ.",
   "settings.unpin": "{name} ತೆಗೆದುಹಾಕಿ",

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { version } from '../package.json';
 import { currentId, useNetwork, withCurrentIds } from './data';
 import { getLang, setLang, t, type Lang } from './i18n/t';
 import { autoDownloadOfflineMap } from './map/offline';
 import { lastFix } from './location';
-import { startPwa } from './pwa';
+import { isNewVersion, startPwa } from './pwa';
 import { startReportQueue } from './report-queue';
 import { syncThemeColor } from './themeColor';
 import { back, useRoute, type AppRoute } from './router';
@@ -26,7 +27,7 @@ import { Loading } from './ui/Loading';
 import { NavBar, Rail } from './ui/Rail';
 import { RoutePlate } from './ui/RoutePlate';
 import { opensSearch } from './ui/searchKeys';
-import { SnackbarHost, showUpdateSnackbar } from './ui/Snackbar';
+import { SnackbarHost, showSnackbar, showUpdateSnackbar } from './ui/Snackbar';
 import type { TopBar } from './ui/TopArea';
 import { TwoPane, useWide } from './ui/TwoPane';
 
@@ -53,7 +54,10 @@ export function App() {
   useEffect(() => scrollTo(0, 0), [route]);
   useEffect(syncThemeColor, []);
   useEffect(autoDownloadOfflineMap, []);
-  useEffect(() => startPwa(showUpdateSnackbar), []);
+  useEffect(() => {
+    startPwa(showUpdateSnackbar);
+    if (isNewVersion(version)) showSnackbar({ message: 'pwa.updatedTo', vars: { version } });
+  }, []);
   useEffect(startReportQueue, []);
   useEffect(() => {
     const onSlash = (e: KeyboardEvent) => {
