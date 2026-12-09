@@ -114,26 +114,37 @@ for (const viewport of [
       expect(column.x + column.width / 2, 'Settings is centred in the content area').toBeCloseTo((264 + vw) / 2, 0);
     });
 
-    test('long recent chips wrap and truncate inside the rail, each with a 48 px target', async ({ page }) => {
-      const longest = [...net.stops].sort((a, b) => b.name.en.length - a.name.en.length).slice(0, 4);
-      const recents = longest.map((s) => ({ kind: 'stop', id: s.id, label: s.name.en }));
-      await page.addInitScript((r) => localStorage.setItem('mb:v1:recents', JSON.stringify(r)), recents);
+    test('pinned places sit in one column under the search, one line each; recents stay in the search view (#208)', async ({ page }) => {
+      const longest = [...net.stops].sort((a, b) => b.name.en.length - a.name.en.length).slice(0, 5);
+      const pins = longest.slice(0, 4).map((s) => ({ name: s.name.en, kind: 'stop', id: s.id, lat: s.lat, lon: s.lon }));
+      const recents = longest.slice(4).map((s) => ({ kind: 'stop', id: s.id, label: s.name.en }));
+      await page.addInitScript(
+        ([p, r]) => {
+          localStorage.setItem('mb:v1:pinned', JSON.stringify(p));
+          localStorage.setItem('mb:v1:recents', JSON.stringify(r));
+        },
+        [pins, recents] as const,
+      );
       await page.goto('./');
-      const chips = rail(page).getByRole('list', { name: en['nearby.shortcuts'] }).getByRole('link');
-      await expect(chips).toHaveCount(recents.length);
+      await expect(rail(page).getByRole('list', { name: en['nearby.shortcuts'] })).toHaveCount(0);
+      const chips = rail(page).getByRole('list', { name: en['settings.pinned'] }).getByRole('link');
+      await expect(chips).toHaveCount(pins.length);
 
       const box = (await rail(page).boundingBox())!;
-      const edge = box.x + box.width;
-      for (const chip of await chips.all()) {
-        const b = (await chip.boundingBox())!;
-        expect(b.x + b.width, 'chip ends inside the rail').toBeLessThanOrEqual(edge);
-        expect(b.height + 12, 'chip with its tap area is 48 px').toBeGreaterThanOrEqual(48);
+      const boxes = await Promise.all((await chips.all()).map((c) => c.boundingBox()));
+      for (const [i, b] of boxes.entries()) {
+        expect(b!.x + b!.width, 'chip ends inside the rail').toBeLessThanOrEqual(box.x + box.width);
+        expect(b!.height, 'chip keeps to one line').toBeLessThanOrEqual(40);
+        expect(b!.height + 12, 'chip with its tap area is 48 px').toBeGreaterThanOrEqual(48);
+        expect(b!.x, 'chips form one column').toBe(boxes[0]!.x);
+        if (i) expect(b!.y, 'one chip per row').toBeGreaterThan(boxes[i - 1]!.y + boxes[i - 1]!.height);
       }
-      const rows = await chips.evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().top))).size);
-      expect(rows, 'chips wrap onto more than one row').toBeGreaterThan(1);
       const railOverflow = await rail(page).evaluate((r) => r.scrollWidth - r.clientWidth);
       expect(railOverflow).toBeLessThanOrEqual(0);
       await expectNoSideScroll(page);
+
+      await rail(page).getByRole('button', { name: en['search.hint'] }).click();
+      await expect(searchDialog(page).getByRole('region', { name: en['search.recent'] }).getByRole('button')).toHaveCount(1);
     });
 
     test('the rail search waits for the data and does not open on its own later', async ({ page }) => {
@@ -388,8 +399,18 @@ for (const viewport of [
       const map = detailPane(page).locator('canvas');
       await expect(map).toBeVisible();
       await map.hover();
+      const before = await page.evaluate(() => scrollY);
       await page.mouse.wheel(0, 400);
-      await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+      await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before);
+    });
+
+    test('the route map sits under the route header, above the stops, in view (#208)', async ({ page, browserName }) => {
+      test.skip(browserName !== 'chromium', 'The WebGL2 map is checked in Chromium');
+      await page.goto(ROUTE);
+      const map = detailPane(page).locator('canvas');
+      await expect(map).toBeInViewport();
+      const [mapBox, stops] = await Promise.all([map.boundingBox(), detailPane(page).getByRole('list', { name: en['route.stops'] }).boundingBox()]);
+      expect(mapBox!.y, 'the map comes before the stops').toBeLessThan(stops!.y);
     });
 
     test('each trip in the list says where to board, so options compare at a glance (#139)', async ({ page }) => {
@@ -498,11 +519,11 @@ test.describe('phone 390 px', () => {
 test.describe('every width', () => {
   test.use(DESKTOP);
 
-  test('no sideways scroll at any width from 320 to 1920 px', async ({ page }) => {
+  test('no sideways scroll at any width from 320 to 2560 px', async ({ page }) => {
     for (const url of ['./#/nearby', PLAN, ROUTE, './#/settings']) {
       await page.goto(url);
       await expect(page.getByRole('main').getByRole('heading', { level: 2 }).first()).toBeVisible();
-      for (const width of [320, 390, 600, 820, 1023, 1024, 1280, 1440, 1920]) {
+      for (const width of [320, 390, 600, 820, 1023, 1024, 1280, 1440, 1599, 1600, 1920, 2048, 2560]) {
         await page.setViewportSize({ width, height: 900 });
         await expectNoSideScroll(page, `${url} at ${width} px`);
       }
@@ -510,23 +531,142 @@ test.describe('every width', () => {
   });
 });
 
+test.describe('ultrawide 2048×1080 (#208)', () => {
+  test.use({ viewport: { width: 2048, height: 1080 }, ...DESKTOP });
+
+  async function expectWidthUsed(...parts: Locator[]) {
+    const spans = (await Promise.all(parts.map((p) => p.boundingBox())))
+      .map((b) => [b!.x, b!.x + b!.width])
+      .sort((a, b) => a[0] - b[0]);
+    let covered = 0;
+    let end = 0;
+    for (const [from, to] of spans) {
+      if (to > end) covered += to - Math.max(from, end);
+      end = Math.max(end, to);
+    }
+    expect(2048 - covered, 'no more than a third of the width is empty').toBeLessThanOrEqual(2048 / 3);
+  }
+  const detail = (page: Page) => detailPane(page).locator(':scope > *').first();
+  const paneMap = (page: Page) => detailPane(page).locator('canvas');
+  const beside = async (left: Locator, right: Locator) => {
+    const [l, r] = await Promise.all([left.boundingBox(), right.boundingBox()]);
+    expect(l!.x + l!.width, 'side by side').toBeLessThanOrEqual(r!.x);
+    expect(l!.y, 'at the same height').toBeLessThan(r!.y + r!.height);
+    expect(r!.y).toBeLessThan(l!.y + l!.height);
+  };
+
+  test.beforeEach(({ browserName }) => test.skip(browserName !== 'chromium', 'The WebGL2 map is checked in Chromium'));
+
+  test('Nearby: a 480 px list beside the map of the stops, with Locate on the map', async ({ page }) => {
+    await page.goto('./');
+    await expect(listPane(page).getByRole('list', { name: prefix('nearby.routesAt') })).toHaveCount(3);
+    await expect(paneMap(page)).toBeVisible();
+    expect((await listPane(page).boundingBox())!.width).toBe(480);
+    await expect(listPane(page).getByRole('button', { name: en['nearby.locate'] })).toHaveCount(0);
+    await expect(detailPane(page).getByRole('button', { name: en['map.centre'] })).toBeVisible();
+    await expectWidthUsed(rail(page), listPane(page), paneMap(page));
+  });
+
+  test('Nearby with a stop: its buses beside its map', async ({ page }) => {
+    await page.goto('./');
+    await stopCardLink(listPane(page)).click();
+    await expect(detailPane(page).getByRole('button', { name: en['nearby.planFrom'] })).toBeVisible();
+    await expect(paneMap(page)).toBeVisible();
+    await beside(detailPane(page).getByRole('list', { name: prefix('nearby.routesAt') }), paneMap(page));
+    await expect(detailPane(page).getByRole('button', { name: en['map.centre'] })).toBeVisible();
+    await expectWidthUsed(rail(page), listPane(page), detail(page), paneMap(page));
+  });
+
+  test('a route: its stops beside its map', async ({ page }) => {
+    await page.goto(ROUTE);
+    await expect(paneMap(page)).toBeVisible();
+    await beside(detailPane(page).getByRole('list', { name: en['route.stops'] }), paneMap(page));
+    await expectWidthUsed(rail(page), listPane(page), detail(page), paneMap(page));
+  });
+
+  test('offline with no saved map, a route or a stop takes the 640 px column the map would have shared (#208)', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'onLine', { get: () => false }));
+    await page.goto(ROUTE);
+    await expect(detailPane(page).getByRole('list', { name: en['route.stops'] })).toBeVisible();
+    await expect(paneMap(page)).toHaveCount(0);
+    expect((await detail(page).boundingBox())!.width).toBe(640);
+    await expectWidthUsed(rail(page), listPane(page), detail(page));
+
+    await page.goto('./');
+    await stopCardLink(listPane(page)).click();
+    await expect(detailPane(page).getByRole('button', { name: en['nearby.planFrom'] })).toBeVisible();
+    await expect(paneMap(page)).toHaveCount(0);
+    await expectWidthUsed(rail(page), listPane(page), detail(page));
+  });
+
+  test('Plan: the map takes the spare width and the From and To card stays the list width', async ({ page }) => {
+    await page.goto(PLAN);
+    await listPane(page).getByRole('article').first().getByRole('link', { name: TRIP_LINK }).click();
+    await expect(paneMap(page)).toBeVisible();
+    await beside(detail(page), paneMap(page));
+    expect((await planEnd(page, 'plan.from').boundingBox())!.width).toBeLessThanOrEqual(480);
+    await expectWidthUsed(rail(page), listPane(page), detail(page), paneMap(page));
+  });
+
+  test('with nothing chosen, the detail pane is a placeholder as wide as the pane (#208)', async ({ page }) => {
+    for (const [url, key] of [
+      ['./#/routes', 'pane.route'],
+      ['./#/plan', 'pane.trip'],
+    ] as const) {
+      await page.goto(url);
+      const empty = detailPane(page).getByText(en[key]);
+      await expect(empty).toBeVisible();
+      await expectWidthUsed(rail(page), listPane(page), empty);
+    }
+
+    await failGeolocation(page, 1);
+    await page.goto('./');
+    await expect(listPane(page).getByRole('region', { name: en['location.offTitle'] })).toBeVisible();
+    await expectWidthUsed(rail(page), listPane(page), detailPane(page).getByText(en['pane.stop']));
+  });
+
+  test('focus reaches a route or a trip before its map, the way they read (#208)', async ({ page }) => {
+    const mapIsLast = () =>
+      detailPane(page).evaluate((pane) => {
+        const inMap = [...pane.querySelectorAll('a[href], button, [tabindex]:not([tabindex="-1"])')].map((el) => !!el.closest('.map-inline'));
+        return inMap.includes(true) && inMap.indexOf(true) > inMap.lastIndexOf(false);
+      });
+
+    await page.goto(ROUTE);
+    await expect(paneMap(page)).toBeVisible();
+    expect(await mapIsLast(), 'the route').toBe(true);
+
+    await page.goto(PLAN);
+    await listPane(page).getByRole('article').first().getByRole('link', { name: TRIP_LINK }).click();
+    await expect(paneMap(page)).toBeVisible();
+    expect(await mapIsLast(), 'the trip').toBe(true);
+  });
+
+  test('Settings: two columns, centred', async ({ page }) => {
+    await page.goto('./#/settings');
+    await beside(page.getByRole('group', { name: en['settings.language'] }), page.getByRole('group', { name: en['filter.label'] }));
+    await expectWidthUsed(rail(page), page.locator('main .settings'));
+  });
+});
+
 test.describe('evidence screenshots', () => {
   test.use(DESKTOP);
 
-  test('Nearby, Plan, Routes and Settings on desktop and tablet, light and dark', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken once, in Chromium');
-    test.slow();
-    const shot = async (name: string) => {
-      await page.mouse.move(0, 0);
-      await evidence(page, testInfo, name);
-    };
-
-    for (const [size, viewport] of [
-      ['desktop', { width: 1440, height: 900 }],
-      ['tablet', { width: 820, height: 1180 }],
-    ] as const) {
+  for (const [size, viewport] of [
+    ['desktop-1024', { width: 1024, height: 768 }],
+    ['desktop-1440', { width: 1440, height: 900 }],
+    ['desktop-2048', { width: 2048, height: 1080 }],
+    ['tablet', { width: 820, height: 1180 }],
+  ] as const) {
+    test(`Nearby, Plan, Routes and Settings at ${size}, light and dark`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken once, in Chromium');
+      test.slow();
+      const wide = size !== 'tablet';
+      const shot = async (name: string) => {
+        await page.mouse.move(0, 0);
+        await evidence(page, testInfo, `${size}-${name}`);
+      };
       await page.setViewportSize(viewport);
-      const wide = size === 'desktop';
 
       for (const colorScheme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme });
@@ -535,18 +675,18 @@ test.describe('evidence screenshots', () => {
         await expect(page.getByRole('main').getByRole('list', { name: prefix('nearby.routesAt') })).toHaveCount(3);
         await expect(page.getByText(en['locating'])).toHaveCount(0);
         if (wide) await stillMap(detailPane(page));
-        await shot(`${size}-nearby-${colorScheme}`);
+        await shot(`nearby-${colorScheme}`);
 
         if (wide) {
           await stopCardLink(listPane(page)).click();
           await expect(detailPane(page).getByRole('button', { name: en['nearby.planFrom'] })).toBeVisible();
           await stillMap(detailPane(page));
-          await shot(`${size}-nearby-stop-${colorScheme}`);
+          await shot(`nearby-stop-${colorScheme}`);
 
           await rail(page).getByRole('button', { name: en['search.hint'] }).click();
           await searchDialog(page).getByRole('searchbox', { name: en['search.hint'] }).fill('kank');
           await expect(searchDialog(page).getByRole('region', { name: en['search.stops'] }).getByRole('button').first()).toBeVisible();
-          await shot(`${size}-search-${colorScheme}`);
+          await shot(`search-${colorScheme}`);
         }
 
         await page.goto(PLAN);
@@ -557,7 +697,7 @@ test.describe('evidence screenshots', () => {
           await expect(detailPane(page).getByRole('button', { name: en['trip.start'] })).toBeVisible();
           await stillMap(detailPane(page));
         }
-        await shot(`${size}-plan-${colorScheme}`);
+        await shot(`plan-${colorScheme}`);
 
         if (wide) {
           await page.goto('./#/routes');
@@ -570,43 +710,19 @@ test.describe('evidence screenshots', () => {
           `${stopName(route.from)} → ${stopName(route.to)}`,
         );
         if (wide) await stillMap(detailPane(page));
-        await shot(`${size}-routes-${colorScheme}`);
+        await shot(`routes-${colorScheme}`);
 
         if (wide) {
           await page.goto(ROUTE);
           await expect(detailPane(page).getByRole('heading', { level: 2 }).first()).toBeVisible();
           await stillMap(detailPane(page));
-          await shot(`${size}-route-link-${colorScheme}`);
+          await shot(`route-link-${colorScheme}`);
         }
 
         await page.goto('./#/settings');
         await expect(page.getByRole('radio', { name: 'English' })).toBeVisible();
-        await shot(`${size}-settings-${colorScheme}`);
+        await shot(`settings-${colorScheme}`);
       }
-    }
-  });
-
-  test('two panes at exactly 1024×768, light and dark (#139)', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'android-chromium', 'Screenshots are taken once, in Chromium');
-    await page.setViewportSize({ width: 1024, height: 768 });
-    for (const colorScheme of ['light', 'dark'] as const) {
-      await page.emulateMedia({ colorScheme });
-      for (const [name, url] of [
-        ['routes', ROUTE],
-        ['nearby', './#/nearby'],
-      ] as const) {
-        await page.goto(url);
-        await expect(listPane(page)).toBeVisible();
-        await stillMap(detailPane(page));
-        await expectRailListDetail(page);
-        await page.mouse.move(0, 0);
-        await evidence(page, testInfo, `desktop-1024-${name}-${colorScheme}`);
-      }
-      await page.goto(PLAN);
-      await listPane(page).getByRole('article').first().getByRole('link', { name: TRIP_LINK }).click();
-      await stillMap(detailPane(page));
-      await page.mouse.move(0, 0);
-      await evidence(page, testInfo, `desktop-1024-plan-${colorScheme}`);
-    }
-  });
+    });
+  }
 });

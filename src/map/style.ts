@@ -113,6 +113,8 @@ export const TAP_LAYERS = [...AREA_LAYERS, 'answer-along', 'answer-stops', 'next
 /** The approximate stop a tap opens: the topmost stop drawn under it, unless that is an exact stop's pin or name. */
 export const tappedStopId = (hits: { properties: { id?: string; approx?: boolean } }[]): string | undefined =>
   hits[0]?.properties.approx ? hits[0].properties.id : undefined;
+/** The stop a click picks on a map of stops to choose from: the topmost stop drawn under it, pin, area or name alike. */
+export const pickedStopId = (hits: { properties: { id?: string } }[]): string | undefined => hits[0]?.properties.id;
 const POLYGON: FilterSpecification = ['==', ['geometry-type'], 'Polygon'];
 const PIN: FilterSpecification = ['!', ['has', 'approx']];
 const APPROX_PIN: FilterSpecification = ['all', ['has', 'approx'], ['==', ['geometry-type'], 'Point']];

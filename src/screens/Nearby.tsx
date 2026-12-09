@@ -38,6 +38,7 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
   const reachable = useMapReachable();
   const [filter, setFilter] = useBusFilter();
   const [planningFrom, setPlanningFrom] = useState(false);
+  const [lit, setLit] = useState<Stop>();
   const planFrom = useRef<HTMLButtonElement>(null);
   const near = loc.fix && nearby(data.network, loc.fix);
 
@@ -49,6 +50,11 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
   };
 
   const routesNear = (stopId: string) => routesAt(data.network, stopId).filter((r) => busFilter.shows(filter, r.operator));
+
+  const cardStop = (e: Event) => {
+    const id = (e.target as Element).closest<HTMLElement>('[data-stop]')?.dataset.stop;
+    return id ? data.stopById.get(id) : undefined;
+  };
 
   const idle = loc.status === 'idle';
   const off = loc.status === 'off';
@@ -88,7 +94,13 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
               onAction={() => setFilter('all')}
             />
           )}
-        <ul class="stop-cards">
+        <ul
+          class="stop-cards"
+          onMouseOver={(e) => setLit(cardStop(e))}
+          onFocusIn={(e) => setLit(cardStop(e))}
+          onMouseLeave={() => setLit(undefined)}
+          onFocusOut={() => setLit(undefined)}
+        >
           {near.stops.map(({ stop, metres }) => (
             <StopCard
               key={stop.id}
@@ -148,7 +160,15 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
               !off &&
               !!near?.stops.length &&
               mapSupported() &&
-              reachable && <ShowMap answer={stopAnswer(...near.stops.map((s) => s.stop))} title={t('nav.nearby')} scrollZoom />
+              reachable && (
+                <ShowMap
+                  answer={stopAnswer(...near.stops.map((s) => s.stop))}
+                  title={t('nav.nearby')}
+                  scrollZoom
+                  focus={{ next: lit }}
+                  onReady={(view) => view.onPinTap((stop) => (location.hash = href({ name: 'nearby', params: { stop: stop.id } })))}
+                />
+              )
             )
           }
           selected={selected}

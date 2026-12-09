@@ -9,7 +9,7 @@ import type { Stop } from '../types';
 import type { MapAnswer } from './answer';
 import { collapseOnce } from './credits';
 import { edges } from './padding';
-import { BEAM, bounds, exitData, frame, ME_PX, ME_SPACE, meData, nameFilters, nextData, resolveStyle, TAP_LAYERS, tappedStopId, withAnswer, type Style } from './style';
+import { BEAM, bounds, exitData, frame, ME_PX, ME_SPACE, meData, nameFilters, nextData, resolveStyle, pickedStopId, TAP_LAYERS, tappedStopId, withAnswer, type Style } from './style';
 import { theme } from './theme';
 
 export { MapControls } from './MapControls';
@@ -40,6 +40,8 @@ export interface MapView {
   onPan(cb: () => void): () => void;
   /** Calls back with the approximate stop a tap lands on, or nothing for a tap elsewhere; returns the unsubscribe. */
   onStopTap(cb: (stop?: Stop) => void): () => void;
+  /** Calls back with the stop whose pin, area or name a tap lands on; returns the unsubscribe. */
+  onPinTap(cb: (stop: Stop) => void): () => void;
   remove(): void;
 }
 
@@ -91,6 +93,13 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
     for (const [layer, filter] of Object.entries(nameFilters(named.next, named.exit))) map.setFilter(layer, filter);
   };
   const collapseCredits = () => el.querySelector('.maplibregl-compact-show')?.classList.remove('maplibregl-compact-show');
+  const onTap = (pick: typeof tappedStopId, cb: (stop?: Stop) => void) => {
+    const sub = map.on('click', (e) => {
+      const id = pick(map.queryRenderedFeatures(e.point, { layers: TAP_LAYERS }));
+      cb(id ? stops.get(id) : undefined);
+    });
+    return () => sub.unsubscribe();
+  };
   return {
     loaded: map.once('load').then(async () => {
       map.resize();
@@ -129,13 +138,8 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
       const sub = map.on('dragstart', cb);
       return () => sub.unsubscribe();
     },
-    onStopTap: (cb) => {
-      const sub = map.on('click', (e) => {
-        const id = tappedStopId(map.queryRenderedFeatures(e.point, { layers: TAP_LAYERS }));
-        cb(id ? stops.get(id) : undefined);
-      });
-      return () => sub.unsubscribe();
-    },
+    onStopTap: (cb) => onTap(tappedStopId, cb),
+    onPinTap: (cb) => onTap(pickedStopId, (stop) => stop && cb(stop)),
     remove: () => map.remove(),
   };
 }

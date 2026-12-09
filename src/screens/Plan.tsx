@@ -167,7 +167,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
   const card = (o: TripOption, primary: boolean, select?: { href: string; current: boolean }) => {
     if (rides(o).length)
       return (
-        <TripCard option={o} data={data} fromName={fromName} toName={toName} select={select}>
+        <TripCard option={o} data={data} fromName={fromName} toName={toName} select={select} inPane={wide && !select}>
           {start(o, primary)}
           {idle && (primary || o === firstRide) && <p class="plan-note">{t('plan.alertNote')}</p>}
         </TripCard>
