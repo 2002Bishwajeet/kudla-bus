@@ -70,6 +70,10 @@ Routes and their stops come mainly from [MangaluruBus (mangaluru-bus.in)](https:
 
 Code: [MIT](LICENSE). Data: ODbL and CC BY-SA, see [DATA_LICENSE.md](DATA_LICENSE.md). Third-party notices: [NOTICE.md](NOTICE.md).
 
+## Support
+
+[Sponsor on GitHub](https://github.com/sponsors/2002Bishwajeet), or pay with UPI from Settings → About in the app.
+
 ## Privacy and terms
 
 [Privacy policy](PRIVACY.md) and [terms of use](TERMS.md). The app shows both under Settings → About.

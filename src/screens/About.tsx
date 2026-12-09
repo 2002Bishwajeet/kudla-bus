@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'preact/hooks';
 import { version as appVersion } from '../../package.json';
 import { longDate } from '../format';
 import { t, type Lang } from '../i18n/t';
@@ -59,13 +60,28 @@ export function Credits({ sources, heading: H = 'h2' }: { sources: Network['sour
   );
 }
 
+type SupportModule = typeof import('./Support');
+
+export function LazySupport(props: { wide: boolean; heading: Heading }) {
+  const [loaded, setLoaded] = useState<SupportModule>();
+  useEffect(() => {
+    let live = true;
+    import('./Support').then((m) => live && setLoaded(m), () => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  return loaded ? <loaded.Support {...props} /> : null;
+}
+
 interface AboutProps {
   network: Network | undefined;
   lang: Lang;
+  wide: boolean;
   heading: Heading;
 }
 
-export function About({ network, lang, heading: H }: AboutProps) {
+export function About({ network, lang, wide, heading: H }: AboutProps) {
   return (
     <>
       <section>
@@ -87,6 +103,7 @@ export function About({ network, lang, heading: H }: AboutProps) {
           {t('settings.source')}
         </a>
       </div>
+      <LazySupport wide={wide} heading={H} />
     </>
   );
 }

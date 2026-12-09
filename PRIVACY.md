@@ -22,6 +22,8 @@ OpenStreetMap search (Photon, by komoot) gets what you type, only when you tap �
 
 Google Maps opens when you tap “Walk there” or “Find it in Google Maps”, and gets that place. If you paste a short Google Maps link, our server opens it to read the place. Google’s own privacy policy applies there.
 
+Support payments happen in your own UPI app or on the site you open, never in this app. The app receives no payment data.
+
 The app asks no one for personal details, children included.
 
 If this policy changes, we update it here and change the date above.
