@@ -87,8 +87,11 @@ async function expectSearchDocked(page: Page, where: string) {
     [width - 8, height - 8],
     [8, height - 8],
   ]) {
-    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.className, at);
-    expect(hit, `${where}: the scrim covers the page at ${at}`).toBe('search-view');
+    await expect
+      .poll(() => page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.className, at), {
+        message: `${where}: the scrim covers the page at ${at} once the open transition ends`,
+      })
+      .toBe('search-view');
   }
 }
 
