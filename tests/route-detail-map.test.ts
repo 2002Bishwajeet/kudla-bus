@@ -1,4 +1,3 @@
-import type { ComponentChildren, VNode } from 'preact';
 import { beforeAll, expect, test, vi } from 'vitest';
 import { indexNetwork } from '../src/data';
 import { setLang } from '../src/i18n/t';
@@ -7,6 +6,7 @@ import { RouteDetail } from '../src/screens/RouteDetail';
 import { RouteStops } from '../src/screens/RouteStops';
 import { WrongBus } from '../src/ui/Report';
 import { toyNetwork } from './fixtures/toy-network';
+import { nodes, type Node } from './helpers/vnodes';
 
 const screen = vi.hoisted(() => ({ inPane: false, ultrawide: false }));
 
@@ -17,13 +17,7 @@ vi.mock('preact/hooks', async (actual) => ({
   useEffect: () => {},
 }));
 
-type Node = VNode<Record<string, unknown>>;
-
 const data = indexNetwork(toyNetwork);
-const nodes = (node: ComponentChildren): Node[] =>
-  !node || typeof node !== 'object'
-    ? []
-    : [node as Node, ...([] as ComponentChildren[]).concat((node as Node).props?.children as ComponentChildren).flatMap(nodes)];
 
 beforeAll(() => {
   setLang('en');

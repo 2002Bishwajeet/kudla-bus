@@ -10,6 +10,7 @@ import { WrongBus } from '../src/ui/Report';
 import { RoutePlate } from '../src/ui/RoutePlate';
 import { aboutMinutes, RidePlates, steps, TripCard, tripName, WalkCard } from '../src/ui/TripCard';
 import { stop, toyNetwork } from './fixtures/toy-network';
+import { nodes, type Node } from './helpers/vnodes';
 
 beforeAll(() => setLang('en'));
 
@@ -70,15 +71,7 @@ describe('aboutMinutes', () => {
   });
 });
 
-type Node = VNode<Record<string, unknown>>;
 const is = (component: unknown) => (n: Node) => n.type === component;
-
-function nodes(tree: ComponentChildren): Node[] {
-  if (tree == null || typeof tree !== 'object') return [];
-  if (Array.isArray(tree)) return tree.flatMap(nodes);
-  const v = tree as Node;
-  return [v, ...nodes(v.props.children as ComponentChildren)];
-}
 
 function text(tree: ComponentChildren): string {
   if (tree == null || typeof tree === 'boolean') return '';

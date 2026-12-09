@@ -3,14 +3,8 @@ import { afterEach, expect, test } from 'vitest';
 import { setLang, type Lang } from '../src/i18n/t';
 import { version } from '../package.json';
 import { Credits, OfflineMapCard, VersionNote, dataVersion } from '../src/screens/Settings';
+import { nodes, type Node } from './helpers/vnodes';
 
-type Node = VNode<{ children?: ComponentChildren; href?: string }>;
-const nodes = (n: ComponentChildren): Node[] => {
-  if (Array.isArray(n)) return n.flatMap(nodes);
-  if (!n || typeof n !== 'object') return [];
-  const v = n as Node;
-  return [v, ...nodes(v.props.children)];
-};
 const text = (n: ComponentChildren): string =>
   Array.isArray(n) ? n.map(text).join('') : n && typeof n === 'object' ? text((n as Node).props.children) : n == null || typeof n === 'boolean' ? '' : String(n);
 
