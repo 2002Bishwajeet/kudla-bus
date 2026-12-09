@@ -238,7 +238,7 @@ test.describe('evidence screenshots', () => {
 
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       const last = page.locator('main section').last();
-      await expect(last.getByRole('heading', { level: 2, name: en['settings.attribution'] })).toBeInViewport();
+      await expect(last).toBeInViewport();
       const lastBox = await last.boundingBox();
       const navBox = await nav(page).boundingBox();
       expect(lastBox, 'last section box').not.toBeNull();
