@@ -19,6 +19,7 @@ import {
   fromRoute,
   loadTrip,
   OFF_ROUTE_METRES,
+  passedStops,
   resumeTrip,
   rides,
   saveTrip,
@@ -159,7 +160,7 @@ function OnTrip({ trip, data, wide, onUpdate, onEnd }: OnTripProps) {
     <LocationPrompt title={t('location.tripTitle')} why={t('location.tripWhy')} off={loc.status === 'off'} onUse={loc.request} />
   );
   const keepOpen = <p class="plan-note">{t('trip.keepOpen')}</p>;
-  const progress = <TripStops trip={trip} data={data} />;
+  const progress = <TripStops option={trip.option} gone={passedStops(trip)} data={data} />;
 
   if (mapFirst) {
     const sheet = (

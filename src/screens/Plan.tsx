@@ -21,6 +21,7 @@ import { TripCard, WalkCard } from '../ui/TripCard';
 import { TwoPane } from '../ui/TwoPane';
 import { walkEnds } from '../walk-ends';
 import { SearchView } from './SearchView';
+import { TripStops } from './TripStops';
 
 interface Ends {
   from?: Ref;
@@ -275,8 +276,23 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
     <>
       {wide ? (
         <TwoPane
+          title={t('page.plan')}
           list={page}
-          detail={picked && card(picked, true)}
+          detail={
+            picked && (
+              <>
+                {card(picked, true)}
+                {rides(picked).length > 0 && (
+                  <section class="card" aria-labelledby="plan-stops">
+                    <h3 id="plan-stops" class="card-title">
+                      {t('route.stops')}
+                    </h3>
+                    <TripStops option={picked} data={data} />
+                  </section>
+                )}
+              </>
+            )
+          }
           selected={trip}
           empty={t('pane.trip')}
         />

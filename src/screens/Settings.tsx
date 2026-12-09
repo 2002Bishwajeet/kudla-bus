@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { version as appVersion } from '../../package.json';
 import type { NetworkState } from '../data';
@@ -64,10 +65,12 @@ function offlineMapNote(status: OfflineMap, lang: Lang): string {
   return t('offlineMap.downloading', { percent });
 }
 
-export function Credits({ sources }: { sources: Network['sources'] }) {
+type Heading = 'h2' | 'h3';
+
+export function Credits({ sources, heading: H = 'h2' }: { sources: Network['sources']; heading?: Heading }) {
   return (
     <section>
-      <h2 class="list-header">{t('settings.attribution')}</h2>
+      <H class="list-header">{t('settings.attribution')}</H>
       <p class="list-note">{t('attr.osm')}</p>
       <p class="list-note">{t('attr.routes')}</p>
       {sources.some((s) => s.url.startsWith(KSRTC)) && <p class="list-note">{t('attr.ksrtcTimings')}</p>}
@@ -126,7 +129,22 @@ function OfflineMapSection({ lang }: { lang: Lang }) {
   );
 }
 
+interface GroupProps {
+  title: string | false;
+  children: ComponentChildren;
+}
+
+function Group({ title, children }: GroupProps) {
+  return (
+    <section class="settings-group">
+      {title && <h2 class="settings-group-title">{title}</h2>}
+      {children}
+    </section>
+  );
+}
+
 interface SettingsProps {
+  wide: boolean;
   lang: Lang;
   onLang: (l: Lang) => void;
   net: NetworkState;
@@ -134,9 +152,11 @@ interface SettingsProps {
   onPins: (pins: Pinned[]) => void;
 }
 
-export function Settings({ lang, onLang, net, pins, onPins }: SettingsProps) {
+export function Settings({ wide, lang, onLang, net, pins, onPins }: SettingsProps) {
   const [theme, setTheme] = useState(readTheme);
   const [filter, setFilter] = useBusFilter();
+  const title = (key: string) => wide && t(key);
+  const Sub: Heading = wide ? 'h3' : 'h2';
 
   const pickTheme = (v: Theme) => {
     setTheme(v);
@@ -157,79 +177,88 @@ export function Settings({ lang, onLang, net, pins, onPins }: SettingsProps) {
 
   return (
     <div class="settings">
+      {wide && <h1 class="title page-title">{t('nav.settings')}</h1>}
       <div>
-        <fieldset>
-          <legend class="list-header">{t('settings.language')}</legend>
-          <div class="list">
-            {LANGS.map(([v, name]) => (
-              <label class="list-item" key={v}>
-                <input class="radio" type="radio" name="lang" checked={lang === v} onChange={() => onLang(v)} />
-                <span class="list-item-text" lang={v}>
-                  {name}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <Group title={title('settings.display')}>
+          <fieldset>
+            <legend class="list-header">{t('settings.language')}</legend>
+            <div class="list">
+              {LANGS.map(([v, name]) => (
+                <label class="list-item" key={v}>
+                  <input class="radio" type="radio" name="lang" checked={lang === v} onChange={() => onLang(v)} />
+                  <span class="list-item-text" lang={v}>
+                    {name}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-        <fieldset>
-          <legend class="list-header">{t('settings.theme')}</legend>
-          <div class="list">
-            {THEMES.map(([v, key]) => (
-              <label class="list-item" key={v}>
-                <input class="radio" type="radio" name="theme" checked={theme === v} onChange={() => pickTheme(v)} />
-                <span class="list-item-text">{t(key)}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+          <fieldset>
+            <legend class="list-header">{t('settings.theme')}</legend>
+            <div class="list">
+              {THEMES.map(([v, key]) => (
+                <label class="list-item" key={v}>
+                  <input class="radio" type="radio" name="theme" checked={theme === v} onChange={() => pickTheme(v)} />
+                  <span class="list-item-text">{t(key)}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </Group>
+
+        <Group title={title('settings.buses')}>
+          <OperatorFilter value={filter} onChange={setFilter} showLabel />
+          <p class="list-note">{t('settings.busesNote')}</p>
+        </Group>
+
+        {mapSupported() && <OfflineMapSection lang={lang} />}
       </div>
 
       <div>
-        <OperatorFilter value={filter} onChange={setFilter} showLabel />
-        <p class="list-note">{t('settings.busesNote')}</p>
-
-        {mapSupported() && <OfflineMapSection lang={lang} />}
-
-        <section>
-          <h2 class="list-header">{t('settings.pinned')}</h2>
-          {pins.length ? (
-            <ul class="list">
-              {pins.map((p) => (
-                <li class="list-item list-item-trailing" key={`${p.kind}:${p.id}`}>
-                  <PushPin />
-                  <span class="list-item-text">{p.name}</span>
-                  <button
-                    class="icon-btn"
-                    type="button"
-                    aria-label={t('settings.unpin', { name: p.name })}
-                    onClick={() => {
-                      pinned.remove(p);
-                      onPins(pinned.get());
-                    }}
-                  >
-                    <Close />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p class="list-note">{t('settings.pinnedEmpty')}</p>
-          )}
+        <Group title={title('settings.yourData')}>
+          <section>
+            <Sub class="list-header">{t('settings.pinned')}</Sub>
+            {pins.length ? (
+              <ul class="list">
+                {pins.map((p) => (
+                  <li class="list-item list-item-trailing" key={`${p.kind}:${p.id}`}>
+                    <PushPin />
+                    <span class="list-item-text">{p.name}</span>
+                    <button
+                      class="icon-btn"
+                      type="button"
+                      aria-label={t('settings.unpin', { name: p.name })}
+                      onClick={() => {
+                        pinned.remove(p);
+                        onPins(pinned.get());
+                      }}
+                    >
+                      <Close />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="list-note">{t('settings.pinnedEmpty')}</p>
+            )}
+          </section>
           <div class="list">
             <button class="list-item" type="button" onClick={clearRecents}>
               <History />
               <span class="list-item-text">{t('settings.clearRecents')}</span>
             </button>
           </div>
-        </section>
+        </Group>
 
-        <section>
-          <h2 class="list-header">{t('settings.dataVersion')}</h2>
-          <VersionNote version={net.status === 'ready' ? net.data.network.version : undefined} lang={lang} />
-        </section>
+        <Group title={title('settings.about')}>
+          <section>
+            <Sub class="list-header">{t('settings.dataVersion')}</Sub>
+            <VersionNote version={net.status === 'ready' ? net.data.network.version : undefined} lang={lang} />
+          </section>
 
-        <Credits sources={net.status === 'ready' ? net.data.network.sources : []} />
+          <Credits sources={net.status === 'ready' ? net.data.network.sources : []} heading={Sub} />
+        </Group>
       </div>
     </div>
   );

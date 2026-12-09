@@ -22,9 +22,9 @@ function SheetMap(props: SheetMapProps) {
   return <MapStage {...props} loc={useLocation()} />;
 }
 
-type PaneMapProps = Pick<MapStageProps, 'focus' | 'onReady'>;
+type PaneMapProps = Pick<MapStageProps, 'focus' | 'lit' | 'centre' | 'onReady'>;
 
-function InlineMap({ answer, follow, scrollZoom, focus, onReady }: PaneMapProps & { answer: MapAnswer; follow: boolean; scrollZoom: boolean }) {
+function InlineMap({ answer, follow, scrollZoom, ...pane }: PaneMapProps & { answer: MapAnswer; follow: boolean; scrollZoom: boolean }) {
   const [tapped, setTapped] = useState<Stop>();
   const [stale, setStale] = useState(false);
   const reachable = useMapReachable();
@@ -34,8 +34,7 @@ function InlineMap({ answer, follow, scrollZoom, focus, onReady }: PaneMapProps 
         answer={answer}
         follow={follow}
         scrollZoom={scrollZoom}
-        focus={focus}
-        onReady={onReady}
+        {...pane}
         onStale={() => setStale(true)}
         tapped={tapped}
         onStopTap={setTapped}
@@ -105,13 +104,13 @@ interface ShowMapProps extends PaneMapProps {
   scrollZoom?: boolean;
 }
 
-export function ShowMap({ answer, title, follow = false, outlined = false, scrollZoom = false, focus, onReady }: ShowMapProps) {
+export function ShowMap({ answer, title, follow = false, outlined = false, scrollZoom = false, ...pane }: ShowMapProps) {
   if (!mapSupported()) return <p class="map-note">{t('map.unsupported')}</p>;
   return (
     <InDetailPane.Consumer>
       {(inPane) =>
         inPane ? (
-          <InlineMap key={answerKey(answer)} answer={answer} follow={follow} scrollZoom={scrollZoom} focus={focus} onReady={onReady} />
+          <InlineMap key={answerKey(answer)} answer={answer} follow={follow} scrollZoom={scrollZoom} {...pane} />
         ) : (
           <button class={`${outlined ? 'btn-secondary' : 'btn-text'} map-toggle`} type="button" aria-haspopup="dialog" onClick={() => openMap(answer, title, follow)}>
             <MapIcon />

@@ -9,7 +9,7 @@ import type { Stop } from '../types';
 import type { MapAnswer } from './answer';
 import { collapseOnce } from './credits';
 import { edges } from './padding';
-import { BEAM, bounds, exitData, frame, ME_PX, ME_SPACE, meData, nameFilters, nextData, resolveStyle, pickedStopId, TAP_LAYERS, tappedStopId, withAnswer, type Style } from './style';
+import { BEAM, bounds, exitData, frame, ME_PX, ME_SPACE, meData, nameFilters, stopData, resolveStyle, pickedStopId, TAP_LAYERS, tappedStopId, withAnswer, type Style } from './style';
 import { theme } from './theme';
 
 export { MapControls } from './MapControls';
@@ -36,6 +36,7 @@ export interface MapView {
   fit(points: LatLon[], minZoom?: number): void;
   markNext(stop?: Stop): void;
   markExit(stop?: Stop, soon?: boolean): void;
+  highlight(stop?: Stop): void;
   /** Calls back when someone pans the map by hand; returns the unsubscribe. */
   onPan(cb: () => void): () => void;
   /** Calls back with the approximate stop a tap lands on, or nothing for a tap elsewhere; returns the unsubscribe. */
@@ -88,9 +89,9 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
   const space = Math.round(ME_PX * devicePixelRatio);
   map.addImage(ME_SPACE, new ImageData(space, space), { pixelRatio: devicePixelRatio });
   const stops = new Map([...answer.stops, ...(answer.along || [])].map((s) => [s.id, s]));
-  const named: { next?: string; exit?: string } = {};
+  const named: { next?: string; exit?: string; lit?: string } = {};
   const nameOnce = () => {
-    for (const [layer, filter] of Object.entries(nameFilters(named.next, named.exit))) map.setFilter(layer, filter);
+    for (const [layer, filter] of Object.entries(nameFilters(named.next, named.exit, named.lit))) map.setFilter(layer, filter);
   };
   const collapseCredits = () => el.querySelector('.maplibregl-compact-show')?.classList.remove('maplibregl-compact-show');
   const onTap = (pick: typeof tappedStopId, cb: (stop?: Stop) => void) => {
@@ -125,13 +126,18 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
       else map.easeTo({ center: [points[0].lon, points[0].lat], zoom: minZoom, padding: fit.padding });
     },
     markNext: (stop) => {
-      map.getSource<GeoJSONSource>('next')?.setData(nextData(stop));
+      map.getSource<GeoJSONSource>('next')?.setData(stopData(stop));
       named.next = stop?.id;
       nameOnce();
     },
     markExit: (stop, soon) => {
       map.getSource<GeoJSONSource>('exit')?.setData(exitData(stop, soon));
       named.exit = stop?.id;
+      nameOnce();
+    },
+    highlight: (stop) => {
+      map.getSource<GeoJSONSource>('lit')?.setData(stopData(stop));
+      named.lit = stop?.id;
       nameOnce();
     },
     onPan: (cb) => {

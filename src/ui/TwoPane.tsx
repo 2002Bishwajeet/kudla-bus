@@ -17,13 +17,14 @@ export const useWide = () => useMedia('(min-width: 1024px)');
 export const InDetailPane = createContext(false);
 
 interface TwoPaneProps {
+  title: string;
   list: ComponentChildren;
   detail?: ComponentChildren;
   selected?: string;
   empty: string;
 }
 
-export function TwoPane({ list, detail, selected, empty }: TwoPaneProps) {
+export function TwoPane({ title, list, detail, selected, empty }: TwoPaneProps) {
   const listPane = useRef<HTMLDivElement>(null);
   const detailPane = useRef<HTMLDivElement>(null);
   const shown = useRef(selected);
@@ -44,6 +45,7 @@ export function TwoPane({ list, detail, selected, empty }: TwoPaneProps) {
   return (
     <div class="two-pane">
       <div class="pane pane-list" ref={listPane}>
+        <h1 class="title page-title">{title}</h1>
         {list}
       </div>
       <div class="pane pane-detail" ref={detailPane} onKeyDown={onKeyDown}>

@@ -9,7 +9,7 @@ import { routeAnswer, stopAnswer, tripAnswer, tripFocus } from '../src/map/answe
 import { compassHeading } from '../src/map/compass';
 import { EDGES, edges } from '../src/map/padding';
 import { collapseOnce } from '../src/map/credits';
-import { AREA_LAYERS, AREA_METRES, approximate, ME_PX, ME_SPACE, pickedStopId, TAP_LAYERS, tappedStopId, exitData, frame, meData, nameFilters, nextData, resolveStyle, withAnswer, type Style } from '../src/map/style';
+import { AREA_LAYERS, AREA_METRES, approximate, bounds, ME_PX, ME_SPACE, pickedStopId, TAP_LAYERS, tappedStopId, exitData, frame, meData, nameFilters, stopData, resolveStyle, withAnswer, type Style } from '../src/map/style';
 import { haversine } from '../src/routing/geo';
 import { loadMap } from '../src/map/load';
 import { plan } from '../src/routing/plan';
@@ -186,6 +186,7 @@ describe('map style', () => {
       'next-area',
       'answer-edges',
       'next-edge',
+      'lit-edge',
       'answer-casing',
       'answer-line',
       'me-walk',
@@ -196,9 +197,11 @@ describe('map style', () => {
       'next-ring',
       'exit-ring',
       'exit-stop',
+      'lit-stop',
       'answer-names',
       'next-name',
       'exit-name',
+      'lit-name',
       'me-space',
       'me-halo',
       'me-beam',
@@ -212,8 +215,9 @@ describe('map style', () => {
       data: { features: answer.stops.map((s) => ({ properties: { name: s.name.en } })) },
     });
     expect(out.sources.me).toEqual({ type: 'geojson', data: meData(undefined) });
-    expect(out.sources.next).toEqual({ type: 'geojson', data: nextData(undefined) });
+    expect(out.sources.next).toEqual({ type: 'geojson', data: stopData(undefined) });
     expect(out.sources.exit).toEqual({ type: 'geojson', data: exitData(undefined) });
+    expect(out.sources.lit).toEqual({ type: 'geojson', data: stopData(undefined) });
   });
 
   test('my dot has an invisible stand-in of its size that names collide with, placed before them so they move off it (#138)', () => {
@@ -228,12 +232,12 @@ describe('map style', () => {
     const me = layerOf(out, 'me').paint as Record<string, number>;
     expect(ME_PX).toBe(2 * (me['circle-radius'] + me['circle-stroke-width']));
     const order = out.layers.map((l) => l.id);
-    for (const id of ['answer-names', 'next-name', 'exit-name']) expect(order.indexOf('me-space'), id).toBeGreaterThan(order.indexOf(id));
+    for (const id of ['answer-names', 'next-name', 'exit-name', 'lit-name']) expect(order.indexOf('me-space'), id).toBeGreaterThan(order.indexOf(id));
   });
 
   test('stop names move to whichever side has room, so the edge or my dot does not cut them (#138)', () => {
     const out = withAnswer(resolved, stopAnswer(stop('a')), undefined, ink);
-    for (const id of ['answer-names', 'next-name', 'exit-name']) {
+    for (const id of ['answer-names', 'next-name', 'exit-name', 'lit-name']) {
       expect(layerOf(out, id).layout, id).toMatchObject({ 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.9 });
       expect(layerOf(out, id).layout, id).not.toHaveProperty('text-anchor');
     }
@@ -255,7 +259,7 @@ describe('map style', () => {
 
     test('carries the same point as the next-stop marker, so the two can never drift apart (#153)', () => {
       for (const s of [stop('c'), { ...stop('c'), approx: true as const }]) {
-        expect(exitData(s).features).toEqual(nextData(s).features.filter((f) => f.geometry.type === 'Point'));
+        expect(exitData(s).features).toEqual(stopData(s).features.filter((f) => f.geometry.type === 'Point'));
       }
     });
 
@@ -308,6 +312,39 @@ describe('map style', () => {
     });
   });
 
+  describe('the lit stop, pointed at in a list or chosen (#213)', () => {
+    const out = withAnswer(resolved, stopAnswer(stop('a')), undefined, ink);
+
+    test('is a bigger ink dot than an answer pin, drawn over the other pins and under my dot', () => {
+      expect(layerOf(out, 'lit-stop')).toMatchObject({
+        type: 'circle',
+        source: 'lit',
+        filter: ['==', ['geometry-type'], 'Point'],
+        paint: { 'circle-radius': 9, 'circle-color': ink.text, 'circle-stroke-color': ink.surface },
+      });
+      const radius = (id: string) => (layerOf(out, id).paint as Record<string, number>)['circle-radius'];
+      expect(radius('lit-stop')).toBeGreaterThan(radius('answer-stops'));
+      const order = out.layers.map((l) => l.id);
+      for (const id of ['answer-stops', 'next-stop', 'exit-stop']) expect(order.indexOf('lit-stop'), id).toBeGreaterThan(order.indexOf(id));
+      expect(order.indexOf('lit-stop')).toBeLessThan(order.indexOf('me'));
+    });
+
+    test('always shows its name in the bigger size, even where other labels would hide it', () => {
+      expect(layerOf(out, 'lit-name')).toMatchObject({ type: 'symbol', source: 'lit', layout: { 'text-size': 16, 'text-allow-overlap': true } });
+      expect(layerOf(out, 'answer-names').layout).not.toHaveProperty('text-allow-overlap');
+    });
+
+    test('takes its name from the answer, so it is named once', () => {
+      const named = (filter: ReturnType<typeof nameFilters>['answer-names'], id: string) =>
+        featureFilter(filter ?? undefined, 'filter').filter({ zoom: 14 }, { type: 1, properties: { id } });
+      expect(['b', 'c', 'd'].filter((id) => named(nameFilters(undefined, undefined, 'c')['answer-names'], id))).toEqual(['b', 'd']);
+    });
+
+    test('is tappable like any drawn stop', () => {
+      expect(TAP_LAYERS).toEqual(expect.arrayContaining(['lit-stop', 'lit-name']));
+    });
+  });
+
   test('a trip draws every stop along its rides as small dots', () => {
     const [trip] = plan(toyNetwork, { stopId: 'a' }, { stopId: 'f' });
     const out = withAnswer(resolved, tripAnswer(data, trip), undefined, ink);
@@ -318,20 +355,20 @@ describe('map style', () => {
   });
 
   test('the next stop is one named point, or nothing', () => {
-    expect(nextData(stop('b'))).toEqual({
+    expect(stopData(stop('b'))).toEqual({
       type: 'FeatureCollection',
       features: [
         { type: 'Feature', geometry: { type: 'Point', coordinates: [stop('b').lon, stop('b').lat] }, properties: { id: 'b', name: 'Stop B' } },
       ],
     });
-    expect(nextData(undefined)).toEqual({ type: 'FeatureCollection', features: [] });
+    expect(stopData(undefined)).toEqual({ type: 'FeatureCollection', features: [] });
   });
 
   describe('approximate stops (#101)', () => {
     const area = { ...stop('b'), approx: true as const };
     const line = [stop('a'), area, stop('c')];
     const out = withAnswer(resolved, { lines: [line], stops: line, along: line }, undefined, ink);
-    type Features = ReturnType<typeof nextData>['features'];
+    type Features = ReturnType<typeof stopData>['features'];
     const features = (source: string) => (out.sources[source] as unknown as { data: { features: Features } }).data.features;
     const layer = (id: string) => out.layers.find((l) => l.id === id) as Record<string, unknown>;
     const PIN = ['!', ['has', 'approx']];
@@ -362,16 +399,16 @@ describe('map style', () => {
       expect(AREA_LAYERS).toEqual(['answer-areas', 'next-area']);
       for (const id of AREA_LAYERS) {
         expect(layer(id)).toMatchObject({ type: 'fill', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': ink.text } });
-        expect((layer(id).paint as Record<string, number>)['fill-opacity']).toBeLessThan(0.3);
+        expect((layer(id).paint as Record<string, number>)['fill-opacity']).toBeLessThanOrEqual(0.08);
       }
       expect(layer('answer-areas').source).toBe('answer-stops');
       expect(layer('next-area').source).toBe('next');
     });
 
-    test('on the dark map an area is a stronger fill with a dashed edge, and its stop a hollow ring (#138)', () => {
+    test('an area is a faint fill, at most 8% even on the dark map, inside a thin dashed edge; its stop a hollow ring (#138, #213)', () => {
       const dark = withAnswer(resolved, { lines: [line], stops: line }, undefined, ink, true);
       const opacity = (s: Style, id: string) => (layerOf(s, id).paint as Record<string, number>)['fill-opacity'];
-      for (const id of AREA_LAYERS) expect([opacity(out, id), opacity(dark, id)]).toEqual([0.12, 0.18]);
+      for (const id of AREA_LAYERS) expect([opacity(out, id), opacity(dark, id)]).toEqual([0.06, 0.08]);
       for (const [id, source] of [
         ['answer-edges', 'answer-stops'],
         ['next-edge', 'next'],
@@ -380,7 +417,7 @@ describe('map style', () => {
           type: 'line',
           source,
           filter: ['==', ['geometry-type'], 'Polygon'],
-          paint: { 'line-color': ink.text, 'line-width': 2, 'line-dasharray': [2, 2], 'line-opacity': 0.6 },
+          paint: { 'line-color': ink.text, 'line-width': 1, 'line-dasharray': [4, 3], 'line-opacity': 0.5 },
         });
       }
       for (const [id, source] of [
@@ -394,6 +431,17 @@ describe('map style', () => {
           paint: { 'circle-radius': 6, 'circle-opacity': 0, 'circle-stroke-color': ink.text },
         });
       }
+    });
+
+    test('only the lit stop draws its edge at full strength, with no second fill (#213)', () => {
+      expect(layer('lit-edge')).toMatchObject({
+        type: 'line',
+        source: 'lit',
+        filter: ['==', ['geometry-type'], 'Polygon'],
+        paint: { 'line-color': ink.text, 'line-width': 2, 'line-dasharray': [2, 2] },
+      });
+      expect(layer('lit-edge').paint).not.toHaveProperty('line-opacity');
+      expect(out.layers.filter((l) => l.type === 'fill' && 'source' in l && l.source === 'lit')).toEqual([]);
     });
 
     test('a tap opens an area only when nothing exact is drawn over it, so an exact pin inside a neighbour\'s area stays itself', () => {
@@ -422,7 +470,7 @@ describe('map style', () => {
     });
 
     test('an approximate next stop is an area and a name too', () => {
-      expect(nextData(area).features.map((f) => [f.geometry.type, f.properties])).toEqual([
+      expect(stopData(area).features.map((f) => [f.geometry.type, f.properties])).toEqual([
         ['Polygon', { id: 'b', approx: true }],
         ['Point', { id: 'b', name: 'Stop B', approx: true }],
       ]);
@@ -487,6 +535,19 @@ describe('map style', () => {
     const near = { lat: stop('a').lat - 0.005, lon: stop('a').lon };
     expect(frame(answer, near)).toEqual([[stop('a').lon, near.lat], route[1]]);
     expect(frame(answer, { lat: 19.07, lon: 72.87 })).toEqual(route);
+  });
+
+  test('frames the whole area of an approximate stop, so its ring is never cut at the edge (#213)', () => {
+    const area = { ...stop('b'), approx: true as const };
+    const [[west, south], [east, north]] = frame(stopAnswer(stop('a'), area));
+    const [ring] = stopData(area).features[0].geometry.coordinates as number[][][];
+    for (const [lon, lat] of ring) {
+      expect(lon).toBeGreaterThanOrEqual(west - 1e-9);
+      expect(lon).toBeLessThanOrEqual(east + 1e-9);
+      expect(lat).toBeGreaterThanOrEqual(south - 1e-9);
+      expect(lat).toBeLessThanOrEqual(north + 1e-9);
+    }
+    expect(frame(stopAnswer(stop('a'), stop('b')))).toEqual(bounds([stop('a'), stop('b')]));
   });
 
   test('an empty answer, the map to choose a spot on, frames the city centre (#204)', () => {

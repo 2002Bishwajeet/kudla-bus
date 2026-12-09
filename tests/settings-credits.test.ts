@@ -29,6 +29,12 @@ test('Settings credits KSRTC for timings only once network.json lists its timeta
   expect(notes([timetable])).toContain('Timings: KSRTC (ksrtc.karnataka.gov.in)');
 });
 
+test('credits sit one heading level down inside the desktop About group (#213)', () => {
+  const level = (heading?: 'h2' | 'h3') => nodes(Credits({ sources: [], heading })).find((n) => n.props.class === 'list-header')?.type;
+  expect(level()).toBe('h2');
+  expect(level('h3')).toBe('h3');
+});
+
 const find = (n: ComponentChildren, type: string) => nodes(n).find((v) => v.type === type);
 const card = (status: Parameters<typeof OfflineMapCard>[0]['status']) => OfflineMapCard({ status, lang: 'en', onDownload() {} });
 

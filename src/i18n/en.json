@@ -217,5 +217,11 @@
   "report.failed": "Sorry, it could not be sent",
   "report.wrongBus": "Wrong bus?",
   "notice.data": "Bus numbers come from community sources and may be out of date. Check the board on the bus.",
-  "notice.fix": "Help fix it"
+  "notice.fix": "Help fix it",
+  "page.nearby": "Nearby stops",
+  "page.plan": "Plan a trip",
+  "settings.display": "Display",
+  "settings.buses": "Buses",
+  "settings.yourData": "Your data",
+  "settings.about": "About"
 }

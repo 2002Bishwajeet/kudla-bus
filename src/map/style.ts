@@ -44,14 +44,18 @@ const HALO_MAX_METRES = 500;
 const METRES_PER_DEGREE = 111_195;
 const CIRCLE_STEPS = 64;
 export const AREA_METRES = 250;
-const AREA_OPACITY = 0.12;
-const AREA_OPACITY_DARK = 0.18;
+const AREA_OPACITY = 0.06;
+const AREA_OPACITY_DARK = 0.08;
 
 export const approximate = (me?: Fix): boolean => (me?.accuracy ?? 0) > HALO_MAX_METRES;
 
-function circle({ lat, lon }: LatLon, metres: number, properties = {}) {
+function span(lat: number, metres: number) {
   const dLat = metres / METRES_PER_DEGREE;
-  const dLon = dLat / Math.cos((lat * Math.PI) / 180);
+  return { dLat, dLon: dLat / Math.cos((lat * Math.PI) / 180) };
+}
+
+function circle({ lat, lon }: LatLon, metres: number, properties = {}) {
+  const { dLat, dLon } = span(lat, metres);
   const ring = Array.from({ length: CIRCLE_STEPS + 1 }, (_, i) => {
     const a = (2 * Math.PI * (i % CIRCLE_STEPS)) / CIRCLE_STEPS;
     return [lon + dLon * Math.cos(a), lat + dLat * Math.sin(a)];
@@ -83,9 +87,9 @@ const stopFeatures = (stops: Stop[]) => [
   ...stops.map((s) => stopPoint(s)),
 ];
 
-export const nextData = (next?: Stop) => ({
+export const stopData = (stop?: Stop) => ({
   type: 'FeatureCollection' as const,
-  features: next ? stopFeatures([next]) : [],
+  features: stop ? stopFeatures([stop]) : [],
 });
 
 export const exitData = (exit?: Stop, soon?: boolean) => ({
@@ -98,8 +102,7 @@ const without = (...ids: (string | undefined)[]): FilterSpecification | null => 
   return hidden.length ? ['!', ['in', ['get', 'id'], ['literal', hidden]]] : null;
 };
 
-/** Each stop is named once: the exit's name outranks the next stop's, which outranks the plain answer name. */
-export const nameFilters = (next?: string, exit?: string) => ({ 'answer-names': without(next, exit), 'next-name': without(exit) });
+export const nameFilters = (next?: string, exit?: string, lit?: string) => ({ 'answer-names': without(next, exit, lit), 'next-name': without(exit) });
 
 export const BEAM = 'beam';
 /** An invisible stand-in for my dot that stop names collide with, since a circle layer takes no part in label placement. */
@@ -108,7 +111,7 @@ const ME_RADIUS = 8;
 const ME_STROKE = 3;
 export const ME_PX = 2 * (ME_RADIUS + ME_STROKE);
 export const AREA_LAYERS = ['answer-areas', 'next-area'];
-export const TAP_LAYERS = [...AREA_LAYERS, 'answer-along', 'answer-stops', 'next-stop', 'exit-stop', 'answer-names', 'next-name', 'exit-name'];
+export const TAP_LAYERS = [...AREA_LAYERS, 'answer-along', 'answer-stops', 'next-stop', 'exit-stop', 'lit-stop', 'answer-names', 'next-name', 'exit-name', 'lit-name'];
 
 /** The approximate stop a tap opens: the topmost stop drawn under it, unless that is an exact stop's pin or name. */
 export const tappedStopId = (hits: { properties: { id?: string; approx?: boolean } }[]): string | undefined =>
@@ -117,11 +120,12 @@ export const tappedStopId = (hits: { properties: { id?: string; approx?: boolean
 export const pickedStopId = (hits: { properties: { id?: string } }[]): string | undefined => hits[0]?.properties.id;
 const POLYGON: FilterSpecification = ['==', ['geometry-type'], 'Polygon'];
 const PIN: FilterSpecification = ['!', ['has', 'approx']];
-const APPROX_PIN: FilterSpecification = ['all', ['has', 'approx'], ['==', ['geometry-type'], 'Point']];
+const POINT: FilterSpecification = ['==', ['geometry-type'], 'Point'];
+const APPROX_PIN: FilterSpecification = ['all', ['has', 'approx'], POINT];
 
 export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined, ink: Ink, dark = false): Style {
   const round = { 'line-cap': 'round', 'line-join': 'round' } as const;
-  const names = (id: string, source: string, size = 14): Layer => ({
+  const names = (id: string, source: string, size = 14, always = false): Layer => ({
     id,
     type: 'symbol',
     source,
@@ -131,6 +135,7 @@ export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined,
       'text-size': size,
       'text-variable-anchor': ['top', 'bottom', 'left', 'right'],
       'text-radial-offset': 0.9,
+      ...(always && { 'text-allow-overlap': true }),
     },
     paint: { 'text-color': ink.text, 'text-halo-color': ink.surface, 'text-halo-width': 2 },
   });
@@ -141,12 +146,14 @@ export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined,
     filter: POLYGON,
     paint: { 'fill-color': ink.text, 'fill-opacity': dark ? AREA_OPACITY_DARK : AREA_OPACITY },
   });
-  const edge = (id: string, source: string): Layer => ({
+  const edge = (id: string, source: string, full = false): Layer => ({
     id,
     type: 'line',
     source,
     filter: POLYGON,
-    paint: { 'line-color': ink.text, 'line-width': 2, 'line-dasharray': [2, 2], 'line-opacity': 0.6 },
+    paint: full
+      ? { 'line-color': ink.text, 'line-width': 2, 'line-dasharray': [2, 2] }
+      : { 'line-color': ink.text, 'line-width': 1, 'line-dasharray': [4, 3], 'line-opacity': 0.5 },
   });
   const ring = (id: string, source: string): Layer => ({
     id,
@@ -160,6 +167,7 @@ export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined,
     area('next-area', 'next'),
     edge('answer-edges', 'answer-stops'),
     edge('next-edge', 'next'),
+    edge('lit-edge', 'lit', true),
     { id: 'answer-casing', type: 'line', source: 'answer-lines', layout: round, paint: { 'line-color': ink.text, 'line-width': 8 } },
     { id: 'answer-line', type: 'line', source: 'answer-lines', layout: round, paint: { 'line-color': ink.brand, 'line-width': 4 } },
     {
@@ -205,14 +213,22 @@ export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined,
       source: 'exit',
       paint: { 'circle-radius': 9, 'circle-color': ink.text, 'circle-stroke-color': ink.brand, 'circle-stroke-width': 4 },
     },
+    {
+      id: 'lit-stop',
+      type: 'circle',
+      source: 'lit',
+      filter: POINT,
+      paint: { 'circle-radius': 9, 'circle-color': ink.text, 'circle-stroke-color': ink.surface, 'circle-stroke-width': 3 },
+    },
     names('answer-names', 'answer-stops'),
     names('next-name', 'next'),
     names('exit-name', 'exit', 16),
+    names('lit-name', 'lit', 16, true),
     {
       id: 'me-space',
       type: 'symbol',
       source: 'me',
-      filter: ['==', ['geometry-type'], 'Point'],
+      filter: POINT,
       layout: { 'icon-image': ME_SPACE, 'icon-allow-overlap': true },
     },
     {
@@ -239,7 +255,7 @@ export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined,
       id: 'me',
       type: 'circle',
       source: 'me',
-      filter: ['==', ['geometry-type'], 'Point'],
+      filter: POINT,
       paint: { 'circle-radius': ME_RADIUS, 'circle-color': ink.brand, 'circle-stroke-color': ink.text, 'circle-stroke-width': ME_STROKE },
     },
   ];
@@ -259,8 +275,9 @@ export function withAnswer(style: Style, answer: MapAnswer, me: Fix | undefined,
         data: { type: 'FeatureCollection', features: (answer.along || []).filter((s) => !s.approx).map((s) => point(s)) },
       },
       'answer-stops': { type: 'geojson', data: { type: 'FeatureCollection', features: stopFeatures(answer.stops) } },
-      next: { type: 'geojson', data: nextData() },
+      next: { type: 'geojson', data: stopData() },
       exit: { type: 'geojson', data: exitData() },
+      lit: { type: 'geojson', data: stopData() },
       me: { type: 'geojson', data: meData(me) },
     },
     layers: [...style.layers, ...layers],
@@ -274,10 +291,18 @@ const CITY_CENTRE: LatLon[] = [
   { lat: 12.92, lon: 74.9 },
 ];
 
-/** The answer, with me when I am near one of its stops; an empty answer frames the city centre. */
+function reach(s: Stop): LatLon[] {
+  if (!s.approx) return [s];
+  const { dLat, dLon } = span(s.lat, AREA_METRES);
+  return [
+    { lat: s.lat - dLat, lon: s.lon - dLon },
+    { lat: s.lat + dLat, lon: s.lon + dLon },
+  ];
+}
+
 export function frame(answer: MapAnswer, me?: LatLon): Bounds {
   const near = me && answer.stops.some((s) => walkMetres(me, s) <= NEARBY_RADIUS);
-  const points = [...answer.lines.flat(), ...answer.stops, ...(near ? [me] : [])];
+  const points = [...answer.lines.flat(), ...answer.stops.flatMap(reach), ...(near ? [me] : [])];
   return bounds(points.length ? points : CITY_CENTRE);
 }
 
