@@ -8,7 +8,7 @@ APP_ORIGINS = ""
 [[d1_databases]]
 binding = "DB"
 database_name = "kudla-bus-reports"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "f6b89415-6f1e-404d-bd78-5ffe3feae45f"
 
 [[ratelimits]]
 name = "IP_LIMIT"
