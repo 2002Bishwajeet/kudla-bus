@@ -148,10 +148,10 @@ export function digest(marks: MarkRow[], problems: ProblemRow[], net: Names): Di
   return { text: [table.text, past.text].filter(Boolean).join('\n\n'), ids: [...table.ids, ...past.ids] }
 }
 
-async function post(env: GitHubEnv, path: string, body: unknown): Promise<Response | undefined> {
+async function send(env: GitHubEnv, method: 'POST' | 'PATCH', path: string, body: unknown): Promise<Response | undefined> {
   try {
     return await fetch(`${API}${env.GITHUB_REPO}${path}`, {
-      method: 'POST',
+      method,
       headers: {
         Accept: 'application/vnd.github+json',
         Authorization: `Bearer ${env.GITHUB_TOKEN}`,
@@ -167,15 +167,18 @@ async function post(env: GitHubEnv, path: string, body: unknown): Promise<Respon
 }
 
 export async function createIssue(env: GitHubEnv, issue: Issue): Promise<number | undefined> {
-  await post(env, '/labels', { name: LABEL, color: 'fbca04', description: 'Sent by a rider through the report worker' })
-  const res = await post(env, '/issues', { ...issue, labels: [LABEL] })
+  await send(env, 'POST', '/labels', { name: LABEL, color: 'fbca04', description: 'Sent by a rider through the report worker' })
+  const res = await send(env, 'POST', '/issues', { ...issue, labels: [LABEL] })
   return res?.ok ? ((await res.json()) as { number: number }).number : undefined
 }
 
 export async function postDigest(env: GitHubEnv, known: number | undefined, body: string): Promise<number | undefined> {
   if (known) {
-    const res = await post(env, `/issues/${known}/comments`, { body })
-    if (res?.status !== 404 && res?.status !== 410) return res?.ok ? known : undefined
+    const reopened = await send(env, 'PATCH', `/issues/${known}`, { state: 'open' })
+    if (reopened?.status !== 404 && reopened?.status !== 410) {
+      if (!reopened?.ok) return undefined
+      return (await send(env, 'POST', `/issues/${known}/comments`, { body }))?.ok ? known : undefined
+    }
   }
   return createIssue(env, { title: DIGEST_TITLE, body })
 }
