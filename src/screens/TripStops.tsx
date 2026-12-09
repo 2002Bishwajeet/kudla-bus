@@ -9,7 +9,6 @@ import { RideStop, RideStrip } from '../ui/RideStrip';
 
 interface TripStopsProps {
   option: TripOption;
-  /** Stops already passed on the trip in progress; left out while planning, where boarding is marked like getting off. */
   gone?: number;
   data: NetworkData;
 }

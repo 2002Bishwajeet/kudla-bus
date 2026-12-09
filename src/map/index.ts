@@ -36,7 +36,6 @@ export interface MapView {
   fit(points: LatLon[], minZoom?: number): void;
   markNext(stop?: Stop): void;
   markExit(stop?: Stop, soon?: boolean): void;
-  /** Draws the stop larger and always named, with its area's edge at full strength; nothing clears it. */
   highlight(stop?: Stop): void;
   /** Calls back when someone pans the map by hand; returns the unsubscribe. */
   onPan(cb: () => void): () => void;

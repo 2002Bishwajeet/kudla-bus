@@ -16,9 +16,7 @@ export interface MapStageProps {
   /** Keep my location in view as it moves (the trip in progress). */
   follow: boolean;
   focus?: TripFocus;
-  /** Drawn larger and named: the stop pointed at in a list, or the one chosen. */
   lit?: Stop;
-  /** Eased into the middle of the map whenever it changes. */
   centre?: Stop;
   onStale: () => void;
   /** The approximate stop explained over the map; a tap on the map sets or clears it. */

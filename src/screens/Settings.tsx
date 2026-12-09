@@ -128,7 +128,6 @@ function OfflineMapSection({ lang }: { lang: Lang }) {
 }
 
 interface GroupProps {
-  /** Shown on wide screens only, where each group is a titled card. */
   title: string | false;
   children: ComponentChildren;
 }

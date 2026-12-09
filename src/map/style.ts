@@ -102,7 +102,6 @@ const without = (...ids: (string | undefined)[]): FilterSpecification | null => 
   return hidden.length ? ['!', ['in', ['get', 'id'], ['literal', hidden]]] : null;
 };
 
-/** Each stop is named once: the exit's name outranks the next stop's, which outranks the plain answer name; a lit stop's name outranks the answer name. */
 export const nameFilters = (next?: string, exit?: string, lit?: string) => ({ 'answer-names': without(next, exit, lit), 'next-name': without(exit) });
 
 export const BEAM = 'beam';
@@ -301,7 +300,6 @@ function reach(s: Stop): LatLon[] {
   ];
 }
 
-/** The answer with the whole area of each approximate stop, and me when I am near one of its stops; an empty answer frames the city centre. */
 export function frame(answer: MapAnswer, me?: LatLon): Bounds {
   const near = me && answer.stops.some((s) => walkMetres(me, s) <= NEARBY_RADIUS);
   const points = [...answer.lines.flat(), ...answer.stops.flatMap(reach), ...(near ? [me] : [])];
