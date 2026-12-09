@@ -30,9 +30,9 @@ test('Settings credits KSRTC for timings only once network.json lists its timeta
     nodes(Credits({ sources }))
       .filter((n) => n.type === 'p')
       .map((n) => text(n.props.children));
-  const timetable = { name: 'KSRTC', url: 'https://ksrtc.karnataka.gov.in/storage/pdf-files/Time%20Table/Mangaluru.pdf', licence: 'used with permission', fetched: '2026-12-08' };
+  const timetable = { name: 'KSRTC', url: 'https://ksrtc.karnataka.gov.in/storage/pdf-files/Time%20Table/Mangaluru.pdf', licence: 'Timings: KSRTC (ksrtc.karnataka.gov.in)', fetched: '2026-12-08' };
   expect(notes([]).join(' ')).not.toContain('KSRTC');
-  expect(notes([timetable])).toContain('Timings: KSRTC (ksrtc.karnataka.gov.in), used with permission');
+  expect(notes([timetable])).toContain('Timings: KSRTC (ksrtc.karnataka.gov.in)');
 });
 
 const find = (n: ComponentChildren, type: string) => nodes(n).find((v) => v.type === type);

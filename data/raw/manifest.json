@@ -45,6 +45,14 @@
       "fetched": "2026-12-08",
       "sha256": "c517956084558b2fe054642e45610fe248e5acfa32e5d1ba7e9758615d794119",
       "file": "mangalurubus/network.json"
+    },
+    {
+      "name": "KSRTC: Mangaluru bus stand departure details",
+      "url": "https://ksrtc.karnataka.gov.in/storage/pdf-files/Time%20Table/Mangaluru.pdf",
+      "licence": "Timings: KSRTC (ksrtc.karnataka.gov.in)",
+      "fetched": "2026-12-09",
+      "sha256": "891f842121b2d969cc02bbc165701016786e814434485d0247db7c4291791f6e",
+      "file": "ksrtc/mangaluru-timetable.txt"
     }
   ]
 }

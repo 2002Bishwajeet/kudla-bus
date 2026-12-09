@@ -1,0 +1,581 @@
+Exported: 2025-06-25
+                        MANGALURU BUS STAND DEPARTURE DETAILS
+Sl.N                                                                              Departure
+         From              TO             Service Class          Via Place
+ o                                                                                  Time
+ 1     Mangaluru       Dharmasthala           Limited       BC Road,Belthangadi     05:20
+ 2     Mangaluru       Dharmasthala           Limited       BC Road,Belthangadi     05:50
+ 3     Mangaluru       Dharmasthala           Limited       BC Road,Belthangadi     06:00
+ 4     Mangaluru       Dharmasthala           Limited       BC Road,Belthangadi     06:20
+ 5     Mangaluru       Dharmasthala           Limited       BC Road,Belthangadi     06:45
+ 6     Bengaluru        Kundapura            Multi Axle            Udupi             5.00
+ 7     Mangaluru          Mysore             Express              Madikeri           5.00
+ 8     Mangaluru         Yenopaya             Limited            Thokkottu           5.00
+ 9     Mangaluru          Mudipu              Limited            Thokkottu           5.00
+ 10    Mangaluru         Yenopaya           Rajahamsa            Thokkottu           5.00
+ 11     Mysore            Manipal            Multi Axle            Udupi             5.05
+ 12     Mysore             Udupi            Rajahamsa              Udupi             5.10
+ 13    Bengaluru        Kundapura         Non Ac Sleeper           Udupi             5.10
+ 14     Mysore             Udupi            Rajahamsa              Udupi             5.15
+ 15    Mangaluru        Bagalakote           Express               Kumta             5.15
+ 16    Bengaluru          Manipal         Non Ac Sleeper           Udupi             5.20
+ 17     Mysore             Udupi          Non Ac Sleeper           Udupi             5.25
+ 18    Mangaluru        Davanagere           Express        BC Road,Belthangadi      5.30
+ 19    Mangaluru       Subrahmanya            Limited           Uppinangadi          5.30
+ 20    Mangaluru          Mysore             Express              Madikeri           5.30
+ 21    Mangaluru         Yenopaya            Express             Thokkottu           5.30
+ 22    Mangaluru       Dharmasthala           Limited       BC Road,Belthangadi      5.40
+ 23    Mangaluru          Putturu            Express             B.C.Road            5.40
+ 24    Bengaluru        Kundapura            Multi Axle            Udupi             5.45
+ 25    Bengaluru           Udupi          Non Ac Sleeper           Udupi             5.45
+ 26    Bengaluru        Kundapura            Multi Axle            Udupi             5.45
+ 27    Bengaluru        Kundapura          Dream class             Udupi             5.45
+ 28    Mangaluru         Bengaluru           Express           Sakshleshpura         5.45
+ 29    Mangaluru          Putturu            Express             B.C.Road            5.50
+ 30    Mangaluru        Kasaragod             Limited        Thokkottu, Kumble       5.55
+ 31    Mangaluru          Mudipu              Limited            Thokkottu           6.00
+ 32    Mangaluru   Kasaragod/Kanjandgad      Express         Thokkottu, Kumble       6.00
+ 33    Bengaluru        Kundapura           Rajahamsa              Udupi             6.00
+ 34    Bengaluru        Kundapura          Dream class             Udupi             6.00
+ 35    Bengaluru          Manipal            Multi Axle            Udupi             6.00
+ 36    Mangaluru         Bengaluru             Volvo           Sakshleshpura         6.00
+ 37    Mangaluru       Subrahmanya            Limited           Uppinangadi          6.00
+ 38     Mysore           Bengaluru           Express              Madikeri           6.00
+ 39    Mangaluru         Yenopaya             Limited            Thokkottu           6.00
+ 40    Mangaluru         Yenopaya             Limited            Thokkottu           6.00
+ 41    Mangaluru        Kasaragod             Limited        Thokkottu, Kumble       6.04
+ 42    Bengaluru        Kundapura          Ambari utsav            Udupi             6.05
+ 43    Mangaluru        Kasaragod             Limited        Thokkottu, Kumble       6.08
+ 44    Mangaluru          Mudipu              Limited            Thokkottu           6.10
+ 45    Mangaluru        Kasaragod             Limited        Thokkottu, Kumble       6.12
+ 46    Mangaluru         Yenopaya         Non A/C Sleeper        Thokkottu           6.15
+ 47    Mangaluru       Dharmasthala          Express        BC Road Belthangady      6.15
+ 48    Mangaluru        Kasaragod             Limited        Thokkottu, Kumble       6.16
+Sl.N                                                                         Departure
+         From            TO          Service Class          Via Place
+ o                                                                             Time
+ 49    Mangaluru        Parapu           Limited            Thokkottu          6.20
+ 50    Mangaluru         Kateel          Limited            Surathkal          6.20
+ 51    Mangaluru      Kasaragod          Limited        Thokkottu, Kumble      6.20
+ 52    Mangaluru      Kasaragod          Limited        Thokkottu, Kumble      6.24
+ 53    Mangaluru      Kasaragod          Limited        Thokkottu, Kumble      6.28
+ 54    Mangaluru    Chikkamagaluru      Express        BC Road,Belthangadi     6.30
+ 55    Mangaluru        Mudipu           Limited            Thokkottu          6.30
+ 56    Mangaluru    Grama chavadi        Limited            Thokkottu          6.30
+ 57    Mangaluru    Lakshimshwara       Express               Kumta            6.30
+ 58    Mangaluru       Hindupura        Express           Sakshleshpura        6.30
+ 59    Mangaluru     Subrahmanya         Limited           Uppinangadi         6.30
+ 60     Mysore         Bengaluru        Express              Madikeri          6.30
+ 61    Mangaluru      Kasaragod          Limited        Thokkottu, Kumble      6.32
+ 62    Mangaluru      Kasaragod          Limited        Thokkottu, Kumble      6.36
+ 63    Mangaluru      Kasaragod          Limited        Thokkottu, Kumble      6.40
+ 64    Mangaluru     Dharmasthala       Express        BC Road Belthangady     6.40
+ 65    Mangaluru      Kasaragod          Limited        Thokkottu, Kumble      6.44
+ 66    Mangaluru        Mudipu           Limited            Thokkottu          6.45
+ 67    Mangaluru      Kasaragod          Limited        Thokkottu, Kumble      6.48
+ 68    Mangaluru          Pajir          Limited           Farangipete         6.50
+ 69    Mangaluru      Kasaragod          Limited        Thokkottu, Kumble      6.52
+ 70    Mangaluru      Kasaragod          Limited        Thokkottu, Kumble      6.56
+ 71    Mangaluru   Ammembala Darga       Limited            Thokkottu          7.00
+ 72    Mangaluru         Palali          Limited             Nanthur           7.00
+ 73    Mangaluru      Kasaragod          Limited        Thokkottu, Kumble      7.00
+ 74    Mangaluru       Bengaluru        Multi Axle        Sakshleshpura        7.00
+ 75    Mangaluru       Bengaluru        Express           Sakshleshpura        7.00
+ 76    Mangaluru     Subrahmanya         Limited           Uppinangadi         7.00
+ 77    Mangaluru        Mysore          Express              Madikeri          7.00
+ 78    Mangaluru       Meremajal        Ordinary           Farangipete         7.00
+ 79    Mangaluru      Farangipete       Ordinary           Farangipete         7.00
+ 80    Mangaluru       Yenopaya      Non A/C Sleeper        Thokkottu          7.00
+ 81    Mangaluru       Yenopaya         Express             Thokkottu          7.00
+ 82    Mangaluru      Kasaragod          Limited        Thokkottu, Kumble      7.04
+ 83    Mangaluru      Kasaragod          Limited        Thokkottu, Kumble      7.08
+ 84    Mangaluru    Rehamathnagar        Limited            Thokkottu          7.10
+ 85    Mangaluru       Kadegoli         Ordinary           Farangipete         7.10
+ 86    Mangaluru       Yenopaya         Express             Thokkottu          7.10
+ 87    Mangaluru      Kasaragod          Limited        Thokkottu, Kumble      7.12
+ 88    Mangaluru     Dharmasthala        Limited       BC Road,Belthangadi     7.15
+ 89    Mangaluru      Davanagere        Express        BC Road,Belthangadi     7.15
+ 90    Mangaluru        Mudipu           Limited            Thokkottu          7.15
+ 91    Mangaluru         Haveri         Express               Kumta            7.15
+ 92    Mangaluru      Kasaragod          Limited        Thokkottu, Kumble      7.16
+ 93    Mangaluru     Adyar padavu        Limited               Padil           7.20
+ 94    Mangaluru      Kasaragod          Limited        Thokkottu, Kumble      7.20
+ 95    Mangaluru      Kasaragod          Limited        Thokkottu, Kumble      7.24
+ 96    Mangaluru     Dharmasthala        Limited       BC Road,Belthangadi     7.25
+ 97    Mangaluru      Bokkapatna        Ordinary            Thokkottu          7.25
+Sl.N                                                                      Departure
+         From           TO          Service Class        Via Place
+ o                                                                          Time
+ 98    Mangaluru     Kasaragod         Limited       Thokkottu, Kumble      7.27
+ 99    Mangaluru     Kasaragod         Limited       Thokkottu, Kumble      7.30
+100    Mangaluru     Savadatthi       Express              Kumta            7.30
+101    Mangaluru    Subrahmanya        Limited          Uppinangadi         7.30
+102    Kundapura       Mysore         Express             Madikeri          7.30
+103    Mangaluru     Kasaragod         Limited       Thokkottu, Kumble      7.33
+104    Mangaluru     Kasaragod         Limited       Thokkottu, Kumble      7.36
+105    Mangaluru     Kasaragod         Limited       Thokkottu, Kumble      7.39
+106    Mangaluru     Kasaragod         Limited       Thokkottu, Kumble      7.42
+107    Mangaluru     Davanagere       Express       BC Road,Belthangadi     7.45
+108    Mangaluru     Kasaragod         Limited       Thokkottu, Kumble      7.45
+109    Mangaluru     Bagalakote       Express              Kumta            7.45
+110    Mangaluru      Bengaluru      Rajahamsa         Sakshleshpura        7.45
+111    Mangaluru     Kasaragod         Limited       Thokkottu, Kumble      7.48
+112    Mangaluru     Kasaragod         Limited       Thokkottu, Kumble      7.51
+113    Mangaluru     Kasaragod         Limited       Thokkottu, Kumble      7.54
+114    Mangaluru       Mudipu          Limited           Thokkottu          8.00
+115    Mangaluru       Hubballi       Express              Kumta            8.00
+116    Mangaluru      Bengaluru       Multi Axle       Sakshleshpura        8.00
+117    Mangaluru    Subrahmanya        Limited          Uppinangadi         8.00
+118      Udupi         Mysore         Express             Madikeri          8.00
+119    Kundapura      Bengaluru       Express          Sakshleshpura        8.15
+120    Mangaluru       Mysore         Express             Madikeri          8.15
+121    Mangaluru     Davanagere       Express       BC Road,Belthangadi     8.30
+122    Mangaluru       Mudipu          Limited           Thokkottu          8.30
+123      Puttur         Panaji        Express         Kumta,Karawara        8.30
+124    Mangaluru    Subrahmanya        Limited          Uppinangadi         8.30
+125    Mangaluru       Mysore         Express             Madikeri          8.30
+126    Mangaluru      Bengaluru       Multi Axle          Mysore            8.30
+127    Mangaluru    Dharmasthala       Limited      BC Road,Belthangadi     8.45
+128    Mangaluru       Hubballi       Express              Kumta            8.45
+129    Mangaluru      Bengaluru       Express          Sakshleshpura        8.45
+130    Mangaluru   Chikkamagaluru     Express       BC Road,Belthangadi     9.00
+131    Mangaluru       Mudipu          Limited           Thokkottu          9.00
+132    Mangaluru       Belagavi       Express             Karawar           9.00
+133    Mangaluru      Bengaluru       Multi Axle       Sakshleshpura        9.00
+134    Mangaluru    Subrahmanya        Limited          Uppinangadi         9.00
+135    Mangaluru      Bengaluru       Express             Mysore            9.00
+136    Mangaluru         Vitla        Ordinary          Farangipete         9.00
+137    Mangaluru    Dharmasthala      Express       BC Road Belthangady     9.10
+138    Mangaluru    Dharmasthala       Limited      BC Road,Belthangadi     9.15
+139    Mangaluru      Bengaluru       Express          Sakshleshpura        9.15
+140    Mangaluru       Mudipu          Limited           Thokkottu          9.20
+141    Mangaluru     Davanagere       Express       BC Road,Belthangadi     9.30
+142    Mangaluru   Rehamathnagar       Limited           Thokkottu          9.30
+143    Mangaluru    Adyar padavu       Limited              Padil           9.30
+144      Puttur        Hubballi       Express              Kumta            9.30
+145    Mangaluru      Bengaluru      Rajahamsa         Sakshleshpura        9.30
+146    Mangaluru    Subrahmanya        Limited          Uppinangadi         9.30
+Sl.N                                                                         Departure
+         From            TO            Service Class        Via Place
+ o                                                                             Time
+147     Udupi       Chamarajanagara      Express             Madikeri           9.30
+148    Mangaluru     Dharmasthala         Limited      BC Road,Belthangadi      9.35
+149    Mangaluru        Parapu            Limited           Thokkottu           9.40
+150    Mangaluru        Hubballi         Express              Kumta             9.45
+151    Mangaluru       Bengaluru         Express          Sakshleshpura         9.45
+152    Mangaluru       Bengaluru         Express             Mysore             9.45
+153    Mangaluru         Kateel           Limited           Surathkal           9.47
+154    Mangaluru        Mudipu            Limited           Thokkottu           9.50
+155    Mangaluru          Vitla          Ordinary          Farangipete          9.50
+156    Mangaluru        Mudipu            Limited           Thokkottu           9.55
+157    Mangaluru       Kasaragod          Limited       Thokkottu, Kumble       9.57
+158    Mangaluru      Shivamogga         Express       BC Road,Belthangadi     10.00
+159    Mangaluru       Kasaragod          Limited       Thokkottu, Kumble      10.00
+160    Mangaluru       Savadatthi        Express              Kumta            10.00
+161    Mangaluru   Chennarayapattana     Express          Sakshleshpura        10.00
+162    Mangaluru       Bengaluru         Multi Axle       Sakshleshpura        10.00
+163    Mangaluru     Subrahmanya          Limited          Uppinangadi         10.00
+164    Mangaluru       Bengaluru         Express             Mysore            10.00
+165    Mangaluru       Bengaluru           Volvo             Mysore            10.00
+166    Mangaluru     Dharmasthala        Express       BC Road Belthangady     10.00
+167    Mangaluru       Kasaragod          Limited       Thokkottu, Kumble      10.03
+168    Mangaluru     Dharmasthala         Limited      BC Road,Belthangadi     10.05
+169    Mangaluru       Kasaragod          Limited       Thokkottu, Kumble      10.06
+170    Mangaluru       Kasaragod          Limited       Thokkottu, Kumble      10.09
+171    Mangaluru        Mudipu            Limited           Thokkottu          10.10
+172    Mangaluru      Uppinangadi         Limited          Uppinangadi         10.10
+173    Mangaluru       Kasaragod          Limited       Thokkottu, Kumble      10.12
+174    Mangaluru         Kadur           Express       BC Road,Belthangadi     10.15
+175    Mangaluru       Kasaragod          Limited       Thokkottu, Kumble      10.15
+176    Mangaluru       Bengaluru         Express          Sakshleshpura        10.15
+177    Mangaluru       Bengaluru         Express             Mysore            10.15
+178    Mangaluru       Kasaragod          Limited       Thokkottu, Kumble      10.18
+179    Mangaluru        Mudipu            Limited           Thokkottu          10.20
+180    Mangaluru        Shishila         Ordinary          Uppinangadi         10.20
+181    Mangaluru        Putturu          Express            B.C.Road           10.20
+182    Mangaluru       Kasaragod          Limited       Thokkottu, Kumble      10.21
+183    Mangaluru       Kasaragod          Limited       Thokkottu, Kumble      10.24
+184    Mangaluru     Dharmasthala         Limited      BC Road,Belthangadi     10.25
+185    Mangaluru       Kasaragod          Limited       Thokkottu, Kumble      10.27
+186    Mangaluru         Kadur           Express       BC Road,Belthangadi     10.30
+187    Mangaluru         Polali          Ordinary           Thokkottu          10.30
+188    Mangaluru       Kasaragod          Limited       Thokkottu, Kumble      10.30
+189    Mangaluru        Hubballi         Express              Kumta            10.30
+190    Mangaluru       Bengaluru         Express          Sakshleshpura        10.30
+191    Mangaluru     Subrahmanya          Limited          Uppinangadi         10.30
+192     Udupi           Mysore           Express             Madikeri          10.30
+193    Mangaluru       Kasaragod          Limited       Thokkottu, Kumble      10.33
+194    Mangaluru       Kasaragod          Limited       Thokkottu, Kumble      10.36
+195    Mangaluru       Kasaragod          Limited       Thokkottu, Kumble      10.39
+Sl.N                                                                    Departure
+       From            TO         Service Class        Via Place
+ o                                                                        Time
+196 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      10.42
+197 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      10.45
+198 Mangaluru        Belagavi       Express              Kumta            10.45
+199 Mangaluru      Subrahmanya       Limited          Uppinangadi         10.45
+200 Mangaluru      Dharmasthala     Express       BC Road Belthangady     10.45
+201 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      10.48
+202 Mangaluru         Mudipu         Limited           Thokkottu          10.50
+203 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      10.51
+204 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      10.54
+205 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      10.57
+206 Mangaluru      Shivamogga       Express       BC Road,Belthangadi     11.00
+207 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      11.00
+208 Mangaluru        Gokarna        Express              Kumta            11.00
+209 Mangaluru       Bengaluru       Multi Axle       Sakshleshpura        11.00
+210 Mangaluru       Bengaluru       Express          Sakshleshpura        11.00
+211 Mangaluru      Subrahmanya       Limited          Uppinangadi         11.00
+212 Mangaluru       Virajapete      Express             Madikeri          11.00
+213 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      11.03
+214 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      11.06
+215 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      11.09
+216 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      11.12
+217 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      11.15
+218 Subrahmanya      Karawara       Express              Kumta            11.15
+219 Kundapura         Mysore        Express             Madikeri          11.15
+220 Mangaluru       B.C.Road        Express           Farangipete         11.15
+221 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      11.18
+222 Mangaluru         Mudipu         Limited           Thokkottu          11.20
+223 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      11.21
+224 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      11.24
+225 Mangaluru      Dharmasthala      Limited      BC Road,Belthangadi     11.25
+226 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      11.27
+227 Mangaluru         Kadur         Express       BC Road,Belthangadi     11.30
+228 Mangaluru         Mudipu         Limited           Thokkottu          11.30
+229 Mangaluru      Adyar padavu      Limited              Padil           11.30
+230 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      11.30
+231 Dharmasthala     Karawara       Express              Kumta            11.30
+232 Mangaluru      Subrahmanya       Limited          Uppinangadi         11.30
+233 Mangaluru        Madikeri       Express             Putturu           11.30
+234 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      11.34
+235 Mangaluru      Dharmasthala     Express       BC Road Belthangady     11.35
+236 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      11.38
+237 Mangaluru       Bengaluru       Express          Sakshleshpura        11.40
+238 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      11.42
+239 Mangaluru       Bengaluru         Volvo             Mysore            11.45
+240 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      11.46
+241 Mangaluru      Dharmasthala      Limited      BC Road,Belthangadi     11.50
+242 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      11.50
+243 Mangaluru       Kasaragod        Limited       Thokkottu, Kumble      11.55
+244 Mangaluru          Birur        Express       BC Road,Belthangadi     12.00
+Sl.N                                                                      Departure
+         From           TO          Service Class        Via Place
+ o                                                                          Time
+245    Mangaluru   Rehamathnagar       Limited           Thokkottu          12.00
+246    Mangaluru      Thirupathi      Multi Axle      Sakshleshpura         12.00
+247    Mangaluru   Holenarasipura     Express         Sakshleshpura         12.00
+248    Kundapura       Mysore         Express             Madikeri          12.00
+249    Mangaluru    Dharmasthala       Limited      BC Road,Belthangadi     12.10
+250    Mangaluru       Mudipu          Limited           Thokkottu          12.15
+251    Mangaluru       Belagavi       Express              Kumta            12.15
+252    Mangaluru       Hassan         Express       BC Road,Belthangadi     12.30
+253    Mangaluru       Mudipu          Limited           Thokkottu          12.30
+254    Mangaluru     Bengaluru       Rajahamsa        Sakshleshpura         12.30
+255    Mangaluru       Madikeri       Express             Putturu           12.30
+256    Mangaluru    Dharmasthala       Limited      BC Road,Belthangadi     12.35
+257    Mangaluru        Kadur         Express       BC Road,Belthangadi     12.45
+258    Mangaluru        Kateel        Ordinary           Thokkottu          12.45
+259    Mangaluru       Mumbai         Multi Axle           Kumta            12.45
+260    Mangaluru      Arasikere       Express         Sakshleshpura         12.45
+261    Mangaluru        Kutta         Express             Putturu           12.45
+262    Mangaluru    Dharmasthala       Limited      BC Road,Belthangadi     12.50
+263    Mangaluru       Mudipu          Limited           Thokkottu          12.50
+264    Mangaluru   Chikkamagaluru     Express       BC Road,Belthangadi     13.00
+265    Mangaluru      Gattaragi       Express              Kumta            13.00
+266    Mangaluru     Bengaluru        Express         Sakshleshpura         13.00
+267    Mangaluru     Bengaluru        Multi Axle      Sakshleshpura         13.00
+268    Mangaluru    Subrahmanya        Limited         Uppinangadi          13.00
+269    Mangaluru    Uppinangadi        Limited         Uppinangadi          13.15
+270    Mangaluru       Mysore         Express             Madikeri          13.15
+271    Mangaluru       Parapu          Limited           Thokkottu          13.20
+272    Mangaluru    Somvarapete       Express         Sakshleshpura         13.20
+273     Hubballi    Dharmasthala      Express       BC Road,Belthangadi     13.30
+274    Mangaluru        Kadur         Express       BC Road,Belthangadi     13.30
+275    Mangaluru       Mudipu          Limited           Thokkottu          13.30
+276     Mysore         Gokarna        Express              Kumta            13.30
+277    Mangaluru    Dharmasthala       Limited      BC Road,Belthangadi     13.45
+278    Mangaluru       Hassan         Express       BC Road,Belthangadi     13.45
+279    Mangaluru     Bengaluru        Express         Sakshleshpura         13.45
+280    Mangaluru    Subrahmanya        Limited         Uppinangadi          13.45
+281    Mangaluru     Kasaragod         Limited       Thokkottu, Kumble      13.57
+282    Mangaluru        Kadur         Express       BC Road,Belthangadi     14.00
+283    Mangaluru       Mudipu          Limited           Thokkottu          14.00
+284    Mangaluru     Kasaragod         Limited       Thokkottu, Kumble      14.00
+285    Mangaluru       Belagavi       Express              Kumta            14.00
+286    Mangaluru      Thirupathi      Multi Axle      Sakshleshpura         14.00
+287    Mangaluru   Holenarasipura     Express         Sakshleshpura         14.00
+288    Kundapura       Mysore        Rajahamsa            Madikeri          14.00
+289    Mangaluru     Kasaragod         Limited       Thokkottu, Kumble      14.03
+290    Mangaluru     Kasaragod         Limited       Thokkottu, Kumble      14.06
+291    Mangaluru     Kasaragod         Limited       Thokkottu, Kumble      14.09
+292    Mangaluru     Kasaragod         Limited       Thokkottu, Kumble      14.12
+293    Karawara     Dharmasthala      Express       BC Road,Belthangadi     14.15
+Sl.N                                                                       Departure
+         From            TO          Service Class        Via Place
+ o                                                                           Time
+294    Mangaluru      Kasaragod        Limited        Thokkottu, Kumble      14.15
+295    Mangaluru       Gokarna          Volvo              Kumta             14.15
+296     Mysore        Kundapura        Express              Udupi            14.15
+297    Mangaluru       Madikeri        Express             Putturu           14.15
+298    Mangaluru      Kasaragod        Limited        Thokkottu, Kumble      14.18
+299    Mangaluru      Kasaragod        Limited        Thokkottu, Kumble      14.21
+300    Mangaluru      Kasaragod        Limited        Thokkottu, Kumble      14.24
+301    Mangaluru    Rehamathnagar      Limited            Thokkottu          14.25
+302    Mangaluru      Kasaragod        Limited        Thokkottu, Kumble      14.27
+303    Mangaluru      Hosadurga        Express       BC Road,Belthangadi     14.30
+304    Mangaluru      Kasaragod        Limited        Thokkottu, Kumble      14.30
+305    Mangaluru       Kalburgi        Express             Kumta             14.30
+306    Mangaluru      Bengaluru        Express         Sakshleshpura         14.30
+307    Mangaluru     Subrahmanya       Limited          Uppinangadi          14.30
+308    Mangaluru       Madikeri        Express             Putturu           14.30
+309    Mangaluru      Kasaragod        Limited        Thokkottu, Kumble      14.33
+310    Mangaluru        Mudipu         Limited            Thokkottu          14.35
+311    Mangaluru      Kasaragod        Limited        Thokkottu, Kumble      14.36
+312    Mangaluru      Kasaragod        Limited        Thokkottu, Kumble      14.39
+313    Mangaluru        Kumta          Express             Kumta             14.40
+314    Mangaluru      Kasaragod        Limited        Thokkottu, Kumble      14.42
+315    Mangaluru     Dharmasthala      Express       BC Road,Belthangadi     14.45
+316    Mangaluru      Kasaragod        Limited        Thokkottu, Kumble      14.45
+317    Mangaluru        Hassan         Express         Sakshleshpura         14.45
+318    Mangaluru        Shishila      Ordinary          Uppinangadi          14.45
+319    Mangaluru        Putturu        Express            B.C.Road           14.45
+320    Mangaluru      Kasaragod        Limited        Thokkottu, Kumble      14.48
+321    Mangaluru      Kasaragod        Limited        Thokkottu, Kumble      14.51
+322    Mangaluru      Kasaragod        Limited        Thokkottu, Kumble      14.54
+323    Mangaluru   Ammembala Darga     Limited            Thokkottu          14.55
+324    Mangaluru      Kasaragod        Limited        Thokkottu, Kumble      14.57
+325    Mangaluru     Kayarthadka       Limited       BC Road,Belthangadi     15.00
+326    Mangaluru     Dharmasthala      Express       BC Road,Belthangadi     15.00
+327    Mangaluru         Kadur         Express       BC Road,Belthangadi     15.00
+328    Mangaluru      Kasaragod        Limited        Thokkottu, Kumble      15.00
+329    Mangaluru       Hydrabad      Dream class           Kumta             15.00
+330    Bengaluru      Kundapura        Express              Udupi            15.00
+331    Mangaluru     Subrahmanya       Limited          Uppinangadi          15.00
+332    Mangaluru       Madhurai        Express             Mysore            15.00
+333    Mangaluru      B.C.Road        Ordinary           Farangipete         15.00
+334    Mangaluru      Kasaragod        Limited        Thokkottu, Kumble      15.03
+335    Mangaluru      Bengaluru       Multi Axle       Sakshleshpura         15.03
+336    Mangaluru      Kasaragod        Limited        Thokkottu, Kumble      15.06
+337    Mangaluru      Kasaragod        Limited        Thokkottu, Kumble      15.09
+338    Mangaluru      Kasaragod        Limited        Thokkottu, Kumble      15.12
+339    Mangaluru        Mudipu         Limited            Thokkottu          15.15
+340    Mangaluru     Adyar padavu      Limited              Padil            15.15
+341    Mangaluru      Kasaragod        Limited        Thokkottu, Kumble      15.15
+342    Mangaluru       Sindhagi        Express             Kumta             15.15
+Sl.N                                                                       Departure
+         From           TO          Service Class         Via Place
+ o                                                                           Time
+343    Mangaluru          Sirsi          Volvo              Kumta            15.15
+344    Mangaluru      Bengaluru        Express          Sakshleshpura        15.15
+345    Mangaluru      Kasaragod         Limited       Thokkottu, Kumble      15.18
+346    Mangaluru      Kasaragod         Limited       Thokkottu, Kumble      15.21
+347    Mangaluru      Kasaragod         Limited       Thokkottu, Kumble      15.24
+348    Mangaluru    Somavarapete       Express             Madikeri          15.25
+349    Mangaluru      Kasaragod         Limited       Thokkottu, Kumble      15.27
+350    Mangaluru    Dharmasthala        Limited      BC Road,Belthangadi     15.30
+351    Mangaluru   Chikkamagaluru      Express       BC Road,Belthangadi     15.30
+352    Mangaluru   Grama chavadi        Limited           Thokkottu          15.30
+353    Mangaluru       Thalikote       Express              Kumta            15.30
+354     Mysore        Kundapura        Express              Udupi            15.30
+355    Mangaluru    Subrahmanya         Limited          Uppinangadi         15.30
+356    Mangaluru     Manthralaya    Non AC Sleeper          Udupi            15.30
+357    Mangaluru     Koyamutturu         Volvo             Mysore            15.30
+358    Mangaluru      Kasaragod         Limited       Thokkottu, Kumble      15.31
+359    Mangaluru      Kasaragod         Limited       Thokkottu, Kumble      15.35
+360    Mangaluru      Kasaragod         Limited       Thokkottu, Kumble      15.39
+361    Mangaluru      Kasaragod         Limited       Thokkottu, Kumble      15.43
+362     Mysore        Kundapura       Rajahamsa             Udupi            15.45
+363     Mysore        Kundapura       Rajahamsa             Udupi            15.45
+364    Mangaluru      Kasaragod         Limited       Thokkottu, Kumble      15.47
+365    Mangaluru      Kasaragod         Limited       Thokkottu, Kumble      15.51
+366    Mangaluru      Kasaragod         Limited       Thokkottu, Kumble      15.55
+367    Mangaluru         Kadur         Express       BC Road,Belthangadi     16.00
+368    Mangaluru     Hanumanala        Express              Kumta            16.00
+369    Mangaluru         Pune        Ambari utsav           Kumta            16.00
+370     Mysore           Udupi         Express            Mangaluru          16.00
+371    Mangaluru        Hassan         Express          Sakshleshpura        16.00
+372    Mangaluru      Bengaluru        Multi Axle       Sakshleshpura        16.00
+373     Gokarna     Subrahmanya        Express           Uppinangadi         16.00
+374    Mangaluru     Rayachooru       Rajahamsa             Udupi            16.00
+375    Mangaluru        Mysore         Express             Madikeri          16.00
+376    Mangaluru      B.C.Road         Ordinary          Farangipete         16.00
+377    Mangaluru    Dharmasthala       Express       BC Road Belthangady     16.00
+378    Mangaluru      B.C.Road         Ordinary          Farangipete         16.05
+379    Mangaluru        Mudipu          Limited           Thokkottu          16.10
+380    Mangaluru      Karawara           Volvo              Kumta            16.15
+381    Mangaluru        Karadi         Express              Kumta            16.15
+382    Mangaluru      Kundapura       Rajahamsa             Udupi            16.15
+383    Mangaluru      B.C.Road         Ordinary          Farangipete         16.15
+384    Mangaluru         Pajir         Ordinary          Farangipete         16.15
+385    Mangaluru        Mudipu          Limited           Thokkottu          16.20
+386    Mangaluru     Moodugere         Express       BC Road,Belthangadi     16.30
+387    Mangaluru        Parapu          Limited           Thokkottu          16.30
+388    Mangaluru       Kushtagi        Express              Kumta            16.30
+389    Bengaluru      Kundapura        Multi Axle           Udupi            16.30
+390    Mangaluru      Bengaluru        Express          Sakshleshpura        16.30
+391    Mangaluru    Subrahmanya         Limited          Uppinangadi         16.30
+Sl.N                                                                       Departure
+       From            TO           Service Class         Via Place
+ o                                                                           Time
+392 Mangaluru         B.C.Road         Ordinary          Farangipete         16.30
+393 Mangaluru      Dharmasthala        Express       BC Road Belthangady     16.30
+394 Mangaluru          Kateel           Limited           Surathkal          16.35
+395    Panaji          Putturu         Express            B.C.Road           16.35
+396 Mangaluru          Mudipu           Limited           Thokkottu          16.40
+397   Mysore            Udupi          Express            Mangaluru          16.40
+398 Mangaluru        Muddebihal        Express             Kumta             16.45
+399 Mangaluru     Rehamathnagar         Limited           Thokkottu          16.50
+400 Mangaluru          Mudipu           Limited           Thokkottu          17.00
+401 Mangaluru           Polali          Limited            Nanthur           17.00
+402 Mangaluru       Guledagudda        Express             Kumta             17.00
+403   Mysore         Kundapura         Express              Udupi            17.00
+404 Mangaluru        Kallugudde         Limited          Uppinangadi         17.00
+405 Mangaluru       Rayachooru      Non AC Sleeper          Udupi            17.00
+406 Mangaluru          kolara          Express             Mysore            17.00
+407 Mangaluru         B.C.Road         Ordinary          Farangipete         17.00
+408 Mangaluru        Meremajal         Ordinary          Farangipete         17.00
+409 Mangaluru          Ballari         Express       BC Road,Belthangadi     17.15
+410 Mangaluru       Thavarekere        Express             Kumta             17.15
+411 Mangaluru        Bengaluru         Express          Sakshleshpura        17.15
+412 Mangaluru      Dharmasthala        Express       BC Road Belthangady     17.15
+413 Mangaluru        Bagalakote        Express             Kumta             17.20
+414 Mangaluru        Kundapura         Express              Udupi            17.20
+415 Mangaluru      Dharmasthala         Limited      BC Road,Belthangadi     17.30
+416 Mangaluru      Adyar padavu         Limited           Thokkottu          17.30
+417 Mangaluru       Jamakhandi        Rajahamsa            Kumta             17.30
+418  Karawara      Subrahmanya         Express           Uppinangadi         17.30
+419 Mangaluru      Harappanahalli      Express              Udupi            17.30
+420 Mangaluru      Dharmasthala         Limited      BC Road,Belthangadi     17.45
+421 Mangaluru     Koodalasangama       Express             Kumta             17.45
+422   Hubballi         Putturu         Express             Mysore            17.45
+423 Mangaluru          Mudipu           Limited           Thokkottu          17.55
+424 Mangaluru        Kasaragod          Limited       Thokkottu, Kumble      18.00
+425 Mangaluru           Ilakall        Express             Kumta             18.00
+426 Mangaluru        Bengaluru         Express          Sakshleshpura        18.00
+427 Mangaluru       Manthralaya          Volvo              Udupi            18.00
+428 Mangaluru         B.C.Road         Ordinary          Farangipete         18.00
+429 Mangaluru      Dharmasthala        Express       BC Road Belthangady     18.00
+430 Mangaluru        Kasaragod          Limited       Thokkottu, Kumble      18.05
+431 Mangaluru         Dotihala         Express             Kumta             18.05
+432 Bangagalore         Udupi          Express              Udupi            18.05
+433 Mangaluru        Kasaragod          Limited       Thokkottu, Kumble      18.10
+434 Mangaluru        Kasaragod          Limited       Thokkottu, Kumble      18.15
+435 Mangaluru         Dammur           Express             Kumta             18.15
+436 Mangaluru        Kasaragod          Limited       Thokkottu, Kumble      18.20
+437 Mangaluru         Charmadi          Limited      BC Road,Belthangadi     18.25
+438 Mangaluru          Mudipu           Limited           Thokkottu          18.25
+439 Mangaluru        Kasaragod          Limited       Thokkottu, Kumble      18.25
+440 Mangaluru         B.C.Road         Ordinary          Farangipete         18.25
+Sl.N                                                                     Departure
+         From          TO         Service Class         Via Place
+ o                                                                         Time
+441    Mangaluru     Hosapete        Express       BC Road,Belthangadi     18.30
+442    Mangaluru    Kasaragod         Limited       Thokkottu, Kumble      18.30
+443    Mangaluru    Bagalakote       Express              Kumta            18.30
+444    Mangaluru   Subrahmanya        Limited         Uppinangadi          18.30
+445    Mangaluru     Bengaluru       Express             Mysore            18.30
+446    Mangaluru    Kasaragod         Limited       Thokkottu, Kumble      18.35
+447    Mangaluru    Kasaragod         Limited       Thokkottu, Kumble      18.40
+448    Mangaluru    Kasaragod         Limited       Thokkottu, Kumble      18.45
+449    Mangaluru      Gadaga         Express              Kumta            18.45
+450    Mangaluru    Kasaragod         Limited       Thokkottu, Kumble      18.50
+451    Mangaluru     Ganjihala       Express              Kumta            18.50
+452    Mangaluru      Mudipu          Limited           Thokkottu          18.55
+453    Mangaluru    Kasaragod         Limited       Thokkottu, Kumble      18.55
+454    Mangaluru   Dharmasthala       Limited      BC Road,Belthangadi     19.00
+455    Mangaluru    Kasaragod         Limited       Thokkottu, Kumble      19.00
+456    Mangaluru     Vijayapura   Non Ac Sleeper          Kumta            19.00
+457    Mangaluru    Kamathagi        Express              Kumta            19.00
+458    Mangaluru     Bengaluru       Express         Sakshleshpura         19.00
+459    Mangaluru       Ballari    Non AC Sleeper          Udupi            19.00
+460    Mangaluru     B.C.Road        Ordinary          Farangipete         19.00
+461    Mangaluru    Kasaragod         Limited       Thokkottu, Kumble      19.08
+462    Mangaluru     Kabbaragi       Express              Kumta            19.15
+463    Mangaluru    Kasaragod         Limited       Thokkottu, Kumble      19.16
+464    Mangaluru      Mudipu          Limited           Thokkottu          19.20
+465    Mangaluru    Hunagunda        Express              Kumta            19.20
+466    Mangaluru    Kasaragod         Limited       Thokkottu, Kumble      19.24
+467    Mangaluru    Bagalakote       Express              Kumta            19.30
+468    Mangaluru     Bengaluru       Express         Sakshleshpura         19.30
+469    Mangaluru      Sanduru     Non AC Sleeper        Hosapete           19.30
+470    Mangaluru      Mysore         Express             Madikeri          19.30
+471    Mangaluru    Kasaragod         Limited       Thokkottu, Kumble      19.32
+472    Mangaluru    Ankalimata       Express              Kumta            19.35
+473    Mangaluru     Bengaluru       Multi Axle      Sakshleshpura         19.35
+474    Mangaluru   Adyar padavu       Limited           Thokkottu          19.40
+475    Mangaluru    Kasaragod         Limited       Thokkottu, Kumble      19.40
+476    Mangaluru    Muddebihal       Express              Kumta            19.45
+477    Mangaluru     Bengaluru    Non AC Sleeper     Sakshleshpura         19.45
+478    Mangaluru     Amingada        Express              Kumta            19.50
+479    Mangaluru      Belagavi    Non Ac Sleeper          Kumta            20.00
+480    Mangaluru     Bengaluru       Express         Sakshleshpura         20.00
+481    Mangaluru    Davanagere    Non AC Sleeper          Udupi            20.00
+482    Mangaluru    Davanagere       Express       BC Road,Belthangadi     20.05
+483    Mangaluru    Bagalakote       Express              Kumta            20.05
+484    Mangaluru     Bengaluru       Express         Sakshleshpura         20.14
+485    Mangaluru      Kushtagi       Express              Kumta            20.15
+486    Mangaluru    Challakere      Rajahamsa             Udupi            20.15
+487    Mangaluru        Bilagi       Express              Kumta            20.30
+488    Mangaluru   Ranibennuru       Express           Kundapura           20.30
+489    Mangaluru    Ramadurga     Non Ac Sleeper          Kumta            20.30
+Sl.N                                                                     Departure
+         From            TO            Service Class       Via Place
+ o                                                                         Time
+490    Mangaluru       Bengaluru       Non AC Sleeper    Sakshleshpura     20.30
+491    Mangaluru       Bengaluru          Express        Sakshleshpura     20.40
+492    Mangaluru       Bengaluru          Multi Axle     Sakshleshpura     20.43
+493    Mangaluru     Gajendragada         Express           Kumta          20.45
+494    Mangaluru       Thirupathi         Multi Axle     Sakshleshpura     20.51
+495    Mangaluru       Bengaluru       Non AC Sleeper    Sakshleshpura     20.55
+496    Mangaluru      Ernakulam           Multi Axle      Kasaragod        21.00
+497    Mangaluru        Koppala           Express           Kumta          21.00
+498    Mangaluru       Bengaluru          Express        Sakshleshpura     21.00
+499    Mangaluru       Bengaluru         Rajahamsa       Sakshleshpura     21.00
+500    Mangaluru      Davanagere          Express            Udupi         21.00
+501    Mangaluru          Ooti           Rajahamsa         Madikeri        21.00
+502    Mangaluru        Badami            Express           Kumta          21.15
+503    Mangaluru      Davanagere       Non AC Sleeper        Udupi         21.15
+504    Mangaluru       Bengaluru         Rajahamsa       Sakshleshpura     21.25
+505    Mangaluru       Bengaluru          Multi Axle        Mysore         21.28
+506    Mangaluru     Gajendragada         Express           Kumta          21.30
+507    Mangaluru        Ballary           Express            Udupi         21.30
+508    Mangaluru        Mysuru           Rajahamsa         Madikeri        21.30
+509    Mangaluru   Bengaluru Airport      Multi Axle     Sakshleshpura     21.35
+510    Mangaluru       Bengaluru       Non AC Sleeper    Sakshleshpura     21.36
+511    Mangaluru       Bengaluru       Non A/C Sleeper      Mysore         21.44
+512    Mangaluru       Bengaluru          Multi Axle     Sakshleshpura     21.45
+513    Mangaluru       Bengaluru       Non AC Sleeper    Sakshleshpura     21.59
+514    Mangaluru       Bengaluru        Dream class      Sakshleshpura     22.00
+515    Mangaluru       Bengaluru         Rajahamsa       Sakshleshpura     22.00
+516    Mangaluru      Davanagere       Non AC Sleeper        Udupi         22.00
+517    Mangaluru        Mysore            Express          Madikeri        22.00
+518     Udupi           Mysore            Express          Madikeri        22.00
+519    Mangaluru       Bengaluru          Express        Sakshleshpura     22.10
+520    Mangaluru       Bengaluru          Multi Axle     Sakshleshpura     22.12
+521    Mangaluru       Bengaluru          Multi Axle     Sakshleshpura     22.15
+522    Mangaluru       Bengaluru         Rajahamsa       Sakshleshpura     22.20
+523    Mangaluru       Bengaluru       Non AC Sleeper    Sakshleshpura     22.22
+524    Mangaluru       Yellapura          Express           Kumta          22.30
+525    Mangaluru       Bengaluru       Non AC Sleeper    Sakshleshpura     22.30
+526    Mangaluru       Bengaluru          Multi Axle     Sakshleshpura     22.35
+527    Mangaluru       Bengaluru        Dream class      Sakshleshpura     22.40
+528    Mangaluru       Bengaluru        Dream class      Sakshleshpura     22.40
+529    Mangaluru       Bengaluru          Multi Axle     Sakshleshpura     22.45
+530    Mangaluru        Mysore           Rajahamsa         Madikeri        22.45
+531     Manipal         Mysore         Non A/C Sleeper     Madikeri        22.45
+532    Mangaluru    Lakshimshwara         Express           Kumta          23.00
+533    Mangaluru       Bengaluru       Non AC Sleeper    Sakshleshpura     23.00
+534    Mangaluru       Bengaluru         Rajahamsa       Sakshleshpura     23.00
+535    Mangaluru        Mandya         Non A/C Sleeper     Madikeri        23.00
+536    Mangaluru       Bengaluru          Multi Axle        Myore          23.00
+537    Mangaluru       Bengaluru       Non AC Sleeper    Sakshleshpura     23.10
+538    Mangaluru       Bengaluru          Multi Axle     Sakshleshpura     23.15
+Sl.N                                                           Departure
+         From        TO        Service Class     Via Place
+ o                                                               Time
+539    Mangaluru   Bengaluru   Dream class     Sakshleshpura     23.15
+540    Mangaluru   Bengaluru   Dream class     Sakshleshpura     23.20
+541    Mangaluru   Bengaluru    Multi Axle     Sakshleshpura     23.30
+542     Udupi       Mysore      Multi Axle       Madikeri        23.45
+

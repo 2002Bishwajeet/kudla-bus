@@ -8,7 +8,7 @@ import { fetchWithRetry, RAW_DIR, sha256, updateManifest, utcDate, type FetchDep
 
 export const KSRTC_FILE = 'ksrtc/mangaluru-timetable.txt';
 const KSRTC_SOURCE = 'KSRTC: Mangaluru bus stand departure details';
-const KSRTC_LICENCE = 'Timings: KSRTC (ksrtc.karnataka.gov.in), used with permission';
+const KSRTC_LICENCE = 'Timings: KSRTC (ksrtc.karnataka.gov.in)';
 
 async function pdfText(pdf: Uint8Array, dir: string): Promise<string> {
   const file = path.join(dir, 'timetable.pdf');

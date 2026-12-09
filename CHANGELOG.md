@@ -62,4 +62,4 @@ The first release: Mangalore city buses on any phone, in English, ಕನ್ನ�
 - Stops sit on the real bus stop from MangaluruBus or OpenStreetMap where one is known; the rest are marked approximate.
 - How often buses run comes from Wikipedia, matched by route.
 - Fares are the current minimum fares (private ₹13, KSRTC ₹15), with the student concession on private buses.
-- Switched off for now: KSRTC departure times from KSRTC's official timetable are built in but stay off until KSRTC grants permission to use them.
+- KSRTC departure times from KSRTC's public Mangaluru bus stand timetable now show on the KSRTC routes they match. Timings: KSRTC (ksrtc.karnataka.gov.in).
