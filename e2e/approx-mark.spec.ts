@@ -1,5 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { cards, DESKTOP, en, evidence, planUrl, stillMap, stop, stopName } from './helpers';
+import { cards, DESKTOP, en, evidence, planUrl, shootSchemes, stop, stopName } from './helpers';
 
 const BOARD = 'kankanady';
 const OFF = 'pumpwell';
@@ -19,9 +19,9 @@ async function openPlan(page: Page) {
 
 async function shoot(page: Page, testInfo: TestInfo, name: string, map: boolean) {
   if (testInfo.project.name !== 'android-chromium') return;
+  if (map) return shootSchemes(page, testInfo, name);
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
-    if (map) await stillMap(page.getByRole('main'));
     await evidence(page, testInfo, `${name}-${colorScheme}`);
   }
 }
