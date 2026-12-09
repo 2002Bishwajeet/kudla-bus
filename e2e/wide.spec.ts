@@ -82,7 +82,7 @@ for (const viewport of [
 
     test('every tab shows the rail beside a list pane and a detail pane', async ({ page }) => {
       await page.goto('./');
-      await expect(rail(page).getByRole('heading', { level: 1, name: 'Kudla Bus' })).toBeVisible();
+      await expect(rail(page).getByRole('heading', { level: 1, name: 'Mangalore Bus' })).toBeVisible();
       await expect(rail(page).getByRole('button', { name: en['search.hint'] })).toBeVisible();
 
       for (const [key, hash, empty] of [

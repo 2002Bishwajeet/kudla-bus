@@ -1,4 +1,4 @@
-# Kudla Bus design
+# Mangalore Bus design
 
 Material 3 Expressive with the yellow brand (owner decisions, 2026-12-08; issue #53). This file replaces the terracotta theme in `docs/SPEC.md` → "Theme". Where this file and the spec disagree on looks, this file wins. The spec's hard constraints still hold: the budgets, no web fonts, 48 px targets, 4.5:1 contrast and reduced motion.
 
@@ -100,7 +100,7 @@ Every `font` in the CSS is one of these tokens. Only the plates set their own di
 | Component | Spec |
 |---|---|
 | `RoutePlate` | Black plate, yellow 16/700 tabular digits, min-width 44 px, extra-small corners, a `plate-edge` rim in dark. `size="large"` uses 22 px digits: trip cards, the trip screen and the route page's title. Every route number in the app renders through it. |
-| `BrandMark` | "KB" on a small plate plus the "Kudla Bus" wordmark in the app bar. |
+| `BrandMark` | "MB" on a small plate plus the "Mangalore Bus" wordmark in the app bar. |
 | Top app bar and field | A `primary-container` field holding the app bar (mark or title, back and settings icon buttons). On Nearby it also holds the search bar and the pinned and recent chips (`surface-container-low`). |
 | Search bar | M3 search bar: 56 px, full pill, `surface-container-high`, leading search icon, hint in `on-surface-variant`. In the top field it is a button that opens the full-screen search view (`surface-container-low`), whose bar holds a back button, the field and a clear button. The Routes filter uses the same bar with a field and a clear button. |
 | Card | `surface-container-high`, large corners, 16 px padding, 12 px apart. Tonal, with no border and no shadow. A card that opens something (stop and trip cards) scales to 98% on press; on desktop the selected one gets a 2 px `on-surface` outline. |

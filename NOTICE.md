@@ -1,6 +1,6 @@
 # Notices
 
-Kudla Bus is MIT licensed (see `LICENSE`). It includes third-party material under these terms.
+Mangalore Bus is MIT licensed (see `LICENSE`). It includes third-party material under these terms.
 
 ## MangaluruBus route data
 
