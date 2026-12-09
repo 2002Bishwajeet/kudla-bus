@@ -2,7 +2,7 @@ import { beforeAll, expect, test, vi } from 'vitest';
 import en from '../src/i18n/en.json';
 import { toyNetwork } from './fixtures/toy-network';
 
-const made = vi.hoisted(() => ({ options: [] as Record<string, unknown>[] }));
+const made = vi.hoisted(() => ({ options: [] as Record<string, unknown>[], ring: [] as string[] }));
 
 vi.mock('maplibre-gl', () => ({
   addProtocol: () => {},
@@ -15,9 +15,21 @@ vi.mock('maplibre-gl', () => ({
     once() {
       return new Promise(() => {});
     }
+    getSource() {}
   },
   Marker: class {
-    remove() {}
+    setLngLat(at: number[]) {
+      made.ring.push(`at ${at}`);
+      return this;
+    }
+    addTo() {
+      made.ring.push('add');
+      return this;
+    }
+    remove() {
+      made.ring.push('remove');
+      return this;
+    }
   },
 }));
 vi.mock('maplibre-gl/dist/maplibre-gl.css', () => ({}));
@@ -66,4 +78,17 @@ test('a map inside a scrolling pane zooms with Ctrl + wheel and says so (#155)',
 
 test('a map that fills the screen zooms with the wheel alone (#155)', async () => {
   expect((await optionsFor(true)).cooperativeGestures).toBe(false);
+});
+
+test('the you-are-here ring is added once and then only moved, so its breathing never restarts (#268)', async () => {
+  const fix = (lat: number) => ({ lat, lon: 74.8, t: 0 });
+  made.ring.length = 0;
+  const view = await mapView({} as HTMLElement, { lines: [], stops: [toyNetwork.stops[0]] }, fix(12.8), [], true);
+  view.locate(fix(12.9));
+  view.locate(fix(12.9), 90);
+  expect(made.ring).toEqual(['at 74.8,12.8', 'add', 'at 74.8,12.9', 'at 74.8,12.9']);
+  made.ring.length = 0;
+  view.locate();
+  view.locate(fix(13));
+  expect(made.ring).toEqual(['remove', 'at 74.8,13', 'add']);
 });
