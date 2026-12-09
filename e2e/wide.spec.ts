@@ -281,7 +281,27 @@ for (const viewport of [
       await page.mouse.up();
       await expect(input, 'a drag from the field onto the scrim keeps search open').toHaveValue('kankanady');
       await expect(searchDialog(page)).toHaveCount(1);
+      const probe = () =>
+        page.evaluate(([x, y]) => {
+          const el = document.elementFromPoint(x, y);
+          return JSON.stringify({
+            at: el && `${el.tagName}.${el.className}`,
+            hist: history.length,
+            state: history.state,
+            vt: !!(document as unknown as { activeViewTransition?: unknown }).activeViewTransition,
+            nav: document.documentElement.dataset.nav,
+            inert: document.querySelectorAll('[inert]').length,
+          });
+        }, [viewport.width - 8, viewport.height - 8]);
+      console.log('DIAG before', await probe());
+      await page.evaluate(() => {
+        for (const t of ['pointerdown', 'click', 'popstate'])
+          addEventListener(t, (e) => console.log('DIAG ev', t, (e.target as Element)?.className ?? ''), true);
+      });
+      page.on('console', (m) => m.text().startsWith('DIAG') && console.log(m.text()));
       await page.mouse.click(viewport.width - 8, viewport.height - 8);
+      await page.waitForTimeout(1000);
+      console.log('DIAG after', await probe());
       await expect(searchDialog(page)).toHaveCount(0);
       await expect(field).toBeFocused();
 
