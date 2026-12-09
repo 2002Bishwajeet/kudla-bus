@@ -273,8 +273,15 @@ describe('places.json (#203)', () => {
   test('repeats no stop or network place, nor itself, under the same name within 150 m', () => {
     const { network, places } = build();
     const all = [...network.stops.map((s) => ({ ...s, name: s.name.en })), ...network.places, ...places.places];
+    const byName = new Map<string, typeof all>();
+    for (const q of all) {
+      const key = normalise(q.name);
+      const group = byName.get(key);
+      if (group) group.push(q);
+      else byName.set(key, [q]);
+    }
     for (const p of places.places) {
-      const same = all.filter((q) => q.id !== p.id && normalise(q.name) === normalise(p.name) && haversine(p, q) <= SAME_STOP_M);
+      const same = byName.get(normalise(p.name))!.filter((q) => q.id !== p.id && haversine(p, q) <= SAME_STOP_M);
       expect(same.map((q) => q.id), p.id).toEqual([]);
     }
   });
