@@ -11,20 +11,20 @@ import type { Item } from './SearchView';
 
 type Icon = typeof Search;
 
-interface SearchActionProps {
+interface SearchRowProps {
   icon: Icon;
-  label: string;
+  label: ComponentChildren;
   note?: string;
   onClick: () => void;
 }
 
-export const SearchAction = ({ icon: Icon, label, note, onClick }: SearchActionProps) => (
+export const SearchRow = ({ icon: Icon, label, note, onClick }: SearchRowProps) => (
   <li>
     <button class="list-item" type="button" onClick={onClick}>
       <Icon />
       <span class="list-item-text">
-        {t(label)}
-        {note && <span class="list-item-supporting">{t(note)}</span>}
+        {label}
+        {note && <span class="list-item-supporting">{note}</span>}
       </span>
     </button>
   </li>
@@ -72,10 +72,10 @@ export function SearchBeyond({ query, noneOffline, link, section, onPaste, onMap
       {found && section('search.osm', found, LocationOn)}
       <ul class="list search-actions">
         {canSearch && (!lookOnline || answer === 'failed') && (
-          <SearchAction icon={Search} label="search.online" note="search.onlineNote" onClick={searchOnline} />
+          <SearchRow icon={Search} label={t('search.online')} note={t('search.onlineNote')} onClick={searchOnline} />
         )}
-        <SearchAction icon={ContentPaste} label="search.paste" note="search.pasteNote" onClick={onPaste} />
-        {mapReachable && mapSupported() && <SearchAction icon={MapIcon} label="search.onMap" onClick={onMap} />}
+        <SearchRow icon={ContentPaste} label={t('search.paste')} note={t('search.pasteNote')} onClick={onPaste} />
+        {mapReachable && mapSupported() && <SearchRow icon={MapIcon} label={t('search.onMap')} onClick={onMap} />}
       </ul>
     </>
   );

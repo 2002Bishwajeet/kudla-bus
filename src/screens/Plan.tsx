@@ -4,7 +4,7 @@ import { number } from '../format';
 import { getLang, t } from '../i18n/t';
 import { askOnNextScreen, liveFix, useLocation, type LocationState } from '../location';
 import { mapsLink } from '../maps-link';
-import { labelOf } from '../names';
+import { labelOf, pinName } from '../names';
 import { usePlaces } from '../places';
 import { href, parseRoute, useRoute, type Ref } from '../router';
 import { planTrip } from '../routing/client';
@@ -121,7 +121,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
   const pin = dest && pins.find((p) => refKey(p) === toId);
   const togglePin = (r: Ref) => {
     const at = r.kind === 'stop' ? data.stopById.get(r.id)! : placeOf(data, r.id)!;
-    if (!pinned.toggle({ name: toName, kind: r.kind, id: r.id, lat: at.lat, lon: at.lon }, pins)) setPinsFullAt(refKey(r));
+    if (!pinned.toggle({ name: pinName(data, r, lang), kind: r.kind, id: r.id, lat: at.lat, lon: at.lon }, pins)) setPinsFullAt(refKey(r));
     onPins(pinned.get());
   };
 

@@ -66,6 +66,8 @@ export async function resolveShortLink(link: string, workerUrl: string, signal?:
   return (await res.json()) as LatLon;
 }
 
+export const pointText = (at: LatLon): string => `${at.lat.toFixed(5)}, ${at.lon.toFixed(5)}`;
+
 /** A place id that carries its own point and name, so `#/plan?to=place:<id>` works after a reload. */
 export const spotId = (at: LatLon, name = ''): string => `@${at.lat.toFixed(5)},${at.lon.toFixed(5)}${name && `,${name}`}`;
 

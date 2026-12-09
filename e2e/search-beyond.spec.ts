@@ -107,6 +107,17 @@ test.describe('in Chromium', () => {
     await expect(searchDialog(page).getByRole('button', { name: new RegExp(`^${en['search.pinned']}`) })).toBeVisible();
   });
 
+  test('the back gesture leaves Choose on map for the results, keeping the query', async ({ page }) => {
+    await searchTo(page, NOTHING);
+    await action(page, 'search.onMap').click();
+    await expect(searchDialog(page).getByRole('heading', { name: en['search.onMap'] })).toBeVisible();
+    await page.goBack();
+    await expect(box(page)).toHaveValue(NOTHING);
+    await expect(action(page, 'search.onMap')).toBeVisible();
+    await page.goBack();
+    await expect(searchDialog(page)).toBeHidden();
+  });
+
   test("Choose on map plans a trip to the pin's position", async ({ page }, testInfo) => {
     test.slow();
     for (const colorScheme of ['light', 'dark'] as const) {

@@ -1,4 +1,5 @@
 import { placeOf, type NetworkData } from './data';
+import { pointText } from './geocode';
 import { t, type Lang } from './i18n/t';
 import { href, type Ref } from './router';
 import type { LatLon } from './routing/geo';
@@ -17,6 +18,13 @@ export function labelOf(data: NetworkData, kind: SearchKind, id: string, lang: L
     return p && ((lang !== 'en' && p[lang]) || p.name || t('search.pinned'));
   }
   return data.routeById.get(id)?.number;
+}
+
+/** The name a pin is stored under. Pins are told apart by name, so an unnamed spot's carries its point. */
+export function pinName(data: NetworkData, r: Ref, lang: Lang): string {
+  const label = labelOf(data, r.kind, r.id, lang)!;
+  const spot = r.kind === 'place' ? placeOf(data, r.id) : undefined;
+  return spot && !spot.name ? `${label} (${pointText(spot)})` : label;
 }
 
 /** A stop's name, or its id when the data no longer has it. */

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { withCurrentIds, type NetworkData } from '../data';
 import { distance } from '../format';
-import { isShortLink, parseLocation, spotId } from '../geocode';
+import { isShortLink, parseLocation, pointText, spotId } from '../geocode';
 import { getLang, t } from '../i18n/t';
 import { MapPick } from '../map/MapPick';
 import { coordsOf, labelOf, stopLabel, targetOf } from '../names';
@@ -15,7 +15,7 @@ import { recents } from '../storage';
 import { ArrowBack, Close, DirectionsBus, History, LocationOn, MyLocation, Route as RouteIcon } from '../ui/icons';
 import { RoutePlate } from '../ui/RoutePlate';
 import { trapFocus } from '../ui/focusTrap';
-import { SearchAction, SearchBeyond } from './SearchBeyond';
+import { SearchBeyond, SearchRow } from './SearchBeyond';
 
 const DEBOUNCE_MS = 80;
 const FEW = 3;
@@ -65,8 +65,8 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const [picking, setPicking] = useState(false);
-  const escape = useRef(() => {});
-  escape.current = picking ? () => setPicking(false) : () => history.back();
+  const pickingNow = useRef(picking);
+  pickingNow.current = picking;
 
   useEffect(() => {
     history.pushState({ search: true }, '');
@@ -74,11 +74,16 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
     const setInert = (inert: boolean) => background.forEach((el) => (el.inert = inert));
     setInert(true);
     const onPop = () => {
+      if (pickingNow.current) {
+        setPicking(false);
+        history.pushState({ search: true }, '');
+        return;
+      }
       setInert(false);
       closeRef.current();
     };
     addEventListener('popstate', onPop);
-    const untrap = trapFocus(dialog.current!, () => escape.current());
+    const untrap = trapFocus(dialog.current!, () => (pickingNow.current ? setPicking(false) : history.back()));
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
@@ -107,7 +112,7 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
   const pasted = parseLocation(query);
   const linked = useShortLink(!pasted && isShortLink(query) ? query : '', REPORTS_URL);
   const at = pasted ?? (typeof linked === 'object' ? linked : undefined);
-  const spot: Item | undefined = at && { kind: 'place', id: spotId(at), detail: `${at.lat.toFixed(5)}, ${at.lon.toFixed(5)}` };
+  const spot: Item | undefined = at && { kind: 'place', id: spotId(at), detail: pointText(at) };
 
   const isRecent = (r: Item) => saved.some((s) => s.kind === r.kind && s.id === r.id);
   const known = (s: Item) => labelOf(data, s.kind, s.id, lang) || (s.kind === 'place' && !places);
@@ -151,19 +156,16 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
     return [detail, what, by, away].filter(Boolean).join(' · ') || undefined;
   };
 
-  const row = (item: Item, Icon = ICONS[item.kind]) => {
+  const row = (item: Item, icon = ICONS[item.kind]) => {
     const label = labelFor(item);
-    const more = supporting(item);
     return (
-      <li key={item.kind + item.id}>
-        <button class="list-item" type="button" onClick={() => pick(item)}>
-          <Icon />
-          <span class="list-item-text">
-            {item.kind === 'route' && label ? <RoutePlate number={label} /> : label}
-            {more && <span class="list-item-supporting">{more}</span>}
-          </span>
-        </button>
-      </li>
+      <SearchRow
+        key={item.kind + item.id}
+        icon={icon}
+        label={item.kind === 'route' && label ? <RoutePlate number={label} /> : label}
+        note={supporting(item)}
+        onClick={() => pick(item)}
+      />
     );
   };
 
@@ -217,10 +219,10 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
         </p>
         {onHere && !query && (
           <ul class="list">
-            <SearchAction
+            <SearchRow
               icon={MyLocation}
-              label="plan.here"
-              note="location.onPhone"
+              label={t('plan.here')}
+              note={t('location.onPhone')}
               onClick={() => {
                 onHere();
                 location.replace(href({ name: 'plan', params: {} }));
