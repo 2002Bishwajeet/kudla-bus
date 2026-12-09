@@ -1,0 +1,12 @@
+{
+  "support.title": "Support Mangalore Bus",
+  "support.note": "Mangalore Bus is free and has no ads. If it helps you, you can support it.",
+  "support.upi": "Support with UPI",
+  "support.scan": "Scan with any UPI app",
+  "support.qr": "UPI QR code to support Mangalore Bus",
+  "support.copy": "Copy",
+  "support.copied": "UPI ID copied",
+  "support.copyFailed": "Couldn't copy. Select the UPI ID and copy it yourself.",
+  "support.sponsor": "Sponsor on GitHub",
+  "support.coffee": "Buy me a coffee"
+}

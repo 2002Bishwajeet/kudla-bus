@@ -1,4 +1,5 @@
 import { version as appVersion } from '../../package.json';
+import { useLoad } from '../data';
 import { longDate } from '../format';
 import { useState } from 'preact/hooks';
 import { addStrings, t, type Lang } from '../i18n/t';
@@ -7,6 +8,7 @@ import { feedback } from '../report';
 import { PRIVACY_HREF } from '../router';
 import type { Network } from '../types';
 import { BRAND } from '../ui/BrandMark';
+import { EmptyState } from '../ui/EmptyState';
 import { Report } from '../ui/Report';
 
 export const SOURCE = 'https://github.com/2002Bishwajeet/mangalore-bus';
@@ -90,13 +92,24 @@ export function Credits({ sources, heading: H = 'h2' }: { sources: Network['sour
   );
 }
 
+const loadSupport = () => import('./Support');
+
+export function LazySupport(props: { wide: boolean; heading: Heading }) {
+  const chunk = useLoad(loadSupport);
+  if (chunk.status === 'ready') return <chunk.data.Support {...props} />;
+  if (chunk.status === 'error')
+    return <EmptyState message={t('state.offlineFirst')} action={t('action.retry')} onAction={chunk.retry} />;
+  return null;
+}
+
 interface AboutProps {
   network: Network | undefined;
   lang: Lang;
+  wide: boolean;
   heading: Heading;
 }
 
-export function About({ network, lang, heading: H }: AboutProps) {
+export function About({ network, lang, wide, heading: H }: AboutProps) {
   return (
     <>
       <section>
@@ -119,6 +132,7 @@ export function About({ network, lang, heading: H }: AboutProps) {
           {t('settings.source')}
         </a>
       </div>
+      <LazySupport wide={wide} heading={H} />
     </>
   );
 }

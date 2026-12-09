@@ -871,6 +871,16 @@ label.list-item {
   flex: 1 1 100%;
 }
 
+.support-upi,
+.support-qr {
+  margin: 8px var(--margin);
+}
+.support-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
 .rail {
   display: contents;
 }
