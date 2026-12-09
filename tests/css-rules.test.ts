@@ -73,6 +73,14 @@ describe('theme rules in src', () => {
       }
     }
   });
+
+  test('short-viewport rules stop below the 1024 px side-column layout', () => {
+    for (const file of files(srcDir, /\.css$/)) {
+      for (const [query] of readFileSync(file, 'utf8').matchAll(/@media[^{]*max-height[^{]*/g)) {
+        expect(query, file).toMatch(/max-width:\s*1023px/);
+      }
+    }
+  });
 });
 
 function routeNumbersAsText(tsx: string): string[] {
