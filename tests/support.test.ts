@@ -7,6 +7,7 @@ import hi from '../src/i18n/support/hi.json';
 import kn from '../src/i18n/support/kn.json';
 import { Support } from '../src/screens/Support';
 import { UPI_ID, UPI_LINK, UPI_QR } from '../src/support';
+import { dismiss, queued } from '../src/ui/Snackbar';
 import { nodes, type Node } from './helpers/vnodes';
 
 const text = (n: ComponentChildren): string =>
@@ -16,7 +17,16 @@ const pointer = (coarse: boolean) => vi.stubGlobal('matchMedia', (q: string) => 
 const render = (wide: boolean) => nodes(Support({ wide, heading: 'h3' }));
 const byType = (all: Node[], type: string) => all.filter((n) => n.type === type);
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  queued().forEach((i) => dismiss(i.id));
+});
+
+const clickCopy = () => {
+  const copy = byType(render(false), 'button').find((b) => text(b.props.children) === en['support.copy']);
+  return (copy?.props.onClick as () => Promise<void>)();
+};
+const snackbars = () => queued().map((i) => i.message);
 
 test('the support strings have the same keys in every language (#239)', () => {
   expect(Object.keys(kn).sort()).toEqual(Object.keys(en).sort());
@@ -45,9 +55,21 @@ test('on a phone, Support with UPI opens the deep link and Copy copies the UPI I
   expect(text(upi?.props.children)).toBe(en['support.upi']);
   expect(byType(all, 'img')).toEqual([]);
   expect(text(all.find((n) => n.props.class === 'list-note support-id'))).toContain(UPI_ID);
-  const copy = byType(all, 'button').find((b) => text(b.props.children) === en['support.copy']);
-  await (copy?.props.onClick as () => Promise<void>)();
+  await clickCopy();
   expect(writeText).toHaveBeenCalledWith(UPI_ID);
+  expect(snackbars()).toEqual(['support.copied']);
+});
+
+test('when the clipboard refuses, Copy says so instead of failing silently (#239)', async () => {
+  vi.stubGlobal('navigator', { clipboard: { writeText: () => Promise.reject(new DOMException('denied', 'NotAllowedError')) } });
+  await clickCopy();
+  expect(snackbars()).toEqual(['support.copyFailed']);
+});
+
+test('without a clipboard (insecure context), Copy says it could not copy (#239)', async () => {
+  vi.stubGlobal('navigator', {});
+  await clickCopy();
+  expect(snackbars()).toEqual(['support.copyFailed']);
 });
 
 test('a wide touch screen still gets the button, not the QR (#239)', () => {

@@ -6,6 +6,7 @@
   "support.qr": "UPI QR code to support Mangalore Bus",
   "support.copy": "Copy",
   "support.copied": "UPI ID copied",
+  "support.copyFailed": "Couldn't copy. Select the UPI ID and copy it yourself.",
   "support.sponsor": "Sponsor on GitHub",
   "support.coffee": "Buy me a coffee"
 }

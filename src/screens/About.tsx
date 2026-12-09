@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'preact/hooks';
 import { version as appVersion } from '../../package.json';
+import { useLoad } from '../data';
 import { longDate } from '../format';
 import { t, type Lang } from '../i18n/t';
 import { feedback } from '../report';
 import { PRIVACY_HREF } from '../router';
 import type { Network } from '../types';
 import { BRAND } from '../ui/BrandMark';
+import { EmptyState } from '../ui/EmptyState';
 import { Report } from '../ui/Report';
 
 export const SOURCE = 'https://github.com/2002Bishwajeet/mangalore-bus';
@@ -60,18 +61,14 @@ export function Credits({ sources, heading: H = 'h2' }: { sources: Network['sour
   );
 }
 
-type SupportModule = typeof import('./Support');
+const loadSupport = () => import('./Support');
 
 export function LazySupport(props: { wide: boolean; heading: Heading }) {
-  const [loaded, setLoaded] = useState<SupportModule>();
-  useEffect(() => {
-    let live = true;
-    import('./Support').then((m) => live && setLoaded(m), () => {});
-    return () => {
-      live = false;
-    };
-  }, []);
-  return loaded ? <loaded.Support {...props} /> : null;
+  const chunk = useLoad(loadSupport);
+  if (chunk.status === 'ready') return <chunk.data.Support {...props} />;
+  if (chunk.status === 'error')
+    return <EmptyState message={t('state.offlineFirst')} action={t('action.retry')} onAction={chunk.retry} />;
+  return null;
 }
 
 interface AboutProps {

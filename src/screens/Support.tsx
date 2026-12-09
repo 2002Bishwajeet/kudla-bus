@@ -8,7 +8,14 @@ import type { Heading } from './About';
 
 addStrings({ en, kn, hi });
 
-const copyUpiId = () => navigator.clipboard.writeText(UPI_ID).then(() => showSnackbar({ message: 'support.copied' }));
+async function copyUpiId() {
+  try {
+    await navigator.clipboard.writeText(UPI_ID);
+    showSnackbar({ message: 'support.copied' });
+  } catch {
+    showSnackbar({ message: 'support.copyFailed' });
+  }
+}
 
 export function Support({ wide, heading: H }: { wide: boolean; heading: Heading }) {
   const showQr = wide && !matchMedia('(pointer: coarse)').matches;
