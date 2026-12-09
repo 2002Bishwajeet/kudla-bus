@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { version } from '../package.json';
-import { isRough, problem, stopMark, towards } from '../src/report';
+import { feedback, isRough, problem, stopMark, towards } from '../src/report';
 import type { Route } from '../src/types';
 import { files, srcDir } from './helpers/files';
 
@@ -67,6 +67,13 @@ describe('problem', () => {
     const { text } = problem(trip, 'x'.repeat(2000), 'c-1');
     expect(text).toHaveLength(1000);
     expect(text).toMatch(/x\n\nWrong bus: 41 \+ 15 from Kinya to Valencia\nData version: 2026-12-08$/);
+  });
+});
+
+describe('feedback', () => {
+  it('is a problem report about no route, in the rider\'s words, cut to the 1000 characters the worker takes (#234)', () => {
+    expect(feedback('The app shows the wrong fare.', 'c-1')).toEqual({ kind: 'problem', appVersion: version, clientId: 'c-1', text: 'The app shows the wrong fare.' });
+    expect(feedback('x'.repeat(2000), 'c-1').text).toHaveLength(1000);
   });
 });
 

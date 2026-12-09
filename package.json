@@ -2,7 +2,7 @@
   "name": "mangalore-bus",
   "private": true,
   "version": "1.0.0",
-  "description": "Offline-first bus finder for Mangalore (Kudla). No install, no account, no server.",
+  "description": "Offline-first bus finder for Mangalore (Kudla). No install, no account. https://mangalorebus.in/",
   "license": "MIT",
   "type": "module",
   "engines": {

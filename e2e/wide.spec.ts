@@ -176,7 +176,7 @@ for (const viewport of [
       await expect(yours.getByRole('heading', { name: en['settings.pinned'] })).toBeVisible();
       await expect(yours.getByRole('button', { name: en['settings.clearRecents'] })).toBeVisible();
       const about = settingsGroup(page, 'settings.about');
-      await expect(about.getByRole('heading', { name: en['settings.dataVersion'] })).toBeVisible();
+      await expect(about.getByRole('heading', { name: 'Mangalore Bus', exact: true })).toBeVisible();
       await expect(about.getByRole('heading', { name: en['settings.attribution'] })).toBeVisible();
       await expect(about.getByRole('link', { name: en['settings.codeLicence'] })).toBeVisible();
 
