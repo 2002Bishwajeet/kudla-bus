@@ -27,10 +27,16 @@ describe('arrowStep: the field is -1, results 0…n-1 (#210)', () => {
 });
 
 describe('opensSearch: / opens search unless typing or in a dialog (#210)', () => {
-  const press = (key: string, tagName = 'BODY', inDialog = false, mods: Partial<KeyboardEvent> = {}, modalOpen = false, type = 'text') =>
+  const matches = (selectors: string, open: string | null) => selectors.split(',').some((s) => s.trim() === open);
+  const press = (key: string, tagName = 'BODY', inDialog = false, mods: Partial<KeyboardEvent> = {}, open: string | null = null, type = 'text') =>
     opensSearch({
       key,
-      target: { tagName, type, closest: () => (inDialog ? {} : null), ownerDocument: { querySelector: () => (modalOpen ? {} : null) } },
+      target: {
+        tagName,
+        type,
+        closest: () => (inDialog ? {} : null),
+        ownerDocument: { querySelector: (s: string) => (matches(s, open) ? {} : null) },
+      },
       ...mods,
     } as unknown as KeyboardEvent);
 
@@ -43,12 +49,12 @@ describe('opensSearch: / opens search unless typing or in a dialog (#210)', () =
   test('/ typed in a field is text', () => {
     expect(press('/', 'INPUT')).toBe(false);
     expect(press('/', 'TEXTAREA')).toBe(false);
-    expect(press('/', 'INPUT', false, {}, false, 'search')).toBe(false);
+    expect(press('/', 'INPUT', false, {}, null, 'search')).toBe(false);
   });
 
   test('/ on a focused filter chip or radio still opens search', () => {
-    expect(press('/', 'INPUT', false, {}, false, 'radio')).toBe(true);
-    expect(press('/', 'INPUT', false, {}, false, 'checkbox')).toBe(true);
+    expect(press('/', 'INPUT', false, {}, null, 'radio')).toBe(true);
+    expect(press('/', 'INPUT', false, {}, null, 'checkbox')).toBe(true);
   });
 
   test('/ inside a dialog does nothing', () => {
@@ -56,7 +62,11 @@ describe('opensSearch: / opens search unless typing or in a dialog (#210)', () =
   });
 
   test('/ on the page behind an open search does not open a second one', () => {
-    expect(press('/', 'BODY', false, {}, true)).toBe(false);
+    expect(press('/', 'BODY', false, {}, '[aria-modal="true"]')).toBe(false);
+  });
+
+  test('/ on the page behind the open map sheet does nothing (#216)', () => {
+    expect(press('/', 'BODY', false, {}, 'dialog[open]')).toBe(false);
   });
 
   test('other keys and modified slashes do nothing', () => {
