@@ -2,7 +2,6 @@ importScripts('moved.js');
 
 self.addEventListener('install', () => self.skipWaiting());
 
-// Workbox names its caches after the scope; the offline map cache is left for the new app to move.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
