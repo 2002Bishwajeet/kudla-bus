@@ -137,9 +137,24 @@ describe('navKind', () => {
     expect(navKind(r('#/nearby'), r('#/settings'), false)).toBe('fwd')
   })
 
-  it('leaves changes within one screen alone', () => {
-    expect(navKind(r('#/nearby'), r('#/nearby?stop=a'), false)).toBeUndefined()
+  it('opens and closes a detail beside the list (#268)', () => {
+    expect(navKind(r('#/nearby'), r('#/nearby?stop=a'), false)).toBe('open')
+    expect(navKind(r('#/nearby?stop=a'), r('#/nearby?stop=b'), false)).toBe('open')
+    expect(navKind(r('#/nearby?stop=a'), r('#/nearby'), true)).toBe('close')
+    expect(navKind(r('#/plan?to=stop:a'), r('#/plan?to=stop:a&trip=k'), false)).toBe('open')
+    expect(navKind(r('#/plan?to=stop:a&trip=k'), r('#/plan?to=stop:a'), true)).toBe('close')
+  })
+
+  it('opens a stop card into Plan and closes back to the list (#268)', () => {
+    expect(navKind(r('#/nearby'), r('#/plan?to=stop:a'), false)).toBe('open')
+    expect(navKind(r('#/plan?to=stop:a'), r('#/nearby'), true)).toBe('close')
+    expect(navKind(r('#/plan?to=stop:a'), r('#/nearby'), false)).toBe('tab')
+    expect(navKind(r('#/nearby'), r('#/plan'), false)).toBe('tab')
+  })
+
+  it('leaves other changes within one screen alone', () => {
     expect(navKind(r('#/plan?to=stop:a'), r('#/plan?to=stop:b'), false)).toBeUndefined()
+    expect(navKind(r('#/nearby?stop=a'), r('#/nearby?stop=a'), false)).toBeUndefined()
   })
 })
 

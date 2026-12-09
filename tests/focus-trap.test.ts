@@ -3,6 +3,7 @@ import { trapFocus } from '../src/ui/focusTrap';
 
 interface Fake {
   hidden: boolean;
+  invisible: boolean;
   focus: () => void;
   closest: () => Fake | null;
 }
@@ -15,8 +16,9 @@ function setup() {
     removeEventListener: (_: string, f: (e: KeyboardEvent) => void) => listeners.delete(f),
   };
   vi.stubGlobal('document', doc);
+  vi.stubGlobal('getComputedStyle', (el: Fake) => ({ visibility: el.invisible ? 'hidden' : 'visible' }));
   const make = (): Fake => {
-    const el: Fake = { hidden: false, focus: () => (doc.activeElement = el), closest: () => (el.hidden ? el : null) };
+    const el: Fake = { hidden: false, invisible: false, focus: () => (doc.activeElement = el), closest: () => (el.hidden ? el : null) };
     return el;
   };
   const back = make();
@@ -81,6 +83,17 @@ describe('trapFocus', () => {
     expect(doc.activeElement).toBe(input);
     expect(press('Tab', true).preventDefault).toHaveBeenCalled();
     expect(doc.activeElement).toBe(clear);
+  });
+
+  test('a visibility: hidden control, like the clear button with no text, is skipped (#268)', () => {
+    const { box, press, back, input, clear, doc } = setup();
+    trapFocus(box, () => {});
+    clear.invisible = true;
+    back.focus();
+    expect(press('Tab', true).preventDefault).toHaveBeenCalled();
+    expect(doc.activeElement).toBe(input);
+    expect(press('Tab').preventDefault).toHaveBeenCalled();
+    expect(doc.activeElement).toBe(back);
   });
 
   test('Escape closes wherever focus is, and cleanup stops listening', () => {

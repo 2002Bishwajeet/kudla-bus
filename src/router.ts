@@ -92,13 +92,23 @@ function sync(state: unknown, own: boolean) {
 
 if (typeof history !== 'undefined') sync(history.state, true)
 
-export type Nav = 'tab' | 'fwd' | 'back'
+export type Nav = 'tab' | 'fwd' | 'back' | 'open' | 'close'
 
 const TABS = ['nearby', 'plan', 'routes']
 
+const detail = (r: AppRoute) => (r.name === 'nearby' ? r.params.stop : r.name === 'plan' ? r.params.trip : undefined)
+
+const planned = (r: AppRoute) => r.name === 'plan' && !!r.params.to
+
 export function navKind(from: AppRoute, to: AppRoute, back: boolean): Nav | undefined {
-  if (from.name === to.name) return undefined
-  return TABS.includes(from.name) && TABS.includes(to.name) ? 'tab' : back ? 'back' : 'fwd'
+  if (from.name === to.name) {
+    if (detail(to) === detail(from)) return undefined
+    return detail(to) ? 'open' : 'close'
+  }
+  if (!TABS.includes(from.name) || !TABS.includes(to.name)) return back ? 'back' : 'fwd'
+  if (planned(to) && !back) return 'open'
+  if (planned(from) && back) return 'close'
+  return 'tab'
 }
 
 let batch: (() => void)[] | undefined

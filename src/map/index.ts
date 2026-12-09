@@ -92,7 +92,13 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
   map.addImage(ME_SPACE, new ImageData(space, space), { pixelRatio: devicePixelRatio });
   const ring = meRing();
   const meMarker = new Marker({ element: ring.el });
-  const ringAt = (p?: LatLon) => void (p ? meMarker.setLngLat([p.lon, p.lat]).addTo(map) : meMarker.remove());
+  let ringOn = false;
+  const ringAt = (p?: LatLon) => {
+    if (!p) meMarker.remove();
+    else if (ringOn) meMarker.setLngLat([p.lon, p.lat]);
+    else meMarker.setLngLat([p.lon, p.lat]).addTo(map);
+    ringOn = !!p;
+  };
   ringAt(me);
   const stops = new Map([...answer.stops, ...(answer.along || [])].map((s) => [s.id, s]));
   const named: { next?: string; exit?: string; lit?: string } = {};
