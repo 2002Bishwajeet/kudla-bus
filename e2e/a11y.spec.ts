@@ -24,7 +24,6 @@ const route = net.routes.find((r) => r.number === '45C')!;
 const ROUTE = `./#/route/${route.id}`;
 const main = (page: Page) => page.getByRole('main');
 
-/** Runs axe on the page as it is, in light and dark, and fails on any serious or critical violation. */
 async function expectAccessible(page: Page, screen: string) {
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
