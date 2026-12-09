@@ -5,7 +5,7 @@ The **code** in this repository is MIT licensed (see `LICENSE`). The **bus netwo
 | File | Licence | Why |
 |---|---|---|
 | `public/data/network.json`, `data/manual/*.json`, `data/report.md` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | Built from OpenStreetMap stop coordinates (ODbL). |
-| Route numbers, stop orders and bus-stop positions in that output | used with permission, with credit | Taken from [MangaluruBus (mangaluru-bus.in)](https://mangaluru-bus.in/), the main route source, with its maintainer's permission (December 2026). |
+| Route numbers, stop orders and bus-stop positions in that output |  | Taken from [MangaluruBus (mangaluru-bus.in)](https://mangaluru-bus.in/), the main route source. |
 | Frequencies, and the routes MangaluruBus lacks, in that output | also [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Taken from Wikipedia, *Mangaluru City Bus routes*. |
 | `public/map/mangalore.pmtiles` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | Protomaps basemap extract built from OpenStreetMap. |
 | `data/raw/` snapshots | each source's own licence | Kept unmodified for reproducible builds. |
