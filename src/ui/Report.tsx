@@ -31,7 +31,7 @@ export function useToggleFocus(open: boolean) {
   return toggle;
 }
 
-const OUTCOME_MESSAGE: Record<Outcome, string> = { sent: 'report.sent', offline: 'report.queued', failed: 'report.failed' };
+const OUTCOME_MESSAGE: Record<Outcome, string> = { sent: 'report.sent', queued: 'report.queued', failed: 'report.failed' };
 
 export const deliver = (report: WorkerReport): void =>
   void sendReport(report).then((outcome) => showSnackbar({ message: OUTCOME_MESSAGE[outcome] }));
