@@ -173,12 +173,12 @@ test.describe('Search', () => {
 });
 
 test.describe('Settings', () => {
-  test('the middle of the page: pinned places, Clear recents, data version', async ({ page }, testInfo) => {
+  test('the middle of the page: pinned places, Clear recents, app name and version', async ({ page }, testInfo) => {
     await stored(page, 'mb:v1:pinned', fivePins.slice(0, 3));
     await page.goto('./#/settings');
     const pinned = page.getByRole('heading', { name: en['settings.pinned'] });
     await expect(pinned).toBeVisible();
-    await expect(page.getByRole('heading', { name: en['settings.dataVersion'] })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('heading', { name: 'Mangalore Bus', exact: true })).toBeVisible();
     await shootBoth(page, testInfo, 'settings-middle', () =>
       pinned.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' })),
     );

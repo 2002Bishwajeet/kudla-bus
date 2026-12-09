@@ -58,6 +58,9 @@ export function problem({ route, routes, trip, version }: Correction, text: stri
   return { kind: 'problem', appVersion, clientId, route, text: `${text.slice(0, MAX_TEXT - shown.length - 2)}\n\n${shown}` }
 }
 
+/** A problem report from Settings → About, about no route in particular. */
+export const feedback = (text: string, clientId: string): WorkerReport => ({ kind: 'problem', appVersion, clientId, text: text.slice(0, MAX_TEXT) })
+
 /** The stops a bus on `route` heads for from `stopId`: the next one, and on a two-way route the one before. */
 export function towards(route: Route, stopId: string): string[] {
   const i = route.stopIds.indexOf(stopId)

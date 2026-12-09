@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { t } from '../src/i18n/t';
-import { checkStatus } from '../src/screens/Settings';
+import { checkStatus } from '../src/screens/About';
 
 vi.mock('../src/i18n/update.json', () => {
   throw new TypeError('Failed to fetch dynamically imported module');

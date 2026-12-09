@@ -1,25 +1,19 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { version as appVersion } from '../../package.json';
 import type { NetworkState } from '../data';
-import type { Network } from '../types';
 import { longDate, number, unit } from '../format';
-import { addStrings, t, type Lang } from '../i18n/t';
+import { t, type Lang } from '../i18n/t';
 import { downloadOfflineMap, removeOfflineMap, watchOfflineMap, type OfflineMap } from '../map/offline';
 import { mapSupported } from '../map/support';
-import { PRIVACY_HREF } from '../router';
-import { checkNow, tripActive } from '../pwa';
 import { pinned, read, recents, write, type Pinned } from '../storage';
 import { Close, History, PushPin } from '../ui/icons';
 import { showSnackbar } from '../ui/Snackbar';
 import { OperatorFilter, useBusFilter } from '../ui/OperatorFilter';
+import { About, type Heading } from './About';
 
 type Theme = 'system' | 'light' | 'dark';
 // index.html reads the same key before first paint, so a saved theme never flashes.
 const THEME_KEY = 'mb:v1:theme';
-const REPO = 'https://github.com/2002Bishwajeet/mangalore-bus/blob/main/';
-const MBUS = 'https://mangaluru-bus.in/';
-const KSRTC = 'https://ksrtc.karnataka.gov.in/';
 
 // Endonyms: each language is always shown in its own script.
 const LANGS: [Lang, string][] = [
@@ -38,52 +32,6 @@ function readTheme(): Theme {
   return v === 'light' || v === 'dark' ? v : 'system';
 }
 
-export function dataVersion(version: string | undefined, lang: Lang): string {
-  if (!version) return '—';
-  const d = /^\d{4}-\d{2}-\d{2}/.test(version) ? new Date(version.slice(0, 10)) : null;
-  if (!d || isNaN(+d)) return version;
-  return t('settings.dataUpdated', { date: longDate(d, lang, 'UTC') });
-}
-
-export function VersionNote({ version, lang }: { version: string | undefined; lang: Lang }) {
-  return (
-    <p class="list-note">
-      {dataVersion(version, lang)}
-      <span aria-hidden="true"> · </span>
-      {t('settings.appVersion', { version: appVersion })}
-    </p>
-  );
-}
-
-/** The status key to show after the rider's check; a strings chunk that fails to load asks them to try again. */
-export async function checkStatus(checking: () => void): Promise<string> {
-  try {
-    addStrings((await import('../i18n/update.json')).default);
-    checking();
-    const result = await checkNow();
-    return 'update.' + (result === 'updating' && tripActive() ? 'trip' : result);
-  } catch {
-    return 'action.retry';
-  }
-}
-
-function UpdateCheck() {
-  const [status, setStatus] = useState('');
-  const check = async () => setStatus(await checkStatus(() => setStatus('update.checking')));
-  return (
-    <>
-      <div class="list">
-        <button class="list-item" type="button" onClick={check}>
-          {t('update.check')}
-        </button>
-      </div>
-      <p class="list-note" aria-live="polite">
-        {status && t(status)}
-      </p>
-    </>
-  );
-}
-
 const megabytes = (bytes: number, lang: Lang) => unit(bytes / 1e6, 'megabyte', lang, 1, 0);
 
 function offlineMapNote(status: OfflineMap, lang: Lang): string {
@@ -94,32 +42,6 @@ function offlineMapNote(status: OfflineMap, lang: Lang): string {
   }
   const percent = number(status.total ? status.done / status.total : 0, lang, { style: 'percent' });
   return t('offlineMap.downloading', { percent });
-}
-
-type Heading = 'h2' | 'h3';
-
-export function Credits({ sources, heading: H = 'h2' }: { sources: Network['sources']; heading?: Heading }) {
-  return (
-    <section>
-      <H class="list-header">{t('settings.attribution')}</H>
-      <p class="list-note">{t('attr.osm')}</p>
-      <p class="list-note">{t('attr.routes')}</p>
-      {sources.some((s) => s.url.startsWith(KSRTC)) && <p class="list-note">{t('attr.ksrtcTimings')}</p>}
-      <p class="list-note">{t('attr.map')}</p>
-      <p class="list-note">{t('attr.icons')}</p>
-      <div class="list">
-        <a class="list-item" href={MBUS} target="_blank" rel="noopener">
-          {t('attr.mbusSite')}
-        </a>
-        <a class="list-item" href={REPO + 'LICENSE'} target="_blank" rel="noopener">
-          {t('settings.codeLicence')}
-        </a>
-        <a class="list-item" href={REPO + 'DATA_LICENSE.md'} target="_blank" rel="noopener">
-          {t('settings.dataLicence')}
-        </a>
-      </div>
-    </section>
-  );
 }
 
 export function OfflineMapCard({ status, lang, onDownload }: { status: OfflineMap; lang: Lang; onDownload: () => void }) {
@@ -283,19 +205,7 @@ export function Settings({ wide, lang, onLang, net, pins, onPins }: SettingsProp
         </Group>
 
         <Group title={title('settings.about')}>
-          <section>
-            <Sub class="list-header">{t('settings.dataVersion')}</Sub>
-            <VersionNote version={net.status === 'ready' ? net.data.network.version : undefined} lang={lang} />
-            <UpdateCheck />
-          </section>
-
-          <div class="list">
-            <a class="list-item" href={PRIVACY_HREF}>
-              {t('legal.title')}
-            </a>
-          </div>
-
-          <Credits sources={net.status === 'ready' ? net.data.network.sources : []} heading={Sub} />
+          <About network={net.status === 'ready' ? net.data.network : undefined} lang={lang} heading={Sub} />
         </Group>
       </div>
     </div>
