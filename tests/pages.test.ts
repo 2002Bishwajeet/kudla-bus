@@ -1,0 +1,187 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, test } from 'vitest';
+import { parseRoute } from '../src/router';
+import type { Network } from '../src/types';
+import { buildPages, busyStops, PAGE_DIRS } from '../scripts/pages/pages';
+
+const SITE = 'https://mangalorebus.in/';
+const net: Network = JSON.parse(readFileSync('public/data/network.json', 'utf8'));
+const files = buildPages(net, SITE);
+const html = [...files].filter(([path]) => path.endsWith('.html'));
+const page = (path: string) => files.get(`${path}index.html`)!;
+const urlOf = (path: string) => SITE + path.replace(/index\.html$/, '');
+
+const first = (src: string, re: RegExp) => re.exec(src)?.[1];
+const all = (src: string, re: RegExp) => [...src.matchAll(re)].map((m) => m[1]);
+const text = (src: string) => src.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+const title = (src: string) => first(src, /<title>([^<]*)<\/title>/);
+const h1 = (src: string) => text(first(src, /<h1[^>]*>([\s\S]*?)<\/h1>/) ?? '');
+const routesThrough = (id: string) => net.routes.filter((r) => r.stopIds.includes(id)).length;
+
+describe('generated search pages (#241)', () => {
+  test('one page per route, per stop on 5 or more routes, the routes index and a sitemap', () => {
+    const busy = net.stops.filter((s) => routesThrough(s.id) >= 5);
+    expect(busyStops(net).map((s) => s.id)).toEqual(busy.map((s) => s.id));
+    expect([...files.keys()].sort()).toEqual(
+      [
+        ...net.routes.map((r) => `route/${r.id}/index.html`),
+        ...busy.map((s) => `stop/${s.id}/index.html`),
+        'routes/index.html',
+        'sitemap.xml',
+      ].sort(),
+    );
+  });
+
+  test('the sitemap lists the home page and every page by absolute, lower-case URL with a lastmod', () => {
+    const sitemap = files.get('sitemap.xml')!;
+    expect(all(sitemap, /<loc>([^<]+)<\/loc>/g)).toEqual([SITE, ...html.map(([path]) => urlOf(path))]);
+    for (const loc of all(sitemap, /<loc>([^<]+)<\/loc>/g)) expect(loc).toMatch(/^https:\/\/mangalorebus\.in\/([a-z0-9-]+\/)*$/);
+    expect(all(sitemap, /<lastmod>([^<]+)<\/lastmod>/g)).toEqual(Array(html.length + 1).fill(net.version));
+  });
+
+  test('every page sits under a directory the service worker ignores', () => {
+    for (const [path] of html) expect(PAGE_DIRS.some((d) => path.startsWith(`${d}/`))).toBe(true);
+  });
+
+  test('each page has a unique title, a description, a canonical link, one h1, lang="en" and stays under 15 KB', () => {
+    expect(new Set(html.map(([, src]) => title(src))).size).toBe(html.length);
+    for (const [path, src] of html) {
+      expect(src).toMatch(/^<!doctype html>\n<html lang="en">/);
+      expect(first(src, /<meta name="description" content="([^"]+)">/)).toBeTruthy();
+      expect(first(src, /<link rel="canonical" href="([^"]+)">/)).toBe(urlOf(path));
+      expect(first(src, /<meta property="og:image" content="([^"]+)">/)).toBe(`${SITE}og.png`);
+      expect(all(src, /<h1/g)).toHaveLength(1);
+      expect(Buffer.byteLength(src)).toBeLessThan(15 * 1024);
+    }
+  });
+
+  test('pages run no script and load nothing from elsewhere', () => {
+    for (const [, src] of html) {
+      expect(all(src, /<script([^>]*)>/g)).toEqual([' type="application/ld+json"']);
+      expect(all(src, /\ssrc="([^"]+)"/g)).toEqual([]);
+      const loaded = all(src, /<link [^>]*href="([^"]+)"/g).filter((h) => !h.startsWith(SITE));
+      expect(loaded.every((h) => !/^[a-z]+:/.test(h))).toBe(true);
+    }
+  });
+
+  test('every internal link opens a generated page or an app route', () => {
+    for (const [path, src] of html) {
+      for (const link of all(src, /<a [^>]*href="([^"]+)"/g)) {
+        const url = new URL(link.replace(/&amp;/g, '&'), urlOf(path));
+        if (url.origin !== new URL(SITE).origin) continue;
+        const rel = url.pathname.slice(1);
+        if (url.hash) {
+          expect(rel, link).toBe('');
+          const route = parseRoute(url.hash);
+          expect(route.name, link).toBe(url.hash.slice(2).split(/[/?]/)[0]);
+          if (route.name === 'route') expect(net.routes.some((r) => r.id === route.params.id), link).toBe(true);
+          if (route.name === 'nearby') expect(net.stops.some((s) => s.id === route.params.stop), link).toBe(true);
+          continue;
+        }
+        expect(rel === '' || files.has(`${rel}index.html`), link).toBe(true);
+      }
+    }
+  });
+
+  test('a page carries BreadcrumbList JSON-LD only', () => {
+    const ld = JSON.parse(first(page('route/45c/'), /<script type="application\/ld\+json">([^<]+)<\/script>/)!);
+    expect(ld['@type']).toBe('BreadcrumbList');
+    expect(ld.itemListElement.map((i: { item: string }) => i.item)).toEqual([SITE, `${SITE}routes/`, `${SITE}route/45c/`]);
+  });
+});
+
+describe('route page', () => {
+  const src = page('route/45c/');
+
+  test('names the route, its ends, and offers the app', () => {
+    expect(title(src)).toBe('45C bus route in Mangalore: State Bank to Katipalla Kaikamba | Mangalore Bus');
+    expect(h1(src)).toBe('45C: State Bank → Katipalla Kaikamba');
+    const description = first(src, /<meta name="description" content="([^"]+)">/)!;
+    for (const part of ['State Bank', 'Katipalla Kaikamba', '18 stops', 'about every 10 min']) expect(description).toContain(part);
+    expect(src).toContain('href="../../#/route/45c"');
+    expect(src).toContain('href="../../#/plan"');
+    expect(text(src)).toContain('Private');
+    expect(text(src)).toContain('from ₹13');
+  });
+
+  test('lists the stops in order, linking busy ones to their stop page', () => {
+    const list = first(src, /<ol class="stops">([\s\S]*?)<\/ol>/)!;
+    const route = net.routes.find((r) => r.id === '45c')!;
+    expect(all(list, /<li>([\s\S]*?)<\/li>/g)).toHaveLength(route.stopIds.length);
+    expect(list).toContain('<a href="../../stop/state-bank/">State Bank</a>');
+    const quiet = route.stopIds.find((id) => routesThrough(id) < 5)!;
+    expect(list).not.toContain(`stop/${quiet}/`);
+  });
+
+  test('links routes sharing 3 or more stops', () => {
+    const route = net.routes.find((r) => r.id === '45c')!;
+    const shared = net.routes.filter(
+      (r) => r.id !== route.id && new Set(r.stopIds.filter((id) => route.stopIds.includes(id))).size >= 3,
+    );
+    const linked = all(first(src, /<section class="related"[^>]*>([\s\S]*?)<\/section>/)!, /href="\.\.\/([^/]+)\/"/g);
+    expect(linked.sort()).toEqual(shared.map((r) => r.id).sort());
+  });
+
+  test('says when stops may be incomplete', () => {
+    const gap = net.routes.find((r) => r.missing?.length)!;
+    expect(text(page(`route/${gap.id}/`))).toContain('Stops may be incomplete');
+    expect(text(src)).not.toContain('Stops may be incomplete');
+  });
+
+  test('lists KSRTC departure times where known', () => {
+    const timed = net.routes.find((r) => r.departures?.length)!;
+    for (const time of timed.departures![0].times) expect(page(`route/${timed.id}/`)).toContain(time);
+  });
+});
+
+describe('stop page', () => {
+  const src = page('stop/kankanady/');
+
+  test('names the stop and lists every route through it', () => {
+    expect(title(src)).toBe('Buses from Kankanady, Mangalore: routes and stops | Mangalore Bus');
+    expect(h1(src)).toBe('Kankanady');
+    const through = net.routes.filter((r) => r.stopIds.includes('kankanady'));
+    expect(all(src, /href="\.\.\/\.\.\/route\/([^/]+)\/"/g).sort()).toEqual(through.map((r) => r.id).sort());
+    expect(src).toContain('href="../../#/nearby?stop=kankanady"');
+  });
+
+  test('gives its position and the Walk there link', () => {
+    const stop = net.stops.find((s) => s.id === 'kankanady')!;
+    expect(text(src)).toContain(`${stop.lat.toFixed(5)}, ${stop.lon.toFixed(5)}`);
+    expect(src).toContain('https://www.google.com/maps/dir/?api=1&amp;destination=');
+  });
+
+  test('says when its position is approximate', () => {
+    const approx = busyStops(net).find((s) => s.approx);
+    const exact = busyStops(net).find((s) => !s.approx)!;
+    if (approx) expect(text(page(`stop/${approx.id}/`))).toContain('Approximate spot');
+    expect(text(page(`stop/${exact.id}/`))).not.toContain('Approximate spot');
+  });
+});
+
+describe('names', () => {
+  const kn = busyStops(net).find((s) => s.name.kn)!;
+
+  test('shows the Kannada name from the data next to the English, and none where the data has none', () => {
+    expect(page(`stop/${kn.id}/`)).toContain(`<span lang="kn">${kn.name.kn}</span>`);
+    expect(page('stop/kankanady/')).not.toContain('lang="kn"');
+  });
+
+  test('escapes names', () => {
+    const odd: Network = {
+      ...net,
+      stops: net.stops.map((s) => (s.id === 'state-bank' ? { ...s, name: { en: 'State <Bank> & "Co"' } } : s)),
+    };
+    const out = buildPages(odd, SITE).get('stop/state-bank/index.html')!;
+    expect(out).toContain('<h1>State &lt;Bank&gt; &amp; &quot;Co&quot;</h1>');
+    expect(out).not.toContain('<Bank>');
+  });
+});
+
+test('a site under a sub-path gets canonical URLs under it and the same relative links', () => {
+  const sub = buildPages(net, 'https://example.org/mangalore-bus/');
+  const src = sub.get('route/45c/index.html')!;
+  expect(src).toContain('<link rel="canonical" href="https://example.org/mangalore-bus/route/45c/">');
+  expect(src).toContain('href="../../#/route/45c"');
+  expect(sub.get('sitemap.xml')).toContain('<loc>https://example.org/mangalore-bus/</loc>');
+});

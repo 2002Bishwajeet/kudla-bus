@@ -6,6 +6,8 @@ import { defineConfig, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { MAP_CACHE } from './src/map/offline';
+import type { Network } from './src/types';
+import { buildPages, PAGE_DIRS } from './scripts/pages/pages';
 
 const base = process.env.BASE ?? '/';
 const siteUrl = new URL(base, process.env.ORIGIN ?? 'https://mangalorebus.in').href;
@@ -28,6 +30,17 @@ function offlineMapList(): Plugin {
         .filter((p) => p !== 'README.md' && statSync(join(MAP_PUBLIC, p)).isFile())
         .map((p) => entry(`map/${p}`, readFileSync(join(MAP_PUBLIC, p))));
       this.emitFile({ type: 'asset', fileName: 'offline-map.json', source: JSON.stringify([...chunks, ...files]) });
+    },
+  };
+}
+
+function searchPages(): Plugin {
+  return {
+    name: 'search-pages',
+    apply: 'build',
+    generateBundle() {
+      const network: Network = JSON.parse(readFileSync('public/data/network.json', 'utf8'));
+      for (const [fileName, source] of buildPages(network, siteUrl)) this.emitFile({ type: 'asset', fileName, source });
     },
   };
 }
@@ -60,7 +73,9 @@ export default defineConfig({
       // The map (public/map/**, the lazy MapLibre chunk and its worker) downloads separately, on Wi-Fi or from Settings.
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,json,webmanifest}'],
-        globIgnores: ['map/**', 'og.png', ...MAP_CHUNKS.map((c) => `${c}*`)],
+        globIgnores: ['map/**', 'og.png', ...MAP_CHUNKS.map((c) => `${c}*`), ...PAGE_DIRS.map((d) => `${d}/**`)],
+        // Search pages (#241) stay on the web: never precached, and their navigations skip the app-shell fallback.
+        navigateFallbackDenylist: [new RegExp(`^${base}(${PAGE_DIRS.join('|')})/`)],
         runtimeCaching: [
           {
             urlPattern: new RegExp(`${base}(map/|${MAP_CHUNKS.join('|')})`),
@@ -78,6 +93,7 @@ export default defineConfig({
       },
     }),
     offlineMapList(),
+    searchPages(),
   ],
   test: {
     include: ['tests/**/*.test.ts', 'src/**/*.test.ts'],
