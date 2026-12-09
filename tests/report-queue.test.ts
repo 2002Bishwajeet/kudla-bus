@@ -88,6 +88,22 @@ describe('sendReport', () => {
     expect(await sendReport(report('new'), URL, post)).toBe('sent');
   });
 
+  it('says sent when a flush already under way delivers its report', async () => {
+    await sendReport(report('old'), URL, offline());
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const post = vi.fn(async (_url: string, init: RequestInit) => {
+      if (JSON.parse(init.body as string).stopId === 'old') await gate;
+      return new Response(null, { status: 201 });
+    });
+    const running = flush(URL, post);
+    const sending = sendReport(report('new'), URL, post);
+    release();
+    expect(await sending).toBe('sent');
+    await running;
+    expect(sentStops(post)).toEqual(['old', 'new']);
+  });
+
   it('POSTs straight away and reports the real outcome when storage is blocked', async () => {
     vi.stubGlobal('localStorage', blocked());
     const post = answering(201);

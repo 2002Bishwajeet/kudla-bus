@@ -47,7 +47,12 @@ function ProblemReport({ report }: { report: Correction }) {
   const field = useId();
   const send = (e: Event) => {
     e.preventDefault();
-    const text = String(new FormData(e.currentTarget as HTMLFormElement).get('text')).trim();
+    const form = e.currentTarget as HTMLFormElement;
+    const text = String(new FormData(form).get('text')).trim();
+    if (!text) {
+      form.text.value = '';
+      return void form.reportValidity();
+    }
     deliver(problem(report, text, clientId()));
     setOpen(false);
   };

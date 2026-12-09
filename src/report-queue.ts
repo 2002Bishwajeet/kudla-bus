@@ -90,8 +90,8 @@ export async function sendReport(report: WorkerReport, url = REPORTS_URL, post: 
   write(QUEUE, [...pending(), { id, at: now, failures: 0, report }])
   if (!url) return 'offline'
   if (!pending().some((q) => q.id === id)) return shown(await deliver(url, post, report))
-  await draining
-  return (await flush(url, post, now)).get(id) ?? 'offline'
+  const earlier = await draining
+  return earlier?.get(id) ?? (await flush(url, post, now)).get(id) ?? 'offline'
 }
 
 export function startReportQueue(url = REPORTS_URL, post: Post = fetch): () => void {
