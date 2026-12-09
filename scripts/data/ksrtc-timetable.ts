@@ -41,24 +41,25 @@ export function matchTimetable(
   { exported, rows }: Timetable,
   routes: Route[],
   stopOf: (name: string) => string | undefined,
+  key: (name: string) => string,
 ): Omit<TimetableReport, 'conflicts'> & { timed: Timed[] } {
   const stand = stopOf(STAND);
-  const fromStand = routes.filter((r) => r.operator === 'ksrtc' && !!stand && r.stopIds.includes(stand));
+  const fromStand = routes.filter((r) => r.operator === 'ksrtc' && !!stand && r.stopIds.includes(stand) && !(r.oneWay && r.to === stand));
   const times = new Map<Route, Set<string>>();
   const unmatched = new Map<string, TimetableReport['unmatched'][number]>();
   for (const row of rows) {
+    const via = row.via.split(',').flatMap((v) => stopOf(v.trim()) ?? []);
     const to = stopOf(row.to);
-    const via = row.via.split(',').map((v) => stopOf(v.trim()));
-    const toThere = fromStand.filter((r) => !!to && to !== stand && (r.to === to || (!r.oneWay && r.from === to)));
-    const fits = toThere.filter((r) => via.every((v) => !!v && r.stopIds.includes(v)));
+    const toThere = fromStand.filter((r) => key(r.number) === key(row.to) || (!!to && r.stopIds.indexOf(to) > r.stopIds.indexOf(stand!)));
+    const fits = toThere.filter((r) => via.every((v) => r.stopIds.includes(v)));
     if (fits.length === 1) {
       times.set(fits[0], (times.get(fits[0]) ?? new Set()).add(row.time));
       continue;
     }
-    const why = !toThere.length ? 'no KSRTC route from the stand ends there' : fits.length ? `several routes: ${fits.map((r) => r.id).join(', ')}` : `not via ${row.via}`;
-    const key = `${row.to}|${row.via}`;
-    const u = unmatched.get(key) ?? { to: row.to, via: row.via, departures: 0, why };
-    unmatched.set(key, { ...u, departures: u.departures + 1 });
+    const why = !toThere.length ? 'no KSRTC route from the stand goes there' : fits.length ? `several routes: ${fits.map((r) => r.id).join(', ')}` : `not via ${row.via}`;
+    const rowKey = `${row.to}|${row.via}`;
+    const u = unmatched.get(rowKey) ?? { to: row.to, via: row.via, departures: 0, why };
+    unmatched.set(rowKey, { ...u, departures: u.departures + 1 });
   }
   const timed = fromStand.flatMap((route): Timed[] => {
     const ts = times.get(route);

@@ -181,19 +181,40 @@ describe('npm run data:build', () => {
     expect(report.timetable?.rows).toBe(542);
   });
 
-  test('shows the timetable times as "Next:" on a route a timetable row matches and no newer hand timing covers (#176)', () => {
-    const root = mkdtempSync(path.join(os.tmpdir(), 'kb-ksrtc-'));
-    try {
-      cpSync(path.join(ROOT, 'data'), path.join(root, 'data'), { recursive: true });
-      cpSync(path.join(ROOT, NETWORK_FILE), path.join(root, NETWORK_FILE));
-      writeFileSync(path.join(root, 'data/manual/aliases.json'), JSON.stringify({ ...read('data/manual/aliases.json'), nanthur: 'nanthoor' }));
-      writeFileSync(path.join(root, 'data/manual/timings.json'), '[]');
-      const timed = build(root).network.routes.filter((r) => r.departures?.some((d) => d.source === TIMETABLE_SOURCE));
-      expect(timed.map((r) => r.to)).toEqual(['polali']);
-      setLang('en');
-      expect(timing(timed[0], 'ksrtc-bus-stand', new Date('2026-12-09T10:00:00+05:30'))).toMatch(/^Next: 17:00/);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
+  test('shows the timetable departures of the Mudipu route as "Next:" at the KSRTC stand, and only there (#178)', () => {
+    const { network, report } = build();
+    const mudipu = network.routes.find((r) => r.operator === 'ksrtc' && r.number === 'Mudipu')!;
+    const now = new Date('2026-12-09T10:00:00+05:30');
+    setLang('en');
+    expect(timing(mudipu, 'ksrtc-bus-stand', now)).toMatch(/^Next: 10:10, 10:20\b/);
+    expect(timing(mudipu, 'thokkottu', now)).not.toMatch(/Next/);
+    const tabled = network.routes.flatMap((r) => (r.departures ?? []).filter((d) => d.source === TIMETABLE_SOURCE));
+    expect(new Set(tabled.map((d) => d.fromStopId))).toEqual(new Set(['ksrtc-bus-stand']));
+    expect(report.timetable!.matched).toBeGreaterThanOrEqual(179);
+  });
+
+  test('matches the Palali rows via Nanthur to the Polali route because it runs through Nanthoor (#178)', () => {
+    const { network, report } = build();
+    expect(network.routes.find((r) => r.id === 'polali')!.stopIds).toContain('nanthoor');
+    expect(report.timetable!.unmatched.filter((u) => u.via === 'Nanthur')).toEqual([]);
+    expect(report.timetable!.conflicts).toContainEqual(expect.objectContaining({ route: 'polali', stop: 'ksrtc-bus-stand', dropped: `${TIMETABLE_SOURCE} (2025-06-25): 07:00, 17:00` }));
+  });
+
+  test('runs every timetable route along stops another route already runs in that order, up to its destination (#178)', () => {
+    const { routes } = build().network;
+    const fromTable = (read('data/manual/ksrtc.json') as ManualRoute[]).filter((k) => k.source.includes(TIMETABLE_URL));
+    const own = new Set(fromTable.map((k) => k.number));
+    const hops = (ids: string[]) => ids.slice(1).map((id, i) => `${ids[i]} > ${id}`);
+    const known = new Set(routes.filter((r) => !(r.operator === 'ksrtc' && own.has(r.number))).flatMap((r) => [...hops(r.stopIds), ...hops([...r.stopIds].reverse())]));
+    const rowNamesLast = (k: ManualRoute) => {
+      const last = k.stops[k.stops.length - 1];
+      return last.includes(k.number) || k.source.includes(`Via ${last}`);
+    };
+    expect(fromTable.filter((k) => !rowNamesLast(k)).map((k) => k.number)).toContain('Kasaragod');
+    for (const k of fromTable) {
+      const r = routes.find((x) => x.operator === 'ksrtc' && x.number === k.number)!;
+      expect(r.stopIds, k.number).toHaveLength(k.stops.length);
+      for (const hop of hops(rowNamesLast(k) ? r.stopIds.slice(0, -1) : r.stopIds)) expect(known, `${k.number}: ${hop}`).toContain(hop);
     }
   });
 
