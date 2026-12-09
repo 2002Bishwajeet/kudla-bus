@@ -70,7 +70,6 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const [picking, setPicking] = useState(false);
-  const pressedScrim = useRef(false);
   const pickingNow = useRef(picking);
   pickingNow.current = picking;
 
@@ -89,11 +88,23 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
       closeRef.current();
     };
     addEventListener('popstate', onPop);
+    // Mid view transition Chromium targets presses at <html>, not the scrim, so a press counts by where it lands.
+    const outsidePanel = ({ clientX: x, clientY: y }: MouseEvent) => {
+      const r = dialog.current!.getBoundingClientRect();
+      return x < r.left || x > r.right || y < r.top || y > r.bottom;
+    };
+    let pressedOutside = false;
+    const onPress = (e: PointerEvent) => (pressedOutside = outsidePanel(e));
+    const onClick = (e: MouseEvent) => pressedOutside && outsidePanel(e) && history.back();
+    addEventListener('pointerdown', onPress);
+    addEventListener('click', onClick);
     const untrap = trapFocus(dialog.current!, () => (pickingNow.current ? setPicking(false) : history.back()));
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       removeEventListener('popstate', onPop);
+      removeEventListener('pointerdown', onPress);
+      removeEventListener('click', onClick);
       untrap();
       document.body.style.overflow = overflow;
       setInert(false);
@@ -203,8 +214,6 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
   return (
     <div
       class="search-view"
-      onPointerDown={(e) => (pressedScrim.current = e.target === e.currentTarget)}
-      onClick={(e) => pressedScrim.current && e.target === e.currentTarget && close()}
     >
       <div
         ref={dialog}
