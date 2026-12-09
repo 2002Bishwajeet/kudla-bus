@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
 import { t } from '../i18n/t';
 import { canEmail, correctionHref, correctionMailto, problem, type Correction, type ShownRide, type WorkerReport } from '../report';
-import { clientId, REPORTS_URL, sendReport } from '../report-queue';
+import { clientId, REPORTS_URL, sendReport, type Outcome } from '../report-queue';
 import { Flag } from './icons';
 import { showSnackbar } from './Snackbar';
 
@@ -31,8 +31,10 @@ export function useToggleFocus(open: boolean) {
   return toggle;
 }
 
+const OUTCOME_MESSAGE: Record<Outcome, string> = { sent: 'report.sent', offline: 'report.queued', failed: 'report.failed' };
+
 export const deliver = (report: WorkerReport): void =>
-  void sendReport(report).then((sent) => showSnackbar({ message: sent ? 'report.sent' : 'report.queued' }));
+  void sendReport(report).then((outcome) => showSnackbar({ message: OUTCOME_MESSAGE[outcome] }));
 
 export const shownRide = (data: NetworkData, route: string, stopIds: string[]): ShownRide => ({
   route,

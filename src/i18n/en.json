@@ -201,6 +201,7 @@
   "report.send": "Send",
   "report.sent": "Thanks, sent",
   "report.queued": "Saved, will send when online",
+  "report.failed": "Sorry, it could not be sent",
   "report.wrongBus": "Wrong bus?",
   "notice.data": "Bus numbers come from community sources and may be out of date. Check the board on the bus.",
   "notice.fix": "Help fix it"

@@ -6,8 +6,9 @@ import { getLang, t } from '../i18n/t';
 import { askOnNextScreen, routesAt, useLocation } from '../location';
 import { stopLabel } from '../names';
 import { canEmail, isRough, stopLocationHref, stopLocationMailto, stopMark, towards } from '../report';
-import { clientId, firstReport, REPORTS_URL } from '../report-queue';
+import { clientId, firstStopMark, REPORTS_URL } from '../report-queue';
 import type { Route } from '../types';
+import { AllBusesToggle, BUS_FOLD } from '../ui/AllBuses';
 import { ChipGroup } from '../ui/ChipGroup';
 import { LocationOn } from '../ui/icons';
 import { LocationHelp } from '../ui/LocationPrompt';
@@ -24,8 +25,6 @@ interface HereReportProps {
 
 type Located = { lat: number; lon: number; accuracy: number };
 
-const BUS_CHIPS = 8;
-
 export function HereReport({ stopId, name, route, data, onSent }: HereReportProps) {
   const online = useOnline();
   const id = useId();
@@ -34,7 +33,7 @@ export function HereReport({ stopId, name, route, data, onSent }: HereReportProp
   const [allBuses, setAllBuses] = useState(false);
   const lang = getLang();
   const routes = stopId ? routesAt(data.network, stopId) : route ? [route] : [];
-  const shown = routes.filter((r, i) => allBuses || i < BUS_CHIPS || r.id === bus);
+  const shown = routes.filter((r, i) => allBuses || i < BUS_FOLD || r.id === bus);
   const picked = routes.find((r) => r.id === bus);
   const ways = picked && stopId ? towards(picked, stopId) : [];
   const pickBus = (b: string) => {
@@ -80,7 +79,7 @@ export function HereReport({ stopId, name, route, data, onSent }: HereReportProp
 
   return (
     <div class="here">
-      {REPORTS_URL ? firstReport() && <p>{t('mark.privacy')}</p> : <p>{t('here.privacy')}</p>}
+      {REPORTS_URL ? firstStopMark() && <p>{t('mark.privacy')}</p> : <p>{t('here.privacy')}</p>}
       {routes.length > 0 && (
         <ChipGroup
           name={`${id}-bus`}
@@ -90,10 +89,8 @@ export function HereReport({ stopId, name, route, data, onSent }: HereReportProp
           onChange={pickBus}
         />
       )}
-      {routes.length > BUS_CHIPS && (
-        <button class="btn-text all-routes" type="button" aria-expanded={allBuses} onClick={() => setAllBuses(!allBuses)}>
-          {allBuses ? t('nearby.fewerRoutes') : t('nearby.allRoutes', { n: number(routes.length, lang) })}
-        </button>
+      {routes.length > BUS_FOLD && (
+        <AllBusesToggle open={allBuses} count={routes.length} onToggle={setAllBuses} />
       )}
       {ways.length > 0 && (
         <ChipGroup

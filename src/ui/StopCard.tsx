@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
-import { atStop, distance, minutes, number, walkMinutes } from '../format';
+import { atStop, distance, minutes, walkMinutes } from '../format';
 import { getLang, t } from '../i18n/t';
 import { stopAnswer } from '../map/answer';
 import { ShowMap } from '../map/ShowMap';
@@ -8,11 +8,10 @@ import { stopName } from '../names';
 import { href } from '../router';
 import { HereButton, HereReport } from '../screens/HereReport';
 import type { Route, Stop } from '../types';
+import { AllBusesToggle, allBusesLabel, BUS_FOLD } from './AllBuses';
 import { ChevronRight, DirectionsWalk, PushPin } from './icons';
 import { MapsLink } from './MapsLink';
 import { RoutePlate } from './RoutePlate';
-
-const ROUTE_PLATES = 8;
 
 interface StopCardProps {
   stop: Stop;
@@ -32,7 +31,6 @@ export function StopCard({ stop, metres, routes, stopHref, wide, selected, pinne
   const [open, setOpen] = useState(false);
   const [marking, setMarking] = useState(false);
   const name = stopName(stop, lang);
-  const all = t('nearby.allRoutes', { n: number(routes.length, lang) });
   return (
     <li class="card stop-card">
       <div class="stop-card-head">
@@ -61,23 +59,21 @@ export function StopCard({ stop, metres, routes, stopHref, wide, selected, pinne
       </div>
       {routes.length > 0 && (
         <ul class="plate-row" aria-label={t('nearby.routesAt', { name })}>
-          {routes.slice(0, open ? undefined : ROUTE_PLATES).map((r) => (
+          {routes.slice(0, open ? undefined : BUS_FOLD).map((r) => (
             <li key={r.id}>
               <a class="plate-link" href={href({ name: 'route', params: { id: r.id } })}>
                 <RoutePlate number={r.number} />
               </a>
             </li>
           ))}
-          {routes.length > ROUTE_PLATES && (
+          {routes.length > BUS_FOLD && (
             <li>
               {wide ? (
                 <a class="btn-text all-routes" href={stopHref}>
-                  {all}
+                  {allBusesLabel(routes.length)}
                 </a>
               ) : (
-                <button class="btn-text all-routes" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-                  {open ? t('nearby.fewerRoutes') : all}
-                </button>
+                <AllBusesToggle open={open} count={routes.length} onToggle={setOpen} />
               )}
             </li>
           )}
