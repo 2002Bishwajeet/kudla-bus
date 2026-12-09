@@ -155,7 +155,7 @@ export function App() {
               <Search />
               <span>{t('search.hint')}</span>
             </button>
-            {nearbyData && <Shortcuts data={nearbyData} pins={pins} />}
+            {nearbyData && <Shortcuts data={nearbyData} pins={pins} recent={!wide} />}
           </>
         )}
       </Rail>

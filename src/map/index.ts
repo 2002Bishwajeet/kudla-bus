@@ -40,6 +40,8 @@ export interface MapView {
   onPan(cb: () => void): () => void;
   /** Calls back with the approximate stop a tap lands on, or nothing for a tap elsewhere; returns the unsubscribe. */
   onStopTap(cb: (stop?: Stop) => void): () => void;
+  /** Calls back with the stop whose pin, area or name a tap lands on; returns the unsubscribe. */
+  onPinTap(cb: (stop: Stop) => void): () => void;
   remove(): void;
 }
 
@@ -133,6 +135,13 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
       const sub = map.on('click', (e) => {
         const id = tappedStopId(map.queryRenderedFeatures(e.point, { layers: TAP_LAYERS }));
         cb(id ? stops.get(id) : undefined);
+      });
+      return () => sub.unsubscribe();
+    },
+    onPinTap: (cb) => {
+      const sub = map.on('click', (e) => {
+        const stop = stops.get(map.queryRenderedFeatures(e.point, { layers: TAP_LAYERS })[0]?.properties.id);
+        if (stop) cb(stop);
       });
       return () => sub.unsubscribe();
     },

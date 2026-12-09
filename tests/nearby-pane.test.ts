@@ -78,3 +78,37 @@ test('back online with no saved map, the Nearby pane maps the stops near me agai
 test('back online with no saved map, a map in the detail pane is drawn again (#155)', () => {
   expect(drawn(paneMap(false, true))).not.toBeNull();
 });
+
+function listPane(wide: boolean, reachable = true) {
+  map.reachable = reachable;
+  net.online = false;
+  location.state = { status: 'fresh', fix: { lat: a.lat, lon: a.lon, t: 0 } };
+  const page = Nearby({ data, wide, pins: [], onPins: () => {}, onSearch: () => {}, searchOverlay: () => null }) as Node;
+  const panes = ([] as ComponentChildren[]).concat(page.props.children as ComponentChildren) as Node[];
+  return wide ? (panes.find((n) => n?.type === (TwoPane as unknown))!.props.list as Node) : panes[0];
+}
+
+const hasLocateMe = (node: ComponentChildren): boolean =>
+  !!node &&
+  typeof node === 'object' &&
+  ((node as Node).props?.class === 'fab nearby-fab' ||
+    ([] as ComponentChildren[]).concat((node as Node).props?.children as ComponentChildren).some(hasLocateMe));
+
+test('on desktop the map in the pane has the Locate button, so none floats over the cards (#208)', () => {
+  expect(hasLocateMe(listPane(true))).toBe(false);
+  expect(hasLocateMe(listPane(false))).toBe(true);
+});
+
+test('on desktop with no map in the pane, Locate me stays in the list (#208)', () => {
+  expect(hasLocateMe(listPane(true, false))).toBe(true);
+});
+
+test('a click on a pin in the Nearby map opens that stop beside the list (#208)', () => {
+  vi.stubGlobal('location', { hash: '' });
+  const detail = detailPane('fresh') as Node;
+  let tap: (stop: typeof a) => void = () => {};
+  (detail.props.onReady as (view: { onPinTap: (cb: typeof tap) => void }) => void)({ onPinTap: (cb) => (tap = cb) });
+  tap(a);
+  expect(globalThis.location.hash).toBe('#/nearby?stop=a');
+  vi.unstubAllGlobals();
+});

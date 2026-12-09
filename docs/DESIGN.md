@@ -139,7 +139,7 @@ Every `font` in the CSS is one of these tokens. Only the plates set their own di
 | List | Segmented: large-corner group, rows 56 px on `surface-container-high`, 2 px apart. The stop list on a route is one continuous group so its timeline line is unbroken. |
 | `RideStrip` | Vertical line in `on-surface`. Hollow dot = board, filled dot = get off, dotted `on-surface-variant` = walk or passed. |
 | Buttons | Filled (`filled`), outlined (`outline-variant`) and text. 48 px, full pill, morph to medium corners on press. One filled button per screen. Text buttons take an 18 px leading icon: open-in-new on Maps links, a map on "Show map", a flag on "Wrong bus?". |
-| FAB | 56 px, `primary-container`, large corners, one shape everywhere: Nearby's "Locate me", floating bottom right 16 px above the nav bar (sticky at the bottom of the pane on desktop), where the list pads its end so the last card clears it; and the map's "Centre on me", bottom right over the map. We did not add a "Plan a trip" FAB, because Plan is already a nav destination and Nearby has its one FAB. |
+| FAB | 56 px, `primary-container`, large corners, one shape everywhere: Nearby's "Locate me", floating bottom right 16 px above the nav bar (on desktop the map in the detail pane has it, see Wide layouts), where the list pads its end so the last card clears it; and the map's "Centre on me", bottom right over the map. We did not add a "Plan a trip" FAB, because Plan is already a nav destination and Nearby has its one FAB. |
 | Filter chips (`OperatorFilter`) | 36 px chips in a 48 px target. Outlined at rest; selected = `primary-container` with a check icon and a bold label. |
 | Assist chips | Pinned and recent stops and routes on the yellow field: 36 px, `surface-container-low` with no outline, in a 48 px target. |
 | `NavBar` | `surface-container`, 72 px. The active item gets a 56×32 `primary-container` pill that springs in behind the icon, with a bold label. On desktop it becomes the rail list, where the active row is the pill. |
@@ -162,7 +162,7 @@ Mobile-first. Wider screens use the room instead of centring a phone column (own
 |---|---|
 | < 600 px | Phone: one column, 16 px margins, bottom nav bar, yellow top field. |
 | 600–1023 px | Tablet: one column up to 720 px, centred; bottom nav bar; the top field spans the width. |
-| ≥ 1024 px | Desktop: a 264 px left rail, then two panes on `surface`. The rail has the yellow field at its top with `BrandMark` and search, and the labelled nav below on `surface-container`. The list pane (40% of the content, 320–464 px, so the detail pane keeps at least 400 px at 1024) holds nearby stops, trip options and routes. The detail pane fills the rest with the route stop list or the trip ride strip, its content capped at 640 px and its filled button at 360 px. Selecting a list item fills the detail pane and updates the URL. Until then, Nearby's detail pane maps the stops near me while location is on, and otherwise, like Plan and Routes, shows a one-line empty state. 24 px gutters, one gap value. |
+| ≥ 1024 px | Desktop: a 264 px left rail, then two panes on `surface`. The rail has the yellow field at its top with `BrandMark` and search, and the labelled nav below on `surface-container`. The list pane (40% of the content, 320–480 px, so the detail pane keeps at least 400 px at 1024) holds nearby stops, trip options and routes. The detail pane fills the rest with the route stop list or the trip ride strip, its content capped at 640 px and its filled button at 360 px. Selecting a list item fills the detail pane and updates the URL. Until then, Nearby's detail pane maps the stops near me while location is on, and otherwise, like Plan and Routes, shows a one-line empty state. 24 px gutters, one gap value. |
 
 Rules:
 
@@ -173,8 +173,24 @@ Rules:
 - Keyboard order is rail → list → detail.
 - Nothing in the phone layout changes.
 
+## Wide layouts
+
+The desktop pass of #208: list-detail and supporting-pane layouts (M3 canonical layouts) that use the width up to 2560 px without stretching any component.
+
+| Screen | At ≥ 1024 px | At ≥ 1600 px |
+|---|---|---|
+| Nearby | Stop list on the left; the detail pane maps my position and the listed stops at full height. Hovering or focusing a card rings its pin and names it; a click on a pin opens that stop. A chosen stop fills the pane with its buses and its map. | The list is 480 px; the map takes the rest. |
+| Plan, Routes | Results or routes on the left; the chosen trip or route on the right, its map 480 px high in the card. | The detail text is a column of at most 560 px (under 75 ch) and its map is a supporting pane: fixed beside it from 24 px below the top to 24 px above the bottom, taking all the width that is left. So a route's stops run beside its map, and a trip's map gets the spare width. The From/To card and filter chips stay in the 480 px list. |
+| Stop (beside Nearby) | Buses, then the map 480 px high. | The same supporting pane as Plan and Routes. |
+| Settings | Two columns of at most 1144 px in all, centred: Language and Theme, then Buses, Offline map, Pinned places, the data version and credits. | The same. |
+
+- Locate me never floats over a card. While the detail pane draws a map, that map's "Centre on me" is the Locate button and the list has none; without a map (offline with no saved map) "Locate me" sits at the end of the list.
+- The rail holds `BrandMark`, search, the nav and Settings, and on Nearby the pinned places (up to five) as one column of full-width chips, each on one line. Recents stay in the search view, as on phones, never in the rail.
+- No component stretches: cards, the From/To card and chips keep their widths; only the panes and the map grow.
+- Visual order is DOM order (rail, list, detail, then the map), so focus follows it. The phone and tablet layouts do not change.
+
 ## Screenshots
 
 `docs/design/` holds screenshots of the real app, not mocks. The "evidence screenshots" test in `e2e/shell.spec.ts` takes them at Pixel 5, as `<screen>-light.png` and `<screen>-dark.png`: `nearby-location` (the first-open location card), `nearby`, `search`, `plan`, `plan-options`, `trip`, `routes`, `route`, `route-map` and `settings` (each with a `-end` twin, scrolled to the bottom, when the page is taller than the viewport). CI uploads them in the `e2e-evidence` artifact; a PR that changes the look commits the new set to `docs/design/`.
 
-`e2e/wide.spec.ts` takes the desktop and tablet screenshots, and `e2e/nearby.spec.ts` the location-off card.
+`e2e/wide.spec.ts` takes the desktop screenshots at 1024×768, 1440×900 and 2048×1080 (`desktop-<width>-<screen>-<theme>`) and the tablet ones, and `e2e/nearby.spec.ts` the location-off card.

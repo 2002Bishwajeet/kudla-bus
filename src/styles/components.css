@@ -1746,14 +1746,13 @@ p.map-float {
     white-space: nowrap;
   }
   .rail .chip-row {
-    flex-wrap: wrap;
-    gap: 12px 8px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
     overflow: visible;
   }
-  .rail .chip-row li,
   .rail .chip {
-    min-width: 0;
-    max-width: 100%;
+    width: 100%;
   }
   .nav-bar {
     position: static;
@@ -1800,7 +1799,7 @@ p.map-float {
   .two-pane {
     --margin: 0px;
     display: grid;
-    grid-template-columns: clamp(320px, 40%, 464px) minmax(0, 1fr);
+    grid-template-columns: clamp(320px, 40%, 480px) minmax(0, 1fr);
     align-items: start;
   }
   .pane {
@@ -1840,17 +1839,18 @@ p.map-float {
   .nearby {
     padding-top: 24px;
     padding-bottom: 0;
-    scroll-padding-bottom: 96px;
   }
   .nearby-fab {
-    position: sticky;
-    right: auto;
-    bottom: 24px;
+    position: static;
     align-self: flex-end;
     margin-top: 16px;
   }
-  body[data-snackbar] .nearby-fab {
-    bottom: 24px;
+  .shell-main > .settings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+    align-items: start;
+    max-width: 1144px;
   }
 
   .trip-pinned {
@@ -1876,5 +1876,23 @@ p.map-float {
   .snackbar {
     left: 280px;
     bottom: 24px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .pane-detail {
+    --detail: min(560px, calc((100vw - 264px - 12px - 480px - 12px - 24px - 24px) / 2));
+  }
+  .pane-detail > :not(.map-inline) {
+    max-width: var(--detail);
+  }
+  .pane-detail > * .map-inline {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    bottom: 24px;
+    left: calc(264px + 12px + 480px + 12px + var(--detail) + 24px);
+    height: auto;
+    margin: 0;
   }
 }

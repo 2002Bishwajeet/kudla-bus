@@ -157,76 +157,80 @@ export function Settings({ lang, onLang, net, pins, onPins }: SettingsProps) {
 
   return (
     <div class="settings">
-      <fieldset>
-        <legend class="list-header">{t('settings.language')}</legend>
-        <div class="list">
-          {LANGS.map(([v, name]) => (
-            <label class="list-item" key={v}>
-              <input class="radio" type="radio" name="lang" checked={lang === v} onChange={() => onLang(v)} />
-              <span class="list-item-text" lang={v}>
-                {name}
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend class="list-header">{t('settings.theme')}</legend>
-        <div class="list">
-          {THEMES.map(([v, key]) => (
-            <label class="list-item" key={v}>
-              <input class="radio" type="radio" name="theme" checked={theme === v} onChange={() => pickTheme(v)} />
-              <span class="list-item-text">{t(key)}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <OperatorFilter value={filter} onChange={setFilter} showLabel />
-      <p class="list-note">{t('settings.busesNote')}</p>
-
-      {mapSupported() && <OfflineMapSection lang={lang} />}
-
-      <section>
-        <h2 class="list-header">{t('settings.pinned')}</h2>
-        {pins.length ? (
-          <ul class="list">
-            {pins.map((p) => (
-              <li class="list-item list-item-trailing" key={`${p.kind}:${p.id}`}>
-                <PushPin />
-                <span class="list-item-text">{p.name}</span>
-                <button
-                  class="icon-btn"
-                  type="button"
-                  aria-label={t('settings.unpin', { name: p.name })}
-                  onClick={() => {
-                    pinned.remove(p);
-                    onPins(pinned.get());
-                  }}
-                >
-                  <Close />
-                </button>
-              </li>
+      <div>
+        <fieldset>
+          <legend class="list-header">{t('settings.language')}</legend>
+          <div class="list">
+            {LANGS.map(([v, name]) => (
+              <label class="list-item" key={v}>
+                <input class="radio" type="radio" name="lang" checked={lang === v} onChange={() => onLang(v)} />
+                <span class="list-item-text" lang={v}>
+                  {name}
+                </span>
+              </label>
             ))}
-          </ul>
-        ) : (
-          <p class="list-note">{t('settings.pinnedEmpty')}</p>
-        )}
-        <div class="list">
-          <button class="list-item" type="button" onClick={clearRecents}>
-            <History />
-            <span class="list-item-text">{t('settings.clearRecents')}</span>
-          </button>
-        </div>
-      </section>
+          </div>
+        </fieldset>
 
-      <section>
-        <h2 class="list-header">{t('settings.dataVersion')}</h2>
-        <VersionNote version={net.status === 'ready' ? net.data.network.version : undefined} lang={lang} />
-      </section>
+        <fieldset>
+          <legend class="list-header">{t('settings.theme')}</legend>
+          <div class="list">
+            {THEMES.map(([v, key]) => (
+              <label class="list-item" key={v}>
+                <input class="radio" type="radio" name="theme" checked={theme === v} onChange={() => pickTheme(v)} />
+                <span class="list-item-text">{t(key)}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
 
-      <Credits sources={net.status === 'ready' ? net.data.network.sources : []} />
+      <div>
+        <OperatorFilter value={filter} onChange={setFilter} showLabel />
+        <p class="list-note">{t('settings.busesNote')}</p>
+
+        {mapSupported() && <OfflineMapSection lang={lang} />}
+
+        <section>
+          <h2 class="list-header">{t('settings.pinned')}</h2>
+          {pins.length ? (
+            <ul class="list">
+              {pins.map((p) => (
+                <li class="list-item list-item-trailing" key={`${p.kind}:${p.id}`}>
+                  <PushPin />
+                  <span class="list-item-text">{p.name}</span>
+                  <button
+                    class="icon-btn"
+                    type="button"
+                    aria-label={t('settings.unpin', { name: p.name })}
+                    onClick={() => {
+                      pinned.remove(p);
+                      onPins(pinned.get());
+                    }}
+                  >
+                    <Close />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="list-note">{t('settings.pinnedEmpty')}</p>
+          )}
+          <div class="list">
+            <button class="list-item" type="button" onClick={clearRecents}>
+              <History />
+              <span class="list-item-text">{t('settings.clearRecents')}</span>
+            </button>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="list-header">{t('settings.dataVersion')}</h2>
+          <VersionNote version={net.status === 'ready' ? net.data.network.version : undefined} lang={lang} />
+        </section>
+
+        <Credits sources={net.status === 'ready' ? net.data.network.sources : []} />
+      </div>
     </div>
   );
 }
