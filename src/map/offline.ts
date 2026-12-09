@@ -2,8 +2,6 @@ import { read, write } from '../storage';
 import { mapSupported } from './support';
 
 export const MAP_CACHE = 'mangalore-bus-map';
-const OLD_CACHE = 'kudla-bus-map';
-const OLD_BASE = '/kudla-bus/';
 const SAVED = 'mb:v1:offlineMap';
 
 interface MapFile {
@@ -36,33 +34,7 @@ const watchers = new Set<Watcher>();
 const tell = (status: OfflineMap) => watchers.forEach((w) => w(status));
 const refresh = () => offlineMapStatus().then(tell, () => {});
 
-function rebase(href: string, base: string): string {
-  const moved = new URL(href);
-  if (moved.pathname.startsWith(OLD_BASE)) moved.pathname = base + moved.pathname.slice(OLD_BASE.length);
-  return moved.href;
-}
-
-/** Moves a map saved under the old cache name or base path to the current ones (issue 207). */
-export async function migrateMapCache(base = import.meta.env.BASE_URL): Promise<void> {
-  const hadOld = await caches.has(OLD_CACHE);
-  const cache = await caches.open(MAP_CACHE);
-  for (const from of hadOld ? [await caches.open(OLD_CACHE), cache] : [cache]) {
-    for (const req of await from.keys()) {
-      const href = rebase(req.url, base);
-      if (from === cache && href === req.url) continue;
-      const res = await from.match(req, { ignoreVary: true });
-      if (res) await cache.put(href, res);
-      if (from === cache) await cache.delete(req);
-    }
-  }
-  if (hadOld) await caches.delete(OLD_CACHE);
-}
-
-let migration: Promise<void> | undefined;
-const migrated = () => (migration ??= migrateMapCache().catch(() => {}));
-
 async function plan() {
-  await migrated();
   const files: MapFile[] = await (await fetch(url('offline-map.json'))).json();
   const cache = await caches.open(MAP_CACHE);
   const cached = await Promise.all(files.map((f) => cache.match(key(f), { ignoreVary: true })));
@@ -120,7 +92,6 @@ export async function offlineMapStatus(): Promise<OfflineMap> {
 export const mapReachable = (): boolean => navigator.onLine || typeof saved() === 'number';
 
 export async function removeOfflineMap(): Promise<void> {
-  await migrated();
   await caches.delete(MAP_CACHE);
   save('removed');
   await refresh();

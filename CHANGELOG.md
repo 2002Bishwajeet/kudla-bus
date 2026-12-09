@@ -3,7 +3,7 @@
 ## Unreleased
 
 - The app is now called Mangalore Bus. Your saved places, recent searches and offline map stay as they are.
-- The app now lives at https://2002bishwajeet.github.io/mangalore-bus/. Old links and the installed app move there on their own, and keep your saved places, recent searches and offline map.
+- The app now lives at https://2002bishwajeet.github.io/mangalore-bus/.
 
 ## 1.0.0
 

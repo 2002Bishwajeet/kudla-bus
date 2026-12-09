@@ -25,7 +25,7 @@ test('the manifest and iOS home-screen names match and fit under an app icon', (
   expect(iosName).toBe(shortName);
 });
 
-test('saved places, recents and the offline map survive the renames (#187, #207)', () => {
+test('saved places and recents survive the renames, and the map cache carries the new name (#187, #207)', () => {
   expect(MAP_CACHE).toBe('mangalore-bus-map');
   const keys = execSync(`grep -rhoE "'mb:v1:[A-Za-z]+'" src index.html`, { encoding: 'utf8' }).split('\n').filter(Boolean);
   expect(new Set(keys)).toEqual(
