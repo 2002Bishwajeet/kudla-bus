@@ -13,11 +13,12 @@ import { walkMetres, type LatLon } from '../routing/geo';
 import { searchAll, type SearchKind } from '../routing/search';
 import { pinned, recents } from '../storage';
 import { ArrowBack, Close, DirectionsBus, History, LocationOn, MyLocation, PushPin, Route as RouteIcon } from '../ui/icons';
+import { ListRow } from '../ui/ListRow';
 import { RoutePlate } from '../ui/RoutePlate';
 import { trapFocus } from '../ui/focusTrap';
 import { arrowStep } from '../ui/searchKeys';
 import { useWide } from '../ui/TwoPane';
-import { SearchBeyond, SearchRow } from './SearchBeyond';
+import { SearchBeyond } from './SearchBeyond';
 
 const DEBOUNCE_MS = 80;
 const FEW = 3;
@@ -170,7 +171,7 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
   const row = (item: Item, icon = ICONS[item.kind]) => {
     const label = labelFor(item);
     return (
-      <SearchRow
+      <ListRow
         key={item.kind + item.id}
         icon={icon}
         label={item.kind === 'route' && label ? <RoutePlate number={label} /> : label}
@@ -251,7 +252,7 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
           </p>
           {onHere && !query && (
             <ul class="list">
-              <SearchRow
+              <ListRow
                 icon={MyLocation}
                 label={t('plan.here')}
                 note={t('location.onPhone')}

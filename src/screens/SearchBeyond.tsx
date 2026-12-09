@@ -6,29 +6,11 @@ import { useMapReachable } from '../map/ShowMap';
 import { mapSupported } from '../map/support';
 import { useOnlineSearch } from '../online-search';
 import { ContentPaste, LocationOn, MapIcon, Search } from '../ui/icons';
+import { ListRow } from '../ui/ListRow';
 import { useOnline } from '../ui/Report';
 import type { Item } from './SearchView';
 
 type Icon = typeof Search;
-
-interface SearchRowProps {
-  icon: Icon;
-  label: ComponentChildren;
-  note?: string;
-  onClick: () => void;
-}
-
-export const SearchRow = ({ icon: Icon, label, note, onClick }: SearchRowProps) => (
-  <li>
-    <button class="list-item" type="button" onClick={onClick}>
-      <Icon />
-      <span class="list-item-text">
-        {label}
-        {note && <span class="list-item-supporting">{note}</span>}
-      </span>
-    </button>
-  </li>
-);
 
 interface SearchBeyondProps {
   query: string;
@@ -72,10 +54,10 @@ export function SearchBeyond({ query, noneOffline, link, section, onPaste, onMap
       {found && section('search.osm', found, LocationOn)}
       <ul class="list search-actions">
         {canSearch && (!lookOnline || answer === 'failed') && (
-          <SearchRow icon={Search} label={t('search.online')} note={t('search.onlineNote')} onClick={searchOnline} />
+          <ListRow icon={Search} label={t('search.online')} note={t('search.onlineNote')} onClick={searchOnline} />
         )}
-        <SearchRow icon={ContentPaste} label={t('search.paste')} note={t('search.pasteNote')} onClick={onPaste} />
-        {mapReachable && mapSupported() && <SearchRow icon={MapIcon} label={t('search.onMap')} onClick={onMap} />}
+        <ListRow icon={ContentPaste} label={t('search.paste')} note={t('search.pasteNote')} onClick={onPaste} />
+        {mapReachable && mapSupported() && <ListRow icon={MapIcon} label={t('search.onMap')} onClick={onMap} />}
       </ul>
     </>
   );

@@ -1,5 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { DESKTOP, detailPane, en, evidenceBoth, fixSheet, fixStrings, STATE_BANK, STATE_BANK_BUS_STAND, stillMap, stopName } from './helpers';
+import { DESKTOP, detailPane, en, evidenceBoth, fixSheet, fixStrings, net, STATE_BANK, STATE_BANK_BUS_STAND, stillMap, stopName } from './helpers';
 
 const queued = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('mb:v1:reports') || '[]').map((q: { report: unknown }) => q.report));
 
@@ -30,11 +30,26 @@ test.describe('phone', () => {
     await fix.click();
     const sheet = fixSheet(page, STATE_BANK);
     await expect(sheet.getByRole('button', { name: fixStrings['fix.here'], exact: true })).toBeVisible();
-    await expect(sheet.getByRole('button', { name: fixStrings['fix.map'] })).toBeVisible();
+    if (testInfo.project.name.includes('chromium')) await expect(sheet.getByRole('button', { name: fixStrings['fix.map'] })).toBeVisible();
     await expect(sheet.getByRole('button', { name: fixStrings['fix.other'] })).toBeVisible();
     if (shots) await evidenceBoth(page, testInfo, 'fix-stop-sheet-phone');
 
     if (shots) await pickOnMap(page, testInfo, 'phone');
+  });
+
+  test('a route page stop row opens the sheet without the route line drawn over its choices (#244)', async ({ page }, testInfo) => {
+    const route = net.routes.find((r) => r.stopIds.includes(STATE_BANK))!;
+    await page.goto(`./#/route/${route.id}`);
+    await page.getByRole('button', { name: `${en['fix.button']}: ${stopName(STATE_BANK)}`, exact: true }).click();
+    const sheet = fixSheet(page, STATE_BANK);
+    const here = sheet.getByRole('button', { name: fixStrings['fix.here'], exact: true });
+    await expect(here).toBeVisible();
+    const look = await here.evaluate((el) => ({
+      dot: getComputedStyle(el, '::after').content,
+      line: getComputedStyle(el.querySelector('.list-item-text')!, '::before').content,
+    }));
+    expect(look).toEqual({ dot: 'none', line: 'none' });
+    if (testInfo.project.name === 'android-chromium') await evidenceBoth(page, testInfo, 'fix-stop-route-sheet-phone');
   });
 
   test('Something else is wrong sends a problem report about the stop (#244)', async ({ page }) => {

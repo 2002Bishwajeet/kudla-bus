@@ -3,12 +3,15 @@ import type { NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
 import { askOnNextScreen } from '../location';
 import { MapPick } from '../map/MapPick';
+import { useMapReachable } from '../map/ShowMap';
+import { mapSupported } from '../map/support';
 import { stopName } from '../names';
 import { feedback, mapMark } from '../report';
 import { clientId } from '../report-queue';
 import type { Route, Stop } from '../types';
 import { SheetHead, useModal } from '../ui/BottomSheet';
 import { Flag, MapIcon, MyLocation } from '../ui/icons';
+import { ListRow } from '../ui/ListRow';
 import { deliver, ReportForm, useRefocus } from '../ui/Report';
 import { HereReport } from './HereReport';
 
@@ -27,22 +30,11 @@ export function FixStop({ stop, route, data, onClose }: FixStopProps) {
   const dialog = useModal();
   const body = useRefocus<HTMLDivElement>(step);
 
-  const choice = (to: Step, Icon: typeof Flag, label: string, note?: string) => (
-    <button
-      class="list-item"
-      type="button"
-      onClick={() => {
-        if (to === 'here') askOnNextScreen();
-        setStep(to);
-      }}
-    >
-      <Icon />
-      <span class="list-item-text">
-        {t(label)}
-        {note && <span class="list-item-supporting">{t(note)}</span>}
-      </span>
-    </button>
-  );
+  const canMap = useMapReachable() && mapSupported();
+  const choose = (to: Step) => () => {
+    if (to === 'here') askOnNextScreen();
+    setStep(to);
+  };
 
   return (
     <dialog
@@ -73,11 +65,11 @@ export function FixStop({ stop, route, data, onClose }: FixStopProps) {
             <SheetHead id="fix-stop-title" title={`${t('fix.button')}: ${stopName(stop, getLang())}`} onClose={onClose} />
             <div class="sheet-body" ref={body} tabIndex={-1}>
               {step === 'choose' && (
-                <div class="list">
-                  {choice('here', MyLocation, 'fix.here')}
-                  {choice('map', MapIcon, 'fix.map', 'fix.mapNote')}
-                  {choice('other', Flag, 'fix.other', 'fix.otherNote')}
-                </div>
+                <ul class="list">
+                  <ListRow icon={MyLocation} label={t('fix.here')} onClick={choose('here')} />
+                  {canMap && <ListRow icon={MapIcon} label={t('fix.map')} note={t('fix.mapNote')} onClick={choose('map')} />}
+                  <ListRow icon={Flag} label={t('fix.other')} note={t('fix.otherNote')} onClick={choose('other')} />
+                </ul>
               )}
               {step === 'here' && <HereReport stopId={stop.id} name={stop.name.en} route={route} data={data} onSent={onClose} />}
               {step === 'other' && <ReportForm toReport={(text, client) => feedback(text, client, { stopId: stop.id, route: route?.id })} onSent={onClose} />}

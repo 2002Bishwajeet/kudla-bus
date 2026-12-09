@@ -18,6 +18,7 @@ import { toyNetwork } from './fixtures/toy-network';
 import { nodes, type Node } from './helpers/vnodes';
 
 const queue = vi.hoisted(() => ({ sent: [] as unknown[] }));
+const map = vi.hoisted(() => ({ reachable: true, supported: true }));
 let hooks: unknown[] = [];
 let hook = 0;
 
@@ -36,6 +37,11 @@ vi.mock('../src/location', async (actual) => ({
   ...(await actual<typeof import('../src/location')>()),
   useLocation: () => ({ status: 'fresh', fix: { lat: 12.8612345, lon: 74.8412345, accuracy: 9 }, request: () => {} }),
 }));
+vi.mock('../src/map/ShowMap', async (actual) => ({
+  ...(await actual<typeof import('../src/map/ShowMap')>()),
+  useMapReachable: () => map.reachable,
+}));
+vi.mock('../src/map/support', () => ({ mapSupported: () => map.supported }));
 vi.mock('../src/report-queue', async (actual) => ({
   ...(await actual<typeof import('../src/report-queue')>()),
   firstStopMark: () => false,
@@ -53,6 +59,8 @@ beforeAll(() => {
 beforeEach(() => {
   queue.sent = [];
   hooks = [];
+  map.reachable = true;
+  map.supported = true;
 });
 
 const data = indexNetwork(toyNetwork);
@@ -95,6 +103,16 @@ describe('Fix this stop sheet (#244)', () => {
       'Something else is wrongWrong name, buses missing, stop closed',
     ]);
     expect(text(tree.find((n) => n.type === 'h2' && n.props.id === 'fix-stop-title')!.props.children)).toBe('Fix this stop: Stop B');
+  });
+
+  it.each([
+    ['cannot draw the map (no WebGL2 or Object.hasOwn)', { reachable: true, supported: false }],
+    ['is offline without the saved map', { reachable: false, supported: true }],
+  ])('hides the map choice when the phone %s, as search does', (_, can) => {
+    Object.assign(map, can);
+    const { tree } = sheet('choose');
+    const choices = tree.filter((n) => n.type === 'button' && n.props.class === 'list-item').map((n) => text(n.props.children));
+    expect(choices).toEqual(["I'm at the stop now", 'Something else is wrongWrong name, buses missing, stop closed']);
   });
 
   it("at the stop: sends a gps stop mark with the rider's location", async () => {
@@ -206,6 +224,17 @@ describe('Report a problem in Settings → About (#244)', () => {
     toReport('Bus 1 skips this stop', 'c-1');
     const next = ofType(draw(ProblemReport, { data: searchable }), Report).props.toReport as (text: string, client: string) => unknown;
     expect(next('Fares look wrong', 'c-1')).toEqual({ kind: 'problem', appVersion: version, clientId: 'c-1', text: 'Fares look wrong' });
+  });
+
+  it('Enter in a picker search box finds, without sending the report half-written', () => {
+    const input = draw(Pick, { kind: 'stop' as const, data: searchable, onChange: vi.fn() }).find((n) => n.type === 'input' && n.props.type === 'search')!;
+    const onKeyDown = input.props.onKeyDown as (e: { key: string; preventDefault: () => void }) => void;
+    const enter = { key: 'Enter', preventDefault: vi.fn() };
+    onKeyDown(enter);
+    expect(enter.preventDefault).toHaveBeenCalled();
+    const letter = { key: 'a', preventDefault: vi.fn() };
+    onKeyDown(letter);
+    expect(letter.preventDefault).not.toHaveBeenCalled();
   });
 
   const chips = (tree: Node[]) => tree.filter((n) => n.type === 'input' && n.props.type === 'radio');

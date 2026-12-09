@@ -33,7 +33,14 @@ export function Pick({ kind, data, value, onChange }: PickProps) {
   return (
     <>
       <label for={id}>{legend}</label>
-      <input id={id} type="search" autoComplete="off" value={query} onInput={(e) => setQuery(e.currentTarget.value)} />
+      <input
+        id={id}
+        type="search"
+        autoComplete="off"
+        value={query}
+        onInput={(e) => setQuery(e.currentTarget.value)}
+        onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+      />
       {ids.length > 0 && (
         <ChipGroup
           name={id}
