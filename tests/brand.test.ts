@@ -3,7 +3,7 @@ import { execSync } from 'node:child_process';
 import { expect, test, vi } from 'vitest';
 import config from '../vite.config';
 import { MAP_CACHE } from '../src/map/offline';
-import { BRAND, HOME_TITLE } from '../src/ui/BrandMark';
+import { BRAND, HOME_TITLE } from '../src/brand';
 
 const read = (path: string) => readFileSync(path, 'utf8');
 const RIDER_FACING = ['index.html', 'vite.config.ts', 'src/i18n/en.json', 'src/i18n/kn.json', 'src/i18n/hi.json', 'README.md'];

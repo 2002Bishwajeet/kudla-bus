@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
-import { VitePWA } from 'vite-plugin-pwa';
+import { VitePWA, type VitePWAOptions } from 'vite-plugin-pwa';
 import { MAP_CACHE } from './src/map/offline';
 import type { Network } from './src/types';
 import { buildPages, PAGE_DIRS } from './scripts/pages/pages';
@@ -33,6 +33,28 @@ function offlineMapList(): Plugin {
     },
   };
 }
+
+// Precache everything Nearby, Plan and Routes need: shell, worker chunk, network.json, places.json (search), icons.
+// The map (public/map/**, the lazy MapLibre chunk and its worker) downloads separately, on Wi-Fi or from Settings.
+export const workbox: VitePWAOptions['workbox'] = {
+  globPatterns: ['**/*.{js,css,html,svg,png,json,webmanifest}'],
+  globIgnores: ['map/**', 'og.png', ...MAP_CHUNKS.map((c) => `${c}*`), ...PAGE_DIRS.map((d) => `${d}/**`)],
+  navigateFallbackDenylist: [new RegExp(`^${base}(${PAGE_DIRS.join('|')})/`)],
+  runtimeCaching: [
+    {
+      urlPattern: new RegExp(`${base}(map/|${MAP_CHUNKS.join('|')})`),
+      handler: 'CacheFirst',
+      // MapLibre reads mangalore.pmtiles in byte ranges: only the whole file (200) is stored, and ranges are cut from it.
+      // Servers may answer with `Vary: Origin`, and module imports send Origin while the download's fetch() does not.
+      options: {
+        cacheName: MAP_CACHE,
+        rangeRequests: true,
+        cacheableResponse: { statuses: [200] },
+        matchOptions: { ignoreVary: true, ignoreSearch: true },
+      },
+    },
+  ],
+};
 
 function searchPages(): Plugin {
   return {
@@ -69,27 +91,7 @@ export default defineConfig({
           { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      // Precache everything Nearby, Plan and Routes need: shell, worker chunk, network.json, places.json (search), icons.
-      // The map (public/map/**, the lazy MapLibre chunk and its worker) downloads separately, on Wi-Fi or from Settings.
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,json,webmanifest}'],
-        globIgnores: ['map/**', 'og.png', ...MAP_CHUNKS.map((c) => `${c}*`), ...PAGE_DIRS.map((d) => `${d}/**`)],
-        navigateFallbackDenylist: [new RegExp(`^${base}(${PAGE_DIRS.join('|')})/`)],
-        runtimeCaching: [
-          {
-            urlPattern: new RegExp(`${base}(map/|${MAP_CHUNKS.join('|')})`),
-            handler: 'CacheFirst',
-            // MapLibre reads mangalore.pmtiles in byte ranges: only the whole file (200) is stored, and ranges are cut from it.
-            // Servers may answer with `Vary: Origin`, and module imports send Origin while the download's fetch() does not.
-            options: {
-              cacheName: MAP_CACHE,
-              rangeRequests: true,
-              cacheableResponse: { statuses: [200] },
-              matchOptions: { ignoreVary: true, ignoreSearch: true },
-            },
-          },
-        ],
-      },
+      workbox,
     }),
     offlineMapList(),
     searchPages(),

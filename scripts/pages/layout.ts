@@ -1,11 +1,5 @@
-import en from '../../src/i18n/en.json';
-
-export const BRAND = 'Mangalore Bus';
-
-const strings: Record<string, string> = en;
-
-export const fill = (key: string, vars: Record<string, string | number> = {}): string =>
-  strings[key].replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+import { BRAND } from '../../src/brand';
+import { t } from '../../src/i18n/t';
 
 export const esc = (s: string): string =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -28,30 +22,32 @@ const CSS = `:root{color-scheme:light dark;--bg:#fff8f1;--fg:#201b11;--muted:#4e
 body{margin:0;background:var(--bg);color:var(--fg)}
 a{color:var(--link)}
 a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
-header{position:relative;background:#ffc928;color:#141414;padding:12px max(16px,calc(50% - 344px))}
+header{position:relative;background:#ffc928;color:#141414;padding:4px max(16px,calc(50% - 344px))}
 header::after{content:'';position:absolute;top:100%;left:0;right:0;height:8px;background:#ffc928;-webkit-mask:radial-gradient(circle at 50% 0,#000 7.5px,transparent 8px) 0 0/16px 8px repeat-x;mask:radial-gradient(circle at 50% 0,#000 7.5px,transparent 8px) 0 0/16px 8px repeat-x}
 header ol{display:flex;flex-wrap:wrap;gap:4px 8px;margin:0;padding:0;list-style:none;font-weight:500}
+header li{display:flex;align-items:center;min-height:48px}
 header li+li::before{content:'›';margin-right:8px}
-header a{color:inherit}
+header a{display:flex;align-items:center;min-height:48px;color:inherit}
 header a:focus-visible{outline-color:#141414}
 header li:first-child a{font-weight:700;text-decoration:none}
 main,footer{max-width:688px;margin:0 auto;padding:24px 16px}
 h1{margin:8px 0 12px;font-size:28px;line-height:36px;font-weight:500}
 h2{margin:32px 0 8px;font-size:22px;line-height:28px;font-weight:500}
-.plate,.lines a,.plates a{display:inline-block;min-width:32px;padding:3px 6px;border:1px solid var(--edge);border-radius:4px;background:#141414;color:#ffc928;font-weight:700;line-height:18px;text-align:center;text-decoration:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+.plate,.lines a,.plates a{position:relative;display:inline-block;min-width:32px;padding:3px 6px;border:1px solid var(--edge);border-radius:4px;background:#141414;color:#ffc928;font-weight:700;line-height:18px;text-align:center;text-decoration:none;font-variant-numeric:tabular-nums;white-space:nowrap}
 h1 .plate{padding:6px 10px;font-size:24px;line-height:24px;vertical-align:2px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .meta,.note,footer{color:var(--muted)}
 .note{padding:8px 12px;border-radius:12px;background:var(--card)}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
-.btn{display:inline-block;padding:10px 24px;border-radius:20px;background:var(--fill);color:var(--on-fill);font-weight:500;text-decoration:none}
+.btn{display:inline-flex;align-items:center;box-sizing:border-box;min-height:48px;padding:0 24px;border-radius:24px;background:var(--fill);color:var(--on-fill);font-weight:500;text-decoration:none}
 .btn+.btn{background:var(--card);color:var(--fg)}
 ol,ul{padding-left:24px}
 li{margin:6px 0}
 .lines{padding:0;list-style:none}
-.lines li{display:flex;gap:12px;align-items:baseline}
+.lines li{display:flex;gap:12px;align-items:center;min-height:48px;margin:0}
+.lines a::after,.plates a::after{content:'';position:absolute;inset:-11px -4px}
 .gap{color:var(--muted);font-style:italic}
-.plates{display:flex;flex-wrap:wrap;gap:8px}
+.plates{display:flex;flex-wrap:wrap;gap:22px 8px}
 footer{border-top:1px solid var(--line);font-size:14px;line-height:20px}`;
 
 const link = (path: string, depth: number) => '../'.repeat(depth) + path;
@@ -95,7 +91,7 @@ ${body}
 </main>
 <footer>
 <p>Data may be wrong: check the board on the bus.</p>
-<p>${esc(fill('attr.routes'))}. ${esc(fill('attr.ksrtcTimings'))}. ${esc(fill('attr.osm'))}.</p>
+<p>${esc(t('attr.routes'))}. ${esc(t('attr.ksrtcTimings'))}. ${esc(t('attr.osm'))}.</p>
 <p><a href="${link('', depth)}">${BRAND}</a> · <a href="${link('#/privacy', depth)}">Privacy</a> · <a href="${link('#/privacy', depth)}">Terms</a></p>
 </footer>
 </body>

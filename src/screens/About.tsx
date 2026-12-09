@@ -1,10 +1,10 @@
 import { version as appVersion } from '../../package.json';
+import { BRAND } from '../brand';
 import { longDate } from '../format';
 import { t, type Lang } from '../i18n/t';
 import { feedback } from '../report';
 import { PRIVACY_HREF } from '../router';
 import type { Network } from '../types';
-import { BRAND } from '../ui/BrandMark';
 import { Report } from '../ui/Report';
 
 export const SOURCE = 'https://github.com/2002Bishwajeet/mangalore-bus';

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { parseRoute } from '../src/router';
 import type { Network } from '../src/types';
+import { workbox } from '../vite.config';
 import { buildPages, busyStops, PAGE_DIRS } from '../scripts/pages/pages';
 
 const SITE = 'https://mangalorebus.in/';
@@ -39,8 +40,21 @@ describe('generated search pages (#241)', () => {
     expect(all(sitemap, /<lastmod>([^<]+)<\/lastmod>/g)).toEqual(Array(html.length + 1).fill(net.version));
   });
 
-  test('every page sits under a directory the service worker ignores', () => {
+  test('every page sits under a directory the service worker neither precaches nor answers with the app shell', () => {
     for (const [path] of html) expect(PAGE_DIRS.some((d) => path.startsWith(`${d}/`))).toBe(true);
+    for (const d of PAGE_DIRS) expect(workbox?.globIgnores).toContain(`${d}/**`);
+    const denied = (path: string) => workbox?.navigateFallbackDenylist?.some((re) => re.test(path));
+    for (const path of ['/route/45c/', '/stop/x/', '/routes/']) expect(denied(path), path).toBe(true);
+    for (const path of ['/', '/index.html']) expect(denied(path), path).toBe(false);
+  });
+
+  test('buttons, plate links and breadcrumb links are 48 px touch targets', () => {
+    const css = first(page('routes/'), /<style>([\s\S]*?)<\/style>/)!;
+    const rule = (selector: string) => first(css, new RegExp(`(?:^|\\n)${selector.replace(/[.*]/g, '\\$&')}\\{([^}]*)\\}`));
+    expect(rule('.btn')).toContain('min-height:48px');
+    expect(rule('header a')).toContain('min-height:48px');
+    expect(rule('.lines li')).toContain('min-height:48px');
+    expect(rule('.lines a::after,.plates a::after')).toContain('inset:-11px -4px');
   });
 
   test('each page has a unique title, a description, a canonical link, one h1, lang="en" and stays under 15 KB', () => {
@@ -75,7 +89,7 @@ describe('generated search pages (#241)', () => {
           const route = parseRoute(url.hash);
           expect(route.name, link).toBe(url.hash.slice(2).split(/[/?]/)[0]);
           if (route.name === 'route') expect(net.routes.some((r) => r.id === route.params.id), link).toBe(true);
-          if (route.name === 'nearby') expect(net.stops.some((s) => s.id === route.params.stop), link).toBe(true);
+          if (route.name === 'plan' && route.params.from) expect(net.stops.some((s) => s.id === route.params.from!.id), link).toBe(true);
           continue;
         }
         expect(rel === '' || files.has(`${rel}index.html`), link).toBe(true);
@@ -142,13 +156,25 @@ describe('stop page', () => {
     expect(h1(src)).toBe('Kankanady');
     const through = net.routes.filter((r) => r.stopIds.includes('kankanady'));
     expect(all(src, /href="\.\.\/\.\.\/route\/([^/]+)\/"/g).sort()).toEqual(through.map((r) => r.id).sort());
-    expect(src).toContain('href="../../#/nearby?stop=kankanady"');
+    expect(src).toContain('<a class="btn" href="../../#/plan?from=stop:kankanady">Plan a trip from here</a>');
   });
 
   test('gives its position and the Walk there link', () => {
     const stop = net.stops.find((s) => s.id === 'kankanady')!;
     expect(text(src)).toContain(`${stop.lat.toFixed(5)}, ${stop.lon.toFixed(5)}`);
     expect(src).toContain('https://www.google.com/maps/dir/?api=1&amp;destination=');
+  });
+
+  test('names boarding point routes by their plate number, linked to the route page', () => {
+    const [a, b] = net.routes.filter((r) => r.stopIds.includes('kankanady'));
+    const stop = net.stops.find((s) => s.id === 'kankanady')!;
+    const withPoint: Network = {
+      ...net,
+      stops: net.stops.map((s) => (s === stop ? { ...s, points: [{ lat: s.lat, lon: s.lon, routes: [a.id, b.id], source: 'test' }] } : s)),
+    };
+    const out = buildPages(withPoint, SITE).get('stop/kankanady/index.html')!;
+    expect(text(out)).toContain(`for ${a.number} ${b.number}`);
+    expect(out).toContain(`<a href="../../route/${a.id}/">${a.number}</a>`);
   });
 
   test('says when its position is approximate', () => {
