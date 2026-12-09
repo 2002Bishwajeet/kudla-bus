@@ -136,6 +136,7 @@
   "filter.otherTrips": "कोई {operator} बस वहाँ नहीं जाती। {other} बसें जाती हैं: {n} तरीके।",
   "filter.noStops": "आपके पास कोई {operator} बस नहीं रुकती।",
   "maps.directions": "Directions",
+  "maps.walk": "पैदल जाएँ",
   "maps.open": "Open in Maps",
   "maps.find": "Google Maps में ढूँढें",
   "action.close": "बंद करें",

@@ -78,7 +78,7 @@ export function StopCard({ stop, metres, routes, stopHref, wide, selected, pinne
           )}
         </ul>
       )}
-      <MapsLink mode="place" stop={stop} name={name} />
+      <MapsLink mode="directions" label="maps.walk" stop={stop} name={name} />
       {!wide && <ShowMap answer={stopAnswer(stop)} title={name} />}
     </li>
   );

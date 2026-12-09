@@ -46,11 +46,11 @@ test.describe('near the service bus stand', () => {
       }
       await expect(page.getByText(en['locating'])).toHaveCount(0);
       await expect(page.locator('.stop-card-meta').first(), 'the fix is on State Bank').toHaveText(en['nearby.atStop']);
-      const maps = page.getByRole('main').getByRole('link', { name: new RegExp(`^(${en['maps.open']}|${en['maps.find']}): `) });
+      const maps = page.getByRole('main').getByRole('link', { name: new RegExp(`^${en['maps.walk']}: `) });
       await expect(maps).toHaveCount(3);
       await expect(maps.first()).toHaveAttribute(
         'href',
-        /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=-?\d+\.\d{6},-?\d+\.\d{6}$/,
+        /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=-?\d+\.\d{6},-?\d+\.\d{6}&travelmode=walking$/,
       );
       await expect(maps.first()).toHaveAttribute('target', '_blank');
       await shot(page, testInfo, `nearby-${colorScheme}`);

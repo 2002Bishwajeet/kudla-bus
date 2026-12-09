@@ -7,15 +7,16 @@ interface MapsLinkProps {
   stop?: Stop;
   name: string;
   mode: MapsMode;
+  label?: string;
 }
 
-const label = (stop: Stop | undefined, mode: MapsMode) =>
-  t(mode === 'directions' ? 'maps.directions' : stop?.approx ? 'maps.find' : 'maps.open');
+const defaultLabel = (stop: Stop | undefined, mode: MapsMode) =>
+  mode === 'directions' ? 'maps.directions' : stop?.approx ? 'maps.find' : 'maps.open';
 
-function anchor({ stop, name, mode }: MapsLinkProps, cls: string, icon?: boolean) {
+function anchor({ stop, name, mode, label }: MapsLinkProps, cls: string, icon?: boolean) {
   const url = mapsLink(stop, mode);
   if (!url) return null;
-  const text = label(stop, mode);
+  const text = t(label ?? defaultLabel(stop, mode));
   return (
     <a class={cls} href={url} target="_blank" rel="noopener" aria-label={`${text}: ${name}`}>
       <OpenInNew />

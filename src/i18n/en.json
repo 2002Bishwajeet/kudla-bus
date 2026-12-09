@@ -136,6 +136,7 @@
   "filter.otherTrips": "No {operator} bus goes there. {other} buses do: {n} ways.",
   "filter.noStops": "No {operator} bus stops near you.",
   "maps.directions": "Directions",
+  "maps.walk": "Walk there",
   "maps.open": "Open in Maps",
   "maps.find": "Find it in Google Maps",
   "action.close": "Close",

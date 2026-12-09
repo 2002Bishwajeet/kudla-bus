@@ -136,6 +136,7 @@
   "filter.otherTrips": "ಯಾವ {operator} ಬಸ್ಸೂ ಅಲ್ಲಿಗೆ ಹೋಗುವುದಿಲ್ಲ. {other} ಬಸ್‌ಗಳು ಹೋಗುತ್ತವೆ: {n} ದಾರಿಗಳು.",
   "filter.noStops": "ನಿಮ್ಮ ಹತ್ತಿರ ಯಾವ {operator} ಬಸ್ಸೂ ನಿಲ್ಲುವುದಿಲ್ಲ.",
   "maps.directions": "Directions",
+  "maps.walk": "ನಡೆದು ಹೋಗಿ",
   "maps.open": "Open in Maps",
   "maps.find": "Google Maps ನಲ್ಲಿ ಹುಡುಕಿ",
   "action.close": "ಮುಚ್ಚಿ",
