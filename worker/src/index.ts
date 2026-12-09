@@ -105,7 +105,7 @@ async function exportReports(request: Request, env: Env, url: URL): Promise<Repl
 
 const onGoogle = (link: URL) => link.protocol === 'https:' && /(^|\.)(goo\.gl|google\.[a-z.]+)$/.test(link.hostname)
 
-/** Follows a pasted Google Maps short link's redirects, keeping no body, to the point in the URL it ends at (issue 204). */
+/** Follows a pasted Google Maps short link's redirects, keeping no body, to the point in the URL it ends at. */
 async function resolve(url: URL): Promise<Reply> {
   const link = url.searchParams.get('url') ?? ''
   if (!isShortLink(link)) return [400, { error: 'not a Google Maps short link' }]

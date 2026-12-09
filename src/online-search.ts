@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { resolveShortLink, searchOnline, type Found } from './geocode';
 import type { LatLon } from './routing/geo';
 
-/** Photon is fair-use: a call only once typing has stopped this long, and at most one a second (issue 204). */
-const WAIT_MS = 400;
-const GAP_MS = 1000;
+const TYPING_PAUSE_MS = 400;
+const PHOTON_MIN_GAP_MS = 1000;
 
 /** Photon's places for `query` while `wanted`; undefined until they come. A newer query cancels the call still running. */
 export function useOnlineSearch(query: string, wanted: boolean): Found[] | undefined {
@@ -19,7 +18,7 @@ export function useOnlineSearch(query: string, wanted: boolean): Found[] | undef
         .catch(() => [])
         .then((places) => call.signal.aborted || setFound({ query, places }));
     };
-    const timer = setTimeout(lookUp, Math.max(WAIT_MS, last.current + GAP_MS - Date.now()));
+    const timer = setTimeout(lookUp, Math.max(TYPING_PAUSE_MS, last.current + PHOTON_MIN_GAP_MS - Date.now()));
     return () => {
       clearTimeout(timer);
       call.abort();

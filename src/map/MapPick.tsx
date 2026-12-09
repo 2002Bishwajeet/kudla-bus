@@ -13,7 +13,6 @@ interface MapPickProps {
   onBack: () => void;
 }
 
-/** "Choose on map": a full-screen map with a pin fixed at its middle, and "Use this spot" (issue 204). */
 export function MapPick({ onPick, onBack }: MapPickProps) {
   const loc = useLocation();
   const [view, setView] = useState<MapView>();

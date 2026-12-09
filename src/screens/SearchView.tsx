@@ -31,7 +31,6 @@ import { RoutePlate } from '../ui/RoutePlate';
 import { trapFocus } from '../ui/focusTrap';
 
 const DEBOUNCE_MS = 80;
-/** Search online only when the offline index has fewer matches than this (issue 204). */
 const FEW = 3;
 
 interface Item {

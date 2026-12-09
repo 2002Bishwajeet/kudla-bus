@@ -1,5 +1,3 @@
-// Places beyond the offline index (issue 204): OpenStreetMap search through Photon, and locations pasted as
-// coordinates or Google Maps links. Shared with the worker's GET /resolve, so it imports nothing at runtime.
 import type { LatLon } from './routing/geo';
 import type { Place } from './types';
 
