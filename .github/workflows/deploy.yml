@@ -3,6 +3,7 @@ name: Deploy
 on:
   push:
     branches: [main]
+    paths: ['src/**', 'public/**', 'index.html', 'vite.config.ts', 'package.json', 'package-lock.json', 'tsconfig*.json', '.github/workflows/deploy.yml']
   workflow_dispatch:
 
 permissions:
