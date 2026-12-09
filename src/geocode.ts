@@ -1,4 +1,5 @@
 import type { LatLon } from './routing/geo';
+import { PHOTON } from './privacy-hosts';
 import type { Place } from './types';
 
 /** A place found online: its OSM name and a short street, area and city line. */
@@ -12,10 +13,10 @@ interface PhotonFeature {
   properties: Partial<Record<'name' | 'housenumber' | 'street' | 'district' | 'locality' | 'city', string>>;
 }
 
-const PHOTON = 'https://photon.komoot.io/api/?lat=12.87&lon=74.88&bbox=74.7,12.6,75.2,13.2&limit=8&q=';
+const NEAR_MANGALURU = `${PHOTON}?lat=12.87&lon=74.88&bbox=74.7,12.6,75.2,13.2&limit=8&q=`;
 
 export async function searchOnline(query: string, signal?: AbortSignal): Promise<Found[]> {
-  const res = await fetch(PHOTON + encodeURIComponent(query), { signal });
+  const res = await fetch(NEAR_MANGALURU + encodeURIComponent(query), { signal });
   if (!res.ok) throw new Error(`photon: ${res.status}`);
   const { features } = (await res.json()) as { features: PhotonFeature[] };
   return features.flatMap(

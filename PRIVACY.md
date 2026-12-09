@@ -1,0 +1,27 @@
+# Privacy policy
+
+Last updated December 9, 2026
+
+No account, no ads, no analytics or tracking, no cookies. Your settings, pinned places, recent searches and downloaded map stay on your phone. You can clear them in Settings.
+
+Your location is used on your phone to find nearby stops and follow your trip. It is never sent anywhere, except in a stop mark you choose to send.
+
+## Reports you send
+
+“Mark this stop” and “Wrong bus?” send a report to our server, only when you tap send.
+
+A stop mark sends the stop, the bus and direction, and your location at that moment with its accuracy. A wrong-bus report sends the bus and the text you type, never your location. Both send the app version and a random id the app makes on your phone.
+
+Our server keeps a one-way scrambled copy of that id to count different riders. It deletes the raw id after a day and the reports after 180 days. Your IP address is used briefly to stop abuse and is not stored.
+
+Reports are used only to fix the bus data. A wrong-bus report’s text and bus may appear in our public project tracker, with phone numbers and email addresses taken out. For stop marks, the tracker shows each stop, how many marks it got and the middle of the marked positions; with one mark, that is where it was marked.
+
+## Other services
+
+OpenStreetMap search (Photon, by komoot) gets what you type, only when you tap “Search online”.
+
+Google Maps opens when you tap “Walk there” or “Find it in Google Maps”, and gets that place. If you paste a short Google Maps link, our server opens it to read the place. Google’s own privacy policy applies there.
+
+The app asks no one for personal details, children included.
+
+If this policy changes, we update it here and change the date above.

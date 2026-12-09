@@ -221,5 +221,7 @@
   "settings.display": "Display",
   "settings.buses": "Buses",
   "settings.yourData": "Your data",
-  "settings.about": "About"
+  "settings.about": "About",
+  "legal.title": "Privacy and terms",
+  "legal.read": "Privacy policy"
 }

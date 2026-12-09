@@ -5,6 +5,7 @@ import { number } from '../format';
 import { getLang, t } from '../i18n/t';
 import { askOnNextScreen, routesAt, useLocation } from '../location';
 import { stopLabel } from '../names';
+import { PRIVACY_HREF } from '../router';
 import { isRough, stopMark, towards } from '../report';
 import { clientId, firstStopMark } from '../report-queue';
 import type { Route } from '../types';
@@ -43,7 +44,14 @@ export function HereReport({ stopId, name, route, toward: next, data, onSent }: 
 
   return (
     <div class="here">
-      {firstStopMark() && <p>{t('mark.privacy')}</p>}
+      {firstStopMark() && (
+        <>
+          <p>{t('mark.privacy')}</p>
+          <a class="btn-text" href={PRIVACY_HREF}>
+            {t('legal.read')}
+          </a>
+        </>
+      )}
       {routes.length > 0 && (
         <ChipGroup
           name={`${id}-bus`}

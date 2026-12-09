@@ -278,7 +278,7 @@ test.describe('stops without a known location', () => {
 
       const send = gapRow(page).getByRole('button', { name: en['here.send'] });
       await expect(send).toBeVisible();
-      await expect(gapRow(page).getByRole('link')).toHaveCount(0);
+      await expect(gapRow(page).getByRole('link')).toHaveText([en['legal.read']]);
       if (testInfo.project.name === 'android-chromium') {
         for (const colorScheme of ['light', 'dark'] as const) {
           await page.emulateMedia({ colorScheme });
