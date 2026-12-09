@@ -8,6 +8,7 @@ import type { LatLon } from '../routing/geo';
 import type { Stop } from '../types';
 import type { MapAnswer } from './answer';
 import { collapseOnce } from './credits';
+import { edges } from './padding';
 import { BEAM, bounds, exitData, frame, ME_PX, ME_SPACE, meData, nameFilters, nextData, resolveStyle, TAP_LAYERS, tappedStopId, withAnswer, type Style } from './style';
 import { theme } from './theme';
 
@@ -21,9 +22,6 @@ const MAP_DIR = new URL(`${import.meta.env.BASE_URL}map/`, location.href).href;
 const STREET_ZOOM = 17;
 const BEAM_PX = 48;
 const BEAM_SPREAD = Math.PI / 5;
-/** Keeps what the camera frames clear of the attribution, the centre-on-me button and the sheet's overlap, with room for names beside the dots. */
-const EDGES = { top: 48, right: 96, bottom: 112, left: 96 };
-const FIT = { padding: EDGES, maxZoom: 16, absolutePadding: true };
 const CREDITS_OPEN_MS = 4000;
 
 export interface MapView {
@@ -61,6 +59,8 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
   const res = await fetch(`${MAP_DIR}style-${scheme}.json`);
   const css = getComputedStyle(el);
   const ink = (token: string) => css.getPropertyValue(token).trim();
+  const padding = () => edges(el.clientWidth, el.clientHeight);
+  const fitting = () => ({ padding: padding(), maxZoom: 16, absolutePadding: true });
   const map = new MapLibreMap({
     container: el,
     style: withAnswer(
@@ -71,7 +71,7 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
       scheme === 'dark',
     ),
     bounds: frame(answer, me),
-    fitBoundsOptions: FIT,
+    fitBoundsOptions: fitting(),
     attributionControl: { compact: true, customAttribution: attribution },
     cooperativeGestures: !scrollZoom,
     locale: {
@@ -92,7 +92,7 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
   return {
     loaded: map.once('load').then(async () => {
       map.resize();
-      map.fitBounds(frame(answer, me), { ...FIT, animate: false });
+      map.fitBounds(frame(answer, me), { ...fitting(), animate: false });
       map.triggerRepaint();
       await Promise.race([map.once('idle'), new Promise((done) => setTimeout(done, SETTLE_MS))]);
       collapseOnce(collapseCredits, CREDITS_OPEN_MS, (cb) => {
@@ -102,11 +102,12 @@ export async function mapView(el: HTMLElement, answer: MapAnswer, me: Fix | unde
     }),
     locate: (p, heading, walkTo) => map.getSource<GeoJSONSource>('me')?.setData(meData(p, heading, walkTo)),
     centre: (p, street) =>
-      map.easeTo({ center: [p.lon, p.lat], zoom: street ? Math.max(map.getZoom(), STREET_ZOOM) : undefined, padding: EDGES }),
+      map.easeTo({ center: [p.lon, p.lat], zoom: street ? Math.max(map.getZoom(), STREET_ZOOM) : undefined, padding: padding() }),
     fit: (points, minZoom = 0) => {
-      const zoom = map.cameraForBounds(bounds(points), FIT)?.zoom ?? 0;
-      if (zoom >= minZoom) map.fitBounds(bounds(points), FIT);
-      else map.easeTo({ center: [points[0].lon, points[0].lat], zoom: minZoom, padding: EDGES });
+      const fit = fitting();
+      const zoom = map.cameraForBounds(bounds(points), fit)?.zoom ?? 0;
+      if (zoom >= minZoom) map.fitBounds(bounds(points), fit);
+      else map.easeTo({ center: [points[0].lon, points[0].lat], zoom: minZoom, padding: fit.padding });
     },
     markNext: (stop) => {
       map.getSource<GeoJSONSource>('next')?.setData(nextData(stop));
