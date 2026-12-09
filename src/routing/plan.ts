@@ -89,7 +89,6 @@ function rideOn(ix: Index, route: Route, i: number, j: number): Ride | undefined
 }
 
 interface Segment {
-  walkBefore: number;
   ride: Ride;
 }
 /** A partial trip and its score so far. */
@@ -149,7 +148,7 @@ export function plan(network: Network, from: Endpoint, to: Endpoint, operator?: 
     for (const { route, idx } of visits(o.stopId))
       eachLinked(route, idx, false, (k) => {
         const ride = rideOn(ix, route, idx, k);
-        if (ride) keepBest(heads, route.stopIds[k], route.id, { walkBefore: o.metres, ride, min: walkMin(o.metres) + ride.min });
+        if (ride) keepBest(heads, route.stopIds[k], route.id, { ride, min: walkMin(o.metres) + ride.min });
       });
 
   // Last ride: stop you can be at (board stop, or a stop within a short walk of it) → route → best (walk + ride + walk on).
@@ -161,9 +160,9 @@ export function plan(network: Network, from: Endpoint, to: Endpoint, operator?: 
         if (!ride) return;
         const min = ride.min + walkMin(d.metres);
         const boardStop = route.stopIds[k];
-        keepBest(tails, boardStop, route.id, { walkBefore: 0, ride, walkEnd: d.metres, min });
+        keepBest(tails, boardStop, route.id, { ride, walkEnd: d.metres, min });
         for (const n of nearby.get(boardStop) ?? [])
-          keepBest(tails, n.stopId, route.id, { walkBefore: n.metres, ride, walkEnd: d.metres, min: min + walkMin(n.metres) });
+          keepBest(tails, n.stopId, route.id, { ride, walkEnd: d.metres, min: min + walkMin(n.metres) });
       });
 
   // Direct trips.
@@ -182,13 +181,13 @@ export function plan(network: Network, from: Endpoint, to: Endpoint, operator?: 
   // Two changes, only when nothing shorter exists: a middle ride from where a head ends (or a short walk from it)
   // to where a tail starts. For each alighting point take the best of the boardings seen so far along the route.
   if (!best.size) {
-    type Reach = { head: Part; walkBefore: number; min: number };
+    type Reach = { head: Part; min: number };
     const reach: ByRoute<Reach> = new Map();
     for (const [stopId, byRoute] of heads)
       for (const head of byRoute.values()) {
-        keepBest(reach, stopId, head.ride.route.id, { head, walkBefore: 0, min: head.min });
+        keepBest(reach, stopId, head.ride.route.id, { head, min: head.min });
         for (const n of nearby.get(stopId) ?? [])
-          keepBest(reach, n.stopId, head.ride.route.id, { head, walkBefore: n.metres, min: head.min + walkMin(n.metres) });
+          keepBest(reach, n.stopId, head.ride.route.id, { head, min: head.min + walkMin(n.metres) });
       }
 
     const scan = (route: Route, order: number[]) => {
@@ -205,7 +204,7 @@ export function plan(network: Network, from: Endpoint, to: Endpoint, operator?: 
           if (mid)
             for (const tail of here.values())
               if (tail.ride.route.number !== route.number)
-                add([mid.at.head, { walkBefore: mid.at.walkBefore, ride: mid.ride }, tail], tail.walkEnd, mid.min + 2 * CHANGE_MIN + tail.min);
+                add([mid.at.head, { ride: mid.ride }, tail], tail.walkEnd, mid.min + 2 * CHANGE_MIN + tail.min);
         }
         let board: Reach | undefined;
         for (const at of reach.get(stopId)?.values() ?? [])
@@ -233,14 +232,14 @@ function toOption(ix: Index, segments: Segment[], walkEnd: number, start: LatLon
   const walks: number[] = [];
   let prev: string | undefined; // undefined = the origin point
   let at = start;
-  for (const { walkBefore, ride } of segments) {
+  for (const { ride } of segments) {
     const { route, i, j } = ride;
     const stopIds = i < j ? route.stopIds.slice(i, j + 1) : route.stopIds.slice(j, i + 1).reverse();
     const board = stopIds[0];
     const alight = stopIds[stopIds.length - 1];
     const leg = { kind: 'ride' as const, routeId: route.id, boardStopId: board, alightStopId: alight, stopIds, stops: stopIds.length - 1 };
     const ends = rideEnds(ix.stops, leg, route);
-    const metres = walkBefore && walkMetres(at, ends.board);
+    const metres = walkMetres(at, ends.board);
     if (metres > 0 || (prev !== undefined && prev !== board)) legs.push({ kind: 'walk', fromStop: prev, toStop: board, metres });
     legs.push(leg);
     walks.push(metres);
