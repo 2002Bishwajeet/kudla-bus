@@ -128,6 +128,8 @@ describe('newerTimings', () => {
   });
 
   test('drops timetable times only for the route and stop a hand entry times', () => {
+    const elsewhere = timed('board', '2026-01-01', ['08:00'], 'bondel');
+    expect(newerTimings([elsewhere], [table])).toEqual({ kept: [elsewhere, table], conflicts: [] });
     const other: Timed = { route: route('14', ['ksrtc-bus-stand', 'urwa-store', 'bondel'], 'private'), departures: { ...table.departures, source: 'board', checked: '2026-01-01' } };
     expect(newerTimings([other], [table])).toEqual({ kept: [other, table], conflicts: [] });
   });
