@@ -10,7 +10,7 @@ const loadSheet = () =>
     return m.FixStop;
   });
 
-let host: HTMLElement | undefined;
+let sheetRoot: HTMLElement | undefined;
 
 interface FixStopButtonProps {
   stop: Stop;
@@ -21,16 +21,12 @@ interface FixStopButtonProps {
   children: ComponentChildren;
 }
 
-/**
- * Opens the Fix this stop sheet, loaded on first tap so it stays out of the shell. The sheet gets its own
- * root under <body>: a Nearby card is moved or dropped as the location changes, which would otherwise pull
- * the modal <dialog> out of the top layer or close it mid-report.
- */
+/** Opens the Fix this stop sheet, loaded on first tap so it stays out of the shell. */
 export function FixStopButton({ stop, route, data, class: cls, label, children }: FixStopButtonProps) {
   const open = () =>
     loadSheet().then(
       (Sheet) => {
-        const root = (host ??= document.body.appendChild(document.createElement('div')));
+        const root = (sheetRoot ??= document.body.appendChild(document.createElement('div')));
         render(<Sheet stop={stop} route={route} data={data} onClose={() => render(null, root)} />, root);
       },
       () => showSnackbar({ message: 'state.offlineFirst' }),
