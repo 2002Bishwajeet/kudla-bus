@@ -33,7 +33,6 @@ export async function searchOnline(query: string, signal?: AbortSignal): Promise
 }
 
 const PLAIN = /^\s*(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$/;
-/** A place page's pin (`!3d…!4d…`), then the map centre (`@lat,lon`), a query (`q=`, `ll=`…) or a search path. */
 const IN_URL = [
   /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/,
   /(?:@|[?&](?:q|ll|query|center|destination)=|\/(?:place|search)\/)(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/,
