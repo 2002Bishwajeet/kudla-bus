@@ -1,4 +1,4 @@
-import { h, type ComponentChildren, type VNode } from 'preact';
+import { h, type ComponentChildren } from 'preact';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { indexNetwork } from '../src/data';
 import { setLang } from '../src/i18n/t';
@@ -10,6 +10,7 @@ import { WrongBus } from '../src/ui/Report';
 import { RoutePlate } from '../src/ui/RoutePlate';
 import { aboutMinutes, RidePlates, steps, TripCard, tripName, WalkCard } from '../src/ui/TripCard';
 import { stop, toyNetwork } from './fixtures/toy-network';
+import { nodes, type Node } from './helpers/vnodes';
 
 beforeAll(() => setLang('en'));
 
@@ -70,15 +71,7 @@ describe('aboutMinutes', () => {
   });
 });
 
-type Node = VNode<Record<string, unknown>>;
 const is = (component: unknown) => (n: Node) => n.type === component;
-
-function nodes(tree: ComponentChildren): Node[] {
-  if (tree == null || typeof tree !== 'object') return [];
-  if (Array.isArray(tree)) return tree.flatMap(nodes);
-  const v = tree as Node;
-  return [v, ...nodes(v.props.children as ComponentChildren)];
-}
 
 function text(tree: ComponentChildren): string {
   if (tree == null || typeof tree === 'boolean') return '';
@@ -155,7 +148,6 @@ describe('RidePlates', () => {
 });
 
 describe('TripCard', () => {
-  type Node = VNode<Record<string, unknown>>;
   const walkAside = (approx?: true) => {
     const stops = toyNetwork.stops.map((s) => (s.id === 'a' ? { ...s, approx } : s));
     const data = indexNetwork({ ...toyNetwork, stops });

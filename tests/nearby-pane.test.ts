@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import type { ComponentChildren, VNode } from 'preact';
+import type { ComponentChildren } from 'preact';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { indexNetwork } from '../src/data';
 import type { LocationState } from '../src/location';
@@ -8,6 +8,7 @@ import { Nearby } from '../src/screens/Nearby';
 import { StopCard } from '../src/ui/StopCard';
 import { TwoPane } from '../src/ui/TwoPane';
 import { toyNetwork } from './fixtures/toy-network';
+import { nodes, type Node } from './helpers/vnodes';
 
 const location = vi.hoisted(() => ({ state: {} as LocationState }));
 const map = vi.hoisted(() => ({ reachable: true }));
@@ -33,8 +34,6 @@ vi.mock('preact/hooks', async (actual) => ({
   },
   useRef: () => ({ current: null }),
 }));
-
-type Node = VNode<Record<string, unknown>>;
 
 const data = indexNetwork(toyNetwork);
 const a = toyNetwork.stops.find((s) => s.id === 'a')!;
@@ -103,10 +102,6 @@ test('back online with no saved map, a map in the detail pane is drawn again (#1
   expect(drawn(paneMap(false, true))).not.toBeNull();
 });
 
-const nodes = (node: ComponentChildren): Node[] =>
-  !node || typeof node !== 'object'
-    ? []
-    : [node as Node, ...([] as ComponentChildren[]).concat((node as Node).props?.children as ComponentChildren).flatMap(nodes)];
 const hasLocateMe = (node: Node) => nodes(node).some((n) => n.props?.class === 'fab nearby-fab');
 const fabHidden = /([^{}]*)\{\s*display:\s*none;?\s*\}/g;
 
