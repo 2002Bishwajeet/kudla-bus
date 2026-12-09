@@ -71,6 +71,7 @@ describe('TopArea', () => {
     expect(heading.type).toBe('h1');
     expect(spoken(heading)).toBe('Settings');
     expect(field).toBeFalsy();
+    expect(bar.props.class).toBe('top-area top-area-edge');
   });
 
   test('a route title is its plate', () => {
@@ -79,7 +80,8 @@ describe('TopArea', () => {
   });
 
   test('search and chips go in the yellow field under the bar', () => {
-    const [, field] = children(TopArea({ title: BrandMark(), children: 'search' }) as Node);
+    const [bar, field] = children(TopArea({ title: BrandMark(), children: 'search' }) as Node);
+    expect(bar.props.class, 'the field, not the bar, ends in the tile scallops (#195)').toBe('top-area');
     expect(field.props).toMatchObject({ class: 'top-field', children: 'search' });
   });
 });

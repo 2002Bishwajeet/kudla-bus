@@ -161,7 +161,7 @@ button.list-item:focus-visible::before {
   gap: 12px;
   padding: 4px max(var(--margin), calc(50% - 360px + var(--margin))) 12px;
 }
-.top-area::after,
+.top-area-edge::after,
 .top-field::after {
   content: '';
   position: absolute;

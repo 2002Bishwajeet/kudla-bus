@@ -10,7 +10,7 @@ export interface TopBar {
 export function TopArea({ start, title, end, children }: TopBar & { children?: ComponentChildren }) {
   return (
     <>
-      <header class="top-area">
+      <header class={children ? 'top-area' : 'top-area top-area-edge'}>
         {start}
         <h1 class="top-title">{title}</h1>
         {end}

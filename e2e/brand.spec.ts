@@ -24,6 +24,11 @@ async function expectTileEdge(page: Page, field: Locator) {
   expect(edge.colour).toBe(edge.field);
 }
 
+async function expectBarClearOfField(page: Page) {
+  const scallops = await page.getByRole('banner').evaluate((el) => getComputedStyle(el, '::after').content);
+  expect(scallops, 'no scallops over the search bar when a field follows the bar').toBe('none');
+}
+
 const topField = (page: Page) => page.locator('.top-field');
 const searchBar = (scope: Page | Locator) => scope.getByRole('button', { name: en['search.hint'] });
 
@@ -34,6 +39,7 @@ test.describe('phone', () => {
       await page.goto('./');
       await expect(searchBar(topField(page))).toBeVisible();
       await expectTileEdge(page, topField(page));
+      await expectBarClearOfField(page);
       await evidence(page, test.info(), `app-bar-nearby-${colorScheme}`);
 
       await page.goto('./#/routes');
@@ -52,6 +58,7 @@ test.describe('desktop', () => {
       await page.goto('./');
       await expect(searchBar(topField(page))).toBeVisible();
       await expectTileEdge(page, topField(page));
+      await expectBarClearOfField(page);
       await evidence(page, test.info(), `app-bar-desktop-${colorScheme}`);
     });
   }

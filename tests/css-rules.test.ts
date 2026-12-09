@@ -181,8 +181,8 @@ describe('layout rules in components.css', () => {
     expect(plate).not.toMatch(/outline/);
   });
 
-  test('the yellow field ends in tile scallops that hang outside the layout and ignore taps (#195)', () => {
-    const edge = ruleBodies(components, /\.top-area::after/).join();
+  test('the yellow field ends in tile scallops that hang outside the layout and ignore taps; a bar with a field under it draws none (#195)', () => {
+    const edge = ruleBodies(components, /\.top-area-edge::after/).join();
     expect(edge).toMatch(/position:\s*absolute/);
     expect(edge).toMatch(/top:\s*100%/);
     expect(edge).toMatch(/height:\s*8px/);
@@ -192,6 +192,7 @@ describe('layout rules in components.css', () => {
     expect(edge).toMatch(/pointer-events:\s*none/);
     expect(ruleBodies(components, /\.top-field::after/).join()).toBe(edge);
     expect(ruleBodies(components, /^\s*\.top-field\s*$/).join()).toMatch(/position:\s*relative/);
+    expect(components).not.toMatch(/\.top-area::after/);
   });
 
   test('a stop row clips its overflow, so the focus ring on its I am here and maps buttons sits inside them', () => {
