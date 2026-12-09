@@ -61,7 +61,6 @@ function breadcrumbs(crumbs: Crumb[], site: string): string {
   return JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement }).replace(/</g, '\\u003c');
 }
 
-/** A page's whole document; `path` is its directory under the site ("route/45c/"), and every link in `body` is relative to it. */
 export function layout({ path, title, description, crumbs, body }: Page, site: string): string {
   const depth = path.split('/').length - 1;
   const url = site + path;

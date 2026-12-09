@@ -4,7 +4,6 @@ import { href } from '../../src/router';
 import type { Departures, Network, Route, Stop } from '../../src/types';
 import { BRAND, esc, fill, layout, type Crumb, type Page } from './layout';
 
-/** Directories the pages are written to: the service worker neither precaches nor falls back to the app under them. */
 export const PAGE_DIRS = ['route', 'stop', 'routes'] as const;
 
 const BUSY_ROUTES = 5;
@@ -132,7 +131,6 @@ ${urls.map((u) => `<url><loc>${u}</loc><lastmod>${lastmod}</lastmod></url>`).joi
 </urlset>
 `;
 
-/** Static search pages for `net`, keyed by their file path under dist/; `siteUrl` is the absolute app URL with a trailing slash. */
 export function buildPages(net: Network, siteUrl: string): Map<string, string> {
   const pages = site(net);
   const files = new Map(pages.map((p) => [`${p.path}index.html`, layout(p, siteUrl)]));

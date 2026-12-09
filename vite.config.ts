@@ -74,7 +74,6 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,json,webmanifest}'],
         globIgnores: ['map/**', 'og.png', ...MAP_CHUNKS.map((c) => `${c}*`), ...PAGE_DIRS.map((d) => `${d}/**`)],
-        // Search pages (#241) stay on the web: never precached, and their navigations skip the app-shell fallback.
         navigateFallbackDenylist: [new RegExp(`^${base}(${PAGE_DIRS.join('|')})/`)],
         runtimeCaching: [
           {
