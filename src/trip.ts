@@ -1,8 +1,10 @@
 // docs/SPEC.md → Get-off alert
 import type { NetworkData } from './data';
+import { rideEnds } from './routing/boarding';
 import { haversine, type LatLon } from './routing/geo';
 import type { Leg, TripOption } from './routing/plan';
 import { read, write } from './storage';
+import type { Route, Stop } from './types';
 
 export type Ride = Extract<Leg, { kind: 'ride' }>;
 export type Phase = 'toBoard' | 'onBoard' | 'nearGetOff' | 'arrived';
@@ -15,7 +17,8 @@ export interface ActiveTrip {
   passed: number;
 }
 
-type Stops = Map<string, LatLon>;
+type Stops = Map<string, LatLon & Pick<Stop, 'points'>>;
+type Routes = Map<string, Route>;
 
 export const ALERT_METRES = 300;
 export const OFF_ROUTE_METRES = 500;
@@ -76,8 +79,8 @@ function pastExit(ids: string[], p: LatLon, stops: Stops): boolean {
   return (p.lat - b.lat) * (b.lat - a.lat) + lonScale2(p) * (p.lon - b.lon) * (b.lon - a.lon) >= 0;
 }
 
-/** The trip after one location fix; returns `trip` itself when nothing changed. */
-export function advance(trip: ActiveTrip, fix: LatLon & { accuracy?: number }, stops: Stops): ActiveTrip {
+/** The trip after one location fix; returns `trip` itself when nothing changed. `routes` place the get-off point by direction. */
+export function advance(trip: ActiveTrip, fix: LatLon & { accuracy?: number }, stops: Stops, routes?: Routes): ActiveTrip {
   if (!usable(fix) || trip.phase === 'arrived') return trip;
   const all = rides(trip.option);
   if (trip.phase === 'toBoard') {
@@ -88,13 +91,14 @@ export function advance(trip: ActiveTrip, fix: LatLon & { accuracy?: number }, s
   const leaving = trip.phase === 'nearGetOff' && pastExit(all[trip.leg].stopIds, fix, stops);
   const boarding = leaving ? trip.leg + 1 : trip.leg;
   if ((trip.phase === 'toBoard' || leaving) && boarding < all.length && pastNextStop(all[boarding].stopIds, fix, stops))
-    return progress({ ...trip, leg: boarding, phase: 'onBoard', boarded: 0, passed: 0 }, fix, stops);
-  return trip.phase === 'toBoard' ? trip : progress(trip, fix, stops);
+    return progress({ ...trip, leg: boarding, phase: 'onBoard', boarded: 0, passed: 0 }, fix, stops, routes);
+  return trip.phase === 'toBoard' ? trip : progress(trip, fix, stops, routes);
 }
 
-function progress(trip: ActiveTrip, fix: LatLon & { accuracy?: number }, stops: Stops): ActiveTrip {
+function progress(trip: ActiveTrip, fix: LatLon & { accuracy?: number }, stops: Stops, routes?: Routes): ActiveTrip {
   const all = rides(trip.option);
-  const ids = all[trip.leg].stopIds;
+  const ride = all[trip.leg];
+  const ids = ride.stopIds;
   const last = ids.length - 1;
   const away = (i: number) => haversine(fix, stops.get(ids[i])!);
   const next = (phase: Phase, passed: number): ActiveTrip =>
@@ -105,7 +109,8 @@ function progress(trip: ActiveTrip, fix: LatLon & { accuracy?: number }, stops: 
   let passed = Math.max(trip.passed, nearestStop(ids, fix, stops, trip.passed, seg + 1));
   if (metres <= CORRIDOR_METRES && away(seg + 1) < away(seg)) passed = Math.max(passed, seg);
   if (trip.phase === 'onBoard') {
-    const soon = away(last) <= ALERT_METRES || (last > 1 && away(last - 1) <= ALERT_METRES);
+    const exit = rideEnds(stops, ride, routes?.get(ride.routeId)).alight;
+    const soon = haversine(fix, exit) <= ALERT_METRES || (last > 1 && away(last - 1) <= ALERT_METRES);
     return next(soon ? 'nearGetOff' : 'onBoard', passed);
   }
   if (passed < last) return next('nearGetOff', passed);

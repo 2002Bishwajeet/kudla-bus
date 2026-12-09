@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { TIMETABLE_SOURCE } from '../../scripts/data/ksrtc-timetable';
-import { buildNetwork, longestChain, type Correction, type ManualData, type RawData, type Timing } from '../../scripts/data/merge';
+import { buildNetwork, longestChain, type Correction, type ManualBoarding, type ManualData, type RawData, type Timing } from '../../scripts/data/merge';
 import { renderReport } from '../../scripts/data/report';
 import { UNKNOWN_HEADWAY } from '../../scripts/data/route-draft';
+import { validateNetwork } from '../../scripts/data/validate';
 import type { MbusRoute, MbusSnapshot } from '../../scripts/fetch-mangalurubus';
 import type { SlimElement } from '../../scripts/fetch-raw';
 import { search } from '../../src/routing/search';
@@ -71,6 +72,7 @@ const manual: ManualData = {
   corrections: [],
   timings: [{ routeId: '45c', fromStopId: 'state-bank', times: ['10:40', '06:40'], days: 'daily', source: 'test board', checked: '2026-12-01' }],
   fares: [{ operator: 'private', minimumInr: 13, studentNote: '', source: 'test', checked: '2026-06-13' }],
+  boarding: [],
   idHistory: [],
 };
 
@@ -493,6 +495,41 @@ describe('corrections.json', () => {
 
   test('refuses a correction to a route the build does not have', () => {
     expect(() => correct({ type: 'replaceStops', routeId: 'nope', stopIds: along, ...cited })).toThrow('replaceStops nope: no such route');
+  });
+});
+
+describe('boarding.json (#183)', () => {
+  const point = { lat: 12.880012, lon: 74.840004, toward: 'surathkal', source: 'test #183' };
+  const board = (boarding: ManualBoarding[], corrections: Correction[] = []) => buildNetwork(raw, { ...manual, boarding, corrections }, network).network;
+  const urwa = (n: Network) => n.stops.find((s) => s.id === 'urwa-store')!;
+
+  test('adds no points without entries', () => {
+    expect(network.stops.some((s) => s.points)).toBe(false);
+  });
+
+  test('adds each point to its stop, rounded like the stop, with its source', () => {
+    const n = board([{ stopId: 'urwa-store', ...point }]);
+    expect(urwa(n).points).toEqual([{ lat: 12.88001, lon: 74.84, toward: 'surathkal', source: 'test #183' }]);
+    expect(validateNetwork(n)).toEqual([]);
+  });
+
+  test('follows a renumbered route to its current id', () => {
+    const renumber: Correction = { type: 'renumber', routeId: '1', number: '1B', source: 'test', date: '2026-12-08' };
+    expect(urwa(board([{ stopId: 'urwa-store', routes: ['1'], ...point }], [renumber])).points![0].routes).toEqual(['1b']);
+  });
+
+  test('refuses a point for a stop the build does not have', () => {
+    expect(() => board([{ stopId: 'nope', ...point }])).toThrow('boarding.json: no stop "nope"');
+  });
+
+  test('validation catches a point without a source, far from its stop, or toward a stop or for a route the network lacks', () => {
+    const n = board([{ stopId: 'urwa-store', ...point, lat: 12.89, toward: 'nope', routes: ['gone'], source: ' ' }]);
+    expect(validateNetwork(n)).toEqual([
+      'stop urwa-store: a boarding point has no source',
+      'stop urwa-store: a boarding point is more than 300 m away',
+      'stop urwa-store: boarding point toward unknown stop nope',
+      'stop urwa-store: boarding point for unknown route gone',
+    ]);
   });
 });
 

@@ -1,5 +1,6 @@
 // Trip planner (docs/SPEC.md → Routing). Pure functions, no DOM: runs in the worker and in Node.
 import type { Network, Operator, Route, Stop } from '../types';
+import { rideEnds } from './boarding';
 import { haversine, stopsWithin, walkMetres, type LatLon } from './geo';
 import { prune } from './prune';
 import { CHANGE_MIN, rideMin, scoreTrip, walkMin } from './score';
@@ -220,27 +221,36 @@ export function plan(network: Network, from: Endpoint, to: Endpoint, operator?: 
   }
 
   const pointOf = (e: Endpoint): LatLon => ('stopId' in e ? ix.stops.get(e.stopId)! : e);
-  const walked = walkMetres(pointOf(from), pointOf(to));
+  const [start, end] = [pointOf(from), pointOf(to)];
+  const walked = walkMetres(start, end);
   const walk: TripOption | undefined =
     walked <= MAX_WALK ? { legs: [{ kind: 'walk', metres: walked }], changes: 0, walkMetres: walked, scoreMin: walkMin(walked) } : undefined;
-  return prune([...best.values()].map(({ segments, walkEnd }) => toOption(segments, walkEnd)), walk);
+  return prune([...best.values()].map(({ segments, walkEnd }) => toOption(ix, segments, walkEnd, start, end)), walk);
 }
 
-function toOption(segments: Segment[], walkEnd: number): TripOption {
+/** Every walk is measured to where its bus stops and from where the last one let you off. */
+function toOption(ix: Index, segments: Segment[], walkEnd: number, start: LatLon, end: LatLon): TripOption {
   const legs: Leg[] = [];
-  let walk = walkEnd;
+  const walks: number[] = [];
   let prev: string | undefined; // undefined = the origin point
+  let at = start;
   for (const { walkBefore, ride } of segments) {
     const { route, i, j } = ride;
     const stopIds = i < j ? route.stopIds.slice(i, j + 1) : route.stopIds.slice(j, i + 1).reverse();
     const board = stopIds[0];
     const alight = stopIds[stopIds.length - 1];
-    if (walkBefore > 0 || (prev !== undefined && prev !== board)) legs.push({ kind: 'walk', fromStop: prev, toStop: board, metres: walkBefore });
-    legs.push({ kind: 'ride', routeId: route.id, boardStopId: board, alightStopId: alight, stopIds, stops: stopIds.length - 1 });
-    walk += walkBefore;
+    const leg = { kind: 'ride' as const, routeId: route.id, boardStopId: board, alightStopId: alight, stopIds, stops: stopIds.length - 1 };
+    const ends = rideEnds(ix.stops, leg, route);
+    const metres = walkBefore && walkMetres(at, ends.board);
+    if (metres > 0 || (prev !== undefined && prev !== board)) legs.push({ kind: 'walk', fromStop: prev, toStop: board, metres });
+    legs.push(leg);
+    walks.push(metres);
     prev = alight;
+    at = ends.alight;
   }
-  if (walkEnd > 0) legs.push({ kind: 'walk', fromStop: prev, metres: walkEnd });
+  const metresEnd = walkEnd && walkMetres(at, end);
+  if (metresEnd > 0) legs.push({ kind: 'walk', fromStop: prev, metres: metresEnd });
+  const walk = walks.reduce((sum, m) => sum + m, metresEnd);
   const rides = segments.map(({ ride }) => ({ stops: Math.abs(ride.j - ride.i), metres: ride.metres, headwayMin: ride.route.headwayMin }));
   return { legs, changes: segments.length - 1, walkMetres: walk, scoreMin: scoreTrip(walk, rides) };
 }

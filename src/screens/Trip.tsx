@@ -9,6 +9,7 @@ import { ShowMap, useMapReachable } from '../map/ShowMap';
 import { mapSupported } from '../map/support';
 import { stopLabel } from '../names';
 import { back, href } from '../router';
+import { rideEnds } from '../routing/boarding';
 import { walkMetres } from '../routing/geo';
 import {
   advance,
@@ -124,12 +125,12 @@ function OnTrip({ trip, data, wide, onUpdate, onEnd }: OnTripProps) {
     : boarding
       ? far
         ? t('trip.fromRoute', { distance: distance(away, lang) })
-        : t('plan.walking', { distance: distance(walkMetres(fix, data.stopById.get(ride.boardStopId)!), lang) })
+        : t('plan.walking', { distance: distance(walkMetres(fix, rideEnds(data.stopById, ride).board), lang) })
       : far && phase !== 'arrived' && t('trip.offRoute');
 
   useEffect(() => {
     if (!fix) return;
-    const next = advance(trip, fix, data.stopById);
+    const next = advance(trip, fix, data.stopById, data.routeById);
     if (next === trip) return;
     onUpdate(next);
     if (alertDue(trip, next)) alertGetOff(t('getOffSoon'), exit);

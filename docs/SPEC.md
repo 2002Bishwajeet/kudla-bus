@@ -102,7 +102,7 @@ Data quality is the whole product. A Node script (scripts/build-data.ts, run wit
 | [KSRTC Mangaluru bus stand timetable](https://ksrtc.karnataka.gov.in/storage/pdf-files/Time%20Table/Mangaluru.pdf) (official PDF, from KSRTC's [bus station wise services](https://ksrtc.karnataka.gov.in/new-page/Bus%20station%20wise%20services/en)) | 542 scheduled departures a day from the KSRTC (Bejai) stand: From, To, Service Class, Via Place, Departure Time; mostly inter-city, with a suburban layer such as Mudipu via Thokkottu | Departure times for KSRTC routes through the stand | Public PDF on ksrtc.karnataka.gov.in, credited. Switched on by `ksrtcTimetable.permitted` in data/manual/sources.json (#142, #176). Credit: "Timings: KSRTC (ksrtc.karnataka.gov.in)" |
 | data/manual/timings.json (hand-collected) | Private-bus departure times from the timing boards and time-keepers at the service bus stand and other terminals | Departure times for private routes | ODbL (same as output) |
 | data/manual/fares.json (hand-maintained) | Fare rules per operator: minimum fare, stage fares where collected, student concession | Fare display | ODbL (same as output) |
-| data/manual/*.json (others, in repo) | Aliases, coordinate overrides, KSRTC city routes, corrections | Wins over every other source | ODbL (same as output) |
+| data/manual/*.json (others, in repo) | Aliases, coordinate overrides, KSRTC city routes, corrections, boarding points | Wins over every other source | ODbL (same as output) |
 
 [mangaloretaxi.com city routes](https://mangaloretaxi.com/travel-plus/buses/mangalore-city-bus-routes/) is for manual cross-checks only; do not scrape it.
 
@@ -113,7 +113,7 @@ Data quality is the whole product. A Node script (scripts/build-data.ts, run wit
 3. Join CSV stop sequences onto Wikipedia routes by csv.busNumber == wiki.oldNumber, then confirm the endpoints roughly match (fuzzy name match on first and last stop). Unconfirmed joins go to the report, not the output.
 4. CSV routes with no Wikipedia match: keep them with numberConfidence: "old" and show "number may have changed" in the UI.
 5. Add KSRTC city routes from data/manual/ksrtc.json (empty at first; filled by hand from news and from what you see on the street).
-6. Apply data/manual/corrections.json last.
+6. Apply data/manual/corrections.json last. Then add the boarding points in data/manual/boarding.json to their stops (see Boarding points).
 7. Assume every route also runs in reverse unless oneWay: true is set manually.
 8. Since April 2023 all city buses start from the service bus stand, not the State Bank city stand. Map the stop name "State Bank" to the service bus stand's coordinates.
 
@@ -139,6 +139,12 @@ type Network = {
     lat: number; lon: number;
     aliases: string[];
     approx?: true;          // placed at the area or landmark it is named after, not on a known bus stop
+    points?: {              // where buses stop, when that differs by direction or route; see Boarding points
+      lat: number; lon: number;
+      routes?: string[];    // route ids that stop here
+      toward?: string;      // the next stop's id in the direction of travel
+      source: string;       // the rider report or survey it came from
+    }[];
   }[];
   routes: {
     id: string;             // slug of the number ("45c"); of number + from + to for every route that shares its number ("45c-state-bank-kaikamba"); -2, -3 by stop sequence for the rest, after those that keep theirs (see Id history); given after corrections.json, so added and renumbered routes follow it too
@@ -176,6 +182,17 @@ type Network = {
 ```
 
 **Id history:** ids end up in links, pins, recents and a saved trip, so a refresh must not break them. A stop or place keeps the id of the nearest one in the committed network.json within 800 m under the same slug, stops on a route first. A route keeps the id of a committed route it still runs (the same ends and 70% of its stops in order, likest first) while that id is still its number, or number + ends, with or without a -2, -3. So a new namesake takes a free -2, -3 suffix, never an id in use. The build compares its output with the committed network.json and appends every stop, place or route id that changed (old → new) to data/manual/id-history.json, which never loses an entry. A gone stop or place moved to the nearest new one within 800 m that shares one of its names; a gone route to the route with its number and ends, else to its renumbering (the same ends and 70% of its stops in order). network.json ships the history as `moved`, each old id resolved to the id in use now, and the app looks every id it reads up through it. corrections.json and timings.json may use an old id; the build resolves them the same way. Each correction names a route by its id after the corrections above it; timings apply after all corrections.
+
+**Boarding points (#183):** one stop name is one map point, but at a big junction buses stop on the side of the road they are heading for, and some routes stop apart from the rest. data/manual/boarding.json (empty at first) lists those places, one entry per point, filled from rider reports and surveys, never invented. An entry looks like this (an example, not data):
+
+```jsonc
+[
+  // Kankanady, the side for buses toward Falnir; a second entry with "toward": "pumpwell" gives the other side.
+  { "stopId": "kankanady", "lat": 12.87012, "lon": 74.85904, "toward": "falnir", "source": "#123 rider report" }
+]
+```
+
+`stopId`, `toward` and `routes` are ids from network.json; old ids follow the Id history. The build stops on a stop it does not have, and validation on a point with no source, more than 300 m from its stop, or toward a stop or for a route the network lacks. For a bus on a route heading for a next stop, the app takes the point that lists the route and that `toward`, then one with that `toward`, then one that lists the route and names no other direction, then the stop's own point. Plan's walks, the walking-directions link, the Trip map's board and exit markers and the get-off alert use it; stop lists, search and Nearby keep the stop's own point and name.
 
 **Monthly refresh:** a GitHub Action on the 1st of each month re-fetches data/raw/, rebuilds, and opens a pull request with the diff and the new report.md. It never deploys by itself, because a changed route list needs a human look. Merging the PR deploys.
 

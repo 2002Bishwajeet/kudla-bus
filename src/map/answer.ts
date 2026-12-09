@@ -1,6 +1,7 @@
 import type { NetworkData } from '../data';
+import { placed, rideEnds } from '../routing/boarding';
 import type { TripOption } from '../routing/plan';
-import { rides, type ActiveTrip } from '../trip';
+import { rides, type ActiveTrip, type Ride } from '../trip';
 import type { Route, Stop } from '../types';
 
 export interface MapAnswer {
@@ -25,7 +26,14 @@ export interface TripFocus {
 const ON_BOARD_MIN_ZOOM = 13;
 
 const stopsOf = (data: NetworkData, ids: string[]): Stop[] => ids.flatMap((id) => data.stopById.get(id) || []);
-const unique = (ids: string[]) => ids.filter((id, i) => ids.indexOf(id) === i);
+const unique = (stops: Stop[]) => stops.filter((s, i) => stops.findIndex((x) => x.id === s.id) === i);
+
+function rideLine(data: NetworkData, ride: Ride): Stop[] {
+  const { board, alight } = rideEnds(data.stopById, ride, data.routeById.get(ride.routeId));
+  const line = stopsOf(data, ride.stopIds);
+  const last = line.length - 1;
+  return line.map((s, k) => (k === 0 ? placed(s, board) : k === last ? placed(s, alight) : s));
+}
 
 export const stopAnswer = (...stops: Stop[]): MapAnswer => ({ lines: [], stops });
 
@@ -35,22 +43,19 @@ export function routeAnswer(data: NetworkData, route: Route): MapAnswer {
 }
 
 export function tripAnswer(data: NetworkData, option: TripOption): MapAnswer {
-  const all = rides(option);
+  const lines = rides(option).map((r) => rideLine(data, r));
   return {
-    lines: all.map((r) => stopsOf(data, r.stopIds)),
-    stops: stopsOf(data, unique(all.flatMap((r) => [r.boardStopId, r.alightStopId]))),
-    along: stopsOf(data, unique(all.flatMap((r) => r.stopIds))),
+    lines,
+    stops: unique(lines.flatMap((l) => [l[0], l[l.length - 1]])),
+    along: unique(lines.flat()),
   };
 }
 
 export function tripFocus(data: NetworkData, { option, leg, phase, passed }: ActiveTrip): TripFocus {
-  const ride = rides(option)[leg];
-  const next = data.stopById.get(ride.stopIds[passed + 1]);
-  const exit = data.stopById.get(ride.alightStopId);
-  if (phase === 'toBoard') {
-    const board = data.stopById.get(ride.boardStopId);
-    return { next, target: board, walkTo: board, exit };
-  }
+  const line = rideLine(data, rides(option)[leg]);
+  const next = line[passed + 1];
+  const exit = line[line.length - 1];
+  if (phase === 'toBoard') return { next, target: line[0], walkTo: line[0], exit };
   if (phase === 'nearGetOff') return { next, target: exit, exit, getOffSoon: true };
   return phase === 'onBoard' ? { next, target: next, exit, minZoom: ON_BOARD_MIN_ZOOM } : { next, exit };
 }
