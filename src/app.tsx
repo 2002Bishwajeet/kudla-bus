@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { BRAND, HOME_TITLE } from './brand';
 import { version } from '../package.json';
 import { currentId, useNetwork, withCurrentIds } from './data';
 import { getLang, setLang, t, type Lang } from './i18n/t';
@@ -19,7 +20,7 @@ import { Shortcuts } from './screens/Shortcuts';
 import { Trip } from './screens/Trip';
 import { pinned } from './storage';
 import { IosBanner } from './ui/Banner';
-import { BRAND, BrandMark, HOME_TITLE } from './ui/BrandMark';
+import { BrandMark } from './ui/BrandMark';
 import { EmptyState } from './ui/EmptyState';
 import { ArrowBack, Search, Settings as SettingsIcon } from './ui/icons';
 import { Loading } from './ui/Loading';

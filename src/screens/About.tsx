@@ -1,4 +1,5 @@
 import { version as appVersion } from '../../package.json';
+import { BRAND } from '../brand';
 import { useLoad } from '../data';
 import { longDate } from '../format';
 import { useState } from 'preact/hooks';
@@ -7,7 +8,6 @@ import { checkNow, tripActive } from '../pwa';
 import { feedback } from '../report';
 import { PRIVACY_HREF } from '../router';
 import type { Network } from '../types';
-import { BRAND } from '../ui/BrandMark';
 import { EmptyState } from '../ui/EmptyState';
 import { Report } from '../ui/Report';
 

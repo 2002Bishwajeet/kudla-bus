@@ -1,7 +1,9 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import config from '../vite.config';
+import { buildPages } from '../scripts/pages/pages';
+import type { Network } from '../src/types';
 import pkg from '../package.json';
 
 const read = (path: string) => readFileSync(path, 'utf8');
@@ -26,12 +28,14 @@ test('the README and package description carry no stale claims (#234)', () => {
   expect(read('CHANGELOG.md').split('\n## ')[1]).toMatch(/^Unreleased/);
 });
 
-test('the page names its canonical URL, and robots.txt points at a sitemap of the home URL (#234)', () => {
+test('the page names its canonical URL, and robots.txt points at the generated sitemap (#234, #241)', () => {
   expect(config.define?.['import.meta.env.SITE_URL']).toBe(JSON.stringify(SITE));
   const html = read('index.html');
   expect(html).toContain('<link rel="canonical" href="%SITE_URL%" />');
   expect(html).toContain('<meta property="og:url" content="%SITE_URL%" />');
   expect(read('public/robots.txt')).toMatch(/^User-agent: \*\nAllow: \/\n/);
   expect(read('public/robots.txt')).toContain(`Sitemap: ${SITE}sitemap.xml`);
-  expect([...read('public/sitemap.xml').matchAll(/<loc>(.+)<\/loc>/g)].map(([, loc]) => loc)).toEqual([SITE]);
+  expect(existsSync('public/sitemap.xml')).toBe(false);
+  const network: Network = JSON.parse(read('public/data/network.json'));
+  expect(buildPages(network, SITE).get('sitemap.xml')).toContain(`<loc>${SITE}</loc>`);
 });

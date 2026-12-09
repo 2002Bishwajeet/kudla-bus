@@ -1,7 +1,5 @@
+import { BRAND } from '../brand';
 import glyph from './brand-glyph.json';
-
-export const BRAND = 'Mangalore Bus';
-export const HOME_TITLE = `${BRAND}: city bus routes, stops & timings`;
 
 export function BrandMark() {
   return (

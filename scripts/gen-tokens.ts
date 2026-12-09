@@ -34,9 +34,9 @@ const ROLES: Record<string, DynamicColor> = {
   'inverse-primary': M.inversePrimary,
 };
 
-const PLATE = { plate: '#141414', 'plate-ink': BRAND };
+export const PLATE = { plate: '#141414', 'plate-ink': BRAND };
 
-function colorRoles(dark: boolean): Record<string, string> {
+export function colorRoles(dark: boolean): Record<string, string> {
   const scheme = new SchemeFidelity(Hct.fromInt(argbFromHex(BRAND)), dark, 0);
   const hex = (role: DynamicColor) => hexFromArgb(role.getArgb(scheme));
   const roles = Object.fromEntries(Object.entries(ROLES).map(([name, role]) => [name, hex(role)]));
