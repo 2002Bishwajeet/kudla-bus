@@ -1,7 +1,8 @@
 import type { ComponentChildren, VNode } from 'preact';
 import { afterEach, expect, test } from 'vitest';
 import { setLang, type Lang } from '../src/i18n/t';
-import { Credits, OfflineMapCard, dataVersion } from '../src/screens/Settings';
+import { version } from '../package.json';
+import { Credits, OfflineMapCard, VersionNote, dataVersion } from '../src/screens/Settings';
 
 type Node = VNode<{ children?: ComponentChildren; href?: string }>;
 const nodes = (n: ComponentChildren): Node[] => {
@@ -41,6 +42,10 @@ test('data version shows only the long date', () => {
   expect(dataVersion('2026-03-05T10:20:30Z', 'en')).toBe('Updated March 5, 2026');
   expect(dataVersion(undefined, 'en')).toBe('—');
   expect(dataVersion('v7', 'en')).toBe('v7');
+});
+
+test('the data date is followed by the app version from package.json (#170)', () => {
+  expect(text(VersionNote({ version: '2026-03-05T10:20:30Z', lang: 'en' }))).toBe(`Updated March 5, 2026 · App ${version}`);
 });
 
 test('offline map card: not downloaded offers Download with size and no progress bar', () => {

@@ -1,7 +1,7 @@
 {
   "name": "kudla-bus",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Offline-first bus finder for Mangalore (Kudla). No install, no account, no server.",
   "license": "MIT",
   "type": "module",
@@ -28,6 +28,7 @@
     "preact": "^11.3.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@lhci/cli": "^0.16.1",
     "@maplibre/maplibre-gl-style-spec": "^27.0.0",
     "@material/material-color-utilities": "^0.3.0",

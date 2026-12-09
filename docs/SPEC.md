@@ -67,18 +67,18 @@ The app follows Material 3, implemented by hand with CSS custom properties. Do n
 - Touch targets at least 48 × 48 px. Contrast at least 4.5:1 (the generated M3 pairs already meet this; keep text on its on-* pair). Check the terracotta primary in dark mode specifically.
 - Motion: only standard M3 easing on sheet open/close, 200 ms; honour prefers-reduced-motion.
 
-**Layout:** one column, max width 600 px, centred on tablets and desktops. A bottom **navigation bar** with three destinations: Nearby, Plan, Routes. Settings sits behind an icon in the top app bar.
+**Layout:** one column on phones, up to 720 px centred on tablets; desktops (≥ 1024 px) use a left rail and list/detail panes (owner decision 2026-12-08, `docs/DESIGN.md` Wide screens). On phones and tablets a bottom **navigation bar** with three destinations: Nearby, Plan, Routes. Settings sits behind an icon in the top app bar.
 
 | Screen | M3 components | What it shows |
 |---|---|---|
 | Nearby (home) | Top app bar with search bar, "Locate me" FAB, cards | Search bar on top (tap opens live search). Under it, pinned places and recents as chips, then the 3 nearest stops as cards: stop name, distance, walking minutes, route-number chips. If location is denied, the search bar does the job. Location is asked for only on a tap, never on open (owner decision 2026-12-08): until it is allowed, a card says why ("Find stops near you", used on this phone only) with a "Use my location" button, and the last known stops if any; once allowed, later visits find you without a tap. After a denial the card stays: "Location is off for this site", how to turn it on for the user's platform, "Try again", and search; it turns into nearby stops on its own once location is allowed. A card with more than 8 routes ends its plate row with "All N buses": on a wide layout it opens the stop beside the list; on a phone, which has no stop screen, it expands the row in place (see #148; owner to confirm). |
 | Live search | Full-screen M3 search view | Results update on every keystroke, grouped: Recent, Stops, Places, Routes. Matches in all three languages and known spelling variants. Tapping a stop or place goes to Plan with it as "To"; tapping a route opens it. |
 | Plan | Search bar, cards | "From" defaults to my location once location is allowed; until then it is empty, with "My location" in its picker (owner decision 2026-12-08). "To" uses live search. Up to 3 trip cards: walk to stop → bus number chip → get off at stop → (change bus) → walk. Each card shows transfers, total walking, next departures or frequency, fare and student fare. A "Start trip" button turns on the get-off alert. |
-| Trip in progress | Card pinned at top, progress list | Stops passed, next stop, "Get off at X" in large type. Keeps the screen on (Wake Lock). Vibrates and notifies one stop before. "End trip" button. |
+| Trip in progress | Full-screen map with a bottom sheet (#78); a card and progress list when the map cannot load | Stops passed, next stop, "Get off at X" in large type. Keeps the screen on (Wake Lock). Vibrates and notifies one stop before. "End trip" button. |
 | Routes | Search bar, list | All routes, searchable by number or place. Each row: number, from → to, a KSRTC badge on KSRTC routes only (the operator filter covers the rest), and "via <stop>" when two routes share both ends (#136). |
 | Route detail | Top app bar with back, list | Ordered stop list, frequency, departure times if known, fare, operator, "Report a problem" text button. |
 | Map (optional) | Bottom sheet over full-screen map | Opened from any card. Shows my location, the stops in the answer and the route line. Lazy-loaded. |
-| Settings | List with radio buttons | Language, theme (system/light/dark), pinned places, "Clear recents", data version and date, offline map status, attribution and licences. |
+| Settings | List with radio buttons | Language, theme (system/light/dark), buses to show (all/private/KSRTC), pinned places, "Clear recents", data date and app version, offline map status, attribution and licences. |
 
 **Empty and error states** (each must exist, as one line of text plus one action):
 
@@ -309,7 +309,7 @@ Start with 10 trips covering the routes you actually use. The coordinates above 
 - Same in airplane mode after "Download offline map": the map renders and pans with no network errors in the console.
 - With WebGL disabled, every screen still answers as a list and the map toggle explains why it is off.
 - Live search returns results from the first letter, finds "Kankanady" when typed "kankanadi", and answers within 50 ms on a low-end phone.
-- Plan from State Bank to Katipalla Kaikamba returns a direct 37A (Wikipedia lists it as State Bank → Katipalla Kaikamba, every 10 min).
+- Plan from State Bank to Katipalla Kaikamba returns a direct 45C first (MangaluruBus data; every 10 min).
 - Plan between two stops on different routes returns a one-change trip naming the change stop.
 - Trip cards show departure times where known, frequency otherwise, and "from ₹X" with the student line.
 - Get-off alert fires one stop early in the Playwright test and on a real ride.

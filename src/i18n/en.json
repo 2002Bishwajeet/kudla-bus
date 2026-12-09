@@ -17,6 +17,7 @@
   "settings.clearRecents": "Clear recents",
   "settings.dataVersion": "Data version",
   "settings.dataUpdated": "Updated {date}",
+  "settings.appVersion": "App {version}",
   "settings.busesNote": "Used on Nearby, Plan and Routes",
   "settings.attribution": "Attribution and licences",
   "locating": "Finding you…",
