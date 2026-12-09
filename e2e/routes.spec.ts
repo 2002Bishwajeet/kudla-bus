@@ -50,15 +50,12 @@ test('the list shows every route and the search narrows it by number', async ({ 
   await expect(search(page)).toBeFocused();
 });
 
-test('the list says where bus numbers come from, with a link to the correction form, in every language', async ({ page }) => {
+test('the list says where bus numbers come from, in every language', async ({ page }) => {
   await page.goto('./#/routes');
   for (const [lang, dict] of [['en', en], ['kn', kn], ['hi', hi]] as const) {
     await page.evaluate((l) => localStorage.setItem('mb:v1:lang', l), lang);
     await page.reload();
     await expect(main(page).getByText(dict['notice.data'])).toBeVisible();
-    const fix = main(page).getByRole('link', { name: dict['notice.fix'] });
-    await expect(fix).toHaveAttribute('target', '_blank');
-    expect(new URL((await fix.getAttribute('href'))!).searchParams.get('template')).toBe('route-correction.yml');
   }
 });
 
@@ -68,7 +65,7 @@ test('a place name finds the routes that call there', async ({ page }) => {
   await expect(routeLink(page, '45C')).toBeVisible();
 });
 
-test('route detail shows stops, frequency, fare and a prefilled report link', async ({ page }) => {
+test('route detail shows stops, frequency, fare and a report button', async ({ page }) => {
   await page.goto('./#/routes');
   await search(page).fill('45C');
   await routeLink(page, '45C').click();
@@ -101,33 +98,27 @@ test('route detail shows stops, frequency, fare and a prefilled report link', as
   );
   await expect(maps.first()).toHaveAttribute('target', '_blank');
 
-  const report = page.getByRole('link', { name: en['report.wrongBus'] });
-  await expect(report).toHaveAttribute('target', '_blank');
-  const url = new URL((await report.getAttribute('href'))!);
-  expect(url.origin + url.pathname).toBe('https://github.com/2002Bishwajeet/mangalore-bus/issues/new');
-  const names = route.stopIds.map(stopName);
-  expect(Object.fromEntries(url.searchParams)).toEqual({
-    template: 'route-correction.yml',
-    title: 'Wrong bus: 45C',
-    shown: `45C: ${names[0]} → ${names[names.length - 1]}\nStops: ${names.join(', ')}`,
-    version: net.version,
-  });
-  await expect(page.getByRole('link', { name: en['report.email'] })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: en['report.wrongBus'] })).toBeVisible();
+  await expect(page.getByRole('link', { name: en['report.wrongBus'] })).toHaveCount(0);
 
   await expect
     .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('mb:v1:recents') || '[]')))
     .toContainEqual({ kind: 'route', id: route.id, label: '45C' });
 });
 
-test('report is disabled with a hint while offline', async ({ page, context }) => {
+test('a report sent offline waits on the phone, and the rider is told it will go when online', async ({ page, context }) => {
   await page.goto('./#/routes');
   await expect(rows(page)).toHaveCount(net.routes.length);
 
   await context.setOffline(true);
   await routeLink(page, '45C').click();
-  await expect(page.getByRole('button', { name: en['report.wrongBus'] })).toBeDisabled();
-  await expect(page.getByRole('link', { name: en['report.wrongBus'] })).toHaveCount(0);
-  await expect(main(page)).toContainText(en['report.offline']);
+  await page.getByRole('button', { name: en['report.wrongBus'] }).click();
+  await page.getByRole('textbox', { name: en['report.what'] }).fill('The 45C no longer runs on Sundays.');
+  await page.getByRole('button', { name: en['report.send'], exact: true }).click();
+  await expect(page.getByText(en['report.queued'])).toBeVisible();
+  const queued = await page.evaluate(() => JSON.parse(localStorage.getItem('mb:v1:reports') || '[]'));
+  expect(queued).toHaveLength(1);
+  expect(queued[0].report).toMatchObject({ kind: 'problem', route: route.id, text: expect.stringMatching(/^The 45C no longer runs on Sundays\./) });
 });
 
 test('tapping a stop plans a trip to it; back keeps the filtered list', async ({ page }) => {
@@ -269,40 +260,36 @@ test.describe('stops without a known location', () => {
   test.describe('with a good fix', () => {
     test.use({ geolocation: { ...HERE, accuracy: 12 }, permissions: ['geolocation'] });
 
-    test('route detail lists unlocated stops in place, and I am here drafts a stop-location issue only on a tap', async ({ page }, testInfo) => {
+    test('route detail lists unlocated stops in place, and I am here sends the spot to the report worker only on a tap', async ({ page }, testInfo) => {
       await page.goto(`./#/route/${gapRoute.id}`);
       const expected = [...gapsAfter(-1), ...gapRoute.stopIds.flatMap((id, i) => [stopName(id), ...gapsAfter(i)])];
       const names = async () => (await stopList(page).locator('.list-item-text').allInnerTexts()).map((n) => n.split('\n')[0]);
       await expect.poll(names).toEqual(expected);
       await expect(gapRow(page)).toContainText(en['route.unlocated']);
       await expect(gapRow(page).getByRole('link')).toHaveCount(0);
-      await expect(main(page)).not.toContainText(en['here.privacy']);
+      await expect(main(page)).not.toContainText(en['mark.privacy']);
       expect(await geoCalls(page)).toBe(0);
 
       await imHere(page).click();
       await expect(imHere(page)).toHaveAttribute('aria-expanded', 'true');
-      await expect(gapRow(page)).toContainText(en['here.privacy']);
+      await expect(gapRow(page)).toContainText(en['mark.privacy']);
       await expect(gapRow(page).getByRole('status')).toHaveText(fill('here.found', { m: 12 }));
       expect(await geoCalls(page)).toBeGreaterThan(0);
 
-      const send = gapRow(page).getByRole('link', { name: en['here.send'] });
-      await expect(gapRow(page)).toContainText(en['here.sendNote']);
-      const url = new URL((await send.getAttribute('href'))!);
-      expect(url.origin + url.pathname).toBe('https://github.com/2002Bishwajeet/mangalore-bus/issues/new');
-      expect(url.searchParams.get('template')).toBe('stop-location.yml');
-      expect(url.searchParams.get('title')).toBe(`Stop location: ${gapName()}`);
-      expect(url.searchParams.get('stop')).toBe(gapName());
-      expect(url.searchParams.get('route')).toBe(gapRoute.number);
-      expect(url.searchParams.get('coordinates')).toBe('12.88123, 74.84321');
-      expect(url.searchParams.get('details')).toContain('Accuracy: 12 m');
-      await expect(send).toHaveAttribute('target', '_blank');
-      await expect(gapRow(page).getByRole('link', { name: en['report.email'] })).toHaveCount(0);
-
-      if (testInfo.project.name !== 'android-chromium') return;
-      for (const colorScheme of ['light', 'dark'] as const) {
-        await page.emulateMedia({ colorScheme });
-        await evidence(page, testInfo, `route-gaps-${colorScheme}`);
+      const send = gapRow(page).getByRole('button', { name: en['here.send'] });
+      await expect(send).toBeVisible();
+      await expect(gapRow(page).getByRole('link')).toHaveCount(0);
+      if (testInfo.project.name === 'android-chromium') {
+        for (const colorScheme of ['light', 'dark'] as const) {
+          await page.emulateMedia({ colorScheme });
+          await evidence(page, testInfo, `route-gaps-${colorScheme}`);
+        }
       }
+
+      await send.click();
+      await expect(page.getByText(en['report.queued'])).toBeVisible();
+      const [queued] = await page.evaluate(() => JSON.parse(localStorage.getItem('mb:v1:reports') || '[]'));
+      expect(queued.report).toMatchObject({ kind: 'stop-mark', text: gapName(), route: gapRoute.id, lat: HERE.latitude, lon: HERE.longitude, accuracy: 12 });
     });
 
     test('the timeline meets the first and last dots and runs on through an open I am here panel (#101)', async ({ page }, testInfo) => {
@@ -345,15 +332,16 @@ test.describe('stops without a known location', () => {
       }
     });
 
-    test('reports an approximate stop under its English name when the app is in Kannada', async ({ page }) => {
+    test('reports an approximate stop by its id when the app is in Kannada', async ({ page }) => {
       const stop = net.stops.find((s) => s.approx && s.name.kn)!;
       const onRoute = net.routes.find((r) => r.stopIds.includes(stop.id))!;
       await page.addInitScript(() => localStorage.setItem('mb:v1:lang', 'kn'));
       await page.goto(`./#/route/${onRoute.id}`);
       await main(page).getByRole('button', { name: `${kn['here.button']}: ${stop.name.kn}`, exact: true }).first().click();
-      const url = new URL((await main(page).getByRole('link', { name: kn['here.send'] }).getAttribute('href'))!);
-      expect(url.searchParams.get('title')).toBe(`Stop location: ${stop.name.en}`);
-      expect(url.searchParams.get('stop')).toBe(stop.name.en);
+      await main(page).getByRole('button', { name: kn['here.send'] }).click();
+      await expect(page.getByText(kn['report.queued'])).toBeVisible();
+      const [queued] = await page.evaluate(() => JSON.parse(localStorage.getItem('mb:v1:reports') || '[]'));
+      expect(queued.report).toMatchObject({ kind: 'stop-mark', stopId: stop.id, route: onRoute.id });
     });
   });
 
@@ -393,7 +381,7 @@ test.describe('stops without a known location', () => {
       await imHere(page).click();
       await expect(gapRow(page).getByRole('status')).toHaveText(fill('here.rough', { m: 200 }));
       await expect(gapRow(page).getByRole('button', { name: en['action.retry'] })).toBeVisible();
-      await expect(gapRow(page).getByRole('link', { name: en['here.sendAnyway'] })).toHaveAttribute('href', /template=stop-location\.yml/);
+      await expect(gapRow(page).getByRole('button', { name: en['here.sendAnyway'] })).toBeVisible();
       if (testInfo.project.name === 'android-chromium') await shootGapRow(page, testInfo, 'here-rough');
     });
   });

@@ -4,6 +4,7 @@ compatibility_date = "2026-12-01"
 
 [vars]
 APP_ORIGINS = ""
+GITHUB_REPO = "2002Bishwajeet/mangalore-bus"
 
 [[d1_databases]]
 binding = "DB"

@@ -54,25 +54,27 @@ test('State Bank to Katipalla Kaikamba shows a direct 45C first', async ({ page 
     const nav = (await page.getByRole('navigation').boundingBox())!;
     expect(start.y + start.height).toBeLessThanOrEqual(nav.y);
     const showMap = (await first.getByRole('button', { name: en['map.show'] }).boundingBox())!;
-    const wrongBus = (await first.getByRole('link', { name: en['report.wrongBus'] }).boundingBox())!;
+    const wrongBus = (await first.getByRole('button', { name: en['report.wrongBus'] }).boundingBox())!;
     expect(wrongBus.y).toBeCloseTo(showMap.y, 0);
     expect(wrongBus.x).toBeGreaterThan(showMap.x + showMap.width);
     await shot(page, testInfo, `plan-${colorScheme}`);
   }
 
   const [from, to] = [stopName(STATE_BANK), stopName(KAIKAMBA)];
-  const wrongBus = cards(page).first().getByRole('link', { name: en['report.wrongBus'] });
-  await expect(wrongBus).toHaveAttribute('target', '_blank');
-  const q = new URL((await wrongBus.getAttribute('href'))!).searchParams;
-  expect(q.get('template')).toBe('route-correction.yml');
-  expect(q.get('title')).toBe(`Wrong bus: 45C from ${from} to ${to}`);
-  expect(q.get('trip')).toBe(`${from} → ${to}`);
-  expect(q.get('shown')).toMatch(new RegExp(`^45C: ${from} → ${to}\nStops: ${from}, `));
-  expect(q.get('version')).toBe(net.version);
+  const card = cards(page).first();
+  await expect(card.getByRole('link', { name: en['report.wrongBus'] })).toHaveCount(0);
+  await card.getByRole('button', { name: en['report.wrongBus'] }).click();
+  await card.getByRole('textbox', { name: en['report.what'] }).fill('It turned off before Kaikamba.');
+  await card.getByRole('button', { name: en['report.send'], exact: true }).click();
+  await expect(page.getByText(en['report.queued'])).toBeVisible();
+  const [queued] = await page.evaluate(() => JSON.parse(localStorage.getItem('mb:v1:reports') || '[]'));
+  expect(queued.report).toMatchObject({
+    kind: 'problem',
+    route: route!.id,
+    text: `It turned off before Kaikamba.\n\nWrong bus: 45C from ${from} to ${to}\nData version: ${net.version}`,
+  });
 
   await expect(page.getByRole('main').getByText(en['notice.data'])).toBeVisible();
-  const fix = page.getByRole('main').getByRole('link', { name: en['notice.fix'] });
-  expect(new URL((await fix.getAttribute('href'))!).searchParams.get('template')).toBe('route-correction.yml');
 });
 
 test('a pair on different routes shows a one-change card naming the change stop', async ({ page }, testInfo) => {

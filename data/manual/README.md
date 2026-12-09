@@ -1,6 +1,6 @@
 # Route corrections
 
-`corrections.json` holds what riders and the boards at the bus stands tell us. The build applies it last, so a correction always wins over Wikipedia and the CSV. Riders send corrections with the "Wrong bus?" link in the app, which opens the [route correction form](../../.github/ISSUE_TEMPLATE/route-correction.yml).
+`corrections.json` holds what riders and the boards at the bus stands tell us. The build applies it last, so a correction always wins over Wikipedia and the CSV. Riders send corrections with "Wrong bus?" in the app; the report worker files each as a `rider-report` issue. Maintainers can use the [route correction form](../../.github/ISSUE_TEMPLATE/route-correction.yml).
 
 ## Writing one
 
