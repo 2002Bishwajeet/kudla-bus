@@ -1049,7 +1049,7 @@ button.search-bar:focus-visible {
 .search-actions {
   margin-top: 24px;
 }
-.search-empty + .search-actions {
+.search-empty + .search-notes:empty + .search-actions {
   margin-top: 0;
 }
 .map-pick-bar {

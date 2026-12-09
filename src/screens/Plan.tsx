@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { currentId, currentTripKey, useNetwork, type NetworkData } from '../data';
+import { currentId, currentTripKey, placeOf, useNetwork, type NetworkData } from '../data';
 import { number } from '../format';
 import { getLang, t } from '../i18n/t';
 import { askOnNextScreen, liveFix, useLocation, type LocationState } from '../location';
@@ -85,7 +85,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
   const fromName = ends.from ? name(ends.from)! : t('plan.here');
 
   const fix = liveFix(loc);
-  const point = (r: Ref): Endpoint => (r.kind === 'stop' ? { stopId: r.id } : data.placeById.get(r.id)!);
+  const point = (r: Ref): Endpoint => (r.kind === 'stop' ? { stopId: r.id } : placeOf(data, r.id)!);
   const from = ends.from ? point(ends.from) : fix;
   const to = dest && point(dest);
   const refs = `${refKey(ends.from)}>${refKey(dest)}|${filter}`;
@@ -120,7 +120,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
 
   const pin = dest && pins.find((p) => refKey(p) === toId);
   const togglePin = (r: Ref) => {
-    const at = r.kind === 'stop' ? data.stopById.get(r.id)! : data.placeById.get(r.id)!;
+    const at = r.kind === 'stop' ? data.stopById.get(r.id)! : placeOf(data, r.id)!;
     if (!pinned.toggle({ name: toName, kind: r.kind, id: r.id, lat: at.lat, lon: at.lon }, pins)) setPinsFullAt(refKey(r));
     onPins(pinned.get());
   };

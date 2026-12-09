@@ -232,8 +232,18 @@ describe('GET /resolve', () => {
     const get = fakeFetch(() => redirect('https://evil.example/@12.88,74.85'));
     for (const link of ['https://evil.example/x', 'https://goo.gl/AbCd', 'http://maps.app.goo.gl/AbCd']) expect((await resolve(link)).status).toBe(400);
     expect(get).not.toHaveBeenCalled();
-    fakeFetch((url) => redirect(url === SHORT ? 'https://evil.example/next' : PLACE));
-    expect((await resolve(SHORT)).status).toBe(404);
+    for (const off of ['https://evil.example/next', 'https://google.evil.com/next', 'https://maps.google.attacker.net/next', 'https://notgoogle.com/next']) {
+      const hops = fakeFetch((url) => redirect(url === SHORT ? off : PLACE));
+      expect((await resolve(SHORT)).status).toBe(404);
+      expect(hops.mock.calls.map(([url]) => url)).toEqual([SHORT]);
+    }
+  });
+
+  it('follows hops across Google hosts, consent and country domains included', async () => {
+    const hops = ['https://consent.google.com/m?continue=x', 'https://www.google.co.in/maps/next', 'https://maps.google.com/next'];
+    const get = fakeFetch((url) => redirect(url === SHORT ? hops[0] : hops[hops.indexOf(url) + 1] ?? PLACE));
+    expect((await resolve(SHORT)).status).toBe(200);
+    expect(get.mock.calls.map(([url]) => url)).toEqual([SHORT, ...hops]);
   });
 
   it('answers 404 when the link ends without a point', async () => {

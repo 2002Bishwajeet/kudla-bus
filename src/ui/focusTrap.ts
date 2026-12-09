@@ -8,7 +8,7 @@ export function trapFocus(box: HTMLElement, onEscape: () => void): () => void {
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'Escape') return onEscape();
     if (e.key !== 'Tab') return;
-    const all = box.querySelectorAll<HTMLElement>(FOCUSABLE);
+    const all = [...box.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => !el.closest('[hidden]'));
     const first = all[0];
     const last = all[all.length - 1];
     const at = document.activeElement;

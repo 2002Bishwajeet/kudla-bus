@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { currentId, indexNetwork } from '../src/data';
+import { currentId, indexNetwork, placeOf } from '../src/data';
 import { isShortLink, parseLocation, resolveShortLink, searchOnline, spotId, spotPlace } from '../src/geocode';
 import en from '../src/i18n/en.json';
+import kn from '../src/i18n/kn.json';
+import { setLang } from '../src/i18n/t';
 import { labelOf, targetOf } from '../src/names';
 import { parseRoute } from '../src/router';
 import { plan } from '../src/routing/plan';
@@ -121,7 +123,22 @@ describe('a spot: a place from its point', () => {
     expect(opened).toEqual({ name: 'plan', params: { to: { kind: 'place', id } } });
     expect(currentId(data, 'place', id)).toBe(id);
     expect(labelOf(data, 'place', id, 'en')).toBe(en['search.pinned']);
-    const options = plan(toyNetwork, { stopId: 'a' }, data.placeById.get(id)!);
+    const options = plan(toyNetwork, { stopId: 'a' }, placeOf(data, id)!);
     expect(options.some((o) => o.legs.some((l) => l.kind === 'ride' && l.alightStopId === 'd'))).toBe(true);
+  });
+
+  test('reading a spot leaves the data as it was, and its name follows the language', () => {
+    const data = indexNetwork(toyNetwork);
+    const id = spotId({ lat: 12.87, lon: 74.84 });
+    expect(currentId(data, 'place', id)).toBe(id);
+    expect(data.placeById.has(id)).toBe(false);
+    try {
+      setLang('kn');
+      expect(labelOf(data, 'place', id, 'kn')).toBe(kn['search.pinned']);
+    } finally {
+      setLang('en');
+    }
+    expect(labelOf(data, 'place', id, 'en')).toBe(en['search.pinned']);
+    expect(labelOf(data, 'place', spotId({ lat: 12.87, lon: 74.84 }, 'Kadri Temple'), 'kn')).toBe('Kadri Temple');
   });
 });

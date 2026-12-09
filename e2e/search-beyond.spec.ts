@@ -14,6 +14,8 @@ const PHOTON = {
   ],
 };
 
+const FRAMED_CITY_CENTRE = { lat: 12.88, lon: 74.86 };
+
 const box = (page: Page) => searchDialog(page).getByRole('searchbox', { name: en['search.hint'] });
 const action = (page: Page, key: string) => searchDialog(page).getByRole('button', { name: new RegExp(`^${en[key]}`) });
 
@@ -48,6 +50,25 @@ test('nothing offline: Search online, Paste a location and Choose on map; online
     await expect(planEnd(page, 'plan.to')).toContainText(TEMPLE);
   }
   expect(asked).toEqual([NOTHING, NOTHING]);
+});
+
+test('a failed online search says so and offers Search online again, and Photon never sees a short link', async ({ page }) => {
+  const asked: string[] = [];
+  await page.route('https://photon.komoot.io/**', (route) => {
+    asked.push(new URL(route.request().url()).searchParams.get('q')!);
+    return route.fulfill({ status: 429, json: { message: 'busy' } });
+  });
+  await page.route('**/resolve?**', (route) => route.fulfill({ status: 404, json: { error: 'no location in the link' } }));
+  await searchTo(page, NOTHING);
+  await action(page, 'search.online').click();
+  await expect(searchDialog(page).getByText(en['search.osmFailed'])).toBeVisible();
+  await expect(searchDialog(page).getByText(en['search.osmNone'])).toHaveCount(0);
+  await expect(action(page, 'search.online')).toBeVisible();
+
+  await box(page).fill('https://maps.app.goo.gl/AbCd123');
+  await expect(searchDialog(page).getByText(en['search.linkFailed'])).toBeVisible();
+  await expect(action(page, 'search.online')).toHaveCount(0);
+  expect(asked).toEqual([NOTHING]);
 });
 
 test('offline, only Paste a location and Choose on map show', async ({ page, context }, testInfo) => {
@@ -95,8 +116,15 @@ test.describe('in Chromium', () => {
       await expect(searchDialog(page).getByRole('heading', { name: en['search.onMap'] })).toBeVisible();
       await stillMap(searchDialog(page));
       if (testInfo.project.name === 'android-chromium') await evidence(page, testInfo, `search-map-pick-${colorScheme}`);
+      const pin = (await searchDialog(page).locator('.map-pick-pin').boundingBox())!;
+      const map = (await searchDialog(page).locator('.maplibregl-canvas').boundingBox())!;
+      expect(Math.abs(pin.x + pin.width / 2 - (map.x + map.width / 2))).toBeLessThan(2);
+      expect(Math.abs(pin.y + pin.height * 0.92 - (map.y + map.height / 2))).toBeLessThan(2);
       await searchDialog(page).getByRole('button', { name: en['search.useSpot'] }).click();
       await expect(page).toHaveURL(/to=place:%4012\.\d{5}%2C74\.\d{5}/);
+      const [lat, lon] = /to=place:%40([\d.]+)%2C([\d.]+)/.exec(page.url())!.slice(1).map(Number);
+      expect(Math.abs(lon - FRAMED_CITY_CENTRE.lon)).toBeLessThan(0.005);
+      expect(Math.abs(lat - FRAMED_CITY_CENTRE.lat)).toBeLessThan(0.02);
       await expect(planEnd(page, 'plan.to')).toContainText(en['search.pinned']);
     }
   });

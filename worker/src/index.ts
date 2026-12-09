@@ -103,7 +103,8 @@ async function exportReports(request: Request, env: Env, url: URL): Promise<Repl
   return [200, results]
 }
 
-const onGoogle = (link: URL) => link.protocol === 'https:' && /(^|\.)(goo\.gl|google\.[a-z.]+)$/.test(link.hostname)
+const GOOGLE_HOST = /(^|\.)(goo\.gl|google\.(com|co\.[a-z]{2}|com\.[a-z]{2}|[a-z]{2}))$/
+const onGoogle = (link: URL) => link.protocol === 'https:' && GOOGLE_HOST.test(link.hostname)
 
 /** Follows a pasted Google Maps short link's redirects, keeping no body, to the point in the URL it ends at. */
 async function resolve(url: URL): Promise<Reply> {

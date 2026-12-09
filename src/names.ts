@@ -1,5 +1,5 @@
-import type { NetworkData } from './data';
-import type { Lang } from './i18n/t';
+import { placeOf, type NetworkData } from './data';
+import { t, type Lang } from './i18n/t';
 import { href, type Ref } from './router';
 import type { LatLon } from './routing/geo';
 import type { SearchKind } from './routing/search';
@@ -13,8 +13,8 @@ export function labelOf(data: NetworkData, kind: SearchKind, id: string, lang: L
     return s && stopName(s, lang);
   }
   if (kind === 'place') {
-    const p: Partial<NamedPlace> | undefined = data.placeById.get(id);
-    return p && ((lang !== 'en' && p[lang]) || p.name);
+    const p: Partial<NamedPlace> | undefined = placeOf(data, id);
+    return p && ((lang !== 'en' && p[lang]) || p.name || t('search.pinned'));
   }
   return data.routeById.get(id)?.number;
 }
@@ -26,5 +26,5 @@ export const targetOf = (kind: SearchKind, id: string, from?: Ref): string =>
   kind === 'route' ? href({ name: 'route', params: { id } }) : href({ name: 'plan', params: { to: { kind, id }, from } });
 
 export function coordsOf(data: NetworkData, kind: SearchKind, id: string): (LatLon & Pick<Stop, 'approx'>) | undefined {
-  return kind === 'stop' ? data.stopById.get(id) : kind === 'place' ? data.placeById.get(id) : undefined;
+  return kind === 'stop' ? data.stopById.get(id) : kind === 'place' ? placeOf(data, id) : undefined;
 }

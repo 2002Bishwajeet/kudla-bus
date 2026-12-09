@@ -69,7 +69,8 @@ export async function resolveShortLink(link: string, workerUrl: string, signal?:
 /** A place id that carries its own point and name, so `#/plan?to=place:<id>` works after a reload. */
 export const spotId = (at: LatLon, name = ''): string => `@${at.lat.toFixed(5)},${at.lon.toFixed(5)}${name && `,${name}`}`;
 
-export function spotPlace(id: string, unnamed = ''): Place | undefined {
+/** The place a spot id stands for; an unnamed spot's name is empty, for the reader to label in their language. */
+export function spotPlace(id: string): Place | undefined {
   const m = /^@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(?:,(.+))?$/.exec(id);
-  return m ? { id, name: m[3] || unnamed, lat: +m[1], lon: +m[2], nearStopIds: [] } : undefined;
+  return m ? { id, name: m[3] ?? '', lat: +m[1], lon: +m[2], nearStopIds: [] } : undefined;
 }
