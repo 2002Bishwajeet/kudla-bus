@@ -6,7 +6,7 @@ import { coordsOf, labelOf, stopLabel, targetOf } from '../names';
 import { usePlaces } from '../places';
 import { href, type Ref } from '../router';
 import { walkMetres, type LatLon } from '../routing/geo';
-import { search, searchPlaces, type SearchKind } from '../routing/search';
+import { searchAll, type SearchKind } from '../routing/search';
 import { recents } from '../storage';
 import { ArrowBack, Close, DirectionsBus, History, LocationOn, MyLocation, Route as RouteIcon } from '../ui/icons';
 import { RoutePlate } from '../ui/RoutePlate';
@@ -17,6 +17,7 @@ const DEBOUNCE_MS = 80;
 interface Item {
   kind: SearchKind;
   id: string;
+  label?: string;
 }
 
 const GROUPS: [SearchKind, string][] = [
@@ -85,15 +86,13 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
   }, [text]);
 
   const results = useMemo<Item[]>(
-    () =>
-      query
-        ? [...search(data.network.searchIndex, query, { near, coords: (k, id) => coordsOf(data, k, id) }), ...(places ? searchPlaces(places, query, { near }) : [])]
-        : [],
+    () => (query ? searchAll(data.network.searchIndex, places, query, { near, coords: (k, id) => coordsOf(data, k, id) }) : []),
     [data, query, near, places],
   );
 
   const isRecent = (r: Item) => saved.some((s) => s.kind === r.kind && s.id === r.id);
-  const recent: Item[] = query ? results.filter(isRecent) : saved.filter((s) => labelOf(data, s.kind, s.id, lang));
+  const known = (s: Item) => labelOf(data, s.kind, s.id, lang) || (s.kind === 'place' && !places);
+  const recent: Item[] = query ? results.filter(isRecent) : saved.filter(known);
   const groups = GROUPS.map(([kind, title]) => [title, results.filter((r) => r.kind === kind && !isRecent(r))] as const);
 
   const close = () => history.back();
@@ -102,8 +101,10 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
     setQuery('');
     input.current?.focus();
   };
-  const pick = ({ kind, id }: Item) => {
-    recents.add({ kind, id, label: labelOf(data, kind, id, lang) || id });
+  const labelFor = (item: Item) => labelOf(data, item.kind, item.id, lang) || item.label;
+  const pick = (item: Item) => {
+    const { kind, id } = item;
+    recents.add({ kind, id, label: labelFor(item) || id });
     location.replace(targetOf(kind, id, from));
   };
 
@@ -122,7 +123,7 @@ export function SearchView({ data, near: nearOnOpen, from, onHere, onClose }: Se
   };
 
   const row = (item: Item, Icon = ICONS[item.kind]) => {
-    const label = labelOf(data, item.kind, item.id, lang);
+    const label = labelFor(item);
     const more = supporting(item);
     return (
       <li key={item.kind + item.id}>

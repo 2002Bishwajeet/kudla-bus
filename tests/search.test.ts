@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { describe, expect, test } from 'vitest';
 import { normalise } from '../src/routing/normalise';
-import { buildSearchIndex, search, searchPlaces, type SearchEntry, type SearchKind } from '../src/routing/search';
+import { buildSearchIndex, search, searchAll, searchPlaces, type SearchEntry, type SearchKind } from '../src/routing/search';
 import type { NamedPlace } from '../src/types';
 
 const entries: SearchEntry[] = [
@@ -269,6 +269,19 @@ describe('searchPlaces (places.json, #203)', () => {
   test('breaks ties by distance when location is known', () => {
     expect(found('canara bank', { lat: 12.95, lon: 74.83 })).toEqual(['n4', 'n3']);
     expect(found('canara bank', { lat: 12.87, lon: 74.84 })).toEqual(['n3', 'n4']);
+  });
+
+  test('network results come first and places.json fills only the slots left, 20 in all', () => {
+    const stops = buildSearchIndex(Array.from({ length: 15 }, (_, i) => ({ kind: 'stop' as const, id: `s${i}`, names: [`Shetty Circle ${i}`] })));
+    const many = Array.from({ length: 30 }, (_, i) => place(`p${i}`, `Shetty Stores ${i}`, 'shop', 12.87, 74.84));
+    const res = searchAll(stops, many, 'shetty');
+    expect(res).toHaveLength(20);
+    expect(res.slice(0, 15).every((r) => r.kind === 'stop')).toBe(true);
+    expect(res.slice(15).every((r) => r.kind === 'place')).toBe(true);
+
+    const full = buildSearchIndex(Array.from({ length: 25 }, (_, i) => ({ kind: 'stop' as const, id: `s${i}`, names: [`Shetty Circle ${i}`] })));
+    expect(searchAll(full, many, 'shetty').map((r) => r.kind)).toEqual(Array(20).fill('stop'));
+    expect(searchAll(stops, undefined, 'shetty')).toHaveLength(15);
   });
 
   test('places.json is precached, so search finds its places offline after the first visit', () => {

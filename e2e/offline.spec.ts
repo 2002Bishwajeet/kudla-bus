@@ -80,6 +80,15 @@ test('a plan link to a place that places.json cannot load says so, not an empty 
   await expect(toField(page)).toBeVisible();
 });
 
+test('a recent place from places.json shows on first open of search, before the file loads (#203)', async ({ page }) => {
+  await page.route('**/data/places.json', (route) => route.abort());
+  await page.addInitScript((id) => localStorage.setItem('mb:v1:recents', JSON.stringify([{ kind: 'place', id, label: 'Shetty Lunch Home' }])), SHETTY_LUNCH_HOME);
+  await page.goto('./');
+  await page.getByRole('button', { name: en['search.hint'] }).click();
+  const recent = searchDialog(page).getByRole('region', { name: en['search.recent'] });
+  await expect(recent.getByRole('button', { name: /shetty lunch home/i })).toBeVisible();
+});
+
 test('a first visit without network says to open once online', async ({ page }, testInfo) => {
   await page.route('**/data/network.json', (route) => route.abort());
   await page.goto('./#/plan');

@@ -184,3 +184,10 @@ export function searchPlaces(places: NamedPlace[], text: string, opts: Pick<Sear
   ranked.sort((a, b) => b.score - a.score || a.d - b.d || places[a.i].name.length - places[b.i].name.length || a.i - b.i);
   return ranked.slice(0, Math.min(opts.limit ?? MAX_RESULTS, MAX_RESULTS)).map((r) => ({ kind: 'place' as const, id: places[r.i].id, score: r.score }));
 }
+
+/** network.json's matches first, then places.json's in the slots left, MAX_RESULTS in all (docs/SPEC.md → Live search). */
+export function searchAll(index: SearchIndex, places: NamedPlace[] | undefined, text: string, opts: SearchOptions = {}): SearchResult[] {
+  const top = search(index, text, opts);
+  const left = MAX_RESULTS - top.length;
+  return places && left > 0 ? [...top, ...searchPlaces(places, text, { near: opts.near, limit: left })] : top;
+}
