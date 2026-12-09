@@ -22,7 +22,7 @@ function SheetMap(props: SheetMapProps) {
   return <MapStage {...props} loc={useLocation()} />;
 }
 
-type PaneMapProps = Pick<MapStageProps, 'focus' | 'lit' | 'centre' | 'onReady' | 'onFail'>;
+type PaneMapProps = Pick<MapStageProps, 'focus' | 'lit' | 'centre' | 'onReady' | 'onFail' | 'onRestore'>;
 
 function InlineMap({ answer, follow, scrollZoom, onFail, ...pane }: PaneMapProps & { answer: MapAnswer; follow: boolean; scrollZoom: boolean }) {
   const [tapped, setTapped] = useState<Stop>();

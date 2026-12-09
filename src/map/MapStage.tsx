@@ -21,6 +21,8 @@ export interface MapStageProps {
   onStale: () => void;
   /** The map could not draw: it failed to load, or the browser took its WebGL context away. */
   onFail?: () => void;
+  /** The browser gave the WebGL context back, so the map draws again. */
+  onRestore?: () => void;
   /** The approximate stop explained over the map; a tap on the map sets or clears it. */
   tapped?: Stop;
   onStopTap: (stop?: Stop) => void;
@@ -40,7 +42,7 @@ export function MapStage(props: MapStageProps) {
   return <Stage key={useTheme()} {...props} />;
 }
 
-function Stage({ answer, loc, follow, focus, lit, centre, onStale, onFail, tapped, onStopTap, scrollZoom = true, onReady }: MapStageProps) {
+function Stage({ answer, loc, follow, focus, lit, centre, onStale, onFail, onRestore, tapped, onStopTap, scrollZoom = true, onReady }: MapStageProps) {
   const el = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<{ view: MapView; Controls: MapModule['MapControls'] }>();
   const [failed, setFailed] = useState(false);
@@ -53,7 +55,11 @@ function Stage({ answer, loc, follow, focus, lit, centre, onStale, onFail, tappe
       setFailed(true);
       onFail?.();
     };
-    const restore = () => live && setFailed(false);
+    const restore = () => {
+      if (!live) return;
+      setFailed(false);
+      onRestore?.();
+    };
     const host = el.current!;
     host.addEventListener('webglcontextlost', fail, true);
     host.addEventListener('webglcontextrestored', restore, true);

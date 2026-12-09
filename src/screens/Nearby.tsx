@@ -155,6 +155,7 @@ export function Nearby({ data, wide, selected, pins, onPins, onSearch, searchOve
         view.onPinTap((stop) => (location.hash = href({ name: 'nearby', params: { stop: stop.id } })));
       }}
       onFail={() => setMapFailed(true)}
+      onRestore={() => setMapFailed(false)}
     />
   );
   const closePlanFrom = () => {

@@ -111,6 +111,15 @@ test('a map that loads after a failure brings the pane map back, so one failure 
   expect(empty).toBe(en['pane.stop']);
 });
 
+test('a stop map whose WebGL context comes back brings the pane map back once the stop is closed (#221)', () => {
+  const map = (renderNearby({ selected: 'a' }).detail as Node).props.map as Node;
+  (map.props.onFail as () => void)();
+  (map.props.onRestore as () => void)();
+  const { detail, empty } = renderNearby();
+  expect(detail).toBeTruthy();
+  expect(empty).toBe(en['pane.stop']);
+});
+
 const paneMap = (reachable: boolean, online = false) => {
   map.reachable = reachable;
   net.online = online;
