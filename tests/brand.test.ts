@@ -4,7 +4,7 @@ import { expect, test, vi } from 'vitest';
 import config from '../vite.config';
 import { MAP_CACHE } from '../src/map/offline';
 import { BRAND, HOME_TITLE } from '../src/ui/BrandMark';
-import { splashLinks } from '../src/splash';
+import { addSplashLinks } from '../src/splash';
 
 const read = (path: string) => readFileSync(path, 'utf8');
 const RIDER_FACING = ['index.html', 'vite.config.ts', 'src/i18n/en.json', 'src/i18n/kn.json', 'src/i18n/hi.json', 'README.md'];
@@ -90,25 +90,33 @@ test('the link preview is not precached for every rider (#195)', () => {
   expect(read('vite.config.ts')).toMatch(/globIgnores: \[[^\]]*'og\.png'/);
 });
 
-const startupImages = () =>
-  splashLinks().map(({ media, href }) => {
+type Link = { rel: string; media: string; href: string };
+
+const startupImages = () => {
+  const head: Link[] = [];
+  vi.stubGlobal('document', { createElement: () => ({}), head: { append: (link: Link) => head.push(link) } });
+  addSplashLinks();
+  vi.unstubAllGlobals();
+  return head.map(({ rel, media, href }) => {
+    expect(rel).toBe('apple-touch-startup-image');
     const px = (feature: string) => Number(new RegExp(`\\(${feature}: (\\d+)(?:px)?\\)`).exec(media)![1]);
     const ratio = px('-webkit-device-pixel-ratio');
     return {
       media,
-      href,
+      file: `public/splash/${href.split('splash/')[1]}`,
       size: [px('device-width') * ratio, px('device-height') * ratio],
       scheme: /\(prefers-color-scheme: (light|dark)\)/.exec(media)![1],
     };
   });
+};
 
 test('every iPhone and iPad startup image exists at the size its link states (#235)', () => {
   const links = startupImages();
   expect(links.length).toBeGreaterThanOrEqual(30);
-  for (const { media, href, size } of links) {
+  for (const { media, file, size } of links) {
     expect(media).toContain('(orientation: portrait)');
-    expect(pngSize(`public/${href}`), href).toEqual(size);
-    expect(statSync(`public/${href}`).size, href).toBeLessThanOrEqual(40 * 1024);
+    expect(pngSize(file), file).toEqual(size);
+    expect(statSync(file).size, file).toBeLessThanOrEqual(40 * 1024);
   }
 });
 
