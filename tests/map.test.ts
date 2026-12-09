@@ -7,6 +7,7 @@ import en from '../src/i18n/en.json';
 import { indexNetwork } from '../src/data';
 import { routeAnswer, stopAnswer, tripAnswer, tripFocus } from '../src/map/answer';
 import { compassHeading } from '../src/map/compass';
+import { EDGES, edges } from '../src/map/padding';
 import { collapseOnce } from '../src/map/credits';
 import { AREA_LAYERS, AREA_METRES, approximate, ME_PX, ME_SPACE, TAP_LAYERS, tappedStopId, exitData, frame, meData, nameFilters, nextData, resolveStyle, withAnswer, type Style } from '../src/map/style';
 import { haversine } from '../src/routing/geo';
@@ -510,6 +511,22 @@ describe('credits collapse (#138)', () => {
     expect(off).toHaveBeenCalledOnce();
     vi.advanceTimersByTime(10_000);
     expect(collapse).toHaveBeenCalledOnce();
+  });
+});
+
+describe('map padding (#174)', () => {
+  test('a short landscape strip keeps a positive box inside the padding', () => {
+    const p = edges(844, 110);
+    expect(110 - p.top - p.bottom).toBeGreaterThan(0);
+    expect(844 - p.left - p.right).toBeGreaterThan(0);
+  });
+
+  test('a portrait map keeps the full padding', () => {
+    expect(edges(390, 600)).toEqual(EDGES);
+  });
+
+  test('a map too small for any margin gets none', () => {
+    expect(edges(40, 40)).toEqual({ top: 0, right: 0, bottom: 0, left: 0 });
   });
 });
 
