@@ -124,10 +124,10 @@ async function receive(request: Request, env: Env, ctx: Context): Promise<Reply>
   if (!success) return [429, { error: 'too many reports' }]
   const report = parseReport(await readJson(request))
   if (!report) return [400, { error: 'invalid report' }]
-  const { kind, appVersion, clientId, lat, lon, accuracy, stopId, route, toward, text, source = 'gps' } = report
+  const { kind, appVersion, clientId, lat, lon, accuracy, stopId, route, toward, text, source } = report
   const rider = await riderKey(env.RIDER_SALT, clientId)
   const row = await env.DB.prepare(INSERT_UNDER_LIMIT)
-    .bind(...[kind, appVersion, clientId, lat, lon, accuracy, stopId, route, toward, text, rider, source].map((v) => v ?? null))
+    .bind(...[kind, appVersion, clientId, lat, lon, accuracy, stopId, route, toward, text, rider, source ?? 'gps'].map((v) => v ?? null))
     .first<{ id: number }>()
   if (!row) return [429, { error: 'too many reports' }]
   if (kind === 'problem' && filing(env)) ctx.waitUntil(fileProblem(env, row.id))

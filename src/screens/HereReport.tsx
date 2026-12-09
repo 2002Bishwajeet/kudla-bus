@@ -12,7 +12,7 @@ import type { Route } from '../types';
 import { AllBusesToggle, BUS_FOLD } from '../ui/AllBuses';
 import { ChipGroup } from '../ui/ChipGroup';
 import { LocationHelp } from '../ui/LocationPrompt';
-import { deliver, useToggleFocus } from '../ui/Report';
+import { deliver, useRefocus } from '../ui/Report';
 import { RoutePlate } from '../ui/RoutePlate';
 
 interface HereReportProps {
@@ -130,7 +130,7 @@ interface HereButtonProps {
 }
 
 export function HereButton({ open, onToggle, name, label = 'here.button' }: HereButtonProps) {
-  const toggle = useToggleFocus(open);
+  const toggle = useRefocus<HTMLButtonElement>(open);
   const text = t(label);
   return (
     <button

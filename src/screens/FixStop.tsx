@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
 import { askOnNextScreen } from '../location';
@@ -7,8 +7,9 @@ import { stopName } from '../names';
 import { feedback, mapMark } from '../report';
 import { clientId } from '../report-queue';
 import type { Route, Stop } from '../types';
-import { Close, Flag, MapIcon, MyLocation } from '../ui/icons';
-import { deliver, ReportForm } from '../ui/Report';
+import { SheetHead, useModal } from '../ui/BottomSheet';
+import { Flag, MapIcon, MyLocation } from '../ui/icons';
+import { deliver, ReportForm, useRefocus } from '../ui/Report';
 import { HereReport } from './HereReport';
 
 type Step = 'choose' | 'here' | 'map' | 'other';
@@ -23,16 +24,8 @@ interface FixStopProps {
 /** "Fix this stop": mark it from the stop, pick its right spot on the map, or say what else is wrong. */
 export function FixStop({ stop, route, data, onClose }: FixStopProps) {
   const [step, setStep] = useState<Step>('choose');
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = dialog.current!;
-    const opener = document.activeElement as HTMLElement | null;
-    d.showModal();
-    return () => {
-      d.close();
-      opener?.focus();
-    };
-  }, []);
+  const dialog = useModal();
+  const body = useRefocus<HTMLDivElement>(step);
 
   const choice = (to: Step, Icon: typeof Flag, label: string, note?: string) => (
     <button
@@ -77,15 +70,8 @@ export function FixStop({ stop, route, data, onClose }: FixStopProps) {
         <>
           <div class="sheet-behind" onClick={onClose} />
           <section class="sheet">
-            <div class="sheet-head">
-              <h2 class="sheet-title" id="fix-stop-title">
-                {`${t('fix.button')}: ${stopName(stop, getLang())}`}
-              </h2>
-              <button class="icon-btn" type="button" aria-label={t('action.close')} onClick={onClose}>
-                <Close />
-              </button>
-            </div>
-            <div class="sheet-body">
+            <SheetHead id="fix-stop-title" title={`${t('fix.button')}: ${stopName(stop, getLang())}`} onClose={onClose} />
+            <div class="sheet-body" ref={body} tabIndex={-1}>
               {step === 'choose' && (
                 <div class="list">
                   {choice('here', MyLocation, 'fix.here')}

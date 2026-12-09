@@ -222,6 +222,7 @@
   "fix.row": "Wrong place or name? Fix this stop",
   "report.stop": "Stop (optional)",
   "report.route": "Bus (optional)",
+  "report.none": "None",
   "notice.data": "Bus numbers come from community sources and may be out of date. Check the board on the bus.",
   "page.nearby": "Nearby stops",
   "page.plan": "Plan a trip",

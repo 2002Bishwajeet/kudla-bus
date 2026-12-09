@@ -94,12 +94,13 @@ describe('Fix this stop sheet (#244)', () => {
       'Show the right spot on the mapSends only the spot you choose, not your location',
       'Something else is wrongWrong name, buses missing, stop closed',
     ]);
-    expect(text(tree.find((n) => n.props.id === 'fix-stop-title')!.props.children)).toBe('Fix this stop: Stop B');
+    expect(text(tree.find((n) => n.type === 'h2' && n.props.id === 'fix-stop-title')!.props.children)).toBe('Fix this stop: Stop B');
   });
 
   it("at the stop: sends a gps stop mark with the rider's location", async () => {
     const { tree, onClose } = sheet('here');
     expect(ofType(tree, HereReport).props).toMatchObject({ stopId: 'b', name: 'Stop B' });
+    expect(tree.find((n) => n.props.class === 'sheet-body')!.props.tabIndex).toBe(-1);
     (button(tree, t('here.send')).props.onClick as () => void)();
     await Promise.resolve();
     expect(queue.sent).toEqual([
@@ -199,13 +200,33 @@ describe('Report a problem in Settings → About (#244)', () => {
     expect(toReport('Bus 1 skips this stop', 'c-1')).toMatchObject({ kind: 'problem', stopId: 'b', route: 'r1', text: 'Bus 1 skips this stop' });
   });
 
-  it('the stop picker lists what the search finds as chips', () => {
+  it('forgets the stop and bus once the report is sent, so the next report starts clear', () => {
+    hooks = ['b', 'r1', true];
+    const toReport = ofType(draw(ProblemReport, { data: searchable }), Report).props.toReport as (text: string, client: string) => unknown;
+    toReport('Bus 1 skips this stop', 'c-1');
+    const next = ofType(draw(ProblemReport, { data: searchable }), Report).props.toReport as (text: string, client: string) => unknown;
+    expect(next('Fares look wrong', 'c-1')).toEqual({ kind: 'problem', appVersion: version, clientId: 'c-1', text: 'Fares look wrong' });
+  });
+
+  const chips = (tree: Node[]) => tree.filter((n) => n.type === 'input' && n.props.type === 'radio');
+
+  it('the stop picker lists what the search finds as chips, after None', () => {
     const onChange = vi.fn();
     hooks = ['stop b'];
-    const tree = draw(Pick, { kind: 'stop' as const, data: searchable, onChange });
-    const chips = tree.filter((n) => n.type === 'input' && n.props.type === 'radio');
-    expect(chips).toHaveLength(1);
-    (chips[0].props.onChange as () => void)();
+    const found = chips(draw(Pick, { kind: 'stop' as const, data: searchable, onChange }));
+    expect(found).toHaveLength(2);
+    expect(found[0].props.checked).toBe(true);
+    (found[1].props.onChange as () => void)();
     expect(onChange).toHaveBeenCalledWith('b');
+  });
+
+  it('a chosen stop can be cleared with the None chip', () => {
+    const onChange = vi.fn();
+    const tree = draw(Pick, { kind: 'stop' as const, data: searchable, value: 'b', onChange });
+    expect(tree.some((n) => n.type === 'span' && text(n.props.children).includes('None'))).toBe(true);
+    const [none, chosen] = chips(tree);
+    expect(chosen.props.checked).toBe(true);
+    (none.props.onChange as () => void)();
+    expect(onChange).toHaveBeenCalledWith(undefined);
   });
 });

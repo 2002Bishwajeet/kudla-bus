@@ -20,15 +20,15 @@ export function useOnline(): boolean {
   return online;
 }
 
-/** A disclosure toggle's ref: it takes focus back when its panel closes from inside, as after sending. */
-export function useToggleFocus(open: boolean) {
-  const toggle = useRef<HTMLButtonElement>(null);
-  const wasOpen = useRef(open);
+/** An element's ref that takes focus when `step` changes and the focused control went with it, as when a panel closes after sending. */
+export function useRefocus<T extends HTMLElement>(step: unknown) {
+  const el = useRef<T>(null);
+  const was = useRef(step);
   useEffect(() => {
-    if (wasOpen.current && !open && document.activeElement === document.body) toggle.current?.focus();
-    wasOpen.current = open;
-  }, [open]);
-  return toggle;
+    if (was.current !== step && document.activeElement === document.body) el.current?.focus();
+    was.current = step;
+  }, [step]);
+  return el;
 }
 
 const OUTCOME_MESSAGE: Record<Outcome, string> = { sent: 'report.sent', queued: 'report.queued', failed: 'report.failed' };
@@ -80,7 +80,7 @@ interface ReportProps {
 
 export function Report({ label, toReport, children }: ReportProps) {
   const [open, setOpen] = useState(false);
-  const toggle = useToggleFocus(open);
+  const toggle = useRefocus<HTMLButtonElement>(open);
   return (
     <div class="report">
       <button ref={toggle} class="btn-text" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>

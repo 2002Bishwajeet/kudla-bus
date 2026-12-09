@@ -9,12 +9,13 @@ import { Report } from '../ui/Report';
 import { RoutePlate } from '../ui/RoutePlate';
 
 const FOUND = 5;
+const NONE = '';
 
 interface PickProps {
   kind: 'stop' | 'route';
   data: NetworkData;
   value?: string;
-  onChange: (id: string) => void;
+  onChange: (id?: string) => void;
 }
 
 /** An optional stop or bus for the report, found with the app's search. */
@@ -34,7 +35,14 @@ export function Pick({ kind, data, value, onChange }: PickProps) {
       <label for={id}>{legend}</label>
       <input id={id} type="search" autoComplete="off" value={query} onInput={(e) => setQuery(e.currentTarget.value)} />
       {ids.length > 0 && (
-        <ChipGroup name={id} legend={legend} legendClass="visually-hidden" options={ids.map((i) => [i, label(i)])} value={value} onChange={onChange} />
+        <ChipGroup
+          name={id}
+          legend={legend}
+          legendClass="visually-hidden"
+          options={[NONE, ...ids].map((i) => [i, i ? label(i) : t('report.none')])}
+          value={value ?? NONE}
+          onChange={(v) => onChange(v || undefined)}
+        />
       )}
     </>
   );
@@ -45,7 +53,14 @@ export function ProblemReport({ data }: { data?: NetworkData }) {
   const [stopId, setStopId] = useState<string>();
   const [route, setRoute] = useState<string>();
   return (
-    <Report label="report.problem" toReport={(text, client) => feedback(text, client, { stopId, route })}>
+    <Report
+      label="report.problem"
+      toReport={(text, client) => {
+        setStopId(undefined);
+        setRoute(undefined);
+        return feedback(text, client, { stopId, route });
+      }}
+    >
       {data && (
         <>
           <Pick kind="stop" data={data} value={stopId} onChange={setStopId} />

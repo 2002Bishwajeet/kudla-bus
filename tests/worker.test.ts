@@ -76,6 +76,13 @@ describe('POST /reports', () => {
     ]);
   });
 
+  it('stores a null source as gps rather than failing the insert', async () => {
+    const { db, post } = setup();
+    expect((await post({ ...mark, source: null })).status).toBe(201);
+    expect((await post({ kind: 'problem', appVersion: '1.0.0', text: 'Closed', clientId: mark.clientId, source: null })).status).toBe(201);
+    expect(db.prepare('SELECT source FROM reports ORDER BY id').all().map((r) => ({ ...r }))).toEqual([{ source: 'gps' }, { source: 'gps' }]);
+  });
+
   it('rejects a source other than gps or map, and a source on a problem report, with 400', async () => {
     const { db, post } = setup();
     expect((await post({ ...mark, source: 'wifi' })).status).toBe(400);

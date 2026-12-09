@@ -1470,7 +1470,8 @@ body[data-snackbar] .nearby-fab {
 .fix-stop {
   background: none;
 }
-.fix-stop > .sheet-behind {
+.fix-stop > .sheet-behind,
+.search-view::before {
   background: var(--plate);
   opacity: 0.32;
 }
@@ -1965,8 +1966,6 @@ p.map-float {
     right: 0;
     bottom: 0;
     left: 0;
-    background: var(--plate);
-    opacity: 0.32;
   }
   .search-panel {
     position: relative;
