@@ -82,7 +82,7 @@ Work is tracked as GitHub issues in `2002Bishwajeet/mangalore-bus`. `/implement 
 3. **Review** — a fresh agent looks for correctness bugs and spec violations in the diff; high-effort for L issues.
 4. **Verify** — runs the issue's Verification commands (scoped), checks acceptance boxes; one fix round on failure.
 5. **Publish** — push, open the PR (label `agent-harness`), or record a STOP on the issue. CI's `e2e-evidence` job pushes every screenshot the PR's specs took to the `agent-evidence` branch and keeps one gallery comment on the PR.
-6. **Land** — a fresh agent waits for CI, opens every e2e screenshot (UI issues), reads the diff against the Scope and the spec, squash-merges, and removes the worktree and branch. Failed CI or a rejected screenshot gets up to 2 fix rounds. Drafts and `hold` PRs are left open; unchecked owner-only boxes are copied to the owner checklist (#30) and do not block.
+6. **Land** — a fresh agent waits for CI, opens the e2e screenshots of every screen the change touches (every PR, whatever its area) and judges each against the issue's Goal, never merging on green checks while one contradicts it; reads the diff against the Scope and the spec, squash-merges, and removes the worktree and branch. Failed CI or a rejected screenshot gets up to 2 fix rounds. Drafts and `hold` PRs are left open; unchecked owner-only boxes are copied to the owner checklist (#30) and do not block.
 
 Issues start as soon as the issues they depend on have merged (3 lanes), so a run covers a whole dependency graph. Heavy commands run through `scripts/harness/serial.sh` (one at a time on the machine).
 
