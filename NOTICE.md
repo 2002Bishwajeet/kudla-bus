@@ -6,6 +6,10 @@ Mangalore Bus is MIT licensed (see `LICENSE`). It includes third-party material 
 
 The routes in `public/data/network.json` (numbers, stop orders and bus-stop positions) come mainly from [MangaluruBus (mangaluru-bus.in)](https://mangaluru-bus.in/), taken from its public website and credited in the app's Settings and on every page that shows it. It is not under an open licence and is not covered by this project's data licence. If you maintain MangaluruBus and want it credited differently or removed, open an issue and we will act on it. `scripts/fetch-mangalurubus.ts` snapshots its public pages into `data/raw/mangalurubus/`.
 
+## Mangalore India blog route list
+
+A few routes in `public/data/network.json` (route numbers and stop orders that no other source has) come from the city bus list on the [Mangalore India blog](https://mangaloreindia.blogspot.com/p/local-bus-transport.html), taken from its public page and credited in the app's Settings; the app marks those routes "From an older community list". It is not under an open licence and is not covered by this project's data licence. If you are its author and want it credited differently or removed, open an issue and we will act on it. `scripts/fetch-mangaloreindia.ts` snapshots that one page into `data/raw/mangaloreindia/`.
+
 ## Owner corrections
 
 A few stop positions in `data/manual/stops.json` have a `source` starting with "owner correction". The project owner placed them by hand, using Google Maps as a reference, where OpenStreetMap has no bus stop. They are not part of the ODbL-licensed data, and they must not be copied into OpenStreetMap.

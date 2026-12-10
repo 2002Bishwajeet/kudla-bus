@@ -36,6 +36,8 @@ export interface Route {
   id: string;
   number: string; // current number, e.g. "37A"
   numberConfidence: 'current' | 'old';
+  /** Only the Mangalore India blog's old community list has it. */
+  source?: 'blog';
   operator: Operator;
   from: string; // stop id
   to: string; // stop id

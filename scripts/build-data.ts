@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { KSRTC_FILE } from './fetch-ksrtc';
+import { BLOG_FILE } from './fetch-mangaloreindia';
 import { MBUS_FILE } from './fetch-mangalurubus';
 import { FILES, PLACES_SOURCE, type SlimElement } from './fetch-raw';
 import type { Network, PlacesFile } from '../src/types';
@@ -26,7 +27,7 @@ function read(root: string, file: string): string {
   try {
     return readFileSync(path.join(root, file), 'utf8');
   } catch {
-    throw new Error(`${file} is missing; run npm run data:fetch and npm run data:fetch:mbus first`);
+    throw new Error(`${file} is missing; run npm run data:fetch, npm run data:fetch:mbus and npm run data:fetch:blog first`);
   }
 }
 
@@ -39,6 +40,7 @@ export function build(root: string = ROOT): { network: Network; places: PlacesFi
     csv: read(root, `data/raw/${FILES.csv}`),
     overpass: JSON.parse(read(root, `data/raw/${FILES.overpass}`)),
     mangalurubus: JSON.parse(read(root, `data/raw/${MBUS_FILE}`)),
+    blog: JSON.parse(read(root, `data/raw/${BLOG_FILE}`)),
     manifest: { sources: manifest.sources.filter((s) => s.name !== PLACES_SOURCE && (sources.ksrtcTimetable.permitted || s.url !== TIMETABLE_URL)) },
     ...(sources.ksrtcTimetable.permitted && { ksrtcTimetable: read(root, `data/raw/${KSRTC_FILE}`) }),
   };

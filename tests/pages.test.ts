@@ -6,8 +6,9 @@ import { workbox } from '../vite.config';
 import { buildPages, busyStops, PAGE_DIRS } from '../scripts/pages/pages';
 
 const SITE = 'https://mangalorebus.in/';
-const net: Network = JSON.parse(readFileSync('public/data/network.json', 'utf8'));
-const files = buildPages(net, SITE);
+const full: Network = JSON.parse(readFileSync('public/data/network.json', 'utf8'));
+const net: Network = { ...full, routes: full.routes.filter((r) => r.source !== 'blog') };
+const files = buildPages(full, SITE);
 const html = [...files].filter(([path]) => path.endsWith('.html'));
 const page = (path: string) => files.get(`${path}index.html`)!;
 const urlOf = (path: string) => SITE + path.replace(/index\.html$/, '');
@@ -31,6 +32,13 @@ describe('generated search pages (#241)', () => {
         'sitemap.xml',
       ].sort(),
     );
+  });
+
+  test('routes only the Mangalore India blog lists get no page and count on no stop page (#283)', () => {
+    const blog = full.routes.filter((r) => r.source === 'blog');
+    expect(blog.length).toBeGreaterThan(0);
+    for (const r of blog) expect(files.has(`route/${r.id}/index.html`), r.id).toBe(false);
+    expect(page('routes/')).not.toContain(`route/${blog[0].id}/`);
   });
 
   test('the sitemap lists the home page and every page by absolute, lower-case URL with a lastmod', () => {

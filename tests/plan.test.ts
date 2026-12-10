@@ -100,7 +100,8 @@ describe('from where you stand (#256)', () => {
   const at = (boardStopId: string, scoreMin: number): TripOption => ({ legs: [ride(boardStopId, 'z')], changes: 0, walkMetres: 0, scoreMin });
 
   test('standing at Valencia, the first option boards there rather than after a walk to Kankanady', () => {
-    const [best] = plan(network, atValencia, kapikad);
+    const withoutBlogDirect47D = { ...network, routes: network.routes.filter((r) => r.source !== 'blog') };
+    const [best] = plan(withoutBlogDirect47D, atValencia, kapikad);
     expect(firstRide(best).boardStopId).toBe('valencia');
     const [first] = best.legs;
     expect(first.kind === 'ride' || first.metres < 50).toBe(true);

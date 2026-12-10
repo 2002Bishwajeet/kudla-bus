@@ -35,6 +35,7 @@
    "lat": 12.86361,
    "lon": 74.84332,
    "nearStopIds": [
+    "rto",
     "hampankatta",
     "attavar",
     "state-bank",
@@ -193,7 +194,8 @@
    "nearStopIds": [
     "pandeshwar",
     "hoige-bazar",
-    "yemmekere"
+    "yemmekere",
+    "rto"
    ],
    "kn": "ಅಲ್ಲಹಾಬಾದ್ ಬ್ಯಾಂಕ್"
   },
@@ -527,7 +529,8 @@
     "esi",
     "kankanady",
     "valencia",
-    "bendoorwell"
+    "bendoorwell",
+    "capitanio"
    ],
    "kn": "ಬ್ಯಾಂಕ್ ಆಫ್ ಬರೋಡ"
   },
@@ -615,7 +618,8 @@
    "lat": 12.9245,
    "lon": 74.83306,
    "nearStopIds": [
-    "kuloor"
+    "kuloor",
+    "panjimogaru"
    ]
   },
   {
@@ -798,6 +802,7 @@
     "hampankatta",
     "car-street",
     "state-bank",
+    "rto",
     "azizzudin-road"
    ]
   },
@@ -1118,6 +1123,7 @@
    "lon": 74.864,
    "nearStopIds": [
     "pumpwell",
+    "capitanio",
     "kankanady",
     "esi",
     "valencia"
@@ -1308,6 +1314,17 @@
    "lon": 74.8525,
    "nearStopIds": [
     "kavoor"
+   ],
+   "kn": "ಕೆನರಾ ಬ್ಯಾಂಕ್ ಎಟಿಎಂ"
+  },
+  {
+   "id": "n8187930160",
+   "name": "Canara Bank ATM",
+   "kind": "atm",
+   "lat": 12.92647,
+   "lon": 74.83955,
+   "nearStopIds": [
+    "panjimogaru"
    ],
    "kn": "ಕೆನರಾ ಬ್ಯಾಂಕ್ ಎಟಿಎಂ"
   },
@@ -1628,6 +1645,7 @@
    "lat": 12.86048,
    "lon": 74.83909,
    "nearStopIds": [
+    "rto",
     "pandeshwar",
     "state-bank",
     "hoige-bazar"
@@ -1664,6 +1682,7 @@
    "lon": 74.83915,
    "nearStopIds": [
     "pandeshwar",
+    "rto",
     "hoige-bazar",
     "state-bank"
    ],
@@ -1772,6 +1791,7 @@
    "nearStopIds": [
     "attavar",
     "hampankatta",
+    "rto",
     "falnir"
    ],
    "kn": "ಕಾರ್ಪರೇಷನ್ ಬ್ಯಾಂಕ್ ಎಟಿಎಂ"
@@ -1807,6 +1827,17 @@
    "lon": 74.90206,
    "nearStopIds": [
     "vamanjoor"
+   ],
+   "kn": "ಕಾರ್ಪರೇಷನ್ ಬ್ಯಾಂಕ್ ಎಟಿಎಂ"
+  },
+  {
+   "id": "n8187930171",
+   "name": "Corporation Bank ATM",
+   "kind": "atm",
+   "lat": 12.92479,
+   "lon": 74.84434,
+   "nearStopIds": [
+    "panjimogaru"
    ],
    "kn": "ಕಾರ್ಪರೇಷನ್ ಬ್ಯಾಂಕ್ ಎಟಿಎಂ"
   },
@@ -2013,6 +2044,7 @@
    "lon": 74.83582,
    "nearStopIds": [
     "state-bank",
+    "rto",
     "azizzudin-road",
     "pandeshwar",
     "hoige-bazar"
@@ -2086,6 +2118,7 @@
    "lon": 74.83551,
    "nearStopIds": [
     "state-bank",
+    "rto",
     "hoige-bazar",
     "pandeshwar",
     "azizzudin-road"
@@ -2292,6 +2325,7 @@
    "nearStopIds": [
     "pandeshwar",
     "hoige-bazar",
+    "rto",
     "state-bank"
    ]
   },
@@ -2460,6 +2494,7 @@
    "lat": 12.86284,
    "lon": 74.84331,
    "nearStopIds": [
+    "rto",
     "attavar",
     "pandeshwar",
     "state-bank",
@@ -2952,6 +2987,7 @@
    "nearStopIds": [
     "pandeshwar",
     "hoige-bazar",
+    "rto",
     "state-bank"
    ],
    "kn": "ಮುಖ್ಯ ಅಂಚೆ ಕಛೇರಿ"
@@ -3145,6 +3181,7 @@
    "nearStopIds": [
     "state-bank",
     "azizzudin-road",
+    "rto",
     "hoige-bazar"
    ],
    "kn": "ನಾರಾಯಣ"
@@ -3567,6 +3604,7 @@
     "hampankatta",
     "k-s-rao-road",
     "state-bank",
+    "rto",
     "car-street"
    ]
   },
@@ -3630,6 +3668,7 @@
    "nearStopIds": [
     "state-bank",
     "azizzudin-road",
+    "rto",
     "hoige-bazar",
     "pandeshwar"
    ],
@@ -3693,6 +3732,7 @@
    "lon": 74.8353,
    "nearStopIds": [
     "state-bank",
+    "rto",
     "azizzudin-road",
     "hoige-bazar",
     "pandeshwar"
@@ -3722,7 +3762,8 @@
    "nearStopIds": [
     "attavar",
     "falnir",
-    "hampankatta"
+    "hampankatta",
+    "rto"
    ]
   },
   {
@@ -3760,7 +3801,8 @@
     "hampankatta",
     "car-street",
     "state-bank",
-    "azizzudin-road"
+    "azizzudin-road",
+    "rto"
    ]
   },
   {
@@ -3845,6 +3887,16 @@
    "nearStopIds": [
     "attavar",
     "nandi-gudda"
+   ]
+  },
+  {
+   "id": "w898458077",
+   "name": "Jeevan Stores",
+   "kind": "general",
+   "lat": 12.92427,
+   "lon": 74.84639,
+   "nearStopIds": [
+    "panjimogaru"
    ]
   },
   {
@@ -4004,6 +4056,16 @@
    ]
   },
   {
+   "id": "w328323975",
+   "name": "KMJM Wedding Hall",
+   "kind": "public building",
+   "lat": 12.93218,
+   "lon": 74.83857,
+   "nearStopIds": [
+    "panjimogaru"
+   ]
+  },
+  {
    "id": "n14008236711",
    "name": "KPN Fresh",
    "kind": "supermarket",
@@ -4126,7 +4188,8 @@
     "hampankatta",
     "k-s-rao-road",
     "falnir",
-    "attavar"
+    "attavar",
+    "rto"
    ],
    "kn": "ಕೈರಾಲಿ"
   },
@@ -4175,6 +4238,7 @@
     "k-s-rao-road",
     "state-bank",
     "car-street",
+    "rto",
     "azizzudin-road"
    ]
   },
@@ -5077,6 +5141,7 @@
    "lon": 74.83876,
    "nearStopIds": [
     "state-bank",
+    "rto",
     "azizzudin-road",
     "hampankatta",
     "car-street",
@@ -5278,6 +5343,7 @@
    "lat": 12.86253,
    "lon": 74.84284,
    "nearStopIds": [
+    "rto",
     "pandeshwar",
     "state-bank",
     "attavar",
@@ -5430,6 +5496,7 @@
     "k-s-rao-road",
     "state-bank",
     "car-street",
+    "rto",
     "azizzudin-road"
    ]
   },
@@ -5567,6 +5634,7 @@
    "nearStopIds": [
     "hampankatta",
     "attavar",
+    "rto",
     "falnir"
    ]
   },
@@ -5627,6 +5695,7 @@
     "hampankatta",
     "state-bank",
     "k-s-rao-road",
+    "rto",
     "car-street",
     "azizzudin-road"
    ]
@@ -5709,6 +5778,7 @@
    "nearStopIds": [
     "hampankatta",
     "attavar",
+    "rto",
     "falnir",
     "k-s-rao-road"
    ]
@@ -5903,6 +5973,7 @@
    "lat": 12.86205,
    "lon": 74.83854,
    "nearStopIds": [
+    "rto",
     "state-bank",
     "pandeshwar",
     "hoige-bazar",
@@ -5977,6 +6048,7 @@
    "lon": 74.86471,
    "nearStopIds": [
     "pumpwell",
+    "capitanio",
     "esi",
     "kankanady"
    ]
@@ -6185,6 +6257,17 @@
    ]
   },
   {
+   "id": "n3424028684",
+   "name": "Panjimogaru Post Office",
+   "kind": "post office",
+   "lat": 12.9272,
+   "lon": 74.83999,
+   "nearStopIds": [
+    "panjimogaru"
+   ],
+   "kn": "ಅಂಚೆ ಕಛೇರಿ"
+  },
+  {
    "id": "w847126120",
    "name": "Paradise Garden ground",
    "kind": "garden",
@@ -6203,6 +6286,7 @@
    "lon": 74.84403,
    "nearStopIds": [
     "hampankatta",
+    "rto",
     "attavar",
     "state-bank",
     "k-s-rao-road"
@@ -6252,6 +6336,7 @@
     "hampankatta",
     "k-s-rao-road",
     "state-bank",
+    "rto",
     "car-street"
    ]
   },
@@ -6278,6 +6363,7 @@
    "lat": 12.86919,
    "lon": 74.86811,
    "nearStopIds": [
+    "capitanio",
     "pumpwell",
     "nagori"
    ]
@@ -6478,6 +6564,7 @@
    "lat": 12.86373,
    "lon": 74.84318,
    "nearStopIds": [
+    "rto",
     "hampankatta",
     "state-bank",
     "attavar",
@@ -6512,6 +6599,16 @@
    "lon": 74.80162,
    "nearStopIds": [
     "surathkal"
+   ]
+  },
+  {
+   "id": "w832256106",
+   "name": "Priya General Stores",
+   "kind": "general",
+   "lat": 12.92431,
+   "lon": 74.84581,
+   "nearStopIds": [
+    "panjimogaru"
    ]
   },
   {
@@ -6625,6 +6722,7 @@
    "lat": 12.86134,
    "lon": 74.84323,
    "nearStopIds": [
+    "rto",
     "pandeshwar",
     "attavar",
     "state-bank"
@@ -6648,6 +6746,7 @@
    "lat": 12.86362,
    "lon": 74.84284,
    "nearStopIds": [
+    "rto",
     "state-bank",
     "hampankatta",
     "attavar",
@@ -6698,6 +6797,7 @@
    "lat": 12.86135,
    "lon": 74.83956,
    "nearStopIds": [
+    "rto",
     "state-bank",
     "pandeshwar",
     "hoige-bazar"
@@ -6823,7 +6923,8 @@
    "nearStopIds": [
     "attavar",
     "hampankatta",
-    "falnir"
+    "falnir",
+    "rto"
    ],
    "kn": "ಭಾರತೀಯ ಸ್ಟೇಟ್ ಬ್ಯಾಂಕ್ ಎಟಿಎಂ"
   },
@@ -6844,6 +6945,7 @@
    "lat": 12.86997,
    "lon": 74.86874,
    "nearStopIds": [
+    "capitanio",
     "pumpwell",
     "nagori"
    ]
@@ -6946,7 +7048,8 @@
     "hampankatta",
     "car-street",
     "state-bank",
-    "azizzudin-road"
+    "azizzudin-road",
+    "rto"
    ]
   },
   {
@@ -6968,6 +7071,7 @@
    "lat": 12.8693,
    "lon": 74.86846,
    "nearStopIds": [
+    "capitanio",
     "pumpwell",
     "nagori"
    ]
@@ -7164,6 +7268,7 @@
     "k-s-rao-road",
     "car-street",
     "state-bank",
+    "rto",
     "azizzudin-road"
    ]
   },
@@ -7241,6 +7346,7 @@
    "nearStopIds": [
     "pumpwell",
     "valencia",
+    "capitanio",
     "ekkur"
    ]
   },
@@ -7329,6 +7435,7 @@
    "lat": 12.86295,
    "lon": 74.84336,
    "nearStopIds": [
+    "rto",
     "attavar",
     "pandeshwar",
     "state-bank",
@@ -7459,6 +7566,16 @@
    ]
   },
   {
+   "id": "w1311844342",
+   "name": "Sri Ravichandran Sabha Bhavana",
+   "kind": "community centre",
+   "lat": 12.92329,
+   "lon": 74.84222,
+   "nearStopIds": [
+    "panjimogaru"
+   ]
+  },
+  {
    "id": "n6938916233",
    "name": "Sri Sathya Sai Nursing Home, Dakshina Kannada",
    "kind": "clinic",
@@ -7509,8 +7626,19 @@
    "lat": 12.87219,
    "lon": 74.86836,
    "nearStopIds": [
+    "capitanio",
     "pumpwell",
     "nagori"
+   ]
+  },
+  {
+   "id": "n3358908184",
+   "name": "St Antony Bakery",
+   "kind": "bakery",
+   "lat": 12.92625,
+   "lon": 74.83849,
+   "nearStopIds": [
+    "panjimogaru"
    ]
   },
   {
@@ -7587,6 +7715,7 @@
    "lon": 74.83735,
    "nearStopIds": [
     "state-bank",
+    "rto",
     "azizzudin-road",
     "pandeshwar",
     "hoige-bazar"
@@ -7663,6 +7792,7 @@
    "lon": 74.83645,
    "nearStopIds": [
     "state-bank",
+    "rto",
     "azizzudin-road",
     "pandeshwar",
     "hoige-bazar"
@@ -7985,6 +8115,7 @@
    "lat": 12.86443,
    "lon": 74.84289,
    "nearStopIds": [
+    "rto",
     "hampankatta",
     "state-bank",
     "attavar",
@@ -8077,7 +8208,8 @@
    "nearStopIds": [
     "pandeshwar",
     "hoige-bazar",
-    "yemmekere"
+    "yemmekere",
+    "rto"
    ]
   },
   {
@@ -8399,7 +8531,8 @@
    "nearStopIds": [
     "hampankatta",
     "attavar",
-    "falnir"
+    "falnir",
+    "rto"
    ]
   },
   {
@@ -8411,6 +8544,7 @@
    "nearStopIds": [
     "hampankatta",
     "k-s-rao-road",
+    "rto",
     "state-bank"
    ]
   },
@@ -9423,6 +9557,7 @@
    "nearStopIds": [
     "pandeshwar",
     "hoige-bazar",
+    "rto",
     "state-bank"
    ]
   },
@@ -9493,6 +9628,7 @@
    "nearStopIds": [
     "pandeshwar",
     "hoige-bazar",
+    "rto",
     "yemmekere"
    ]
   },
@@ -9546,7 +9682,8 @@
     "pandeshwar",
     "yemmekere",
     "hoige-bazar",
-    "mangaladevi"
+    "mangaladevi",
+    "rto"
    ]
   },
   {
@@ -9559,7 +9696,8 @@
     "pandeshwar",
     "yemmekere",
     "hoige-bazar",
-    "mangaladevi"
+    "mangaladevi",
+    "rto"
    ]
   },
   {
@@ -9572,7 +9710,8 @@
     "pandeshwar",
     "yemmekere",
     "hoige-bazar",
-    "mangaladevi"
+    "mangaladevi",
+    "rto"
    ]
   },
   {
@@ -9584,6 +9723,7 @@
    "nearStopIds": [
     "pandeshwar",
     "hoige-bazar",
+    "rto",
     "state-bank"
    ]
   },
@@ -9909,6 +10049,7 @@
    "lon": 74.86474,
    "nearStopIds": [
     "pumpwell",
+    "capitanio",
     "esi",
     "kankanady"
    ],
@@ -10149,7 +10290,8 @@
    "lon": 74.86447,
    "nearStopIds": [
     "pumpwell",
-    "esi"
+    "esi",
+    "capitanio"
    ],
    "kn": "ಅಕ್ಷಯ"
   },
@@ -10208,6 +10350,7 @@
    "nearStopIds": [
     "pumpwell",
     "esi",
+    "capitanio",
     "kankanady"
    ]
   },
@@ -10269,7 +10412,8 @@
    "lon": 74.86696,
    "nearStopIds": [
     "esi",
-    "pumpwell"
+    "pumpwell",
+    "capitanio"
    ]
   },
   {
@@ -10328,6 +10472,7 @@
    "lat": 12.86581,
    "lon": 74.86633,
    "nearStopIds": [
+    "capitanio",
     "pumpwell"
    ]
   },
@@ -10561,6 +10706,7 @@
    "lon": 74.86459,
    "nearStopIds": [
     "pumpwell",
+    "capitanio",
     "esi",
     "kankanady"
    ]
@@ -10632,7 +10778,8 @@
    "nearStopIds": [
     "pumpwell",
     "esi",
-    "kankanady"
+    "kankanady",
+    "capitanio"
    ]
   },
   {
@@ -10908,7 +11055,8 @@
     "esi",
     "kankanady",
     "valencia",
-    "bendoorwell"
+    "bendoorwell",
+    "capitanio"
    ]
   },
   {
@@ -10956,6 +11104,7 @@
    "lat": 12.87253,
    "lon": 74.8674,
    "nearStopIds": [
+    "capitanio",
     "pumpwell",
     "esi"
    ]
@@ -11049,6 +11198,7 @@
    "nearStopIds": [
     "pumpwell",
     "esi",
+    "capitanio",
     "kankanady"
    ]
   },
@@ -11131,6 +11281,7 @@
     "esi",
     "kankanady",
     "valencia",
+    "capitanio",
     "bendoorwell"
    ]
   },
@@ -11173,7 +11324,8 @@
    "lon": 74.86617,
    "nearStopIds": [
     "pumpwell",
-    "esi"
+    "esi",
+    "capitanio"
    ]
   },
   {
@@ -11197,6 +11349,7 @@
    "nearStopIds": [
     "pumpwell",
     "esi",
+    "capitanio",
     "kankanady"
    ],
    "kn": "ಜನಪ್ರಿಯ"
@@ -11221,6 +11374,7 @@
    "lat": 12.87275,
    "lon": 74.86769,
    "nearStopIds": [
+    "capitanio",
     "pumpwell",
     "esi"
    ]
@@ -11325,6 +11479,7 @@
    "nearStopIds": [
     "state-bank",
     "azizzudin-road",
+    "rto",
     "hoige-bazar"
    ]
   },
@@ -11365,6 +11520,7 @@
    "nearStopIds": [
     "pumpwell",
     "esi",
+    "capitanio",
     "kankanady"
    ]
   },
@@ -11377,7 +11533,8 @@
    "nearStopIds": [
     "esi",
     "pumpwell",
-    "kankanady"
+    "kankanady",
+    "capitanio"
    ],
    "kn": "ಕರ್ನಾಟಕ ಬ್ಯಾಂಕು ಮುಖ್ಯ ಕಛೇರಿ"
   },
@@ -11389,6 +11546,7 @@
    "lon": 74.86462,
    "nearStopIds": [
     "pumpwell",
+    "capitanio",
     "esi",
     "kankanady"
    ]
@@ -11594,6 +11752,7 @@
    "lon": 74.84476,
    "nearStopIds": [
     "attavar",
+    "rto",
     "hampankatta",
     "pandeshwar"
    ],
@@ -11673,6 +11832,7 @@
    "lat": 12.87348,
    "lon": 74.86718,
    "nearStopIds": [
+    "capitanio",
     "pumpwell",
     "esi"
    ]
@@ -11685,7 +11845,8 @@
    "lon": 74.8671,
    "nearStopIds": [
     "esi",
-    "pumpwell"
+    "pumpwell",
+    "capitanio"
    ]
   },
   {
@@ -11754,6 +11915,7 @@
     "k-s-rao-road",
     "state-bank",
     "car-street",
+    "rto",
     "azizzudin-road"
    ]
   },
@@ -11862,6 +12024,7 @@
    "nearStopIds": [
     "pumpwell",
     "esi",
+    "capitanio",
     "kankanady"
    ]
   },
@@ -12006,6 +12169,7 @@
     "pumpwell",
     "esi",
     "kankanady",
+    "capitanio",
     "valencia"
    ]
   },
@@ -12248,7 +12412,8 @@
    "lon": 74.86369,
    "nearStopIds": [
     "esi",
-    "pumpwell"
+    "pumpwell",
+    "capitanio"
    ]
   },
   {
@@ -12295,6 +12460,7 @@
     "pumpwell",
     "esi",
     "kankanady",
+    "capitanio",
     "valencia"
    ]
   },
@@ -12308,6 +12474,7 @@
     "pumpwell",
     "esi",
     "kankanady",
+    "capitanio",
     "valencia"
    ]
   },
@@ -12370,6 +12537,7 @@
    "lon": 74.86687,
    "nearStopIds": [
     "pumpwell",
+    "capitanio",
     "esi"
    ]
   },
@@ -12392,7 +12560,8 @@
    "lon": 74.8647,
    "nearStopIds": [
     "pumpwell",
-    "esi"
+    "esi",
+    "capitanio"
    ]
   },
   {
@@ -12402,6 +12571,7 @@
    "lat": 12.86999,
    "lon": 74.87054,
    "nearStopIds": [
+    "capitanio",
     "nagori",
     "pumpwell"
    ]
@@ -12652,6 +12822,7 @@
    "lat": 12.87296,
    "lon": 74.86773,
    "nearStopIds": [
+    "capitanio",
     "pumpwell",
     "esi"
    ]
@@ -12715,7 +12886,8 @@
    "lon": 74.86366,
    "nearStopIds": [
     "esi",
-    "pumpwell"
+    "pumpwell",
+    "capitanio"
    ]
   },
   {
@@ -12743,6 +12915,7 @@
    "nearStopIds": [
     "pumpwell",
     "esi",
+    "capitanio",
     "kankanady"
    ]
   },
@@ -12755,6 +12928,7 @@
    "nearStopIds": [
     "pumpwell",
     "esi",
+    "capitanio",
     "kankanady"
    ]
   },
@@ -12776,6 +12950,7 @@
    "lat": 12.87254,
    "lon": 74.86719,
    "nearStopIds": [
+    "capitanio",
     "pumpwell",
     "esi"
    ]
@@ -12850,6 +13025,7 @@
    "lon": 74.86719,
    "nearStopIds": [
     "esi",
+    "capitanio",
     "pumpwell"
    ]
   },
@@ -12887,7 +13063,8 @@
    "nearStopIds": [
     "hampankatta",
     "attavar",
-    "falnir"
+    "falnir",
+    "rto"
    ]
   },
   {
@@ -12940,6 +13117,7 @@
    "lat": 12.87275,
    "lon": 74.86713,
    "nearStopIds": [
+    "capitanio",
     "pumpwell",
     "esi"
    ]
@@ -12952,7 +13130,8 @@
    "lon": 74.86416,
    "nearStopIds": [
     "pumpwell",
-    "esi"
+    "esi",
+    "capitanio"
    ]
   },
   {
@@ -12990,6 +13169,7 @@
    "nearStopIds": [
     "pumpwell",
     "esi",
+    "capitanio",
     "kankanady"
    ]
   },
@@ -13002,6 +13182,7 @@
    "nearStopIds": [
     "pumpwell",
     "esi",
+    "capitanio",
     "kankanady"
    ],
    "kn": "ಶ್ರೀ ರಾಘವೇಂದ್ರ"
@@ -13036,6 +13217,7 @@
    "nearStopIds": [
     "pumpwell",
     "esi",
+    "capitanio",
     "kankanady"
    ]
   },
@@ -13048,6 +13230,7 @@
    "nearStopIds": [
     "pumpwell",
     "esi",
+    "capitanio",
     "kankanady"
    ]
   },
@@ -13130,7 +13313,8 @@
    "lon": 74.86606,
    "nearStopIds": [
     "pumpwell",
-    "esi"
+    "esi",
+    "capitanio"
    ]
   },
   {
@@ -13209,7 +13393,8 @@
    "lon": 74.86461,
    "nearStopIds": [
     "esi",
-    "pumpwell"
+    "pumpwell",
+    "capitanio"
    ]
   },
   {
@@ -13221,6 +13406,7 @@
    "nearStopIds": [
     "pumpwell",
     "esi",
+    "capitanio",
     "kankanady"
    ],
    "kn": "ಸುವರ್ಣಾ"
@@ -13295,6 +13481,7 @@
    "lon": 74.86655,
    "nearStopIds": [
     "pumpwell",
+    "capitanio",
     "esi"
    ]
   },
@@ -13307,6 +13494,7 @@
    "nearStopIds": [
     "hampankatta",
     "attavar",
+    "rto",
     "falnir",
     "k-s-rao-road"
    ]
@@ -13378,6 +13566,7 @@
    "lon": 74.86683,
    "nearStopIds": [
     "pumpwell",
+    "capitanio",
     "esi"
    ]
   },
@@ -13422,7 +13611,8 @@
    "lon": 74.86485,
    "nearStopIds": [
     "pumpwell",
-    "esi"
+    "esi",
+    "capitanio"
    ]
   },
   {
@@ -13447,6 +13637,7 @@
    "lon": 74.86443,
    "nearStopIds": [
     "pumpwell",
+    "capitanio",
     "esi",
     "kankanady"
    ]
@@ -13459,7 +13650,8 @@
    "lon": 74.86404,
    "nearStopIds": [
     "esi",
-    "pumpwell"
+    "pumpwell",
+    "capitanio"
    ]
   },
   {
@@ -13535,6 +13727,7 @@
    "lat": 12.86361,
    "lon": 74.86691,
    "nearStopIds": [
+    "capitanio",
     "pumpwell",
     "ekkur"
    ]
@@ -13558,6 +13751,7 @@
    "lat": 12.86378,
    "lon": 74.86736,
    "nearStopIds": [
+    "capitanio",
     "pumpwell",
     "ekkur"
    ]
@@ -13569,6 +13763,7 @@
    "lat": 12.86456,
    "lon": 74.86949,
    "nearStopIds": [
+    "capitanio",
     "pumpwell"
    ]
   },
@@ -13694,6 +13889,7 @@
    "lat": 12.86315,
    "lon": 74.86589,
    "nearStopIds": [
+    "capitanio",
     "pumpwell",
     "ekkur"
    ]
@@ -13726,7 +13922,8 @@
    "lat": 12.86175,
    "lon": 74.86756,
    "nearStopIds": [
-    "ekkur"
+    "ekkur",
+    "capitanio"
    ]
   }
  ]

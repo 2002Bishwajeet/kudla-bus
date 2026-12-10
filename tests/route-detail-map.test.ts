@@ -40,3 +40,16 @@ test('below 1600 px the route map sits under the route header, above the stops (
 test('from 1600 px the pane map stands beside the stops, so focus reaches it last (#208)', () => {
   expect(order(true, true)).toEqual([RouteStops, WrongBus, ShowMap]);
 });
+
+test('a route only the Mangalore India blog lists says so instead of "number may have changed" (#283)', () => {
+  const notes = (route: Partial<(typeof toyNetwork.routes)[number]>) => {
+    const routes = toyNetwork.routes.map((r) => (r.id === 'r1' ? { ...r, ...route } : r));
+    return nodes(RouteDetail({ id: 'r1', data: indexNetwork({ ...toyNetwork, routes }) }) as Node)
+      .filter((n) => n.type === 'span')
+      .map((n) => n.props.children);
+  };
+  expect(notes({ numberConfidence: 'old' })).toContain('number may have changed');
+  const blog = notes({ numberConfidence: 'old', source: 'blog' });
+  expect(blog).toContain('From an older community list; check the board on the bus');
+  expect(blog).not.toContain('number may have changed');
+});

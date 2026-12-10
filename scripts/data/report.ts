@@ -45,6 +45,8 @@ export function renderReport(r: Report): string {
         ['Routes in: Wikipedia rows', c.wikipediaRows],
         ['Routes in: CSV rows', c.csvRows],
         ['Routes in: KSRTC (ksrtc.json)', c.ksrtcRoutes],
+        ['Routes in: Mangalore India blog (a number listed twice counts twice)', c.blogRows],
+        ['… under a number no other source has', c.blogNew],
         ['Wikipedia routes with a confirmed CSV stop sequence', c.joined],
         ['CSV routes whose number is no Wikipedia old number', c.csvOnly],
         ['CSV routes left out: join unconfirmed', c.csvUnconfirmed],
@@ -55,6 +57,7 @@ export function renderReport(r: Report): string {
         ['Duplicate routes merged', c.duplicates],
         ['Routes out', c.routesOut],
         ['… of which KSRTC (unmatched stops under "Partial routes")', c.ksrtcRoutesOut],
+        ['… only from the Mangalore India blog', c.blogRoutesOut],
         ['Routes dropped (< 2 matched stops)', c.routesDropped],
         ['Routes out with unmatched stops (partial)', c.routesPartial],
         ['Stop names', c.stopNames],
@@ -101,6 +104,23 @@ export function renderReport(r: Report): string {
     '### Left out: the number is a different MangaluruBus route',
     '',
     table(['Wikipedia or CSV', 'MangaluruBus'], r.comparison.taken.map((t) => [t.other, t.mbus]), 'none'),
+    '## Mangalore India blog',
+    '',
+    `Its old city bus list (#283) is the lowest-priority source: owner and manual corrections, MangaluruBus, Wikipedia and the CSV, ` +
+      'and KSRTC data all win. A number one of them has keeps their stops. A number none has becomes a route of the stops ' +
+      `that match, marked "from an older community list" in the app, unless it runs like one of ours: the same ends and ` +
+      `${SAME_ROUTE_SHARE * 100}% of its stops in our order.`,
+    '',
+    '### Routes added only by it',
+    '',
+    table(['Route'], r.blog.added.map((x) => [x]), 'none'),
+    '### Blog disagrees with our data',
+    '',
+    'Its route numbers are often wrong, so check these at the stands. "number": it runs like our route under another ' +
+      'number. "ends" or "stop order": none of our routes with its number has its ends, or its stops in our order. ' +
+      '"not in our data": another source has its number, but no route of ours kept it.',
+    '',
+    table(['Route', 'Blog', 'Ours', 'Differs'], r.blog.disagree.map((d) => [d.route, d.blog, d.ours, d.differs]), 'none'),
     '## Frequencies',
     '',
     "The buses carry the old numbers, so Wikipedia's old number is a match and its new number never is (#141). A MangaluruBus " +

@@ -18,6 +18,7 @@
     "e2e": "playwright test",
     "data:fetch": "tsx scripts/fetch-raw.ts",
     "data:fetch:mbus": "tsx scripts/fetch-mangalurubus.ts",
+    "data:fetch:blog": "tsx scripts/fetch-mangaloreindia.ts",
     "data:fetch:ksrtc": "tsx scripts/fetch-ksrtc.ts",
     "map:fetch": "tsx scripts/fetch-map.ts",
     "data:build": "tsx scripts/build-data.ts",

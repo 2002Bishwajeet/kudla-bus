@@ -73,7 +73,7 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
           <OperatorBadge operator={route.operator} />
           {often && <span>{often}</span>}
           {fare && <span>{fare.student ? `${fare.fare} · ${fare.student}` : fare.fare}</span>}
-          {route.numberConfidence === 'old' && <span>{t('numberChanged')}</span>}
+          {route.source === 'blog' ? <span>{t('route.fromBlog')}</span> : route.numberConfidence === 'old' && <span>{t('numberChanged')}</span>}
           {!mapBeside && map}
         </div>
       </header>

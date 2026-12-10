@@ -135,9 +135,10 @@ ${urls.map((u) => `<url><loc>${u}</loc><lastmod>${lastmod}</lastmod></url>`).joi
 </urlset>
 `;
 
+/** Routes only the Mangalore India blog lists stay in the app, where they are marked, and off these indexed pages (#283). */
 export function buildPages(net: Network, siteUrl: string): Map<string, string> {
   setLang('en');
-  const pages = site(net);
+  const pages = site({ ...net, routes: net.routes.filter((r) => r.source !== 'blog') });
   const files = new Map(pages.map((p) => [`${p.path}index.html`, layout(p, siteUrl)]));
   files.set('sitemap.xml', sitemap([siteUrl, ...pages.map((p) => siteUrl + p.path)], net.version));
   return files;

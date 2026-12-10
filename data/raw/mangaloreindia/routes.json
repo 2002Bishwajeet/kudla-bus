@@ -1,0 +1,2254 @@
+[
+ {
+  "number": "1",
+  "stops": [
+   "St. Bnk",
+   "Car Street",
+   "Kudroli",
+   "Mannagudde",
+   "Lady Hill",
+   "Urva Stores",
+   "Kottara",
+   "Kulur",
+   "Kavoor",
+   "Markada",
+   "Kunjathbail"
+  ]
+ },
+ {
+  "number": "1A",
+  "stops": [
+   "St. Bnk",
+   "Hampankatta",
+   "L.bagh",
+   "Lady Hill",
+   "Kottara",
+   "Kulur Church",
+   "Tannirbavi"
+  ]
+ },
+ {
+  "number": "1B",
+  "stops": [
+   "St. Bnk",
+   "L. bagh",
+   "Lady Hill",
+   "Kodikal Cross",
+   "Kodikal School",
+   "Kodikal"
+  ]
+ },
+ {
+  "number": "1C",
+  "stops": [
+   "Mangaladevi",
+   "L.bagh",
+   "Lady Hill",
+   "Kodikal Cross",
+   "Kodikalkatte",
+   "Kodikal"
+  ]
+ },
+ {
+  "number": "2",
+  "stops": [
+   "St. Bnk",
+   "Hampankatta",
+   "Shedigudde",
+   "Lady Hill",
+   "Panamboor",
+   "Kulur",
+   "Suratkal",
+   "Katipalla"
+  ]
+ },
+ {
+  "number": "2A",
+  "stops": [
+   "St. Bnk",
+   "Hampankatta",
+   "Shedigudde",
+   "L.bagh",
+   "Kottara",
+   "Kulur",
+   "Panamboor",
+   "Chithrapura cross",
+   "Kulai",
+   "Suratkal",
+   "Mukka",
+   "Shashihithlu"
+  ]
+ },
+ {
+  "number": "2B",
+  "stops": [
+   "Bengre",
+   "Baikampady",
+   "Bajpe"
+  ]
+ },
+ {
+  "number": "2C",
+  "stops": [
+   "St. Bnk",
+   "Hampankatte",
+   "Shedigudde",
+   "Lady Hill",
+   "Panamboor",
+   "Bikampady",
+   "K B S Gudde",
+   "Jokatte"
+  ]
+ },
+ {
+  "number": "2D",
+  "stops": [
+   "Kaikamba",
+   "Maroli",
+   "Nanthoor",
+   "Polali"
+  ]
+ },
+ {
+  "number": "2E",
+  "stops": [
+   "Mangaldevi",
+   "Morgansgate",
+   "Jyoti",
+   "Lady Hill",
+   "Panamboor",
+   "Kudumboor",
+   "K B S",
+   "Jokatte"
+  ]
+ },
+ {
+  "number": "2E",
+  "stops": [
+   "Kankanadi",
+   "Jyoti",
+   "L.bagh",
+   "Bajpe"
+  ]
+ },
+ {
+  "number": "2E",
+  "stops": [
+   "Kankanadi",
+   "Baikampady",
+   "Jokatte"
+  ]
+ },
+ {
+  "number": "2F",
+  "stops": [
+   "Bondel",
+   "Kavoor",
+   "Surathkal",
+   "NITK(KREC)",
+   "Sasihithlu"
+  ]
+ },
+ {
+  "number": "2G",
+  "stops": [
+   "Surathkal",
+   "Jokatte",
+   "Baikampady",
+   "Kodikere",
+   "Bajpe"
+  ]
+ },
+ {
+  "number": "3A",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "Nantoor",
+   "Bikarnakatte",
+   "Kudpu",
+   "Vamanjuru",
+   "Moodushedde"
+  ]
+ },
+ {
+  "number": "3B",
+  "stops": [
+   "St. Bnk",
+   "Falneer",
+   "Kankanadi",
+   "Nantoor",
+   "Kudpu Temple",
+   "Vamanjuru",
+   "Moodushedde",
+   "Shalepadavu"
+  ]
+ },
+ {
+  "number": "3B",
+  "stops": [
+   "St. Bnk",
+   "Falneer",
+   "Kankanadi",
+   "Nantoor",
+   "Kudpu Temple",
+   "Vamanjuru",
+   "Moodushedde"
+  ]
+ },
+ {
+  "number": "3C",
+  "stops": [
+   "Mangaladevi",
+   "Vamanjuru",
+   "Shalepadavu"
+  ]
+ },
+ {
+  "number": "3C",
+  "stops": [
+   "Mangaladevi",
+   "Vamanjuru",
+   "Moodushedde"
+  ]
+ },
+ {
+  "number": "3D",
+  "stops": [
+   "St. Bnk",
+   "Light House hill",
+   "Jyoti",
+   "Nantoor",
+   "Kudpu Temple",
+   "Vamanjuru",
+   "Ulayibettu School",
+   "Permanki"
+  ]
+ },
+ {
+  "number": "3E",
+  "stops": [
+   "Pilikula",
+   "Bondel",
+   "Kavoor",
+   "Katipalla"
+  ]
+ },
+ {
+  "number": "3E",
+  "stops": [
+   "Moodushedde",
+   "Kulur",
+   "Kavoor",
+   "Pachhanady",
+   "Kaikamba"
+  ]
+ },
+ {
+  "number": "3F",
+  "stops": [
+   "Kottara",
+   "Mallikatte",
+   "Kadri",
+   "Bejai",
+   "Kapikad",
+   "Kombel"
+  ]
+ },
+ {
+  "number": "3G",
+  "stops": [
+   "Kottara",
+   "KPT",
+   "Kuntikana",
+   "Ulaibettu"
+  ]
+ },
+ {
+  "number": "3H",
+  "stops": [
+   "Moodushedde",
+   "Vamanjuru",
+   "Kavoor",
+   "Surathkal",
+   "Chelyarpadavu"
+  ]
+ },
+ {
+  "number": "3K",
+  "stops": [
+   "Talapady",
+   "Thokkottu",
+   "Kankanadi",
+   "Vamanjuru",
+   "Moodushedde"
+  ]
+ },
+ {
+  "number": "3L",
+  "stops": [
+   "Kottara",
+   "Moodushedde"
+  ]
+ },
+ {
+  "number": "4",
+  "stops": [
+   "St. Bnk",
+   "Hampankatta",
+   "Milagres",
+   "Falneer",
+   "Highlands",
+   "Kankanadi",
+   "Bendoor",
+   "Bendoorwell",
+   "Kadri Shivabagh",
+   "Nantoor",
+   "Bikarnakatte",
+   "Kulshekar"
+  ]
+ },
+ {
+  "number": "4A",
+  "stops": [
+   "St. Bnk",
+   "Falneer",
+   "Nantoor",
+   "Paldane",
+   "Nirmarga",
+   "Ontemar",
+   "Adyarpadav",
+   "Merlapadav"
+  ]
+ },
+ {
+  "number": "4B",
+  "stops": [
+   "St. Bnk",
+   "Falneer",
+   "Bendoorwell",
+   "E S I",
+   "Shivabagh",
+   "Nantoor",
+   "Pedamale",
+   "Saripalla"
+  ]
+ },
+ {
+  "number": "4C",
+  "stops": [
+   "St. Bnk",
+   "Falneer",
+   "Kankanadi",
+   "Nantoor",
+   "Paldane",
+   "Nirmarga"
+  ]
+ },
+ {
+  "number": "4D",
+  "stops": [
+   "Mangaldevi",
+   "Morgansgate",
+   "Kankanadi",
+   "Nantoor",
+   "Kaikamba",
+   "Saripalla",
+   "Kannagudde"
+  ]
+ },
+ {
+  "number": "4E",
+  "stops": [
+   "Mangaldevi",
+   "Morgansgate",
+   "Kankanadi",
+   "Jyoti",
+   "Mallikatte",
+   "Nantoor",
+   "Chowki",
+   "Nirmarga",
+   "Kullikola",
+   "Adyar Padav",
+   "Merlapadav"
+  ]
+ },
+ {
+  "number": "5",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "Kankanadi",
+   "Nandigudde",
+   "Morgansgate"
+  ]
+ },
+ {
+  "number": "6A",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "Nantoor",
+   "Bikarnakatte",
+   "Canara Rubber",
+   "Shaktinagara"
+  ]
+ },
+ {
+  "number": "6B",
+  "stops": [
+   "St. Bnk",
+   "Kankanadi",
+   "Nantoor",
+   "Bikarnakatte",
+   "Muthappagudi",
+   "Shaktinagar"
+  ]
+ },
+ {
+  "number": "6C",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "Nantoor",
+   "Bikarnakatte",
+   "Muthappagudi",
+   "Shaktinagara"
+  ]
+ },
+ {
+  "number": "6D",
+  "stops": [
+   "Mangaladevi",
+   "Nandigudde",
+   "Kankanadi",
+   "Nantoor",
+   "Muthappagudi",
+   "Shaktinagar"
+  ]
+ },
+ {
+  "number": "6F",
+  "stops": [
+   "Morgans Gate",
+   "Kankanadi",
+   "Nantoor",
+   "Preetinagar"
+  ]
+ },
+ {
+  "number": "7",
+  "stops": [
+   "St. Bnk",
+   "Car Street",
+   "Kudroli",
+   "Lady Hill",
+   "Chilimbi",
+   "Urva Stores"
+  ]
+ },
+ {
+  "number": "9",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "Kankanadi",
+   "Pumpwell",
+   "Padeel",
+   "Karmar",
+   "Bajal",
+   "Bajal Church"
+  ]
+ },
+ {
+  "number": "9A",
+  "stops": [
+   "St. Bnk",
+   "Pandeshwara",
+   "Yemmekere",
+   "Mangaldevi",
+   "Morgansgate",
+   "Jappinamogaru",
+   "Kudthadka",
+   "Bajal",
+   "Bajal Church",
+   "J M Road"
+  ]
+ },
+ {
+  "number": "9A",
+  "stops": [
+   "Clock Tower",
+   "Mangaladevi",
+   "Jeppu",
+   "Bajal Church"
+  ]
+ },
+ {
+  "number": "9B",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "Pumpwell",
+   "Jappinamogaru Cross",
+   "Pakkaladka",
+   "J M Road"
+  ]
+ },
+ {
+  "number": "9C",
+  "stops": [
+   "J M Road",
+   "Jappinamogaru",
+   "Lady Hill",
+   "Kavoor",
+   "Kunjathbail"
+  ]
+ },
+ {
+  "number": "10A",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "Pumpwell",
+   "Launch Jetty",
+   "Padeel",
+   "Kannur",
+   "Adyar"
+  ]
+ },
+ {
+  "number": "10B",
+  "stops": [
+   "Kankanadi",
+   "Capitanio School",
+   "Kannur",
+   "Valachil"
+  ]
+ },
+ {
+  "number": "11A",
+  "stops": [
+   "St. Bnk",
+   "Falneer",
+   "Kankanadi",
+   "Pumpwell",
+   "Padeel",
+   "Kannur",
+   "Kannurbettu"
+  ]
+ },
+ {
+  "number": "11B",
+  "stops": [
+   "St. Bnk",
+   "Falneer",
+   "Kankanadi",
+   "Pumpwell",
+   "Padeel",
+   "Bajal Cross",
+   "Jalligudde"
+  ]
+ },
+ {
+  "number": "11C",
+  "stops": [
+   "Mangaladevi",
+   "Morgansgate",
+   "Nandigudde",
+   "Kankanadi",
+   "Padeel",
+   "Bajaal Cross",
+   "Jalligudde"
+  ]
+ },
+ {
+  "number": "11D",
+  "stops": [
+   "Kottara",
+   "Bejai",
+   "K.S.R.T.C",
+   "Pallakere"
+  ]
+ },
+ {
+  "number": "12A",
+  "stops": [
+   "St. Bnk",
+   "Bunts Hostel",
+   "Nantoor",
+   "Kudpu Temple",
+   "Vamanjuru",
+   "Addooru",
+   "Polali",
+   "Pallipady"
+  ]
+ },
+ {
+  "number": "12B",
+  "stops": [
+   "St. Bnk",
+   "Bunts Hostel",
+   "Nantoor",
+   "Kudpu Temple",
+   "Vamanjuru",
+   "Badakabail",
+   "Ammunje",
+   "Mangaji"
+  ]
+ },
+ {
+  "number": "13",
+  "stops": [
+   "St. Bnk",
+   "Car Street",
+   "Kudroli",
+   "Mannagudde",
+   "Lady Hill",
+   "Chilimbi",
+   "Urva Stores"
+  ]
+ },
+ {
+  "number": "13A",
+  "stops": [
+   "St. Bnk",
+   "Car Street",
+   "Chitra talkies",
+   "Kudroli",
+   "Mannagudde",
+   "Chilimbi",
+   "Urva Stores",
+   "Kottara"
+  ]
+ },
+ {
+  "number": "13A",
+  "stops": [
+   "Kunjathbail",
+   "Kavoor",
+   "Kulur",
+   "Chelyarpadavu"
+  ]
+ },
+ {
+  "number": "13A",
+  "stops": [
+   "Kunjathbail",
+   "Kavoor",
+   "Kulur",
+   "Surathkal",
+   "Katipalla"
+  ]
+ },
+ {
+  "number": "13A",
+  "stops": [
+   "Devinagar",
+   "Kavoor",
+   "Kulur",
+   "Chelyarpadavu"
+  ]
+ },
+ {
+  "number": "13B",
+  "stops": [
+   "St. Bnk",
+   "Shedigudde",
+   "Lady Hill",
+   "Kulur",
+   "Panjimogaru",
+   "Kavoor",
+   "Markada",
+   "Kunjathbail"
+  ]
+ },
+ {
+  "number": "13C",
+  "stops": [
+   "St. Bnk",
+   "Shedigudde",
+   "Lady Hill",
+   "Kulur",
+   "Kavoor",
+   "Bondel",
+   "Pachhanady",
+   "Beggars Colony"
+  ]
+ },
+ {
+  "number": "13D",
+  "stops": [
+   "St. Bnk",
+   "Shedigudde",
+   "Lady Hill",
+   "Kulur",
+   "Kavoor",
+   "Bondel"
+  ]
+ },
+ {
+  "number": "13E",
+  "stops": [
+   "Kunjathbail",
+   "Kulur",
+   "Kavoor",
+   "Baikampady",
+   "Surathkal"
+  ]
+ },
+ {
+  "number": "13F",
+  "stops": [
+   "Mangaldevi",
+   "Kankanadi",
+   "Jyoti",
+   "Kulur",
+   "Kunjathbail"
+  ]
+ },
+ {
+  "number": "13G",
+  "stops": [
+   "Mangaldevi",
+   "Kankanadi",
+   "K.P.T",
+   "L.bagh",
+   "Kunjathbail"
+  ]
+ },
+ {
+  "number": "13G",
+  "stops": [
+   "Kunjathbail",
+   "Kavoor",
+   "Kulur",
+   "Chelyarpadavu"
+  ]
+ },
+ {
+  "number": "13G",
+  "stops": [
+   "Devinagara",
+   "Kavoor",
+   "Kulur",
+   "Chelyarpadavu"
+  ]
+ },
+ {
+  "number": "13G",
+  "stops": [
+   "Kunjathbail",
+   "Baikampady",
+   "Kodikere",
+   "Surathkal"
+  ]
+ },
+ {
+  "number": "13H",
+  "stops": [
+   "Mangaldevi",
+   "Nandigudde",
+   "Valencia",
+   "Nantoor",
+   "K.P.T",
+   "Bejai Church",
+   "Lalbagh",
+   "Lady Hill",
+   "Kodikal Cross",
+   "Kulur",
+   "Kavur",
+   "Bondel"
+  ]
+ },
+ {
+  "number": "13J",
+  "stops": [
+   "Mangaldevi",
+   "Devinagara"
+  ]
+ },
+ {
+  "number": "13J",
+  "stops": [
+   "Kunjathbail",
+   "Kavoor",
+   "Kulur",
+   "Baikampady",
+   "Surathkal",
+   "Katipalla"
+  ]
+ },
+ {
+  "number": "13K",
+  "stops": [
+   "Kunjathbail",
+   "Kavoor",
+   "Kulur",
+   "Baikampady",
+   "Surathkal",
+   "Khadgeshwari"
+  ]
+ },
+ {
+  "number": "13L",
+  "stops": [
+   "Devinagara",
+   "Kulshekar Kaikamba"
+  ]
+ },
+ {
+  "number": "14",
+  "stops": [
+   "St. Bnk",
+   "Falneer",
+   "Kankanadi",
+   "Bendoor",
+   "KPT",
+   "Padavinangadi",
+   "Bondel"
+  ]
+ },
+ {
+  "number": "14A",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "Nantoor",
+   "Padavinangadi",
+   "Bondel"
+  ]
+ },
+ {
+  "number": "14B",
+  "stops": [
+   "Kankanadi",
+   "Nantoor",
+   "Pachhanady"
+  ]
+ },
+ {
+  "number": "14C",
+  "stops": [
+   "Mangaldevi",
+   "Valencia",
+   "Nantoor",
+   "Padavinangadi",
+   "Bondel"
+  ]
+ },
+ {
+  "number": "14D",
+  "stops": [
+   "Jeppu Market",
+   "Kankanadi",
+   "Nantoor",
+   "Bondel"
+  ]
+ },
+ {
+  "number": "14E",
+  "stops": [
+   "Pumpwell",
+   "K.P.T",
+   "Pachhanady",
+   "Vamanjuru"
+  ]
+ },
+ {
+  "number": "14F",
+  "stops": [
+   "Kunjathbail",
+   "Nantoor",
+   "Tharaithota"
+  ]
+ },
+ {
+  "number": "15",
+  "stops": [
+   "Mangaldevi",
+   "Valencia",
+   "Kankanadi",
+   "Nantoor",
+   "Bejai",
+   "KSRTC",
+   "L.bagh",
+   "Lady Hill",
+   "Kottara",
+   "Kulur",
+   "Panamboor",
+   "Kulai",
+   "Suratkal"
+  ]
+ },
+ {
+  "number": "15A",
+  "stops": [
+   "Mangaldevi",
+   "Valencia",
+   "Kankanadi",
+   "Nantoor",
+   "L.bagh",
+   "Lady Hill",
+   "Suratkal",
+   "Kaatipalla",
+   "Soorinje"
+  ]
+ },
+ {
+  "number": "15A",
+  "stops": [
+   "Mangaldevi",
+   "Valencia",
+   "Kankanadi",
+   "Nantoor",
+   "Lady Hill",
+   "Suratkal",
+   "Kaatipalla"
+  ]
+ },
+ {
+  "number": "15A",
+  "stops": [
+   "Mangaldevi",
+   "Valencia",
+   "Kankanadi",
+   "Nantoor",
+   "Lady Hill",
+   "Kulur",
+   "Panambur",
+   "Baikampady",
+   "Suratkal",
+   "Kaatipalla"
+  ]
+ },
+ {
+  "number": "15A",
+  "stops": [
+   "Mangaldevi",
+   "Valencia",
+   "Kankanadi",
+   "Nantoor",
+   "Lady Hill",
+   "Kulur",
+   "Panambur",
+   "Baikampady",
+   "Suratkal",
+   "Madyapadavu"
+  ]
+ },
+ {
+  "number": "15A",
+  "stops": [
+   "Mangaldevi",
+   "Valencia",
+   "Kankanadi",
+   "Nantoor",
+   "Kulshekar Kaikamba"
+  ]
+ },
+ {
+  "number": "15A",
+  "stops": [
+   "Mangaldevi",
+   "Valencia",
+   "Kankanadi",
+   "Nantoor",
+   "Lady Hill",
+   "Suratkal",
+   "Kaatipalla",
+   "Soorinje",
+   "Mangalapete"
+  ]
+ },
+ {
+  "number": "15A",
+  "stops": [
+   "Mangaldevi",
+   "Valencia",
+   "Kankanadi",
+   "Nantoor",
+   "Bondel",
+   "Chelyarpadavu"
+  ]
+ },
+ {
+  "number": "15B",
+  "stops": [
+   "Mangaldevi",
+   "Valencia",
+   "Kankanadi",
+   "Nantoor",
+   "Bejai",
+   "K.S.R.T.C",
+   "L.bagh",
+   "Lady Hill",
+   "Kulur",
+   "SuratkaI",
+   "Krishnapura"
+  ]
+ },
+ {
+  "number": "15B",
+  "stops": [
+   "Mangaldevi",
+   "Valencia",
+   "Kankanadi",
+   "Nantoor",
+   "Bejai",
+   "K.S.R.T.C",
+   "L.bagh",
+   "Lady Hill",
+   "SuratkaI",
+   "Krishnapura",
+   "MRPL"
+  ]
+ },
+ {
+  "number": "15C",
+  "stops": [
+   "Mangaldevi",
+   "Valencia",
+   "Kankanadi",
+   "Nantoor",
+   "Bejai",
+   "K.S.R.T.C",
+   "L.bagh",
+   "Lady Hill",
+   "Kulur",
+   "SuratkaI",
+   "Krishnapura"
+  ]
+ },
+ {
+  "number": "15C",
+  "stops": [
+   "Mangaldevi",
+   "Valencia",
+   "Nantoor",
+   "Bejai",
+   "K.S.R.T.C",
+   "L.bagh",
+   "Lady Hill",
+   "Kottara",
+   "Kulur",
+   "Suratkal",
+   "Kaatipalla",
+   "MRPL",
+   "Kaithakumer"
+  ]
+ },
+ {
+  "number": "15D",
+  "stops": [
+   "Mangaldevi",
+   "Valencia",
+   "Kankanadi",
+   "Nantoor",
+   "Bejai",
+   "K.S.R.T.C",
+   "L.bagh",
+   "Lady Hill",
+   "Kulur",
+   "Suratkal",
+   "MRPL",
+   "Kuthethoor"
+  ]
+ },
+ {
+  "number": "15E",
+  "stops": [
+   "Mangaldevi",
+   "Kankanadi",
+   "Valencia",
+   "Nantoor",
+   "Lady Hill",
+   "L.bagh",
+   "Kulur",
+   "Ganeshpura"
+  ]
+ },
+ {
+  "number": "15F",
+  "stops": [
+   "Mangaldevi",
+   "Valencia",
+   "Kankanadi",
+   "Nantoor",
+   "L.bagh",
+   "Lady Hill",
+   "Kulur",
+   "Suratkal",
+   "Kaatipalla",
+   "MRPL",
+   "Kaithakumer"
+  ]
+ },
+ {
+  "number": "15G",
+  "stops": [
+   "Mangaldevi",
+   "Valencia",
+   "Kankandi",
+   "Jyoti",
+   "PVS",
+   "Lady Hill",
+   "Suratkal",
+   "Kana",
+   "Janatha Colony"
+  ]
+ },
+ {
+  "number": "15G",
+  "stops": [
+   "Mangaldevi",
+   "Valencia",
+   "Kankandi",
+   "Jyoti",
+   "PVS",
+   "Lady Hill",
+   "Suratkal",
+   "Kana",
+   "Janatha Colony"
+  ]
+ },
+ {
+  "number": "15H",
+  "stops": [
+   "Mangaldevi",
+   "Valencia",
+   "Nantoor",
+   "K.P.T",
+   "Bejai",
+   "K.S.R.T.C",
+   "L.bagh",
+   "Lady Hill",
+   "Suratkal",
+   "Kana",
+   "Kaatipalla",
+   "Narayanaguru ITI",
+   "Madhyapadav"
+  ]
+ },
+ {
+  "number": "15I",
+  "stops": [
+   "Mangaldevi",
+   "Valencia",
+   "Kankanadi",
+   "Nantoor",
+   "K.S.R.T.C",
+   "Lady Hill",
+   "SuratkaI",
+   "Krishnapura",
+   "Kaikamba"
+  ]
+ },
+ {
+  "number": "15J",
+  "stops": [
+   "Mangaldevi",
+   "Valencia",
+   "Kankanadi",
+   "Nantoor",
+   "Bejai",
+   "K.S.R.T.C",
+   "L.bagh",
+   "Lady Hill",
+   "Urwa Stores",
+   "Ashoknagar"
+  ]
+ },
+ {
+  "number": "15J",
+  "stops": [
+   "Mangaldevi",
+   "Valencia",
+   "Kankanadi",
+   "Nantoor",
+   "Bejai",
+   "K.S.R.T.C",
+   "L.bagh",
+   "Lady Hill",
+   "Urwa Stores",
+   "Ashoknagar",
+   "Dambel"
+  ]
+ },
+ {
+  "number": "15K",
+  "stops": [
+   "Mangaldevi",
+   "Valencia",
+   "Nantoor",
+   "Lady Hill",
+   "Shediguri",
+   "Dambel"
+  ]
+ },
+ {
+  "number": "15L",
+  "stops": [
+   "Mallikatta",
+   "Nantoor",
+   "Lady Hill",
+   "Suratkal",
+   "Kana",
+   "Kattipalla"
+  ]
+ },
+ {
+  "number": "15N",
+  "stops": [
+   "Mangaldevi",
+   "Morgansgate",
+   "Nantoor",
+   "Lady Hill",
+   "Suratkal",
+   "Madyapadav",
+   "Chelyarpadav",
+   "Khandige"
+  ]
+ },
+ {
+  "number": "15P",
+  "stops": [
+   "Mangaldevi",
+   "Bendore",
+   "Nantoor",
+   "Baikampady",
+   "Mungaru"
+  ]
+ },
+ {
+  "number": "16",
+  "stops": [
+   "St. Bnk",
+   "Kudroli",
+   "Churchgate",
+   "Boloor",
+   "Sulthan Batheri"
+  ]
+ },
+ {
+  "number": "16A",
+  "stops": [
+   "St. Bnk",
+   "Kudroli",
+   "Churchgate",
+   "Boloor",
+   "Sulthan Batheri"
+  ]
+ },
+ {
+  "number": "16B",
+  "stops": [
+   "Nehru Circle",
+   "Jyoti",
+   "P.V.S",
+   "L.bagh",
+   "Lady Hill",
+   "Urwa Market",
+   "Vishranthi Church Bokkapatna"
+  ]
+ },
+ {
+  "number": "16C",
+  "stops": [
+   "Sulthan Batheri",
+   "Urwa market",
+   "Lady Hill",
+   "L.bagh",
+   "Bejai",
+   "K.P.T",
+   "Nantoor",
+   "Pumpwell"
+  ]
+ },
+ {
+  "number": "17A",
+  "stops": [
+   "St. Bnk",
+   "PVS",
+   "L.bagh",
+   "KSRTC",
+   "Muliyakad",
+   "Kavoor",
+   "Markada",
+   "Kunjathbail"
+  ]
+ },
+ {
+  "number": "17B",
+  "stops": [
+   "St. Bnk",
+   "PVS",
+   "L.bagh",
+   "KSRTC",
+   "Muliyakad",
+   "Kavoor",
+   "Markada",
+   "Kunjathbail"
+  ]
+ },
+ {
+  "number": "18",
+  "stops": [
+   "St. Bnk",
+   "RTO",
+   "Hoige Bazar",
+   "Marigudi",
+   "Mangaldevi cross",
+   "Jeppu Market",
+   "Morgansgate"
+  ]
+ },
+ {
+  "number": "19",
+  "stops": [
+   "St. Bnk",
+   "Light House Hill",
+   "Jyoti",
+   "Bunts Hostel",
+   "PVS",
+   "L.bagh",
+   "Bejai Church",
+   "Yeyyadi",
+   "MaryhiII",
+   "Pachhanady",
+   "Bondel"
+  ]
+ },
+ {
+  "number": "19",
+  "stops": [
+   "St. Bnk",
+   "PVS",
+   "L.bagh",
+   "KPT",
+   "Maryhill",
+   "Bondel",
+   "Pachhanady",
+   "Beggars Colony"
+  ]
+ },
+ {
+  "number": "19A",
+  "stops": [
+   "Kankanadi",
+   "Jyoti",
+   "PVS",
+   "KSRTC",
+   "Mary Hill",
+   "Bondel"
+  ]
+ },
+ {
+  "number": "21",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "Bunts Hostel",
+   "Nantoor",
+   "Baithurly",
+   "Nirmarga"
+  ]
+ },
+ {
+  "number": "21A",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "Bunts Hostel",
+   "Nantoor",
+   "Nirmarga",
+   "Merlapadavu",
+   "Arkula Padav"
+  ]
+ },
+ {
+  "number": "22",
+  "stops": [
+   "St. Bnk",
+   "Bunts Hostel",
+   "Nantoor",
+   "Kudpu Temple",
+   "Vamanjuru",
+   "Sunkadakatte",
+   "Bajpe"
+  ]
+ },
+ {
+  "number": "22A",
+  "stops": [
+   "St. Bnk",
+   "Bunts Hostel",
+   "Nantoor",
+   "Kudpu Temple",
+   "Vamanjuru",
+   "Gurupura",
+   "Kinnikambla",
+   "Kolambe",
+   "Bajpe A.D",
+   "Adyapady"
+  ]
+ },
+ {
+  "number": "23",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "pumpwell",
+   "Alape",
+   "Veeranagara",
+   "Faizalnagar"
+  ]
+ },
+ {
+  "number": "23B",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "pumpwell",
+   "Alape",
+   "Veeranagara",
+   "Faizalnagar"
+  ]
+ },
+ {
+  "number": "23C",
+  "stops": [
+   "St. Bnk",
+   "Falneer",
+   "Capitanio",
+   "Veeranagara",
+   "Faizalnagar"
+  ]
+ },
+ {
+  "number": "27",
+  "stops": [
+   "St. Bnk",
+   "Attavara",
+   "Nandigudde",
+   "Mangaldevi"
+  ]
+ },
+ {
+  "number": "27A",
+  "stops": [
+   "St. Bnk",
+   "Attavara",
+   "Mangaldevi",
+   "Mulihithlu"
+  ]
+ },
+ {
+  "number": "29",
+  "stops": [
+   "St. Bnk",
+   "RTO",
+   "Pandeshwara",
+   "Yemmekere",
+   "Mangaldevi",
+   "Morgansgate"
+  ]
+ },
+ {
+  "number": "29A",
+  "stops": [
+   "St. Bnk",
+   "RTO",
+   "Pandeshwara",
+   "Yemmekere",
+   "Mangaldevi Temple",
+   "Morgansgate"
+  ]
+ },
+ {
+  "number": "30",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "Nantoor",
+   "Kaikamba",
+   "Maroli",
+   "Padeel"
+  ]
+ },
+ {
+  "number": "30B",
+  "stops": [
+   "St. Bnk",
+   "Syndicate",
+   "Jyoti",
+   "Bendoor",
+   "Nantoor",
+   "Launch Jetty Maroli",
+   "Padeel",
+   "Kannur",
+   "Adyar"
+  ]
+ },
+ {
+  "number": "31",
+  "stops": [
+   "St. Bnk",
+   "PVS",
+   "Mannagudde",
+   "Gokarnanatha College",
+   "Hoigebail",
+   "Ashokanagar",
+   "Shediguri"
+  ]
+ },
+ {
+  "number": "31A",
+  "stops": [
+   "St. Bnk",
+   "PVS",
+   "L.bagh",
+   "Urva Market",
+   "Marigudi",
+   "Ashokanagar",
+   "Shediguri"
+  ]
+ },
+ {
+  "number": "31B",
+  "stops": [
+   "St. Bnk",
+   "Car Street",
+   "Mannagudde",
+   "Lady Hill",
+   "Marigudi temple",
+   "Ashokanagar",
+   "Shediguri",
+   "Dambel"
+  ]
+ },
+ {
+  "number": "31C",
+  "stops": [
+   "Dambel",
+   "Shediguri",
+   "Ashokanagar",
+   "Mannagudde",
+   "Jyoti",
+   "Kankanadi",
+   "Nandigudde",
+   "Mangaldevi",
+   "Pandeshwar",
+   "Nehru Circle"
+  ]
+ },
+ {
+  "number": "33",
+  "stops": [
+   "St. Bnk",
+   "Shedigudde",
+   "L.bagh",
+   "KSRTC",
+   "Kuntikan",
+   "Nandanapura",
+   "Akashabhavan",
+   "Anandanagar"
+  ]
+ },
+ {
+  "number": "37",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "Nantoor",
+   "Maroli",
+   "Padeel"
+  ]
+ },
+ {
+  "number": "41A",
+  "stops": [
+   "St. Bnk",
+   "Shedigudde",
+   "L.bagh",
+   "Lady Hill",
+   "Suratkal",
+   "Munchur",
+   "Madhya padav",
+   "Chelyarpadav",
+   "MRPL Colony"
+  ]
+ },
+ {
+  "number": "42",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "Kankanadi",
+   "pumpwell",
+   "Thokkottu",
+   "Kolya",
+   "Adka",
+   "Kotekar",
+   "Talapady"
+  ]
+ },
+ {
+  "number": "43B",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "pumpwell",
+   "Thokkottu",
+   "K C Road",
+   "Talapady",
+   "Olavinahalli",
+   "Kinya"
+  ]
+ },
+ {
+  "number": "44",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "pumpwell",
+   "Thokkottu",
+   "Kumpala",
+   "Amrithnagar"
+  ]
+ },
+ {
+  "number": "44A",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "pumpwell",
+   "Thokkottu",
+   "Ullal",
+   "Chota Mangalore",
+   "Someshwar"
+  ]
+ },
+ {
+  "number": "44B",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "pumpwell",
+   "Thokkot tu",
+   "Kuthar padav",
+   "RanJpura",
+   "Madaka",
+   "Elyarpadav"
+  ]
+ },
+ {
+  "number": "44C",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "pumpwell",
+   "Thokkottu",
+   "Kotepura",
+   "Ullal",
+   "Ullal Jetty"
+  ]
+ },
+ {
+  "number": "44D",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "pumpwell",
+   "Thokkotu",
+   "Kotepura",
+   "Ullal Jetty"
+  ]
+ },
+ {
+  "number": "44E",
+  "stops": [
+   "Amrithnagar",
+   "Moorukatte",
+   "Kumpala",
+   "Thokkottu",
+   "Jeppu Market",
+   "Mulihithlu",
+   "Lewell",
+   "Yemmekere",
+   "Nehru Circle"
+  ]
+ },
+ {
+  "number": "44G",
+  "stops": [
+   "Kankanadi",
+   "Pumpwell",
+   "Thokkottu",
+   "Kuttarpadav",
+   "Deralakatte",
+   "Mallar",
+   "Madaka"
+  ]
+ },
+ {
+  "number": "44I",
+  "stops": [
+   "Amrithnagar",
+   "Moorukatte",
+   "Kumpala cross",
+   "Thokkottu",
+   "Pumpwell",
+   "Jyoti",
+   "Bunts Hostel",
+   "Kadri",
+   "Temple",
+   "Lady Hill",
+   "Suratkal"
+  ]
+ },
+ {
+  "number": "44J",
+  "stops": [
+   "Nehru Circle",
+   "Yemmekere",
+   "Mangaldevi",
+   "Thokkottu",
+   "Ullal",
+   "Someshwar"
+  ]
+ },
+ {
+  "number": "44K",
+  "stops": [
+   "Someshwar",
+   "Ombathukere",
+   "Thokkottu",
+   "Kuthar Padav",
+   "Deralakatte",
+   "Assaigoli",
+   "Konaje"
+  ]
+ },
+ {
+  "number": "44M",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "Pumpwell",
+   "Deralkatte",
+   "Ranipura",
+   "Elyarpadav"
+  ]
+ },
+ {
+  "number": "44N",
+  "stops": [
+   "Kankanadi",
+   "Pumpwell",
+   "Thokottu",
+   "Elyarpadav",
+   "Gramchavadl",
+   "Malar School",
+   "Inoli Temple"
+  ]
+ },
+ {
+  "number": "44P",
+  "stops": [
+   "Someshwara",
+   "Ullal",
+   "Thokottu",
+   "Gramachavadi",
+   "Inoli Padav",
+   "Harekala",
+   "Pavoor"
+  ]
+ },
+ {
+  "number": "45",
+  "stops": [
+   "St. Bnk",
+   "PVS",
+   "Lady Hill",
+   "Suratkal",
+   "Bala",
+   "Kaatipalla"
+  ]
+ },
+ {
+  "number": "45A",
+  "stops": [
+   "St. Bnk",
+   "PVS",
+   "Lady Hill",
+   "Suratkal",
+   "Kaatipalla",
+   "Krishnapura"
+  ]
+ },
+ {
+  "number": "45B",
+  "stops": [
+   "St. Bnk",
+   "PVS",
+   "Lady Hill",
+   "Suratkal",
+   "Kana",
+   "Kaatipalla",
+   "Krishnapura"
+  ]
+ },
+ {
+  "number": "45C",
+  "stops": [
+   "St. Bnk",
+   "PVS",
+   "L.bagh",
+   "Suratkal",
+   "Kaatipalla",
+   "Mangalapete"
+  ]
+ },
+ {
+  "number": "45D",
+  "stops": [
+   "St. Bnk",
+   "PVS",
+   "Lady Hill",
+   "Suratkal",
+   "Kaatipalla",
+   "Moodapadav",
+   "Kuthethoor"
+  ]
+ },
+ {
+  "number": "45E",
+  "stops": [
+   "St. Bnk",
+   "PVS",
+   "Lady Hill",
+   "Kaatipalla",
+   "Indiranagar"
+  ]
+ },
+ {
+  "number": "45F",
+  "stops": [
+   "St. Bnk",
+   "PVS",
+   "Lady Hill",
+   "Suratkal",
+   "Kaatipalla",
+   "Mangalapete",
+   "Kaithakumer"
+  ]
+ },
+ {
+  "number": "45G",
+  "stops": [
+   "St. Bnk",
+   "PVS",
+   "Lady Hill",
+   "Suratkal",
+   "Kana",
+   "Janatha Colony"
+  ]
+ },
+ {
+  "number": "45H",
+  "stops": [
+   "St. Bnk",
+   "PVS",
+   "Lady Hill",
+   "Suratkal",
+   "Kaatipalla",
+   "Madyapadav"
+  ]
+ },
+ {
+  "number": "47",
+  "stops": [
+   "St. Bnk",
+   "PVS",
+   "KSRTC",
+   "Kuntikana",
+   "Kavoor",
+   "Maravoor",
+   "Porkodi",
+   "Bajpe"
+  ]
+ },
+ {
+  "number": "47A",
+  "stops": [
+   "St. Bnk",
+   "P.V.S",
+   "Kuntikana",
+   "Kavoor",
+   "Markada",
+   "Porkodi",
+   "Bajpe"
+  ]
+ },
+ {
+  "number": "47B",
+  "stops": [
+   "St. Bnk",
+   "PVS",
+   "Lady Hill",
+   "Kulur",
+   "Kavoor",
+   "Markada",
+   "Bajpe Airport",
+   "Adyapady (Bajpe)"
+  ]
+ },
+ {
+  "number": "47C",
+  "stops": [
+   "St. Bnk",
+   "PVS",
+   "K.S.R.T.C",
+   "Kuntikana",
+   "Kavoor",
+   "Batrakere",
+   "Kathalsar"
+  ]
+ },
+ {
+  "number": "47D",
+  "stops": [
+   "Bajpe",
+   "Kavoor",
+   "Batrakere",
+   "Adyapadi",
+   "Markada",
+   "Kavoor",
+   "Kuntikan",
+   "KSRTC",
+   "Nantoor",
+   "Kankanadi"
+  ]
+ },
+ {
+  "number": "47F",
+  "stops": [
+   "Mangaldevi",
+   "Nandigudde",
+   "Valencia",
+   "Jyoti",
+   "PVS",
+   "Lady Hill",
+   "Kavoor",
+   "Markada",
+   "Kenjaru",
+   "Porkodi",
+   "Bajpe"
+  ]
+ },
+ {
+  "number": "51",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "Kankanadi",
+   "Pumpwell",
+   "Thokkottu",
+   "Natekal",
+   "Konaje"
+  ]
+ },
+ {
+  "number": "51A",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "kankanadi",
+   "Pumpwell",
+   "Thokkottu",
+   "Konaje",
+   "Pavoor",
+   "Inolipadav"
+  ]
+ },
+ {
+  "number": "51B",
+  "stops": [
+   "Kottara",
+   "Urva Stores",
+   "Lady Hill",
+   "PVS",
+   "Jyoti",
+   "Kankanadi",
+   "Pumpwell",
+   "Thokkotu",
+   "Kotekar",
+   "Madoor",
+   "Derlakatte",
+   "Konaje"
+  ]
+ },
+ {
+  "number": "51C",
+  "stops": [
+   "Konaje",
+   "Thokkottu",
+   "Kulur",
+   "MRPL"
+  ]
+ },
+ {
+  "number": "51D",
+  "stops": [
+   "Kottara",
+   "Kankanadi",
+   "Thokkottu",
+   "Inolipadav"
+  ]
+ },
+ {
+  "number": "51E",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "Kankanadi",
+   "Pumpwell",
+   "Thokkottu",
+   "Konaje",
+   "Mudipu",
+   "Hoohakuvakallu"
+  ]
+ },
+ {
+  "number": "51G",
+  "stops": [
+   "Baikampady",
+   "Panamboor",
+   "L.bagh",
+   "Nantoor",
+   "Thokkottu",
+   "Konaje",
+   "Inolipadavu",
+   "Dharmanagar"
+  ]
+ },
+ {
+  "number": "51K",
+  "stops": [
+   "Kinya",
+   "Gorigudda",
+   "Thokkottu",
+   "Kankanadi"
+  ]
+ },
+ {
+  "number": "51T",
+  "stops": [
+   "Talapady",
+   "Deralakatte",
+   "Kuttharpadavu",
+   "Thokkottu"
+  ]
+ },
+ {
+  "number": "53",
+  "stops": [
+   "St. Bnk",
+   "PVS",
+   "Lady Hill",
+   "Suratkal",
+   "Kaatipalla",
+   "Soorinje"
+  ]
+ },
+ {
+  "number": "53A",
+  "stops": [
+   "Kankanadi",
+   "Nantoor",
+   "Kuntikan",
+   "Suratkal",
+   "Kaatipalla",
+   "Soorinje"
+  ]
+ },
+ {
+  "number": "53B",
+  "stops": [
+   "C.F. Colony",
+   "Kulur",
+   "Suratkal",
+   "Katipalla",
+   "Shibaroor"
+  ]
+ },
+ {
+  "number": "53C",
+  "stops": [
+   "Mangaldevi",
+   "Nandigudde",
+   "Kankanadi",
+   "Nantoor",
+   "Lady Hill",
+   "Suratkal",
+   "Bala",
+   "Soorinje",
+   "Delanthabettu"
+  ]
+ },
+ {
+  "number": "53D",
+  "stops": [
+   "Porkodi",
+   "Suratkal",
+   "Katipalla",
+   "Shibaroor"
+  ]
+ },
+ {
+  "number": "54",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "Kankanadi",
+   "Pumpwell",
+   "Thokkottu",
+   "Kotekar",
+   "Talapady",
+   "Mangalanthi",
+   "Thoudugoli"
+  ]
+ },
+ {
+  "number": "54A",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "Pumpwell",
+   "Thokkottu",
+   "Manjanady",
+   "Hoohakuvakallu"
+  ]
+ },
+ {
+  "number": "54B",
+  "stops": [
+   "St. Bnk",
+   "RTO",
+   "Pandeshawara",
+   "Mulihitthlu",
+   "Morgansgate",
+   "Jappinamogeru",
+   "Thokkottu",
+   "Manjanady",
+   "Narya",
+   "Hoohakuvakallu"
+  ]
+ },
+ {
+  "number": "55",
+  "stops": [
+   "St. Bnk",
+   "Jyoti",
+   "Pumpwell",
+   "Thokkotu",
+   "Konaje",
+   "Bavate Guri",
+   "Pavoor-Harekala"
+  ]
+ },
+ {
+  "number": "59",
+  "stops": [
+   "St. Bnk",
+   "PVS",
+   "Lady Hill",
+   "Baikampady",
+   "Chitrapur Temple",
+   "Hosabettu",
+   "Suratkal"
+  ]
+ },
+ {
+  "number": "60",
+  "stops": [
+   "Anandanagar",
+   "Nandanapura",
+   "Malemar",
+   "Ladyhill",
+   "Bejai Museum",
+   "Kadri Temple",
+   "Kankanadi",
+   "Valencia",
+   "Gorigudde"
+  ]
+ },
+ {
+  "number": "60B",
+  "stops": [
+   "Lady Hill",
+   "Kottara",
+   "Akashabhavana"
+  ]
+ },
+ {
+  "number": "61",
+  "stops": [
+   "Kodikal",
+   "Kodikal Cross",
+   "Lady Hill",
+   "Bejai Museum",
+   "Kadri Temple",
+   "pumpwell",
+   "Padeel",
+   "Kankanadi"
+  ]
+ },
+ {
+  "number": "61",
+  "stops": [
+   "Padeel",
+   "Kankanadi",
+   "Lady Hill",
+   "Kodikal"
+  ]
+ },
+ {
+  "number": "62A",
+  "stops": [
+   "Padeel Railway Station",
+   "KPT",
+   "Bondel",
+   "Kavoor",
+   "Kulur",
+   "Kaikamba",
+   "Kaatipalla"
+  ]
+ },
+ {
+  "number": "65",
+  "stops": [
+   "Kankanadi Railway Station",
+   "Kuntikana",
+   "Surathkal",
+   "Kaikamba"
+  ]
+ },
+ {
+  "number": "65E",
+  "stops": [
+   "Kankanadi",
+   "Kottara",
+   "Ganeshapura"
+  ]
+ },
+ {
+  "number": "65G",
+  "stops": [
+   "Kankanadi",
+   "Nantoor",
+   "Janatha Colony"
+  ]
+ }
+]

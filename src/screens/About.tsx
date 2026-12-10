@@ -15,6 +15,7 @@ export const SOURCE = 'https://github.com/2002Bishwajeet/mangalore-bus';
 export const REPO = `${SOURCE}/blob/main/`;
 export const SITE: string = import.meta.env.SITE_URL;
 const MBUS = 'https://mangaluru-bus.in/';
+const BLOG = 'https://mangaloreindia.blogspot.com/p/local-bus-transport.html';
 const KSRTC = 'https://ksrtc.karnataka.gov.in/';
 
 export type Heading = 'h2' | 'h3';
@@ -77,6 +78,9 @@ export function Credits({ sources, heading: H = 'h2' }: { sources: Network['sour
       <div class="list">
         <a class="list-item" href={MBUS} target="_blank" rel="noopener">
           {t('attr.mbusSite')}
+        </a>
+        <a class="list-item" href={BLOG} target="_blank" rel="noopener">
+          {t('attr.blogSite')}
         </a>
         <a class="list-item" href={REPO + 'LICENSE'} target="_blank" rel="noopener">
           {t('settings.codeLicence')}
