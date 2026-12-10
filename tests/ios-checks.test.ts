@@ -1,0 +1,77 @@
+import { expect, test } from 'vitest';
+import {
+  launchProblems,
+  layoutProblems,
+  screenProblem,
+  sheetProblems,
+  type Measured,
+  type Seen,
+} from '../e2e/ios/checks.ts';
+
+const seen = (top: number, bottom: number, more: Partial<Seen> = {}): Seen => ({
+  rect: { top, bottom, left: 0, right: 393 },
+  hit: 'input',
+  topmost: true,
+  focused: false,
+  text: '',
+  ...more,
+});
+const page = (targets: Measured['seen'], more: Partial<Measured> = {}): Measured => ({
+  origin: 'http://127.0.0.1:4173',
+  innerWidth: 393,
+  innerHeight: 659,
+  scrollWidth: 393,
+  scrollY: 0,
+  seen: targets,
+  ...more,
+});
+
+test('layoutProblems passes elements that are shown, on screen and topmost', () => {
+  expect(layoutProblems(page({ 'search box': seen(8, 56), 'top bar': seen(0, 64) }))).toEqual([]);
+});
+
+test('layoutProblems names a missing, off-screen or covered element and a sideways scroll', () => {
+  const problems = layoutProblems(
+    page(
+      { missing: null, low: seen(640, 700), covered: seen(10, 50, { topmost: false, hit: 'header.top-area' }) },
+      { scrollWidth: 420 },
+    ),
+  );
+  expect(problems).toEqual([
+    'the page scrolls sideways: scrollWidth 420 > innerWidth 393',
+    'the missing is not shown',
+    'the low (640–700) is off screen (0–659)',
+    'the covered is covered: a tap at its centre hits header.top-area',
+  ]);
+});
+
+test('layoutProblems allows a pixel of sub-pixel rounding at the edges', () => {
+  expect(layoutProblems(page({ sheet: seen(-0.5, 659.6) }))).toEqual([]);
+});
+
+test('sheetProblems wants the sheet flush on the bottom edge and its close button unfocused (#287)', () => {
+  const close = seen(300, 348);
+  expect(sheetProblems(page({ sheet: seen(290, 659.4), 'close button': close }))).toEqual([]);
+  expect(sheetProblems(page({ sheet: seen(200, 440), 'close button': { ...close, focused: true } }))).toEqual([
+    'the sheet ends at 440, not on the bottom edge (659)',
+    'the close button has focus right after the sheet opened',
+  ]);
+  expect(sheetProblems(page({ sheet: null, 'close button': null }))).toEqual([]);
+});
+
+test('screenProblem allows 2 s from the tap to the screen showing (#271)', () => {
+  expect(screenProblem({ tapped: 1000, shown: 2900 }, 2000)).toBeNull();
+  expect(screenProblem({ tapped: 1000, shown: 3400 }, 2000)).toBe('the screen showed 2400 ms after the tap, over 2000 ms');
+  expect(screenProblem({ tapped: 1000, shown: 0 }, 2000)).toBe('the screen never showed after the tap');
+  expect(screenProblem({ tapped: 0, shown: 0 }, 2000)).toBe('the tap never reached the page');
+});
+
+test('launchProblems wants a matching launch image in light and in dark', () => {
+  const light = { scheme: 'light', href: '/splash/1179x2556-light.png', matches: true };
+  const dark = { scheme: 'dark', href: '/splash/1179x2556-dark.png', matches: true };
+  const other = { scheme: 'dark', href: '/splash/750x1334-dark.png', matches: false };
+  expect(launchProblems({ device: '393×852 @3x', images: [light, other, dark] })).toEqual([]);
+  expect(launchProblems({ device: '393×852 @3x', images: [light, other] })).toEqual([
+    'no apple-touch-startup-image matches 393×852 @3x in dark',
+  ]);
+});

@@ -66,6 +66,11 @@ The spec wins over a skill when they disagree (for example: no web fonts, no sha
 | Typecheck + build | `npm run build` | — |
 | Size budgets | `npm run size` (after build) | `.size-limit.json` |
 | End to end | `npm run e2e` — **CI only for agents** | `e2e/`, Pixel 5 Chromium + iPhone 13 WebKit |
+| iOS Safari | CI only, never local | `e2e/ios/`, `.github/workflows/ios-safari.yml` |
+
+### iOS Safari
+
+The `iphone-webkit` project is Linux WebKit at an iPhone size, not iOS Safari. `.github/workflows/ios-safari.yml` runs the built app in real Mobile Safari on an iPhone 15 simulator (macOS runner, Appium XCUITest, located at State Bank bus stand) with `node e2e/ios/safari-check.ts`: real taps through Nearby, search, tab switches, Plan's From search, Fix this stop and Settings → About, each with a screenshot and the geometric checks in `e2e/ios/checks.ts` (unit-tested in `tests/ios-checks.test.ts`). It runs on `workflow_dispatch` and on PRs labelled `ios-check` (the harness adds the label for `ui`, `app` and `pwa` issues); it is not a required check. Screenshots and `summary.md` are the `ios-safari` artifact, and the table is in the job summary. Agents never run it, the simulator or Appium locally. Functions in `checks.ts` that run in Safari are sent as source, so they use nothing outside their own body, and the script runs on Node's own type stripping (not tsx).
 
 `worker/` is the report worker (spec: Report worker), the app's only backend: a plain `fetch` handler in `worker/src/index.ts` with a D1 table from `worker/schema.sql`. It has its own `package.json` (only `wrangler`, never imported by the app), `tsconfig.json` (`npx tsc -p worker`) and `wrangler.toml`; `.github/workflows/worker.yml` deploys it on pushes to main that touch `worker/` and skips when the Cloudflare secrets are missing. Test it with `npx vitest run tests/worker.test.ts`: the tests call the handler directly with a fake D1 binding over an in-memory `node:sqlite` database loaded from `schema.sql`, and a stubbed `fetch` for the GitHub API, so no Miniflare, wrangler or network is needed. `worker/src/issues.ts` writes and files the GitHub issues for rider reports. A schema change goes in `schema.sql` and as a numbered file in `worker/migrations/` for the existing database.
 
