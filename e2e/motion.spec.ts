@@ -7,6 +7,8 @@ const searchBox = (page: Page) => searchDialog(page).getByRole('searchbox', { na
 const pinButton = (page: Page) => page.getByRole('button', { name: prefix('nearby.pin') }).first();
 const busesAt = (scope: Locator) => scope.getByRole('list', { name: prefix('nearby.routesAt') }).first();
 const running = (page: Page) => page.evaluate(() => document.getAnimations().length);
+const ending = (page: Page) =>
+  page.evaluate(() => document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).length);
 const onTop = (el: Locator) =>
   el.evaluate((box) => {
     const r = box.getBoundingClientRect();
@@ -15,7 +17,7 @@ const onTop = (el: Locator) =>
 const SCHEMES = ['light', 'dark'] as const;
 
 async function searchOnTop(page: Page) {
-  await expect.poll(() => running(page)).toBe(0);
+  await expect.poll(() => ending(page)).toBe(0);
   await settle(page);
   expect(await onTop(searchBox(page))).toBe(true);
 }
