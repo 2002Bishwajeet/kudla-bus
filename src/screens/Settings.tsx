@@ -5,7 +5,6 @@ import { longDate, number, unit } from '../format';
 import { t, type Lang } from '../i18n/t';
 import { downloadOfflineMap, removeOfflineMap, watchOfflineMap, type OfflineMap } from '../map/offline';
 import { mapSupported } from '../map/support';
-import { transition } from '../router';
 import { pinned, read, recents, write, type Pinned } from '../storage';
 import { Close, History, PushPin } from '../ui/icons';
 import { showSnackbar } from '../ui/Snackbar';
@@ -113,13 +112,12 @@ export function Settings({ wide, lang, onLang, net, pins, onPins }: SettingsProp
   const title = (key: string) => wide && t(key);
   const Sub: Heading = wide ? 'h3' : 'h2';
 
-  const pickTheme = (v: Theme) =>
-    transition(() => {
-      setTheme(v);
-      write(THEME_KEY, v);
-      if (v === 'system') document.documentElement.removeAttribute('data-theme');
-      else document.documentElement.setAttribute('data-theme', v);
-    });
+  const pickTheme = (v: Theme) => {
+    setTheme(v);
+    write(THEME_KEY, v);
+    if (v === 'system') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', v);
+  };
 
   const clearRecents = () => {
     const cleared = recents.get();

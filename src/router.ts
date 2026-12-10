@@ -1,9 +1,6 @@
 // Hash router: #/nearby?stop=<id> (default), #/plan?to=<kind>:<id>&from=<kind>:<id>&trip=<key>, #/routes,
 // #/route/<id>, #/settings, #/privacy, #/trip. stop and trip select the detail shown beside the list on wide screens.
 import { useEffect, useState } from 'preact/hooks'
-import { reducedMotion } from './haptics'
-import { isIos } from './ios'
-import { clearMorph } from './ui/morph'
 
 export interface Ref {
   kind: 'stop' | 'place'
@@ -93,70 +90,15 @@ function sync(state: unknown, own: boolean) {
 
 if (typeof history !== 'undefined') sync(history.state, true)
 
-export type Nav = 'tab' | 'fwd' | 'back' | 'open' | 'close'
-
-const TABS = ['nearby', 'plan', 'routes']
-
-const detail = (r: AppRoute) => (r.name === 'nearby' ? r.params.stop : r.name === 'plan' ? r.params.trip : undefined)
-
-const planned = (r: AppRoute) => r.name === 'plan' && !!r.params.to
-
-export function navKind(from: AppRoute, to: AppRoute, back: boolean): Nav | undefined {
-  if (from.name === to.name) {
-    if (detail(to) === detail(from)) return undefined
-    return detail(to) ? 'open' : 'close'
-  }
-  if (!TABS.includes(from.name) || !TABS.includes(to.name)) return back ? 'back' : 'fwd'
-  if (planned(to) && !back) return 'open'
-  if (planned(from) && back) return 'close'
-  return 'tab'
-}
-
-let batch: (() => void)[] | undefined
-let latest: ViewTransition | undefined
-const STUCK_MS = 1500
-
-// iOS WebKit stalls a view transition until the next scroll, leaving the old screen frozen over the new one.
-const transitionsWork = (): boolean =>
-  !!document.startViewTransition && !reducedMotion() && !isIos(navigator.userAgent, navigator.maxTouchPoints || 0)
-
-export function transition(update: () => void, nav = ''): void {
-  if (!transitionsWork()) return update()
-  document.documentElement.dataset.nav = nav
-  if (batch) return void batch.push(update)
-  const updates = (batch = [update])
-  const running = (latest = document.startViewTransition(async () => {
-    batch = undefined
-    clearMorph()
-    updates.forEach((u) => u())
-  }))
-  // A transition left running hides every named element behind its snapshot; end any that outlives every animation.
-  const stuck = setTimeout(() => running.skipTransition(), STUCK_MS)
-  void running.finished.finally(() => {
-    clearTimeout(stuck)
-    if (latest === running) delete document.documentElement.dataset.nav
-  })
-}
-
-export function navigated(oldURL: string, show: (to: AppRoute) => void): void {
-  const own = replacing
-  const was = depth
-  replacing = false
-  sync(history.state, own)
-  const from = parseRoute(new URL(oldURL).hash)
-  const to = parseRoute(location.hash)
-  const update = () => {
-    scrollTo(0, 0)
-    show(to)
-  }
-  const nav = navKind(from, to, own || depth < was)
-  nav ? transition(update, nav) : (clearMorph(), update())
-}
-
 export function useRoute(): AppRoute {
   const [route, setRoute] = useState(() => parseRoute(location.hash))
   useEffect(() => {
-    const on = (e: HashChangeEvent) => navigated(e.oldURL, setRoute)
+    const on = () => {
+      sync(history.state, replacing)
+      replacing = false
+      scrollTo(0, 0)
+      setRoute(parseRoute(location.hash))
+    }
     addEventListener('hashchange', on)
     return () => removeEventListener('hashchange', on)
   }, [])
