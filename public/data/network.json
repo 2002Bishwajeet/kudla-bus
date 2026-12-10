@@ -460,19 +460,6 @@
    ]
   },
   {
-   "id": "dambel",
-   "name": {
-    "en": "Dambel",
-    "kn": "ಡೊಂಬೆಲ್"
-   },
-   "lat": 12.90301,
-   "lon": 74.82324,
-   "aliases": [
-    "Dombel"
-   ],
-   "approx": true
-  },
-  {
    "id": "deralakatte",
    "name": {
     "en": "Deralakatte",
@@ -495,6 +482,19 @@
    "lat": 12.90829,
    "lon": 74.84236,
    "aliases": [],
+   "approx": true
+  },
+  {
+   "id": "dombel",
+   "name": {
+    "en": "Dombel",
+    "kn": "ಡೊಂಬೆಲ್"
+   },
+   "lat": 12.90301,
+   "lon": 74.82324,
+   "aliases": [
+    "Dambel"
+   ],
    "approx": true
   },
   {
@@ -768,20 +768,6 @@
    "aliases": [
     "Kaikamba"
    ]
-  },
-  {
-   "id": "katipalla-soorinje",
-   "name": {
-    "en": "Katipalla Soorinje",
-    "kn": "ಸೂರಿಂಜೆ"
-   },
-   "lat": 13.02266,
-   "lon": 74.83925,
-   "aliases": [
-    "Soorinje",
-    "Surinje"
-   ],
-   "approx": true
   },
   {
    "id": "kavoor",
@@ -1060,15 +1046,15 @@
    "approx": true
   },
   {
-   "id": "madhya-padavu",
+   "id": "madhyapadavu",
    "name": {
-    "en": "Madhya Padavu",
+    "en": "Madhyapadavu",
     "kn": "ಮಧ್ಯ ಪದವು"
    },
    "lat": 13.01102,
    "lon": 74.8161,
    "aliases": [
-    "Madhyapadavu"
+    "Madhya Padavu"
    ],
    "approx": true
   },
@@ -1123,16 +1109,16 @@
    "approx": true
   },
   {
-   "id": "mangalore-jn",
+   "id": "mangalore-junction",
    "name": {
-    "en": "Mangalore Jn",
+    "en": "Mangalore Junction",
     "kn": "ಮಂಗಳೂರು ಜಂಕ್ಷನ್",
     "hi": "मंगलुरु जंक्शन"
    },
    "lat": 12.86663,
    "lon": 74.87923,
    "aliases": [
-    "Mangalore Junction",
+    "Mangalore Jn",
     "Mangaluru Junction"
    ],
    "approx": true
@@ -1512,15 +1498,15 @@
    "approx": true
   },
   {
-   "id": "sashihitlu",
+   "id": "sasihitlu",
    "name": {
-    "en": "Sashihitlu",
+    "en": "Sasihitlu",
     "kn": "ಸಸಿಹಿತ್ಲು"
    },
    "lat": 13.05151,
    "lon": 74.78212,
    "aliases": [
-    "Sasihitlu"
+    "Sashihitlu"
    ],
    "approx": true
   },
@@ -1562,6 +1548,20 @@
    "approx": true
   },
   {
+   "id": "soorinje",
+   "name": {
+    "en": "Soorinje",
+    "kn": "ಸೂರಿಂಜೆ"
+   },
+   "lat": 13.02266,
+   "lon": 74.83925,
+   "aliases": [
+    "Katipalla Soorinje",
+    "Surinje"
+   ],
+   "approx": true
+  },
+  {
    "id": "state-bank",
    "name": {
     "en": "State Bank"
@@ -1573,15 +1573,15 @@
    ]
   },
   {
-   "id": "sulthan-bathery",
+   "id": "sulthan-battery",
    "name": {
-    "en": "Sulthan Bathery",
+    "en": "Sulthan Battery",
     "kn": "ಸುಲ್ತನ್ ಬತ್ತೆರಿ"
    },
    "lat": 12.88972,
    "lon": 74.8216,
    "aliases": [
-    "Sulthan Battery"
+    "Sulthan Bathery"
    ]
   },
   {
@@ -1878,7 +1878,7 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "sashihitlu",
+   "to": "sasihitlu",
    "stopIds": [
     "state-bank",
     "lalbagh",
@@ -1887,7 +1887,7 @@
     "baikampady",
     "surathkal",
     "mukka",
-    "sashihitlu"
+    "sasihitlu"
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
@@ -2952,7 +2952,7 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "sulthan-bathery",
+   "to": "sulthan-battery",
    "stopIds": [
     "state-bank",
     "azizzudin-road",
@@ -2961,7 +2961,7 @@
     "kudroli",
     "bokkapatna",
     "boloor",
-    "sulthan-bathery"
+    "sulthan-battery"
    ],
    "headwayMin": 30,
    "headwayText": "Every 30 mins",
@@ -2987,7 +2987,7 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "sulthan-bathery",
+   "to": "sulthan-battery",
    "stopIds": [
     "state-bank",
     "car-street",
@@ -2995,7 +2995,7 @@
     "kudroli",
     "bokkapatna",
     "boloor",
-    "sulthan-bathery"
+    "sulthan-battery"
    ],
    "headwayMin": 30,
    "headwayText": "Every 30 mins",
@@ -3516,14 +3516,14 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "dambel",
+   "to": "dombel",
    "stopIds": [
     "state-bank",
     "car-street",
     "mannagudda",
     "urwa-market",
     "ashoknagar",
-    "dambel"
+    "dombel"
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
@@ -4020,7 +4020,7 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "madhya-padavu",
+   "to": "madhyapadavu",
    "stopIds": [
     "state-bank",
     "k-s-rao-road",
@@ -4038,7 +4038,7 @@
     "kana",
     "krishnapur",
     "katipalla",
-    "madhya-padavu"
+    "madhyapadavu"
    ],
    "headwayText": "Irregular",
    "oneWay": false
@@ -4330,7 +4330,7 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "state-bank",
-   "to": "katipalla-soorinje",
+   "to": "soorinje",
    "stopIds": [
     "state-bank",
     "k-s-rao-road",
@@ -4348,7 +4348,7 @@
     "kana",
     "krishnapur",
     "katipalla",
-    "katipalla-soorinje"
+    "soorinje"
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
@@ -4507,7 +4507,7 @@
    "stopIds": [
     "ladyhill",
     "kadri-temple",
-    "mangalore-jn",
+    "mangalore-junction",
     "valencia"
    ],
    "headwayText": "Unknown",
@@ -4539,14 +4539,14 @@
    "numberConfidence": "current",
    "operator": "private",
    "from": "kodikal",
-   "to": "mangalore-jn",
+   "to": "mangalore-junction",
    "stopIds": [
     "kodikal",
     "ladyhill",
     "kadri-temple",
     "pumpwell",
     "padil",
-    "mangalore-jn"
+    "mangalore-junction"
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
@@ -4882,11 +4882,11 @@
    "numberConfidence": "old",
    "operator": "private",
    "from": "state-bank",
-   "to": "mangalore-jn",
+   "to": "mangalore-junction",
    "stopIds": [
     "state-bank",
     "kankanady",
-    "mangalore-jn"
+    "mangalore-junction"
    ],
    "headwayMin": 20,
    "headwayText": "Every 20 mins",
@@ -4898,11 +4898,11 @@
    "numberConfidence": "old",
    "operator": "private",
    "from": "ksrtc-bus-stand",
-   "to": "mangalore-jn",
+   "to": "mangalore-junction",
    "stopIds": [
     "ksrtc-bus-stand",
     "kankanady",
-    "mangalore-jn"
+    "mangalore-junction"
    ],
    "headwayMin": 60,
    "headwayText": "Every hour",
@@ -4918,7 +4918,7 @@
    "stopIds": [
     "ksrtc-bus-stand",
     "kankanady",
-    "mangalore-jn",
+    "mangalore-junction",
     "bajal"
    ],
    "headwayMin": 60,
@@ -5648,13 +5648,13 @@
    "numberConfidence": "old",
    "operator": "private",
    "from": "mangaladevi",
-   "to": "dambel",
+   "to": "dombel",
    "stopIds": [
     "mangaladevi",
     "valencia",
     "nanthoor",
     "ladyhill",
-    "dambel"
+    "dombel"
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
@@ -5674,7 +5674,7 @@
    "numberConfidence": "old",
    "operator": "private",
    "from": "mangaladevi",
-   "to": "dambel",
+   "to": "dombel",
    "stopIds": [
     "mangaladevi",
     "valencia",
@@ -5688,7 +5688,7 @@
     "ladyhill",
     "urwa-store",
     "ashoknagar",
-    "dambel"
+    "dombel"
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
@@ -5700,12 +5700,12 @@
    "numberConfidence": "old",
    "operator": "private",
    "from": "mangaladevi",
-   "to": "sulthan-bathery",
+   "to": "sulthan-battery",
    "stopIds": [
     "mangaladevi",
     "kankanady",
     "lalbagh",
-    "sulthan-bathery"
+    "sulthan-battery"
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
@@ -6008,11 +6008,11 @@
    "numberConfidence": "old",
    "operator": "private",
    "from": "mallikatte",
-   "to": "sulthan-bathery",
+   "to": "sulthan-battery",
    "stopIds": [
     "mallikatte",
     "nanthoor",
-    "sulthan-bathery"
+    "sulthan-battery"
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
@@ -6284,13 +6284,13 @@
    "numberConfidence": "old",
    "operator": "private",
    "from": "katipalla-kaikamba",
-   "to": "sashihitlu",
+   "to": "sasihitlu",
    "stopIds": [
     "katipalla-kaikamba",
     "krishnapur",
     "surathkal",
     "mukka",
-    "sashihitlu"
+    "sasihitlu"
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
@@ -6397,10 +6397,10 @@
    "number": "62",
    "numberConfidence": "old",
    "operator": "private",
-   "from": "mangalore-jn",
+   "from": "mangalore-junction",
    "to": "kavoor",
    "stopIds": [
-    "mangalore-jn",
+    "mangalore-junction",
     "nanthoor",
     "kavoor"
    ],
@@ -6413,10 +6413,10 @@
    "number": "63",
    "numberConfidence": "old",
    "operator": "private",
-   "from": "mangalore-jn",
+   "from": "mangalore-junction",
    "to": "kenjar-airport",
    "stopIds": [
-    "mangalore-jn",
+    "mangalore-junction",
     "nanthoor",
     "kavoor",
     "kenjar-airport"
@@ -6886,15 +6886,15 @@
    "number": "Bokkapatna",
    "numberConfidence": "current",
    "operator": "ksrtc",
-   "from": "mangalore-jn",
+   "from": "mangalore-junction",
    "to": "bokkapatna",
    "stopIds": [
-    "mangalore-jn",
+    "mangalore-junction",
     "kankanady",
     "jyothi",
     "pvs",
     "lalbagh",
-    "sulthan-bathery",
+    "sulthan-battery",
     "boloor",
     "bokkapatna"
    ],
@@ -6914,10 +6914,10 @@
    "number": "State Bank",
    "numberConfidence": "current",
    "operator": "ksrtc",
-   "from": "mangalore-jn",
+   "from": "mangalore-junction",
    "to": "state-bank",
    "stopIds": [
-    "mangalore-jn",
+    "mangalore-junction",
     "padil",
     "maroli",
     "nanthoor",
@@ -6933,10 +6933,10 @@
    "number": "Kodikal",
    "numberConfidence": "current",
    "operator": "ksrtc",
-   "from": "mangalore-jn",
+   "from": "mangalore-junction",
    "to": "kodikal",
    "stopIds": [
-    "mangalore-jn",
+    "mangalore-junction",
     "padil",
     "maroli",
     "kankanady",
@@ -7463,7 +7463,7 @@
    "lat": 13.01938,
    "lon": 74.84419,
    "nearStopIds": [
-    "katipalla-soorinje"
+    "soorinje"
    ]
   },
   {
@@ -7599,7 +7599,7 @@
    "lon": 74.82301,
    "nearStopIds": [
     "boloor",
-    "sulthan-bathery",
+    "sulthan-battery",
     "tannirbhavi-beach"
    ]
   },
@@ -7889,7 +7889,7 @@
    "lat": 12.86658,
    "lon": 74.87919,
    "nearStopIds": [
-    "mangalore-jn",
+    "mangalore-junction",
     "nagori"
    ]
   },
@@ -8332,7 +8332,7 @@
    "lon": 74.88623,
    "nearStopIds": [
     "padil",
-    "mangalore-jn"
+    "mangalore-junction"
    ]
   },
   {
@@ -8595,7 +8595,7 @@
    "lon": 74.81725,
    "nearStopIds": [
     "tannirbhavi-beach",
-    "sulthan-bathery",
+    "sulthan-battery",
     "boloor"
    ]
   },
@@ -8894,7 +8894,7 @@
    "lon": 74.87546,
    "nearStopIds": [
     "nagori",
-    "mangalore-jn"
+    "mangalore-junction"
    ]
   },
   {
@@ -9233,7 +9233,7 @@
    "lat": 12.89983,
    "lon": 74.8259,
    "nearStopIds": [
-    "dambel",
+    "dombel",
     "ashoknagar"
    ]
   },
@@ -10382,7 +10382,7 @@
    "lon": 74.82241,
    "nearStopIds": [
     "boloor",
-    "sulthan-bathery",
+    "sulthan-battery",
     "tannirbhavi-beach"
    ]
   },
@@ -11039,7 +11039,7 @@
    "lat": 12.86661,
    "lon": 74.87897,
    "nearStopIds": [
-    "mangalore-jn",
+    "mangalore-junction",
     "nagori"
    ]
   },
@@ -11578,7 +11578,7 @@
    "lon": 74.824,
    "nearStopIds": [
     "boloor",
-    "sulthan-bathery",
+    "sulthan-battery",
     "urwa-market"
    ]
   },
@@ -11703,7 +11703,7 @@
    "lat": 13.02432,
    "lon": 74.83921,
    "nearStopIds": [
-    "katipalla-soorinje"
+    "soorinje"
    ]
   },
   {
@@ -11725,7 +11725,7 @@
    "lat": 13.05312,
    "lon": 74.78186,
    "nearStopIds": [
-    "sashihitlu"
+    "sasihitlu"
    ]
   },
   {
@@ -12199,7 +12199,7 @@
    "lat": 12.88957,
    "lon": 74.82125,
    "nearStopIds": [
-    "sulthan-bathery",
+    "sulthan-battery",
     "boloor",
     "tannirbhavi-beach"
    ]
@@ -12324,7 +12324,7 @@
    "lon": 74.81638,
    "nearStopIds": [
     "tannirbhavi-beach",
-    "sulthan-bathery"
+    "sulthan-battery"
    ]
   },
   {
@@ -13051,9 +13051,11 @@
  ],
  "moved": {
   "stop": {
+   "dambel": "dombel",
+   "madhya-padavu": "madhyapadavu",
+   "mangalore-jn": "mangalore-junction",
    "merlapadavu": "merlapadav",
-   "soorinje": "katipalla-soorinje",
-   "sulthan-battery": "sulthan-bathery"
+   "sashihitlu": "sasihitlu"
   },
   "place": {
    "0": "a-j-ladies-hostel",
@@ -13575,9 +13577,9 @@
    "chelairpadavu",
    "chilimbi",
    "chokkabettu",
-   "dambel",
    "deralakatte",
    "derebail",
+   "dombel",
    "esi",
    "ekkur",
    "empire-mall",
@@ -13603,7 +13605,6 @@
    "kapikad",
    "katipalla",
    "katipalla-kaikamba",
-   "katipalla-soorinje",
    "kavoor",
    "kenjar-airport",
    "kenjaru",
@@ -13628,12 +13629,12 @@
    "lalbagh",
    "mrpl",
    "maddur",
-   "madhya-padavu",
+   "madhyapadavu",
    "mallikatte",
    "mallur",
    "mangala-jyothi",
    "mangaladevi",
-   "mangalore-jn",
+   "mangalore-junction",
    "mangalore-university",
    "mangalpete",
    "manjanady",
@@ -13668,12 +13669,13 @@
    "rto",
    "saibeen-complex",
    "saripalla",
-   "sashihitlu",
+   "sasihitlu",
    "shaktinagar",
    "shivabagh",
    "someshwar",
+   "soorinje",
    "state-bank",
-   "sulthan-bathery",
+   "sulthan-battery",
    "surathkal",
    "talapady",
    "tannirbhavi-beach",
@@ -14437,9 +14439,9 @@
    "chelairpadavu|ಚೇಳೈರು|chelair colony|chelair padav|chelairu",
    "chilimbi|ಚಿಲಿಂಬಿ",
    "chokkabettu|ಚೊಕ್ಕಬೆಟ್ಟು|chokkabetu",
-   "dambel|ಡೊಂಬೆಲ್|dombel",
    "deralakatte|ದೇರಳಕಟ್ಟೆ|deralakatte kinya|deralakatte madaka",
    "derebail|ದೇರೆಬೈಲು",
+   "dombel|ಡೊಂಬೆಲ್|dambel",
    "esi",
    "ekkur|yekkur",
    "empire mall",
@@ -14465,7 +14467,6 @@
    "kapikad",
    "katipalla|kaatipalla",
    "katipalla kaikamba|kaikamba",
-   "katipalla soorinje|ಸೂರಿಂಜೆ|soorinje|surinje",
    "kavoor|ಕಾವೂರು",
    "kenjar airport|ಮಂಗಳೂರು ಅಂತಾರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣ|mangalore international airport",
    "kenjaru|ಕೇಂಜರ|kenjar",
@@ -14490,12 +14491,12 @@
    "lalbagh|lalbag",
    "mrpl",
    "maddur|ಮಾಡೂರು|madoor|maduru",
-   "madhya padavu|ಮಧ್ಯ ಪದವು|madhyapadavu",
+   "madhyapadavu|ಮಧ್ಯ ಪದವು|madhya padavu",
    "mallikatte|ಮಲ್ಲಿಕಟ್ಟೆ|mallikatta",
    "mallur|ಮಲ್ಲೂರು|malluru",
    "mangala jyothi|mangala jyoti",
    "mangaladevi|mangaldevi|mangaldevi temple",
-   "mangalore jn|ಮಂಗಳೂರು ಜಂಕ್ಷನ್|मंगलुरु जंक्शन|mangalore|mangaluru",
+   "mangalore|ಮಂಗಳೂರು ಜಂಕ್ಷನ್|मंगलुरु जंक्शन|mangalore jn|mangaluru",
    "mangalore university|ಮಂಗಳೂರು ವಿಶ್ವವಿದ್ಯಾಲಯ|मंगलौर विश्वविद्यालय",
    "mangalpete|ಮಂಗಲಪೇಟೆ|mangalapete",
    "manjanady|ಮಂಜನಾಡಿ|manjanadi",
@@ -14530,12 +14531,13 @@
    "rto",
    "saibeen complex",
    "saripalla|ಸರಿಪಲ್ಲ",
-   "sashihitlu|ಸಸಿಹಿತ್ಲು|sasihitlu",
+   "sasihitlu|ಸಸಿಹಿತ್ಲು|sashihitlu",
    "shaktinagar|ಶಕ್ತಿನಗರ|shakthinagar",
    "shivabagh",
    "someshwar|ಸೋಮೇಶ್ವರ|someshwara|ullal someshwara",
+   "soorinje|ಸೂರಿಂಜೆ|katipalla soorinje|surinje",
    "state bank|private bus",
-   "sulthan bathery|ಸುಲ್ತನ್ ಬತ್ತೆರಿ|sulthan battery",
+   "sulthan battery|ಸುಲ್ತನ್ ಬತ್ತೆರಿ|sulthan bathery",
    "surathkal|ಸುರತ್ಕಲ್",
    "talapady|ತಲಪಾಡಿ|talapadi",
    "tannirbhavi beach",

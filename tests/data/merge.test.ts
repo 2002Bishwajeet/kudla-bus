@@ -427,6 +427,11 @@ describe('stable ids and the id history', () => {
     expect(after.network.moved.stop).toEqual({ ladyhill: 'lady-hill' });
   });
 
+  test('names a stop by its MangaluruBus spelling even where Wikipedia and CSV routes spell it another way more often (#284)', () => {
+    const after = build({ routes: [mbusRoute('90', ['p-sur', 'p-lh'])], places: [{ id: 'p-lh', name: 'Lady Hill', slug: 'lady-hill' }] });
+    expect(after.network.stops.find((s) => s.id === 'lady-hill')).toMatchObject({ name: { en: 'Lady Hill', kn: 'ಲೇಡಿಹಿಲ್' }, aliases: ['Ladyhill'] });
+  });
+
   test('a stop no route keeps never takes the id of one a route keeps', () => {
     const places = [{ id: 'p-bo', name: 'BOndél', slug: 'bo' }];
     const after = build({ routes: [mbusRoute('B1', ['p-bank', 'p-bo'])], places }, { stops: [{ name: 'BOndél', lat: 13.05, lon: 74.84, source: 'test' }] });

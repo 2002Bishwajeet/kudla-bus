@@ -479,7 +479,7 @@
    "lon": 74.81792,
    "nearStopIds": [
     "tannirbhavi-beach",
-    "sulthan-bathery",
+    "sulthan-battery",
     "boloor"
    ]
   },
@@ -1282,7 +1282,7 @@
    "lon": 74.87755,
    "nearStopIds": [
     "nagori",
-    "mangalore-jn",
+    "mangalore-junction",
     "maroli"
    ],
    "kn": "ಕೆನರಾ ಬ್ಯಾಂಕ್ ಎಟಿಎಂ"
@@ -1431,7 +1431,7 @@
    "lat": 12.86618,
    "lon": 74.88192,
    "nearStopIds": [
-    "mangalore-jn",
+    "mangalore-junction",
     "padil"
    ],
    "hi": "खानपान स्टाल"
@@ -1443,7 +1443,7 @@
    "lat": 12.8663,
    "lon": 74.87956,
    "nearStopIds": [
-    "mangalore-jn",
+    "mangalore-junction",
     "nagori"
    ],
    "hi": "खानपान स्टाल"
@@ -2140,7 +2140,7 @@
    "lat": 12.86661,
    "lon": 74.87931,
    "nearStopIds": [
-    "mangalore-jn",
+    "mangalore-junction",
     "nagori"
    ]
   },
@@ -2266,7 +2266,7 @@
    "lon": 74.82829,
    "nearStopIds": [
     "ashoknagar",
-    "dambel",
+    "dombel",
     "urwa"
    ]
   },
@@ -6320,7 +6320,7 @@
    "lat": 12.86667,
    "lon": 74.881,
    "nearStopIds": [
-    "mangalore-jn",
+    "mangalore-junction",
     "padil",
     "nagori"
    ]
@@ -6757,7 +6757,7 @@
    "lat": 12.86632,
    "lon": 74.87942,
    "nearStopIds": [
-    "mangalore-jn",
+    "mangalore-junction",
     "nagori"
    ]
   },
@@ -7477,7 +7477,7 @@
    "lon": 74.82447,
    "nearStopIds": [
     "ashoknagar",
-    "sulthan-bathery"
+    "sulthan-battery"
    ]
   },
   {
@@ -7905,7 +7905,7 @@
    "lat": 12.89977,
    "lon": 74.82613,
    "nearStopIds": [
-    "dambel",
+    "dombel",
     "ashoknagar"
    ],
    "kn": "ಭಾರತೀಯ ಸ್ಟೇಟ್ ಬ್ಯಾಂಕ್"
@@ -8077,7 +8077,7 @@
    "lat": 12.88918,
    "lon": 74.82031,
    "nearStopIds": [
-    "sulthan-bathery",
+    "sulthan-battery",
     "tannirbhavi-beach",
     "boloor"
    ],
@@ -8681,7 +8681,7 @@
    "lat": 12.8666,
    "lon": 74.87931,
    "nearStopIds": [
-    "mangalore-jn",
+    "mangalore-junction",
     "nagori"
    ]
   },
@@ -8714,7 +8714,7 @@
    "lon": 74.81581,
    "nearStopIds": [
     "tannirbhavi-beach",
-    "sulthan-bathery"
+    "sulthan-battery"
    ],
    "kn": "ಶೌಚಾಲಯ"
   },
@@ -8844,7 +8844,7 @@
    "nearStopIds": [
     "padil",
     "maroli",
-    "mangalore-jn"
+    "mangalore-junction"
    ]
   },
   {
@@ -9177,7 +9177,7 @@
    "lon": 74.82878,
    "nearStopIds": [
     "ashoknagar",
-    "dambel",
+    "dombel",
     "urwa",
     "urwa-store"
    ],
@@ -13091,7 +13091,7 @@
     "urwa-market",
     "boloor",
     "ladyhill",
-    "sulthan-bathery"
+    "sulthan-battery"
    ]
   },
   {
@@ -13130,7 +13130,7 @@
    "nearStopIds": [
     "urwa-market",
     "boloor",
-    "sulthan-bathery",
+    "sulthan-battery",
     "ladyhill"
    ]
   },

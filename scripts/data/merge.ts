@@ -206,10 +206,12 @@ export function buildNetwork(
   }
   const keys = Array.from(spellings.keys()).sort(byText);
   const matches = new Map(keys.map((k) => [k, matcher.match(k, Array.from(spellings.get(k)!.keys()))]));
+  const mbusNames = new Set(raw.mangalurubus.places.map((p) => p.name));
+  const rank = (name: string) => Number(mbusNames.has(name)) * 2 + Number(sourced.has(name));
   const commonest = (ks: string[]) =>
     ks
       .flatMap((k) => Array.from(spellings.get(k)!))
-      .sort((a, b) => Number(sourced.has(b[0])) - Number(sourced.has(a[0])) || b[1] - a[1] || byText(a[0], b[0]))
+      .sort((a, b) => rank(b[0]) - rank(a[0]) || b[1] - a[1] || byText(a[0], b[0]))
       .map(([n]) => n);
 
   type Matched = Extract<Match, { kind: 'matched' }>;

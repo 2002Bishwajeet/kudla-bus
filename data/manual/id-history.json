@@ -2376,18 +2376,28 @@
  },
  {
   "kind": "stop",
+  "from": "dambel",
+  "to": "dombel"
+ },
+ {
+  "kind": "stop",
+  "from": "madhya-padavu",
+  "to": "madhyapadavu"
+ },
+ {
+  "kind": "stop",
+  "from": "mangalore-jn",
+  "to": "mangalore-junction"
+ },
+ {
+  "kind": "stop",
   "from": "merlapadavu",
   "to": "merlapadav"
  },
  {
   "kind": "stop",
-  "from": "soorinje",
-  "to": "katipalla-soorinje"
- },
- {
-  "kind": "stop",
-  "from": "sulthan-battery",
-  "to": "sulthan-bathery"
+  "from": "sashihitlu",
+  "to": "sasihitlu"
  },
  {
   "kind": "route",

@@ -82,7 +82,7 @@ export function renderReport(r: Report): string {
     '## Sources compared',
     '',
     `MangaluruBus (mangaluru-bus.in, ${c.mbusPlaces} places, ${c.mbusBusStops} with bus-stop coordinates) is the main route source, ` +
-      'taken from its public website with credit: its route numbers and stop orders win (#83). The buses carry the old numbers, so a ' +
+      'taken from its public website with credit: its route numbers and stop orders win (#83), and so do its stop spellings (#284). The buses carry the old numbers, so a ' +
       `Wikipedia route goes by its old number where it has one. A Wikipedia or CSV route is a MangaluruBus route when it has its ` +
       `number, letters included, and the two share their ends or ${SAME_ROUTE_SHARE * 100}% of its stops run in MangaluruBus's order; ` +
       'it merges into that route (see Frequencies). A route under any other number stays its own route, even on a MangaluruBus corridor (#284).',

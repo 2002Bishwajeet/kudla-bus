@@ -115,17 +115,38 @@ function site(net: Network) {
     };
   }
 
+  const ranges = new Map<string, Route[]>();
+  for (const r of [...net.routes].sort((a, b) => a.number.localeCompare(b.number, 'en', { numeric: true }))) {
+    const tens = Math.floor(parseInt(r.number, 10) / 10) * 10;
+    const range = Number.isNaN(tens) ? 'named' : `${tens || 1}-${tens + 9}`;
+    ranges.set(range, [...(ranges.get(range) ?? []), r]);
+  }
+  const rangeName = (range: string) => (range === 'named' ? 'by name' : range.replace('-', '–'));
+
+  function rangePage([range, rs]: [string, Route[]]): Page {
+    const name = rangeName(range);
+    return {
+      path: `routes/${range}/`,
+      title: `Bus routes ${name} in Mangalore | ${BRAND}`,
+      description: `${rs.length} city bus routes in Mangalore, numbered ${name}: ${rs.map((r) => r.number).join(', ')}.`,
+      crumbs: [HOME, allRoutes, { name: `Routes ${name}`, path: `routes/${range}/` }],
+      body: `<h1>Bus routes ${esc(name)} in Mangalore</h1>\n<p class="actions"><a class="btn" href="${app({ name: 'routes', params: {} })}">Open in app</a></p>\n<ul class="lines">\n${rs
+        .map((r) => `<li>${plate(r, `../../route/${r.id}/`)} ${esc(en(r.from))} → ${esc(en(r.to))}`)
+        .join('\n')}\n</ul>`,
+    };
+  }
+
   const index: Page = {
     path: allRoutes.path,
     title: `All bus routes in Mangalore | ${BRAND}`,
     description: `Every city bus route in Mangalore, private and KSRTC: ${net.routes.length} routes with their stops, how often they run and fares.`,
     crumbs: [HOME, allRoutes],
-    body: `<h1>Bus routes in Mangalore</h1>\n<p class="actions"><a class="btn" href="../${href({ name: 'routes', params: {} })}">Open in app</a></p>\n<ul class="lines">\n${net.routes
-      .map((r) => `<li>${plate(r, `../route/${r.id}/`)} ${esc(en(r.from))} → ${esc(en(r.to))}`)
+    body: `<h1>Bus routes in Mangalore</h1>\n<p class="actions"><a class="btn" href="../${href({ name: 'routes', params: {} })}">Open in app</a></p>\n<ul class="rows">\n${[...ranges]
+      .map(([range, rs]) => `<li><a href="${range}/">Routes ${rangeName(range)}</a>: ${rs.length} routes</li>`)
       .join('\n')}\n</ul>`,
   };
 
-  return [...net.routes.map(routePage), ...[...busy].map((id) => stopPage(stops.get(id)!)), index];
+  return [...net.routes.map(routePage), ...[...busy].map((id) => stopPage(stops.get(id)!)), index, ...[...ranges].map(rangePage)];
 }
 
 const sitemap = (urls: string[], lastmod: string) =>

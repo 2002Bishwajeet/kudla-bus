@@ -5,6 +5,7 @@ const PAGES = [
   ['route', './route/45c/', '45C: State Bank → Katipalla Kaikamba'],
   ['stop', './stop/kankanady/', 'Kankanady'],
   ['routes', './routes/', 'Bus routes in Mangalore'],
+  ['routes-range', './routes/40-49/', 'Bus routes 40–49 in Mangalore'],
 ] as const;
 
 for (const [size, use] of [['phone', {}], ['desktop', DESKTOP]] as const) {

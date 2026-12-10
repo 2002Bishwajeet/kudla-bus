@@ -19,9 +19,10 @@ const text = (src: string) => src.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&')
 const title = (src: string) => first(src, /<title>([^<]*)<\/title>/);
 const h1 = (src: string) => text(first(src, /<h1[^>]*>([\s\S]*?)<\/h1>/) ?? '');
 const routesThrough = (id: string) => net.routes.filter((r) => r.stopIds.includes(id)).length;
+const rangePaths = all(page('routes/'), /<li><a href="([^"]+)">Routes /g).map((p) => `routes/${p}`);
 
 describe('generated search pages (#241)', () => {
-  test('one page per route, per stop on 5 or more routes, the routes index and a sitemap', () => {
+  test('one page per route, per stop on 5 or more routes, the routes index, its number ranges and a sitemap', () => {
     const busy = net.stops.filter((s) => routesThrough(s.id) >= 5);
     expect(busyStops(net).map((s) => s.id)).toEqual(busy.map((s) => s.id));
     expect([...files.keys()].sort()).toEqual(
@@ -29,6 +30,7 @@ describe('generated search pages (#241)', () => {
         ...net.routes.map((r) => `route/${r.id}/index.html`),
         ...busy.map((s) => `stop/${s.id}/index.html`),
         'routes/index.html',
+        ...rangePaths.map((p) => `${p}index.html`),
         'sitemap.xml',
       ].sort(),
     );
@@ -90,7 +92,7 @@ describe('generated search pages (#241)', () => {
     expect(css.replace(/--[a-z-]+:[^;}]+|radial-gradient\([^)]*\)/g, '')).not.toMatch(/#[0-9a-f]{3,6}\b/i);
   });
 
-  test('each page has a unique title, a description, a canonical link, one h1, lang="en", and each route and stop page stays under 15 KB', () => {
+  test('each page has a unique title, a description, a canonical link, one h1, lang="en" and stays under 15 KB', () => {
     expect(new Set(html.map(([, src]) => title(src))).size).toBe(html.length);
     for (const [path, src] of html) {
       expect(src).toMatch(/^<!doctype html>\n<html lang="en">/);
@@ -98,7 +100,7 @@ describe('generated search pages (#241)', () => {
       expect(first(src, /<link rel="canonical" href="([^"]+)">/)).toBe(urlOf(path));
       expect(first(src, /<meta property="og:image" content="([^"]+)">/)).toBe(`${SITE}og.png`);
       expect(all(src, /<h1/g)).toHaveLength(1);
-      if (path !== 'routes/index.html') expect(Buffer.byteLength(src), path).toBeLessThan(15 * 1024);
+      expect(Buffer.byteLength(src), path).toBeLessThan(15 * 1024);
     }
   });
 
@@ -140,6 +142,20 @@ describe('generated search pages (#241)', () => {
     const ld = JSON.parse(first(page('route/45c/'), /<script type="application\/ld\+json">([^<]+)<\/script>/)!);
     expect(ld['@type']).toBe('BreadcrumbList');
     expect(ld.itemListElement.map((i: { item: string }) => i.item)).toEqual([SITE, `${SITE}routes/`, `${SITE}route/45c/`]);
+  });
+});
+
+describe('routes index', () => {
+  test('splits every route by number into ranges of ten, routes named for a place last, each route on one range page with its ends', () => {
+    expect(rangePaths.slice(0, 3)).toEqual(['routes/1-9/', 'routes/10-19/', 'routes/20-29/']);
+    expect(rangePaths.at(-1)).toBe('routes/named/');
+    const listed = rangePaths.flatMap((p) => all(page(p), /<li><a href="\.\.\/\.\.\/route\/([^/]+)\/">/g));
+    expect(listed.sort()).toEqual(net.routes.map((r) => r.id).sort());
+    const src = page('routes/40-49/');
+    expect(h1(src)).toBe('Bus routes 40–49 in Mangalore');
+    expect(text(src)).toContain('45C State Bank → Katipalla Kaikamba');
+    expect(all(src, /<li><a href="\.\.\/\.\.\/route\/[^/]+\/">([^<]+)<\/a>/g).every((n) => parseInt(n, 10) >= 40 && parseInt(n, 10) <= 49)).toBe(true);
+    expect(page('routes/named/')).toContain('>Bokkapatna</a>');
   });
 });
 
