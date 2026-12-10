@@ -121,6 +121,32 @@ test('a report sent offline waits on the phone, and the rider is told it will go
   expect(queued[0].report).toMatchObject({ kind: 'problem', route: route.id, text: expect.stringMatching(/^The 45C no longer runs on Sundays\./) });
 });
 
+test("Doesn't run anymore asks to confirm, with an optional note, and queues a report without a location (#304)", async ({ page, context }, testInfo) => {
+  const shots = testInfo.project.name === 'android-chromium';
+  await page.goto(`./#/route/${route.id}`);
+  const gone = main(page).getByRole('button', { name: en['report.gone'], exact: true });
+  await expect(gone).toBeVisible();
+  await expect(page.getByRole('button', { name: en['report.wrongBus'] })).toBeVisible();
+  if (shots) await evidenceBoth(page, testInfo, 'route-gone-button');
+
+  await context.setOffline(true);
+  await gone.click();
+  const sheet = page.getByRole('dialog', { name: fill('report.goneAsk', { number: '45C' }) });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole('textbox', { name: en['report.note'] })).not.toHaveAttribute('required');
+  if (shots) await evidenceBoth(page, testInfo, 'route-gone-confirm');
+
+  await sheet.getByRole('textbox', { name: en['report.note'] }).fill('Stopped running in March.');
+  await sheet.getByRole('button', { name: en['report.send'], exact: true }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(gone).toBeFocused();
+  await expect(page.getByText(en['report.queued'])).toBeVisible();
+  const queued = await page.evaluate(() => JSON.parse(localStorage.getItem('mb:v1:reports') || '[]'));
+  expect(queued).toHaveLength(1);
+  expect(queued[0].report).toMatchObject({ kind: 'problem', route: route.id, text: '[no longer runs]\n\nStopped running in March.' });
+  for (const key of ['lat', 'lon', 'accuracy']) expect(queued[0].report).not.toHaveProperty(key);
+});
+
 test('tapping a stop plans a trip to it; back keeps the filtered list', async ({ page }) => {
   await page.goto('./#/routes');
   await search(page).fill('45C');

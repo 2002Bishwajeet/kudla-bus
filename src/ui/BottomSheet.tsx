@@ -1,4 +1,4 @@
-import type { ComponentChildren, RefObject } from 'preact';
+import type { ComponentChildren, Ref, RefObject } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n/t';
 import { Close } from './icons';
@@ -117,6 +117,44 @@ export const SheetHead = ({ id, title, onClose }: { id: string; title: Component
     </button>
   </div>
 );
+
+interface SheetPanelProps {
+  id: string;
+  title: ComponentChildren;
+  onClose: () => void;
+  bodyRef?: Ref<HTMLDivElement>;
+  children: ComponentChildren;
+}
+
+/** A modal sheet's scrim, which closes it, and the sheet itself, for a `.modal-sheet` dialog. */
+export const SheetPanel = ({ id, title, onClose, bodyRef, children }: SheetPanelProps) => (
+  <>
+    <div class="sheet-behind" onClick={onClose} />
+    <section class="sheet">
+      <SheetHead id={id} title={title} onClose={onClose} />
+      <div class="sheet-body" ref={bodyRef} tabIndex={-1}>
+        {children}
+      </div>
+    </section>
+  </>
+);
+
+export function ModalSheet({ onClose, ...panel }: Omit<SheetPanelProps, 'bodyRef'>) {
+  const dialog = useModal();
+  return (
+    <dialog
+      ref={dialog}
+      class="sheet-dialog modal-sheet"
+      aria-labelledby={panel.id}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+    >
+      <SheetPanel {...panel} onClose={onClose} />
+    </dialog>
+  );
+}
 
 interface BottomSheetProps {
   title: ComponentChildren;

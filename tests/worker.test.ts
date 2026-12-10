@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { problem } from '../src/report';
+import { noLongerRuns, problem } from '../src/report';
 import worker, { type Env } from '../worker/src/index';
 
 const APP = 'https://mangalorebus.in';
@@ -342,7 +342,10 @@ describe('GitHub issues for rider reports', () => {
       { id: 'balebail', name: { en: 'Balebail' }, lat: 12.8801, lon: 74.8502 },
       { id: 'kankanady', name: { en: 'Kankanady' }, lat: 12.871, lon: 74.855 },
     ],
-    routes: [{ id: 'r9', number: '9' }],
+    routes: [
+      { id: 'r9', number: '9' },
+      { id: 'r15', number: '15' },
+    ],
   };
   const report = {
     kind: 'problem',
@@ -367,6 +370,9 @@ describe('GitHub issues for rider reports', () => {
   function fakeGitHub() {
     const state = {
       down: false,
+      failComments: 0,
+      failPatches: 0,
+      slowIssueMs: 0,
       tries: 0,
       networkFetches: 0,
       issues: [] as Issue[],
@@ -391,18 +397,29 @@ describe('GitHub issues for rider reports', () => {
         if (path === '/issues') state.tries++;
         if (state.down) return new Response('down', { status: 502 });
         if (path === '/issues') {
+          await new Promise((done) => setTimeout(done, state.slowIssueMs));
           const issue = { number: 100 + state.issues.length, ...body };
           state.issues.push(issue);
           return Response.json({ number: issue.number }, { status: 201 });
         }
         const issue = /^\/issues\/(\d+)$/.exec(path);
         if (issue && init.method === 'PATCH') {
-          if (!state.issues.some((i) => i.number === Number(issue[1]))) return new Response(null, { status: 404 });
-          if (body.state === 'open') state.closed.delete(Number(issue[1]));
+          const found = state.issues.find((i) => i.number === Number(issue[1]));
+          if (!found) return new Response(null, { status: 404 });
+          if (state.failPatches > 0) {
+            state.failPatches--;
+            return new Response('secondary rate limit', { status: 403 });
+          }
+          if (body.state === 'open') state.closed.delete(found.number);
+          if (body.body) found.body = body.body;
           return Response.json({});
         }
         const comment = /^\/issues\/(\d+)\/comments$/.exec(path);
         if (!comment) return new Response(null, { status: 404 });
+        if (state.failComments > 0) {
+          state.failComments--;
+          return new Response('secondary rate limit', { status: 403 });
+        }
         state.comments.push({ issue: Number(comment[1]), body: body.body });
         return Response.json({}, { status: 201 });
       }),
@@ -624,6 +641,121 @@ describe('GitHub issues for rider reports', () => {
     await worker.scheduled(undefined, env);
     expect(gh.networkFetches).toBe(2);
     expect(db.prepare("SELECT COUNT(*) AS n FROM reports WHERE kind = 'problem' AND issue IS NULL").get()).toEqual({ n: 0 });
+  });
+
+  describe("Doesn't run anymore (#304)", () => {
+    const today = () => new Date().toISOString().slice(0, 10);
+    const gone = async (app: ReturnType<typeof setup>, route: string, note = '', clientId = mark.clientId) => {
+      expect((await app.post(noLongerRuns(route, note, clientId))).status).toBe(201);
+      await app.settle();
+    };
+
+    it('stores the report without a location', async () => {
+      const app = setup();
+      await gone(app, 'r9');
+      expect({ ...app.db.prepare('SELECT kind, route, lat, lon, accuracy FROM reports').get() }).toEqual({ kind: 'problem', route: 'r9', lat: null, lon: null, accuracy: null });
+    });
+
+    it('files it as one issue for the route, labelled rider-report and data, with a ready discontinue correction and the rider count', async () => {
+      const gh = fakeGitHub();
+      const app = setup({ github: true });
+      await gone(app, 'r9', 'Stopped running in March. Call 98450 12345');
+      expect(gh.issues).toHaveLength(1);
+      const [{ number, title, labels, body }] = gh.issues;
+      expect(title).toBe('Route 9 reported as no longer running');
+      expect(labels).toEqual(['rider-report', 'data']);
+      expect(body).toContain(JSON.stringify({ type: 'discontinue', routeId: 'r9', source: `#${number}`, date: today() }));
+      expect(body).toContain('**Riders who reported it:** 1');
+      expect(body).toContain('Stopped running in March.');
+      expect(body).not.toContain('98450');
+      expect(body).not.toContain('[no longer runs]');
+      expect(gh.comments).toEqual([]);
+      expect(issueOf(app.db, 1)).toEqual({ issue: number, tries: 1 });
+    });
+
+    it('adds repeat reports of the route to its issue as comments, reopening it, and counts each rider once', async () => {
+      const gh = fakeGitHub();
+      const app = setup({ github: true });
+      await gone(app, 'r9');
+      gh.closed.add(100);
+      await gone(app, 'r9', 'Not since Diwali', 'c-another-phone');
+      await gone(app, 'r9', 'Still gone');
+      expect(gh.issues.map((i) => i.title)).toEqual(['Route 9 reported as no longer running']);
+      expect(gh.closed.has(100)).toBe(false);
+      expect(gh.comments.map((c) => c.issue)).toEqual([100, 100]);
+      expect(gh.comments[0].body).toContain('Not since Diwali');
+      expect(gh.issues[0].body).toContain('**Riders who reported it:** 2');
+      expect(gh.issues[0].body).toContain('## First report');
+      expect(gh.issues[0].body).toContain('"source":"#100"');
+      expect([1, 2, 3].map((id) => issueOf(app.db, id).issue)).toEqual([100, 100, 100]);
+    });
+
+    it("opens the issue with the first rider's note in it, and a later report adds the discontinue line a failed update left out", async () => {
+      const gh = fakeGitHub();
+      const app = setup({ github: true });
+      gh.failComments = 1;
+      gh.failPatches = 1;
+      await gone(app, 'r9', 'Stopped running in March.');
+      expect(gh.issues).toHaveLength(1);
+      expect(gh.issues[0].body).toContain('Stopped running in March.');
+      expect(gh.issues[0].body).not.toContain('discontinue');
+      expect(issueOf(app.db, 1)).toEqual({ issue: 100, tries: 1 });
+      await gone(app, 'r9', 'Still gone', 'c-another-phone');
+      await worker.scheduled(undefined, app.env);
+      expect(gh.issues.map((i) => i.title)).toEqual(['Route 9 reported as no longer running']);
+      expect(gh.issues[0].body).toContain('Stopped running in March.');
+      expect(gh.issues[0].body).toContain('"source":"#100"');
+      expect(gh.comments).toEqual([{ issue: 100, body: expect.stringContaining('Still gone') }]);
+      expect(issueOf(app.db, 2)).toEqual({ issue: 100, tries: 2 });
+    });
+
+    it('opens one issue when two riders report the route at once, and adds the later report to it on the daily run', async () => {
+      const gh = fakeGitHub();
+      const app = setup({ github: true });
+      gh.slowIssueMs = 50;
+      const statuses = await Promise.all([app.post(noLongerRuns('r9', 'Gone since March', mark.clientId)), app.post(noLongerRuns('r9', 'Gone since April', 'c-another-phone'))]);
+      expect(statuses.map((r) => r.status)).toEqual([201, 201]);
+      await app.settle();
+      expect(gh.issues.map((i) => i.title)).toEqual(['Route 9 reported as no longer running']);
+      await worker.scheduled(undefined, app.env);
+      expect(gh.issues).toHaveLength(1);
+      expect(gh.comments.map((c) => c.issue)).toEqual([100]);
+      const filed = [gh.issues[0].body, gh.comments[0].body].join();
+      for (const note of ['Gone since March', 'Gone since April']) expect(filed.split(note)).toHaveLength(2);
+      expect([1, 2].map((id) => issueOf(app.db, id).issue)).toEqual([100, 100]);
+      expect(gh.issues[0].body).toContain('**Riders who reported it:** 2');
+    });
+
+    it('gives another route its own issue, and leaves a Wrong bus? report about the route to its own issue', async () => {
+      const gh = fakeGitHub();
+      const app = setup({ github: true });
+      await gone(app, 'r9');
+      await app.post(problem({ route: 'r9', routes: ['9'], version: 'v' }, 'Runs only till Pumpwell now.', mark.clientId));
+      await app.settle();
+      await gone(app, 'r15');
+      await gone(app, 'r9');
+      expect(gh.issues.map((i) => i.title)).toEqual([
+        'Route 9 reported as no longer running',
+        'Rider report: 9 — Runs only till Pumpwell now.',
+        'Route 15 reported as no longer running',
+      ]);
+      expect(gh.comments.map((c) => c.issue)).toEqual([100]);
+    });
+
+    it('leaves a report past the daily limit to the digest, and files the next one under its own issue', async () => {
+      const gh = fakeGitHub();
+      const app = setup({ github: true });
+      const filed = app.db.prepare("INSERT INTO reports (kind, app_version, text, filed_at, issue) VALUES ('problem', '1.0.0', 'x', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), ?)");
+      for (let i = 0; i < 20; i++) filed.run(500 + i);
+      await gone(app, 'r9');
+      expect(gh.issues).toHaveLength(0);
+      await worker.scheduled(undefined, app.env);
+      expect(gh.issues.map((i) => i.title)).toEqual(['Rider stop marks']);
+      app.db.exec("UPDATE reports SET filed_at = date('now', '-1 day') WHERE filed_at IS NOT NULL");
+      await gone(app, 'r9');
+      expect(gh.issues.map((i) => i.title)).toEqual(['Rider stop marks', 'Route 9 reported as no longer running']);
+      expect(gh.comments).toEqual([]);
+    });
   });
 });
 

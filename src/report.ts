@@ -1,3 +1,4 @@
+import { NO_LONGER_RUNS } from './no-longer-runs'
 import { APP_VERSION as appVersion } from './version'
 import { round5, type LatLon } from './routing/geo'
 
@@ -70,6 +71,14 @@ export function problem({ route, routes, trip, version }: Correction, text: stri
   const shown = `Wrong bus: ${routes.join(' + ')}${trip ? ` from ${trip.from} to ${trip.to}` : ''}\nData version: ${version}`
   return { kind: 'problem', appVersion, clientId, route, text: `${text.slice(0, MAX_TEXT - shown.length - 2)}\n\n${shown}` }
 }
+
+export const noLongerRuns = (route: string, note: string, clientId: string): WorkerReport => ({
+  kind: 'problem',
+  appVersion,
+  clientId,
+  route,
+  text: [NO_LONGER_RUNS, note.trim()].filter(Boolean).join('\n\n').slice(0, MAX_TEXT),
+})
 
 /** A problem report in the rider's words, from Settings → About or a stop's Fix this stop, about the stop or bus they chose, if any. */
 export const feedback = (text: string, clientId: string, about: { stopId?: string; route?: string } = {}): WorkerReport => ({
