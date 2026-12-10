@@ -1,12 +1,10 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { DESKTOP, detailPane, en, evidenceBoth, fixSheet, fixStrings, net, shootBoth, STATE_BANK, STATE_BANK_BUS_STAND, stillMap, stopName, answerReports, queuedReports } from './helpers';
+import { DESKTOP, detailPane, en, evidenceBoth, fixSheet, fixStrings, net, openFixMap, shootBoth, STATE_BANK, STATE_BANK_BUS_STAND, stillMap, stopName, answerReports, queuedReports } from './helpers';
 
 test.beforeEach(({ context }) => answerReports(context, 503));
 
 async function pickOnMap(page: Page, testInfo: TestInfo, size: string) {
-  await fixSheet(page, STATE_BANK).getByRole('button', { name: fixStrings['fix.map'] }).click();
-  const pick = page.getByRole('dialog', { name: fixStrings['fix.map'] });
-  await expect(pick.getByRole('heading', { name: fixStrings['fix.map'] })).toBeVisible();
+  const pick = await openFixMap(page);
   await evidenceBoth(page, testInfo, `fix-stop-map-${size}`, () => stillMap(pick));
   await pick.getByRole('button', { name: en['search.useSpot'] }).click();
   await expect(page.getByText(en['report.queued'])).toBeVisible();

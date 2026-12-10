@@ -21,6 +21,6 @@ export default defineConfig({
     env: { VITE_REPORTS_URL: 'https://reports.test' },
     timeout: 180_000,
     url: 'http://localhost:4173/',
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
   },
 });

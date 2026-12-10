@@ -1,11 +1,11 @@
 import { expect, test, type BrowserContext, type Page, type Request } from '@playwright/test';
-import { answerReports, en, fixStrings, markHere, openFixSheet, queuedReports, REPORTS_ORIGIN, STATE_BANK, STATE_BANK_BUS_STAND } from './helpers';
+import { answerReports, en, markHere, openFixMap, openFixSheet, queuedReports, REPORTS_ORIGIN, STATE_BANK, STATE_BANK_BUS_STAND } from './helpers';
 
 test.use({ geolocation: { ...STATE_BANK_BUS_STAND, accuracy: 12 }, permissions: ['geolocation'] });
 
 async function answering(context: BrowserContext, status: number) {
   const requests: Request[] = [];
-  context.on('request', (r) => r.url().startsWith(REPORTS_ORIGIN) && requests.push(r));
+  context.on('request', (r) => r.method() === 'POST' && r.url().startsWith(REPORTS_ORIGIN) && requests.push(r));
   await context.unroute(`${REPORTS_ORIGIN}/**`);
   await answerReports(context, status);
   return requests;
@@ -45,9 +45,9 @@ test('a stop mark from the rider\'s location is POSTed to /reports and leaves no
 test('a stop mark picked on the map is POSTed to /reports and leaves nothing queued', async ({ page, context }, testInfo) => {
   test.skip(!testInfo.project.name.includes('chromium'), 'the map pick runs in Chromium only');
   const requests = await answering(context, 201);
-  const sheet = await openFixSheet(page);
-  await sheet.getByRole('button', { name: fixStrings['fix.map'] }).click();
-  await page.getByRole('dialog', { name: fixStrings['fix.map'] }).getByRole('button', { name: en['search.useSpot'] }).click();
+  await openFixSheet(page);
+  const pick = await openFixMap(page);
+  await pick.getByRole('button', { name: en['search.useSpot'] }).click();
   await expect(page.getByText(en['report.sent'])).toBeVisible();
 
   expect(requests).toHaveLength(1);

@@ -247,7 +247,14 @@ export async function shootPhases(
 
 export const REPORTS_ORIGIN = 'https://reports.test';
 export const answerReports = (context: BrowserContext, status: number) =>
-  context.route(`${REPORTS_ORIGIN}/**`, (r) => r.fulfill({ status, headers: { 'access-control-allow-origin': '*' }, body: '' }));
+  context.route(`${REPORTS_ORIGIN}/**`, (r) =>
+    r.request().method() === 'OPTIONS'
+      ? r.fulfill({
+          status: 204,
+          headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type' },
+        })
+      : r.fulfill({ status, headers: { 'access-control-allow-origin': '*' }, body: '' }),
+  );
 export const queuedReports = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('mb:v1:reports') || '[]').map((q: { report: unknown }) => q.report));
 
@@ -258,9 +265,14 @@ export async function openFixSheet(page: Page) {
   return fixSheet(page, STATE_BANK);
 }
 
-export async function markHere(page: Page, context: BrowserContext) {
-  const sheet = await openFixSheet(page);
-  await sheet.getByRole('button', { name: fixStrings['fix.here'], exact: true }).click();
+export async function openFixMap(page: Page) {
+  await fixSheet(page, STATE_BANK).getByRole('button', { name: fixStrings['fix.map'] }).click();
+  const pick = page.getByRole('dialog', { name: fixStrings['fix.map'] });
+  await expect(pick.getByRole('heading', { name: fixStrings['fix.map'] })).toBeVisible();
+  return pick;
+}
+
+export async function awaitFix(sheet: Locator, context: BrowserContext) {
   // A watchPosition started while Nearby's watch runs gets no fix until the position changes, and the sheet's
   // watch can start after a single nudge (seen in WebKit), so nudge until it reports.
   let nudge = 0;
@@ -269,5 +281,11 @@ export async function markHere(page: Page, context: BrowserContext) {
     await context.setGeolocation({ ...STATE_BANK_BUS_STAND, latitude: STATE_BANK_BUS_STAND.latitude + 0.00001 * (nudge % 2 ? 1 : 2), accuracy: 12 });
     await expect(sheet.getByRole('status')).toHaveText(fill('here.found', { m: 12 }), { timeout: 1_000 });
   }).toPass({ timeout: 10_000 });
+}
+
+export async function markHere(page: Page, context: BrowserContext) {
+  const sheet = await openFixSheet(page);
+  await sheet.getByRole('button', { name: fixStrings['fix.here'], exact: true }).click();
+  await awaitFix(sheet, context);
   return sheet;
 }
