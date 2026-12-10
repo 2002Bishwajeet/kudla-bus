@@ -121,8 +121,8 @@ Data quality is the whole product. A Node script (scripts/build-data.ts, run wit
 
 - Routes list: confirmed routes first; unconfirmed ones in their own searchable section at the end, "Unconfirmed: from old lists", with one line saying they may no longer run.
 - Route screen: a banner at the top, "Unconfirmed: from old lists. This bus may no longer run.", holding "Wrong bus?" and "Doesn't run anymore".
-- Stop screen and Nearby card: unconfirmed plates after the confirmed ones, as outline plates; "All N buses" counts confirmed routes only.
-- Plan: trips on unconfirmed routes are offered only when no bus trip on confirmed routes exists, under a heading saying so.
+- Stop screen and Nearby card: unconfirmed plates after the confirmed ones, as outline plates read out as "Bus N, unconfirmed"; a direction only unconfirmed routes take comes after the confirmed directions. "All N buses" counts confirmed routes only; when every confirmed plate already shows, the fold reads "+N unconfirmed".
+- Plan: trips on unconfirmed routes are offered only when no trip on confirmed routes exists, walking included, under a heading saying so.
 
 **Stop matching (name → coordinates)**
 

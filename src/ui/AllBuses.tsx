@@ -8,12 +8,12 @@ export const allBusesLabel = (count: number): string => t('nearby.allRoutes', { 
 
 interface AllBusesToggleProps {
   open: boolean;
-  count: number;
+  label: string;
   onToggle: (open: boolean) => void;
 }
 
-export const AllBusesToggle = ({ open, count, onToggle }: AllBusesToggleProps) => (
+export const AllBusesToggle = ({ open, label, onToggle }: AllBusesToggleProps) => (
   <button class="btn-text all-routes" type="button" aria-expanded={open} onClick={() => onToggle(!open)}>
-    {open ? t('nearby.fewerRoutes') : allBusesLabel(count)}
+    {open ? t('nearby.fewerRoutes') : label}
   </button>
 );

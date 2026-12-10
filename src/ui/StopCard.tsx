@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
-import { atStop, distance, minutes, walkMinutes } from '../format';
+import { atStop, distance, minutes, number, walkMinutes } from '../format';
 import { getLang, t } from '../i18n/t';
 import { stopAnswer } from '../map/answer';
 import { ShowMap } from '../map/ShowMap';
@@ -32,6 +32,7 @@ export function StopCard({ stop, metres, routes, stopHref, wide, selected, pinne
   const [open, setOpen] = useState(false);
   const name = stopName(stop, lang);
   const confirmed = routes.filter((r) => !isUnconfirmed(r)).length;
+  const more = confirmed > BUS_FOLD ? allBusesLabel(confirmed) : t('nearby.moreUnconfirmed', { n: number(routes.length - BUS_FOLD, lang) });
   return (
     <li class="card stop-card" data-stop={stop.id}>
       <div class="stop-card-head">
@@ -74,10 +75,10 @@ export function StopCard({ stop, metres, routes, stopHref, wide, selected, pinne
             <li>
               {wide ? (
                 <a class="btn-text all-routes" href={stopHref}>
-                  {allBusesLabel(confirmed)}
+                  {more}
                 </a>
               ) : (
-                <AllBusesToggle open={open} count={confirmed} onToggle={setOpen} />
+                <AllBusesToggle open={open} label={more} onToggle={setOpen} />
               )}
             </li>
           )}

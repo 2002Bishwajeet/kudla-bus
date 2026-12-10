@@ -130,12 +130,12 @@ function endpointStops(network: Network, nearby: Index['nearby'], e: Endpoint, r
 
 /**
  * With `operator`, only that operator's routes are searched, so transfers between them are still found. Routes only old
- * lists give are searched only when no bus trip on confirmed routes exists (issue 305).
+ * lists give are searched only when no trip on confirmed routes, walking included, exists (issue 305).
  */
 export function plan(network: Network, from: Endpoint, to: Endpoint, operator?: Operator): TripOption[] {
   const ours = (route: Route) => !operator || route.operator === operator;
   const confirmed = search(network, from, to, (route) => ours(route) && !isUnconfirmed(route));
-  return confirmed.some((o) => o.legs.some((l) => l.kind === 'ride')) ? confirmed : search(network, from, to, ours);
+  return confirmed.length ? confirmed : search(network, from, to, ours);
 }
 
 function search(network: Network, from: Endpoint, to: Endpoint, uses: (route: Route) => boolean): TripOption[] {

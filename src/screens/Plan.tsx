@@ -201,6 +201,9 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
     body = emptyState(message, t('filter.showAll'), () => setFilter('all'));
   } else if (!options.length) body = emptyState(t('state.noRoute'), t('plan.changeTo'), () => setSearching('to'));
   else {
+    const confirmed = options.filter((o) => !o.unconfirmed);
+    const unconfirmed = options.filter((o) => o.unconfirmed);
+    const [primary] = [...confirmed, ...unconfirmed];
     const cards = (list: TripOption[]) =>
       list.length > 0 && (
         <ol class="trip-cards">
@@ -208,20 +211,19 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
             <li key={tripKey(o)}>
               {card(
                 o,
-                o === options[0],
+                o === primary,
                 wide ? { href: planHref({ ...ends, trip: tripKey(o) }), current: tripKey(o) === trip } : undefined,
               )}
             </li>
           ))}
         </ol>
       );
-    const unconfirmed = options.filter((o) => o.unconfirmed);
     body = (
       <section aria-labelledby="plan-options">
         <h2 id="plan-options" class="visually-hidden">
           {t('plan.options')}
         </h2>
-        {cards(options.filter((o) => !o.unconfirmed))}
+        {cards(confirmed)}
         {unconfirmed.length > 0 && (
           <>
             <h3 class="list-header plan-unconfirmed">{t('plan.unconfirmed')}</h3>

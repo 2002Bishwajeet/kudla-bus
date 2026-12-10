@@ -10,7 +10,7 @@ import { PRIVACY_HREF } from '../router';
 import { isRough, stopMark } from '../report';
 import { clientId, firstStopMark } from '../report-queue';
 import type { Route } from '../types';
-import { AllBusesToggle, BUS_FOLD } from '../ui/AllBuses';
+import { AllBusesToggle, allBusesLabel, BUS_FOLD } from '../ui/AllBuses';
 import { ChipGroup } from '../ui/ChipGroup';
 import { LocationHelp } from '../ui/LocationPrompt';
 import { deliver, useRefocus } from '../ui/Report';
@@ -62,7 +62,7 @@ export function HereReport({ stopId, name, route, toward: next, data, onSent }: 
         />
       )}
       {routes.length > BUS_FOLD && (
-        <AllBusesToggle open={allBuses} count={routes.length} onToggle={setAllBuses} />
+        <AllBusesToggle open={allBuses} label={allBusesLabel(routes.length)} onToggle={setAllBuses} />
       )}
       {ways.length > 0 && (
         <ChipGroup

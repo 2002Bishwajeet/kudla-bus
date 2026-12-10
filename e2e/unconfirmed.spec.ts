@@ -1,6 +1,6 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { plan } from '../src/routing/plan';
-import { cards, en, evidenceBoth, net, plate, planUrl, prefix, shootBoth, STATE_BANK, STATE_BANK_BUS_STAND, stopName } from './helpers';
+import { anyPlate, cards, en, evidenceBoth, net, planUrl, plateUnconfirmed, prefix, shootBoth, STATE_BANK, STATE_BANK_BUS_STAND, stopName } from './helpers';
 
 const main = (page: Page) => page.getByRole('main');
 const phone = (testInfo: TestInfo) => testInfo.project.name === 'android-chromium';
@@ -19,7 +19,7 @@ test('the Routes list ends with the unconfirmed routes in their own section, sti
   await page.getByRole('searchbox', { name: en['routes.search'] }).fill(query);
   const section = main(page).getByRole('region', { name: en['routes.unconfirmed'] });
   await expect(section.getByText(en['routes.unconfirmedNote'])).toBeVisible();
-  await expect(section.getByRole('img', { name: plate(route!.number), exact: true })).toBeVisible();
+  await expect(section.getByRole('img', { name: plateUnconfirmed(route!.number), exact: true })).toBeVisible();
   const lists = main(page).getByRole('list');
   await expect(lists.last(), 'the unconfirmed section comes last').toHaveAccessibleName(en['routes.unconfirmed']);
   await expect(lists.first().locator('.plate-unconfirmed')).toHaveCount(0);
@@ -76,7 +76,7 @@ test('Plan takes a confirmed bus where an unconfirmed one would also go (#305)',
   const { route, from, to, options } = found!;
   await page.goto(planUrl(from, to));
   await expect(cards(page)).toHaveCount(options.length);
-  await expect(main(page).getByRole('img', { name: plate(route.number), exact: true })).toHaveCount(0);
+  await expect(main(page).getByRole('img', { name: anyPlate(route.number) })).toHaveCount(0);
   await expect(main(page).getByText(en['plan.unconfirmed'])).toHaveCount(0);
   if (phone(testInfo)) await evidenceBoth(page, testInfo, 'plan-avoids-unconfirmed');
 });

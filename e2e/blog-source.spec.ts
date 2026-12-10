@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { Route } from '../src/types';
-import { en, evidenceBoth, net, plate, shootBoth, STATE_BANK, STATE_BANK_BUS_STAND, stopName } from './helpers';
+import { en, evidenceBoth, net, plateUnconfirmed, shootBoth, STATE_BANK, STATE_BANK_BUS_STAND, stopName } from './helpers';
 
 const BLOG = 'https://mangaloreindia.blogspot.com/p/local-bus-transport.html';
 const viaStateBank = net.routes.find((r) => r.stopIds.includes(STATE_BANK))!;
@@ -36,7 +36,7 @@ test.describe('at State Bank', () => {
       await page.goto('./');
     const card = main(page).locator('.stop-card').filter({ hasText: stopName(STATE_BANK) }).first();
     await card.locator('button.all-routes').click();
-    const blogPlate = card.getByRole('img', { name: plate(atStateBank.number), exact: true }).first();
+    const blogPlate = card.getByRole('img', { name: plateUnconfirmed(atStateBank.number), exact: true }).first();
     await expect(blogPlate).toBeVisible();
     if (testInfo.project.name !== 'android-chromium') return;
     await evidenceBoth(page, testInfo, 'nearby-state-bank-blog-routes', () => blogPlate.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' })));

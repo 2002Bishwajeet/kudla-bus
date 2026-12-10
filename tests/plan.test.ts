@@ -214,4 +214,12 @@ describe('routes only old lists give (#305)', () => {
     expect(trip.unconfirmed).toBe(true);
     expect(plan(net, s('a'), s('d'))[0].unconfirmed).toBeUndefined();
   });
+
+  test('a walk is a trip on confirmed routes: no unconfirmed bus is offered beside it, even one faster than walking', () => {
+    const n = stop('n', 0, 0.35);
+    const net = withExtra([n], [old(route('r8', '8', ['a', 'n', 'b'], 2)), route('r9', '9', ['a', 'n'])]);
+    const options = plan(net, s('a'), s('n'));
+    expect(options.map(isWalk)).toEqual([true]);
+    expect(options.some((o) => o.unconfirmed)).toBe(false);
+  });
 });

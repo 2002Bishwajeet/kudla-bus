@@ -9,6 +9,7 @@ import { Nearby } from '../src/screens/Nearby';
 import { AllBusesToggle } from '../src/ui/AllBuses';
 import { RoutePlate } from '../src/ui/RoutePlate';
 import { StopCard } from '../src/ui/StopCard';
+import type { Route } from '../src/types';
 import { TwoPane } from '../src/ui/TwoPane';
 import { route, toyNetwork } from './fixtures/toy-network';
 import { nodes, type Node } from './helpers/vnodes';
@@ -258,20 +259,26 @@ test('the list pane is titled for desktop, where no app bar names the screen (#2
   expect(twoPane.props.title).toBe('Nearby stops');
 });
 
-test('a stop card shows unconfirmed routes last as outline plates, and counts only the confirmed ones (#305)', () => {
-  const sure = ['1', '2', '3', '4', '5', '6'].map((n) => route(`r${n}`, n, ['a', 'b']));
-  const old = ['7', '8', '9'].map((n) => ({ ...route(`r${n}`, n, ['a', 'b']), numberConfidence: 'old' as const }));
-  const routes = [...sure, ...old];
-  hooks.i = 0;
-  const card = (wide: boolean) =>
-    nodes(StopCard({ stop: a, metres: 0, routes, stopHref: '#', wide, selected: false, pinned: false, onPin: () => {}, data }) as Node);
+test('a stop card shows unconfirmed routes last as outline plates, and its fold names what it hides (#305)', () => {
+  const sure = (n: number) => Array.from({ length: n }, (_, k) => route(`s${k}`, `${k}`, ['a', 'b']));
+  const old = ['70', '80', '90'].map((n) => ({ ...route(`r${n}`, n, ['a', 'b']), numberConfidence: 'old' as const }));
+  const card = (routes: Route[], wide: boolean) => {
+    hooks.i = 0;
+    return nodes(StopCard({ stop: a, metres: 0, routes, stopHref: '#', wide, selected: false, pinned: false, onPin: () => {}, data }) as Node);
+  };
+  const toggle = (routes: Route[]) => card(routes, false).find((n) => n.type === (AllBusesToggle as unknown))!.props.label;
+  const link = (routes: Route[]) => card(routes, true).find((n) => n.props.class === 'btn-text all-routes')!.props.children;
+
   hooks.state = [true];
-  const phone = card(false);
-  expect(phone.filter((n) => n.type === (RoutePlate as unknown)).map((n) => [n.props.number, n.props.unconfirmed])).toEqual([
-    ...sure.map((r) => [r.number, false]),
+  const six = [...sure(6), ...old];
+  expect(card(six, false).filter((n) => n.type === (RoutePlate as unknown)).map((n) => [n.props.number, n.props.unconfirmed])).toEqual([
+    ...sure(6).map((r) => [r.number, false]),
     ...old.map((r) => [r.number, true]),
   ]);
-  expect(phone.find((n) => n.type === (AllBusesToggle as unknown))!.props.count).toBe(6);
-  hooks.i = 0;
-  expect(card(true).find((n) => n.props.class === 'btn-text all-routes')!.props.children).toBe('All 6 buses');
+  expect(toggle(six)).toBe('+1 unconfirmed');
+  expect(link(six)).toBe('+1 unconfirmed');
+
+  const ten = [...sure(10), ...old];
+  expect(toggle(ten)).toBe('All 10 buses');
+  expect(link(ten)).toBe('All 10 buses');
 });

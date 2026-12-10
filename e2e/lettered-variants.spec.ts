@@ -1,10 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
-import { en, evidence, net, plate } from './helpers';
+import { anyPlate, en, evidence, net, plate } from './helpers';
 
 const main = (page: Page) => page.getByRole('main');
 const search = (page: Page) => page.getByRole('searchbox', { name: en['routes.search'] });
 const routeLinks = (page: Page, number: string) =>
-  main(page).getByRole('link').filter({ has: page.getByRole('img', { name: plate(number), exact: true }) });
+  main(page).getByRole('link').filter({ has: page.getByRole('img', { name: anyPlate(number) }) });
 const withNumber = (number: string) => net.routes.filter((r) => r.number === number);
 const phone = (name: string) => name === 'android-chromium';
 

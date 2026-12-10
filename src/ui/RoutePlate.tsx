@@ -10,7 +10,7 @@ interface RoutePlateProps {
 export function RoutePlate({ number, size, unconfirmed }: RoutePlateProps) {
   const cls = ['plate', size && `plate-${size}`, unconfirmed && 'plate-unconfirmed'].filter(Boolean).join(' ');
   return (
-    <span class={cls} role="img" aria-label={t('route.plate', { number })}>
+    <span class={cls} role="img" aria-label={t(unconfirmed ? 'route.plateUnconfirmed' : 'route.plate', { number })}>
       {number}
     </span>
   );
