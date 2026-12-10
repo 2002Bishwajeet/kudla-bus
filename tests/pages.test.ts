@@ -1,13 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { parseRoute } from '../src/router';
-import type { Network } from '../src/types';
+import type { Network, Route } from '../src/types';
 import { workbox } from '../vite.config';
 import { buildPages, busyStops, PAGE_DIRS } from '../scripts/pages/pages';
 
 const SITE = 'https://mangalorebus.in/';
 const full: Network = JSON.parse(readFileSync('public/data/network.json', 'utf8'));
-const blogRoutes = full.routes.filter((r) => r.source === 'blog');
 const net: Network = { ...full, routes: full.routes.filter((r) => r.source !== 'blog') };
 const files = buildPages(full, SITE);
 const html = [...files].filter(([path]) => path.endsWith('.html'));
@@ -20,9 +19,10 @@ const text = (src: string) => src.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&')
 const title = (src: string) => first(src, /<title>([^<]*)<\/title>/);
 const h1 = (src: string) => text(first(src, /<h1[^>]*>([\s\S]*?)<\/h1>/) ?? '');
 const routesThrough = (id: string) => net.routes.filter((r) => r.stopIds.includes(id)).length;
+const rangePaths = all(page('routes/'), /<li><a href="([^"]+)">Routes /g).map((p) => `routes/${p}`);
 
 describe('generated search pages (#241)', () => {
-  test('one page per route, per stop on 5 or more routes, the routes index and a sitemap', () => {
+  test('one page per route, per stop on 5 or more routes, the routes index, its number ranges and a sitemap', () => {
     const busy = net.stops.filter((s) => routesThrough(s.id) >= 5);
     expect(busyStops(net).map((s) => s.id)).toEqual(busy.map((s) => s.id));
     expect([...files.keys()].sort()).toEqual(
@@ -30,16 +30,17 @@ describe('generated search pages (#241)', () => {
         ...net.routes.map((r) => `route/${r.id}/index.html`),
         ...busy.map((s) => `stop/${s.id}/index.html`),
         'routes/index.html',
+        ...rangePaths.map((p) => `${p}index.html`),
         'sitemap.xml',
       ].sort(),
     );
   });
 
   test('routes only the Mangalore India blog lists get no page, and stop pages leave them out of their route list and count (#283)', () => {
-    expect(blogRoutes.length).toBeGreaterThan(0);
+    const [stop] = busyStops(net);
+    const blogRoute: Route = { ...net.routes.find((r) => r.stopIds.includes(stop.id))!, id: 'blog-only', number: 'B1', source: 'blog' };
+    expect(buildPages({ ...full, routes: [...full.routes, blogRoute] }, SITE)).toEqual(files);
     expect(buildPages(net, SITE)).toEqual(files);
-    for (const [path, body] of html) for (const r of blogRoutes) expect(body, path).not.toContain(`route/${r.id}/`);
-    const stop = busyStops(net).find((s) => blogRoutes.some((r) => r.stopIds.includes(s.id)))!;
     const body = page(`stop/${stop.id}/`);
     expect(body).toContain(`<h2>${routesThrough(stop.id)} bus routes</h2>`);
     expect(all(body, /<li><a href="\.\.\/\.\.\/route\/([^/]+)\/">/g)).toEqual(net.routes.filter((r) => r.stopIds.includes(stop.id)).map((r) => r.id));
@@ -100,7 +101,7 @@ describe('generated search pages (#241)', () => {
       expect(first(src, /<link rel="canonical" href="([^"]+)">/)).toBe(urlOf(path));
       expect(first(src, /<meta property="og:image" content="([^"]+)">/)).toBe(`${SITE}og.png`);
       expect(all(src, /<h1/g)).toHaveLength(1);
-      expect(Buffer.byteLength(src)).toBeLessThan(15 * 1024);
+      expect(Buffer.byteLength(src), path).toBeLessThan(15 * 1024);
     }
   });
 
@@ -142,6 +143,20 @@ describe('generated search pages (#241)', () => {
     const ld = JSON.parse(first(page('route/45c/'), /<script type="application\/ld\+json">([^<]+)<\/script>/)!);
     expect(ld['@type']).toBe('BreadcrumbList');
     expect(ld.itemListElement.map((i: { item: string }) => i.item)).toEqual([SITE, `${SITE}routes/`, `${SITE}route/45c/`]);
+  });
+});
+
+describe('routes index', () => {
+  test('splits every route by number into ranges of ten, routes named for a place last, each route on one range page with its ends', () => {
+    expect(rangePaths.slice(0, 3)).toEqual(['routes/1-9/', 'routes/10-19/', 'routes/20-29/']);
+    expect(rangePaths.at(-1)).toBe('routes/named/');
+    const listed = rangePaths.flatMap((p) => all(page(p), /<li><a href="\.\.\/\.\.\/route\/([^/]+)\/">/g));
+    expect(listed.sort()).toEqual(net.routes.map((r) => r.id).sort());
+    const src = page('routes/40-49/');
+    expect(h1(src)).toBe('Bus routes 40–49 in Mangalore');
+    expect(text(src)).toContain('45C State Bank → Katipalla Kaikamba');
+    expect(all(src, /<li><a href="\.\.\/\.\.\/route\/[^/]+\/">([^<]+)<\/a>/g).every((n) => parseInt(n, 10) >= 40 && parseInt(n, 10) <= 49)).toBe(true);
+    expect(page('routes/named/')).toContain('>Bokkapatna</a>');
   });
 });
 

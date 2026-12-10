@@ -99,7 +99,9 @@ export interface Report {
   dropped: { route: string; matched: number; total: number }[];
   partial: { route: string; missing: string[] }[];
   timetable?: TimetableReport;
-  blog: { added: string[]; disagree: BlogDisagreement[]; corridors: { blog: string; ours: string }[] };
+  blog: { added: string[]; disagree: BlogDisagreement[] };
+  /** A Wikipedia, CSV or blog route next to one of ours under another number on its corridor (#284). */
+  corridors: { route: string; ours: string }[];
 }
 
 export const round5 = (x: number) => Math.round(x * 1e5) / 1e5;
@@ -204,10 +206,12 @@ export function buildNetwork(
   }
   const keys = Array.from(spellings.keys()).sort(byText);
   const matches = new Map(keys.map((k) => [k, matcher.match(k, Array.from(spellings.get(k)!.keys()))]));
+  const mbusNames = new Set(raw.mangalurubus.places.map((p) => p.name));
+  const rank = (name: string) => Number(mbusNames.has(name)) * 2 + Number(sourced.has(name));
   const commonest = (ks: string[]) =>
     ks
       .flatMap((k) => Array.from(spellings.get(k)!))
-      .sort((a, b) => Number(sourced.has(b[0])) - Number(sourced.has(a[0])) || b[1] - a[1] || byText(a[0], b[0]))
+      .sort((a, b) => rank(b[0]) - rank(a[0]) || b[1] - a[1] || byText(a[0], b[0]))
       .map(([n]) => n);
 
   type Matched = Extract<Match, { kind: 'matched' }>;
@@ -385,7 +389,11 @@ export function buildNetwork(
   const blogOut = routes.filter((r) => r.source === 'blog');
   const byRoute = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true });
   const disagree = blogDisagreements(blog.known, ours, placeOfName).sort((a, b) => byRoute(a.route, b.route));
-  const corridors = corridorPairs(shown(blogOut), ours, sources.sameCorridor).sort((a, b) => byRoute(a.blog, b.blog) || byRoute(a.ours, b.ours));
+  const keptOut = routes.filter((r) => !r.source && r.numberConfidence === 'old');
+  const current = routes.filter((r) => r.numberConfidence === 'current');
+  const corridors = [...corridorPairs(shown(keptOut), shown(current), sources.sameCorridor), ...corridorPairs(shown(blogOut), ours, sources.sameCorridor)].sort(
+    (a, b) => byRoute(a.route, b.route) || byRoute(a.ours, b.ours),
+  );
 
   const used = new Set(routes.flatMap((r) => r.stopIds));
   const stops = allStops.filter((s) => used.has(s.id));
@@ -415,12 +423,15 @@ export function buildNetwork(
     (stop.points ??= []).push(point);
   }
 
-  // Places: named landmarks and place names within 800 m of a stop, minus the features already used as stops.
+  // Places: named landmarks and place names within 800 m of a stop, minus the features already used as stops unless
+  // the previous build had the place, so a saved place keeps resolving (#284).
   const usedElements = new Set(Array.from(groups.values()).flatMap((g) => (g.keys.some((k) => sourcedKeys.has(k)) ? g.m.elements : [])));
+  const placeBase = (p: { name: string }) => slug(p.name);
+  const placeBefore = (e: SlimElement) => previous.places.some((q) => placeBase(q) === slug(e.tags.name) && haversine(q, { lat: e.lat!, lon: e.lon! }) <= SAME_STOP_M);
   const placeTags: Record<string, string>[] = [];
   const places: Place[] = [];
   const candidates = raw.overpass.elements
-    .filter((e) => e.lat !== undefined && e.lon !== undefined && e.tags.name && (e.tags.place || isLandmark(e.tags)) && !usedElements.has(e))
+    .filter((e) => e.lat !== undefined && e.lon !== undefined && e.tags.name && (e.tags.place || isLandmark(e.tags)) && (!usedElements.has(e) || placeBefore(e)))
     .sort((a, b) => byText(a.tags.name, b.tags.name) || a.lat! - b.lat! || a.lon! - b.lon!);
   for (const e of candidates) {
     const p = { lat: e.lat!, lon: e.lon! };
@@ -429,7 +440,6 @@ export function buildNetwork(
     places.push({ id: '', name: e.tags.name, lat: round5(p.lat), lon: round5(p.lon), nearStopIds: near });
     placeTags.push(e.tags);
   }
-  const placeBase = (p: Place) => slug(p.name);
   const keptPlaces = keptIds(previous.places, placeBase, places, placeBase);
   const takenPlaces = new Set(keptPlaces.values());
   for (const p of [...places].sort((a, b) => byText(placeBase(a), placeBase(b)) || a.lat - b.lat || a.lon - b.lon)) p.id = keptPlaces.get(p) ?? claim(takenPlaces, placeBase(p));
@@ -560,7 +570,8 @@ export function buildNetwork(
       }),
     ),
     approx: byImpact(stops.filter((s) => s.approx).map((s) => ({ name: s.name.en, routes: routesAt(s.id), from: origin(s.id) }))),
-    blog: { added: blogOut.map(routeLabel), disagree, corridors },
+    blog: { added: blogOut.map(routeLabel), disagree },
+    corridors,
     ...(timetable && { timetable: { rows: timetable.rows, matched: timetable.matched, unmatched: timetable.unmatched, conflicts: timings.conflicts } }),
   };
   return { network, report, idHistory: history };

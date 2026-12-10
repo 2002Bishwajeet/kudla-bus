@@ -83,7 +83,7 @@ const route = (id: string) => network.routes.find((r) => r.id === id);
 
 describe('buildNetwork', () => {
   test('takes MangaluruBus routes under their own numbers, with their stops in order', () => {
-    expect(network.routes.map((r) => r.id)).toEqual(['14', '43a', '45c', '7', '1', 'kaikamba']);
+    expect(network.routes.map((r) => r.id)).toEqual(['14', '43a', '45c', '7', '19', '1', 'kaikamba']);
     expect(route('14')).toMatchObject({ number: '14', numberConfidence: 'current', operator: 'private', stopIds: ['state-bank', 'urwa-store', 'bondel'], oneWay: false });
     expect(route('45c')).toMatchObject({ number: '45C', numberConfidence: 'current', stopIds: ['state-bank', 'urwa-store', 'surathkal', 'kaikamba'] });
   });
@@ -105,35 +105,40 @@ describe('buildNetwork', () => {
     expect(route('1')).toMatchObject({ number: '1', numberConfidence: 'old', headwayText: UNKNOWN_HEADWAY, stopIds: ['state-bank', 'ladyhill'] });
   });
 
-  test('compares the sources: only in MangaluruBus, kept, merged under another number, and left out for a taken number', () => {
+  test('compares the sources: only in MangaluruBus, kept, and left out for a taken number', () => {
     expect(report.comparison).toEqual({
-      mbusOnly: ['43A: Surathkal → Kaikamba'],
+      mbusOnly: ['14: State Bank → Bondel', '43A: Surathkal → Kaikamba'],
       kept: [
         '7 (Wikipedia 1A, old 7 + CSV row 36): State Bank → Urwa Store',
+        '19 (Wikipedia 12, old 19): State Bank → Bondel',
         '1 (CSV row 1): State Bank → Kunjathbail',
         '31B (CSV row 118): State Bank → Dambel',
       ],
-      differ: [{ mbus: '14: State Bank → Bondel', other: '19 (Wikipedia 12, old 19): State Bank → Bondel', differs: 'number' }],
+      differ: [],
       taken: [{ other: '43A (Wikipedia 43A): State Bank → Bajpe Adyapadi', mbus: '43A: Surathkal → Kaikamba' }],
     });
-    expect(report.counts).toMatchObject({ mbusRoutes: 3, mbusFromSearch: 1, mbusPlaces: 5, mbusBusStops: 1, joined: 2, mergedIntoMbus: 2, numberTaken: 1, secondaryKept: 3 });
+    expect(report.counts).toMatchObject({ mbusRoutes: 3, mbusFromSearch: 1, mbusPlaces: 5, mbusBusStops: 1, joined: 2, mergedIntoMbus: 1, numberTaken: 1, secondaryKept: 4 });
   });
 
-  test('gives a MangaluruBus route the frequency of the Wikipedia row it is, whatever its number, and reports the rest (#141)', () => {
-    expect(route('14')).toMatchObject({ headwayText: 'Every hour', headwayMin: 60 });
+  test('keeps a Wikipedia route on a MangaluruBus corridor under its own number, with its frequency, and pairs the two for the board check (#284)', () => {
+    expect(route('19')).toMatchObject({ number: '19', numberConfidence: 'old', headwayText: 'Every hour', headwayMin: 60, stopIds: ['state-bank', 'bondel'] });
+    expect(route('14')).toMatchObject({ headwayText: UNKNOWN_HEADWAY });
+    expect(report.corridors).toEqual([{ route: '19 (19): State Bank → Bondel', ours: '14 (14): State Bank → Bondel' }]);
     expect(report.frequencies).toEqual({
-      byNumber: [{ route: '14 (14)', byNumber: UNKNOWN_HEADWAY, byRoute: 'Every hour (19 (Wikipedia 12, old 19))' }],
+      byNumber: [],
       unused: [{ row: '43A (Wikipedia 43A): State Bank → Bajpe Adyapadi', frequency: '9am 12pm 5pm', why: 'left out: its number is MangaluruBus 43A (Surathkal → Kaikamba)' }],
       shorterTrip: [],
     });
-    expect(report.counts).toMatchObject({ routesWithFrequency: 3, routesWithFrequencyByNumber: 2 });
+    expect(report.counts).toMatchObject({ routesWithFrequency: 3, routesWithFrequencyByNumber: 3 });
+    const md = renderReport(report);
+    expect(md).toContain('### Same corridor, different numbers: check the board');
+    expect(md).toContain('| 19 (19): State Bank → Bondel | 14 (14): State Bank → Bondel |');
   });
 
   test('reports the frequency of a route it drops', () => {
-    const routes = [...mbus.routes.filter((r) => r.name !== '14'), mbusRoute('14', ['p-bank', 'p-bondel'])];
     const noBondel = { elements: raw.overpass.elements.filter((e) => e.tags.name !== 'Bondel') };
-    const { unused } = buildNetwork({ ...raw, overpass: noBondel, mangalurubus: { ...mbus, routes } }, manual).report.frequencies;
-    expect(unused).toContainEqual({ row: '19 (Wikipedia 12, old 19)', frequency: 'Every hour', why: '14 (MangaluruBus) dropped: fewer than 2 located stops' });
+    const { unused } = buildNetwork({ ...raw, overpass: noBondel }, manual).report.frequencies;
+    expect(unused).toContainEqual({ row: '19 (Wikipedia 12, old 19)', frequency: 'Every hour', why: '19 (Wikipedia 12, old 19) dropped: fewer than 2 located stops' });
   });
 
   test('reports an unconfirmed join', () => {
@@ -200,7 +205,7 @@ describe('buildNetwork', () => {
   test('lists unmatched names by the number of routes using them', () => {
     expect(report.unmatched.slice(0, 2)).toEqual([
       { name: 'Car Street', spellings: ['Car Street'], routes: 2, ambiguous: false },
-      { name: 'Dambel', spellings: ['Dambel'], routes: 1, ambiguous: false },
+      { name: 'Carstreet', spellings: ['Carstreet'], routes: 1, ambiguous: false },
     ]);
   });
 
@@ -215,24 +220,24 @@ describe('buildNetwork', () => {
   test('counts located names and route-stop references per matching tier', () => {
     expect(report.tiers.filter((t) => t.names)).toEqual([
       { tier: 'MangaluruBus', names: 1, routes: 3 },
-      { tier: 'bus stop', names: 3, routes: 9 },
-      { tier: 'place', names: 2, routes: 3 },
+      { tier: 'bus stop', names: 3, routes: 10 },
+      { tier: 'place', names: 2, routes: 4 },
       { tier: 'fuzzy stop', names: 1, routes: 3 },
     ]);
-    expect(report.counts).toMatchObject({ stopRefs: 22, stopRefsMatched: 18, stopNamesApprox: 2, routesFiveStops: 0 });
+    expect(report.counts).toMatchObject({ stopRefs: 26, stopRefsMatched: 20, stopNamesApprox: 2, routesFiveStops: 0 });
   });
 
   test('counts a route-stop reference as located only when its stop stays in an output route', () => {
-    expect(report.counts.stopRefsLocated).toBe(16);
+    expect(report.counts.stopRefsLocated).toBe(18);
   });
 
   test('marks the stops left at an area approximate, and only those', () => {
     expect(network.stops.filter((s) => s.approx).map((s) => s.id)).toEqual(['bondel', 'ladyhill']);
     expect(report.approx).toEqual([
+      { name: 'Bondel', routes: 2, from: 'place: node 5 "Bondel" (12.9000, 74.8500)' },
       { name: 'Ladyhill', routes: 2, from: 'place: node 2 "Ladyhill" (12.8700, 74.8400)' },
-      { name: 'Bondel', routes: 1, from: 'place: node 5 "Bondel" (12.9000, 74.8500)' },
     ]);
-    expect(report.counts).toMatchObject({ stopRefsOnStopByName: 10, stopRefsOnStopBefore: 10, stopRefsOnStopMbus: 13, stopRefsOnStop: 13, stopsOnStop: 4, stopsOnMbus: 1 });
+    expect(report.counts).toMatchObject({ stopRefsOnStopByName: 11, stopRefsOnStopBefore: 11, stopRefsOnStopMbus: 14, stopRefsOnStop: 14, stopsOnStop: 4, stopsOnMbus: 1 });
   });
 
   test('snaps an area stop to the unnamed bus stop on its route and reports the move', () => {
@@ -242,7 +247,7 @@ describe('buildNetwork', () => {
     expect(snapped.report.snaps).toEqual([
       { name: 'Ladyhill', routes: 2, from: 'place: node 2 "Ladyhill" (12.8700, 74.8400)', to: 'node 10 (12.8702, 74.8402)', metres: 31, reason: 'nearest on its routes, 22 m off the line' },
     ]);
-    expect(snapped.report.counts).toMatchObject({ stopRefsOnStopMbus: 13, stopRefsOnStop: 15 });
+    expect(snapped.report.counts).toMatchObject({ stopRefsOnStopMbus: 14, stopRefsOnStop: 16 });
   });
 
   test('keeps places within 800 m of a stop, with their nearby stops', () => {
@@ -297,7 +302,6 @@ describe('the Mangalore India blog (#283)', () => {
       '99 (99): State Bank → Bondel',
       '98 (98): Ladyhill → Urwa Store',
       '96 (96): State Bank → Bondel',
-      '19 (19): Urwa Store → Kaikamba',
       '43B (43b): Surathkal → Kaikamba',
       '94 (94): State Bank → Town Hall',
     ]);
@@ -306,7 +310,7 @@ describe('the Mangalore India blog (#283)', () => {
 
   test('leaves every route of a higher source as it was, and marks none of them as from the blog', () => {
     for (const r of network.routes) expect(withBlog.network.routes.find((x) => x.id === r.id)).toEqual(r);
-    expect(withBlog.network.routes.filter((r) => r.source).map((r) => r.id)).toEqual(['99', '98', '96', '19', '43b', '94']);
+    expect(withBlog.network.routes.filter((r) => r.source).map((r) => r.id)).toEqual(['99', '98', '96', '43b', '94']);
   });
 
   test('keeps every search alias of a higher source, so a blog number that is another route’s Wikipedia number finds both', () => {
@@ -318,18 +322,18 @@ describe('the Mangalore India blog (#283)', () => {
     expect(search(aliased.searchIndex, '37A').map((r) => r.id)).toEqual(expect.arrayContaining(['45c', '37a']));
   });
 
-  test('takes a number as an identity, letters included: 43B is added next to 43A, and 19 and 96 next to the 14 that runs their corridor', () => {
+  test('takes a number as an identity, letters included: 43B is added next to 43A, 96 next to the 14 that runs its corridor, and 19 joins the Wikipedia 19', () => {
     expect(blogRoute('43b')).toMatchObject({ number: '43B', source: 'blog', stopIds: ['surathkal', 'kaikamba'] });
-    expect(blogRoute('19')).toMatchObject({ number: '19', source: 'blog', stopIds: ['urwa-store', 'kaikamba'] });
     expect(blogRoute('96')).toMatchObject({ number: '96', source: 'blog', stopIds: ['state-bank', 'urwa-store', 'bondel'] });
+    expect(blogRoute('19')).toEqual(route('19'));
   });
 
-  test('pairs each added route with ours under another number on its corridor: one that runs like it, or MangaluruBus running its Wikipedia number', () => {
-    expect(withBlog.report.blog.corridors).toEqual([
-      { blog: '19 (19): Urwa Store → Kaikamba', ours: '14 (14): State Bank → Bondel' },
-      { blog: '43B (43b): Surathkal → Kaikamba', ours: '43A (43a): Surathkal → Kaikamba' },
-      { blog: '43B (43b): Surathkal → Kaikamba', ours: 'Kaikamba (kaikamba): Surathkal → Kaikamba' },
-      { blog: '96 (96): State Bank → Bondel', ours: '14 (14): State Bank → Bondel' },
+  test('pairs each added route with ours under another number on its corridor, next to the Wikipedia route MangaluruBus runs under another number', () => {
+    expect(withBlog.report.corridors).toEqual([
+      { route: '19 (19): State Bank → Bondel', ours: '14 (14): State Bank → Bondel' },
+      { route: '43B (43b): Surathkal → Kaikamba', ours: '43A (43a): Surathkal → Kaikamba' },
+      { route: '43B (43b): Surathkal → Kaikamba', ours: 'Kaikamba (kaikamba): Surathkal → Kaikamba' },
+      { route: '96 (96): State Bank → Bondel', ours: '14 (14): State Bank → Bondel' },
     ]);
   });
 
@@ -357,10 +361,11 @@ describe('the Mangalore India blog (#283)', () => {
   test('reports where it disagrees with a route we show under its number: other ends, another stop order, or a number we do not show', () => {
     expect(withBlog.report.blog.disagree).toEqual([
       { route: '14', blog: 'State Bank → Surathkal', ours: '14 (14): State Bank → Bondel', differs: 'ends' },
+      { route: '19', blog: 'Urwa Store → Kaikamba', ours: '19 (19): State Bank → Bondel', differs: 'ends' },
       { route: '31B', blog: 'State Bank → Dambel', ours: '—', differs: 'not in our data' },
       { route: '43A', blog: 'Kaikamba → Surathkal', ours: '43A (43a): Surathkal → Kaikamba', differs: 'stop order' },
     ]);
-    expect(withBlog.report.counts).toMatchObject({ blogRows: 12, blogNew: 8, blogRoutesOut: 6 });
+    expect(withBlog.report.counts).toMatchObject({ blogRows: 12, blogNew: 7, blogRoutesOut: 5 });
   });
 
   test('renders its counts, its routes, its corridor pairs and its disagreements in the report', () => {
@@ -409,6 +414,14 @@ describe('stable ids and the id history', () => {
     keepsEveryId(after.network);
   });
 
+  test('keeps a place under its id when a route makes its OSM feature a stop, so a saved place still resolves (#284)', () => {
+    const toTownHall = { routes: [mbusRoute('94', ['p-bank', 'p-th'])], places: [{ id: 'p-th', name: 'Town Hall', slug: 'town-hall' }] };
+    const after = build(toTownHall).network;
+    expect(after.routes.find((r) => r.number === '94')!.stopIds).toEqual(['state-bank', 'town-hall']);
+    keepsEveryId(after);
+    expect(build(toTownHall, {}, { ...network, places: [] }).network.places).toEqual([]);
+  });
+
   test('gives namesake places farther apart than one stop -2, -3 from south to north', () => {
     const elements = [node(23, 12.9, 74.841, { name: 'Town Hall', amenity: 'townhall' }), node(24, 12.866, 74.841, { name: 'Town Hall', amenity: 'townhall' })];
     expect(build({ elements }).network.places.map((p) => `${p.id} ${p.lat}`)).toEqual(['town-hall 12.861', 'town-hall-2 12.866', 'town-hall-3 12.9']);
@@ -420,6 +433,11 @@ describe('stable ids and the id history', () => {
     expect(after.network.stops.find((s) => s.id === 'lady-hill')!.name.en).toBe('Lady Hill');
     expect(after.idHistory).toEqual([{ kind: 'stop', from: 'ladyhill', to: 'lady-hill' }]);
     expect(after.network.moved.stop).toEqual({ ladyhill: 'lady-hill' });
+  });
+
+  test('names a stop by its MangaluruBus spelling even where Wikipedia and CSV routes spell it another way more often (#284)', () => {
+    const after = build({ routes: [mbusRoute('90', ['p-sur', 'p-lh'])], places: [{ id: 'p-lh', name: 'Lady Hill', slug: 'lady-hill' }] });
+    expect(after.network.stops.find((s) => s.id === 'lady-hill')).toMatchObject({ name: { en: 'Lady Hill', kn: 'ಲೇಡಿಹಿಲ್' }, aliases: ['Ladyhill'] });
   });
 
   test('a stop no route keeps never takes the id of one a route keeps', () => {
@@ -585,7 +603,7 @@ describe('corrections.json', () => {
   });
 
   test('discontinue removes the route, and the stops only it used', () => {
-    const n = correct({ type: 'discontinue', routeId: '14', ...cited });
+    const n = correct({ type: 'discontinue', routeId: '14', ...cited }, { type: 'discontinue', routeId: '19', ...cited });
     expect(n.routes.map((r) => r.id)).not.toContain('14');
     expect(n.stops.map((s) => s.id)).not.toContain('bondel');
   });

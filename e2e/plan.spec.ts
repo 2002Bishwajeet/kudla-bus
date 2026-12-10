@@ -130,7 +130,8 @@ test('a destination a short walk away shows a Walk card first, with walking dire
   const sheet = page.getByRole('dialog');
   await expect(sheet.getByRole('heading', { level: 2 })).toHaveText(fill('plan.walkTo', { stop: stopName(pair!.to) }));
   await sheet.getByRole('button', { name: en['sheet.handle'] }).click();
-  await expect(sheet.getByRole('listitem')).toHaveText([stopName(pair!.from), stopName(pair!.to)]);
+  const listed = (id: string) => stopName(id) + (stopById(id).approx ? en['route.approx'] : '');
+  await expect(sheet.getByRole('listitem')).toHaveText([listed(pair!.from), listed(pair!.to)]);
 });
 
 test.describe('desktop', () => {

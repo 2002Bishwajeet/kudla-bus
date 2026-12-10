@@ -1,13 +1,18 @@
 import { expect, test, type Page } from '@playwright/test';
+import type { Route } from '../src/types';
 import { en, evidenceBoth, net, plate, shootBoth, STATE_BANK, STATE_BANK_BUS_STAND, stopName } from './helpers';
 
 const BLOG = 'https://mangaloreindia.blogspot.com/p/local-bus-transport.html';
-const fromBlog = net.routes.filter((r) => r.source === 'blog');
-const atStateBank = fromBlog.find((r) => r.stopIds.includes(STATE_BANK))!;
+const viaStateBank = net.routes.find((r) => r.stopIds.includes(STATE_BANK))!;
+const atStateBank: Route = { ...viaStateBank, id: 'blog-only', number: '999', numberConfidence: 'old', source: 'blog' };
 const main = (page: Page) => page.getByRole('main');
 
+test.use({ serviceWorkers: 'block' });
+test.beforeEach(async ({ page }) => {
+  await page.route('**/data/network.json', (r) => r.fulfill({ json: { ...net, routes: [...net.routes, atStateBank] } }));
+});
+
 test('a route only the Mangalore India blog lists says it is from an older community list (#283)', async ({ page }, testInfo) => {
-  expect(fromBlog.length).toBeGreaterThan(0);
   await page.goto(`./#/route/${atStateBank.id}`);
   await expect(main(page).getByText(en['route.fromBlog'], { exact: true })).toBeVisible();
   await expect(main(page).getByText(en['numberChanged'], { exact: true })).toHaveCount(0);
@@ -28,7 +33,7 @@ test.describe('at State Bank', () => {
   test.use({ geolocation: STATE_BANK_BUS_STAND, permissions: ['geolocation'] });
 
   test('Nearby lists the buses only the blog adds among the buses at State Bank (#283)', async ({ page }, testInfo) => {
-    await page.goto('./');
+      await page.goto('./');
     const card = main(page).locator('.stop-card').filter({ hasText: stopName(STATE_BANK) }).first();
     await card.locator('button.all-routes').click();
     const blogPlate = card.getByRole('img', { name: plate(atStateBank.number), exact: true }).first();

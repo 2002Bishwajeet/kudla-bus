@@ -5,16 +5,16 @@ import { FUZZY_MIN } from './match';
 import { cleanNumber, type CsvRoute, type WikiRoute } from './parse';
 import { best, ends, equal, last, sameEnds, UNKNOWN_HEADWAY, type Draft, type Fit, type Same } from './route-draft';
 
-/** A route with this share of its stops in another's order is that route: a Wikipedia or CSV route merges into MangaluruBus's (#83), and a monthly refresh reports a renumbering. */
+/** A route with this share of its stops in another's order is that route: a Wikipedia or CSV route merges into MangaluruBus's under its number (#83, #284), and a monthly refresh reports a renumbering. */
 export const SAME_ROUTE_SHARE = 0.7;
 
 export interface Comparison {
   /** MangaluruBus routes no Wikipedia or CSV route matched. */
   mbusOnly: string[];
-  /** Wikipedia and CSV routes MangaluruBus lacks: kept, with numberConfidence "old". */
+  /** Wikipedia and CSV routes MangaluruBus lacks under their number: kept, with numberConfidence "old" (#284). */
   kept: string[];
-  /** The same route in both, under a different number or between different ends; MangaluruBus's is kept. */
-  differ: { mbus: string; other: string; differs: string }[];
+  /** The same route in both under one number, between different ends; MangaluruBus's is kept. */
+  differ: { mbus: string; other: string }[];
   /** Wikipedia and CSV routes left out: their number is a different MangaluruBus route. */
   taken: { other: string; mbus: string }[];
 }
@@ -143,22 +143,19 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
   for (const d of secondary) {
     const k = keys(d);
     const same = primary.flatMap((p, i): Fit[] => {
-      const fit = [Number(sameEnds(k, primaryKeys[i], sameKey)), shareInOrder(k, primaryKeys[i], sameKey), Number(hasOldNumber.has(d) && p.number === d.number)];
+      const fit = [Number(sameEnds(k, primaryKeys[i], sameKey)), shareInOrder(k, primaryKeys[i], sameKey)];
       return fit[0] || fit[1] >= SAME_ROUTE_SHARE ? [{ d, p, fit }] : [];
     });
-    const into = best(same)[0]?.p;
+    const namesakes = same.filter(({ p }) => hasOldNumber.has(d) && p.number === d.number);
+    const into = best(namesakes)[0]?.p;
     if (into) {
-      for (const { p } of same) matched.add(p);
-      const namesake = same.find(({ p }) => p.number === d.number)?.p;
-      if (namesake) namesake.searchNumbers.push(...d.searchNumbers.filter((n) => !namesake.searchNumbers.includes(n)));
+      for (const { p } of namesakes) matched.add(p);
+      into.searchNumbers.push(...d.searchNumbers.filter((n) => !into.searchNumbers.includes(n)));
       if (d.headwayText !== UNKNOWN_HEADWAY) {
-        fits.push(...same);
-        if (namesake && !byNumber.has(namesake)) byNumber.set(namesake, d);
+        fits.push(...namesakes);
+        if (!byNumber.has(into)) byNumber.set(into, d);
       }
-      const differs = [into.number !== d.number && 'number', !sameEnds(k, keys(into), sameKey) && 'ends'].filter(Boolean).join(', ');
-      if (differs) comparison.differ.push({ mbus: `${into.number}: ${ends(into)}`, other: `${d.label}: ${ends(d)}`, differs });
-      const runAs = sameCorridor.get(d.number) ?? [];
-      if (into.number !== d.number && !runAs.includes(into.number)) sameCorridor.set(d.number, [...runAs, into.number]);
+      if (!sameEnds(k, keys(into), sameKey)) comparison.differ.push({ mbus: `${into.number}: ${ends(into)}`, other: `${d.label}: ${ends(d)}` });
       continue;
     }
     const clash = primary.find((p) => p.number === d.number);
@@ -168,6 +165,8 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
     } else {
       kept.push(d);
       comparison.kept.push(`${d.label}: ${ends(d)}`);
+      const runAs = [...(sameCorridor.get(d.number) ?? []), ...best(same).map(({ p }) => p.number)];
+      if (runAs.length) sameCorridor.set(d.number, Array.from(new Set(runAs)));
     }
   }
 

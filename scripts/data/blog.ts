@@ -46,10 +46,10 @@ export function blogDisagreements(known: BlogRoute[], ours: Shown[], place: (nam
   });
 }
 
-export function corridorPairs(added: Shown[], ours: Shown[], sameCorridor: Map<string, string[]>): { blog: string; ours: string }[] {
+export function corridorPairs(added: Shown[], ours: Shown[], sameCorridor: Map<string, string[]>): { route: string; ours: string }[] {
   return added.flatMap((b) =>
     ours
       .filter((o) => o.number !== b.number && (sameCorridor.get(b.number)?.includes(o.number) || sameRoute(b.places, o.places)))
-      .map((o) => ({ blog: b.label, ours: o.label })),
+      .map((o) => ({ route: b.label, ours: o.label })),
   );
 }

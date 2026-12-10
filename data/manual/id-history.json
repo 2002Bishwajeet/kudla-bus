@@ -2373,5 +2373,40 @@
   "kind": "place",
   "from": "474",
   "to": "st-marys-preparatory-school"
+ },
+ {
+  "kind": "stop",
+  "from": "dambel",
+  "to": "dombel"
+ },
+ {
+  "kind": "stop",
+  "from": "madhya-padavu",
+  "to": "madhyapadavu"
+ },
+ {
+  "kind": "stop",
+  "from": "mangalore-jn",
+  "to": "mangalore-junction"
+ },
+ {
+  "kind": "stop",
+  "from": "merlapadavu",
+  "to": "merlapadav"
+ },
+ {
+  "kind": "stop",
+  "from": "sashihitlu",
+  "to": "sasihitlu"
+ },
+ {
+  "kind": "route",
+  "from": "3f",
+  "to": "3f-kottara-nanthoor"
+ },
+ {
+  "kind": "route",
+  "from": "13h",
+  "to": "13h-mangaladevi-bondel"
  }
 ]

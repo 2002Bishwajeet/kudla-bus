@@ -407,6 +407,7 @@
    "lat": 12.89769,
    "lon": 74.83564,
    "nearStopIds": [
+    "urwa",
     "urwa-store",
     "chilimbi",
     "ashoknagar",
@@ -542,6 +543,7 @@
    "lon": 74.83573,
    "nearStopIds": [
     "chilimbi",
+    "urwa",
     "urwa-store",
     "ashoknagar",
     "ladyhill",
@@ -569,6 +571,7 @@
    "nearStopIds": [
     "kottara",
     "urwa-store",
+    "urwa",
     "kodikal",
     "kottara-chowki"
    ]
@@ -1047,7 +1050,8 @@
     "kottara",
     "urwa-store",
     "kottara-chowki",
-    "derebail"
+    "derebail",
+    "urwa"
    ],
    "kn": "ಕಫೆ ಕಾಫಿ ಡೇ"
   },
@@ -1278,7 +1282,7 @@
    "lon": 74.87755,
    "nearStopIds": [
     "nagori",
-    "mangalore-jn",
+    "mangalore-junction",
     "maroli"
    ],
    "kn": "ಕೆನರಾ ಬ್ಯಾಂಕ್ ಎಟಿಎಂ"
@@ -1386,6 +1390,7 @@
    "nearStopIds": [
     "urwa-store",
     "kottara",
+    "urwa",
     "ashoknagar",
     "kapikad"
    ]
@@ -1426,7 +1431,7 @@
    "lat": 12.86618,
    "lon": 74.88192,
    "nearStopIds": [
-    "mangalore-jn",
+    "mangalore-junction",
     "padil"
    ],
    "hi": "खानपान स्टाल"
@@ -1438,7 +1443,7 @@
    "lat": 12.8663,
    "lon": 74.87956,
    "nearStopIds": [
-    "mangalore-jn",
+    "mangalore-junction",
     "nagori"
    ],
    "hi": "खानपान स्टाल"
@@ -1483,6 +1488,7 @@
    "nearStopIds": [
     "urwa-store",
     "kottara",
+    "urwa",
     "ashoknagar"
    ]
   },
@@ -1815,6 +1821,7 @@
    "lon": 74.83065,
    "nearStopIds": [
     "ashoknagar",
+    "urwa",
     "urwa-store"
    ],
    "kn": "ಕಾರ್ಪರೇಷನ್ ಬ್ಯಾಂಕ್ ಎಟಿಎಂ"
@@ -1912,6 +1919,7 @@
    "lon": 74.83561,
    "nearStopIds": [
     "urwa-store",
+    "urwa",
     "kottara",
     "ashoknagar",
     "chilimbi",
@@ -2132,7 +2140,7 @@
    "lat": 12.86661,
    "lon": 74.87931,
    "nearStopIds": [
-    "mangalore-jn",
+    "mangalore-junction",
     "nagori"
    ]
   },
@@ -2221,6 +2229,7 @@
    "lat": 12.89823,
    "lon": 74.83581,
    "nearStopIds": [
+    "urwa",
     "urwa-store",
     "kottara",
     "chilimbi",
@@ -2257,7 +2266,8 @@
    "lon": 74.82829,
    "nearStopIds": [
     "ashoknagar",
-    "dambel"
+    "dombel",
+    "urwa"
    ]
   },
   {
@@ -2408,6 +2418,7 @@
    "nearStopIds": [
     "kottara",
     "urwa-store",
+    "urwa",
     "ashoknagar"
    ]
   },
@@ -3136,6 +3147,7 @@
    "nearStopIds": [
     "urwa-store",
     "kottara",
+    "urwa",
     "ashoknagar",
     "kapikad",
     "chilimbi"
@@ -3249,6 +3261,7 @@
    "lon": 74.83551,
    "nearStopIds": [
     "urwa-store",
+    "urwa",
     "kottara",
     "ashoknagar",
     "chilimbi",
@@ -3350,6 +3363,7 @@
    "lat": 12.89709,
    "lon": 74.83627,
    "nearStopIds": [
+    "urwa",
     "urwa-store",
     "chilimbi",
     "ashoknagar",
@@ -3470,6 +3484,7 @@
     "urwa-store",
     "kottara-chowki",
     "kodikal",
+    "urwa",
     "derebail"
    ],
    "kn": "ಐಸಿಐಸಿಐ ಬ್ಯಾಂಕು ಎಟಿಎಂ"
@@ -3748,6 +3763,7 @@
     "kottara",
     "urwa-store",
     "kottara-chowki",
+    "urwa",
     "derebail",
     "kodikal"
    ],
@@ -4222,6 +4238,7 @@
    "nearStopIds": [
     "urwa-store",
     "kottara",
+    "urwa",
     "ashoknagar",
     "kapikad",
     "chilimbi"
@@ -5519,6 +5536,7 @@
    "nearStopIds": [
     "urwa-store",
     "kottara",
+    "urwa",
     "ashoknagar",
     "kapikad"
    ]
@@ -5711,6 +5729,7 @@
     "ladyhill",
     "urwa-market",
     "bejai",
+    "urwa",
     "ashoknagar",
     "lalbagh"
    ]
@@ -5990,6 +6009,7 @@
    "nearStopIds": [
     "urwa-store",
     "kottara",
+    "urwa",
     "ashoknagar"
    ]
   },
@@ -6105,6 +6125,7 @@
    "nearStopIds": [
     "kottara",
     "urwa-store",
+    "urwa",
     "kottara-chowki"
    ]
   },
@@ -6299,7 +6320,7 @@
    "lat": 12.86667,
    "lon": 74.881,
    "nearStopIds": [
-    "mangalore-jn",
+    "mangalore-junction",
     "padil",
     "nagori"
    ]
@@ -6452,7 +6473,8 @@
    "lon": 74.8358,
    "nearStopIds": [
     "kottara",
-    "urwa-store"
+    "urwa-store",
+    "urwa"
    ],
    "kn": "ಕೋತ್ತರ ಅಂಚೆ ಕಛೇರಿ"
   },
@@ -6588,7 +6610,7 @@
    "lat": 12.87934,
    "lon": 74.93238,
    "nearStopIds": [
-    "merlapadavu"
+    "merlapadav"
    ]
   },
   {
@@ -6735,7 +6757,7 @@
    "lat": 12.86632,
    "lon": 74.87942,
    "nearStopIds": [
-    "mangalore-jn",
+    "mangalore-junction",
     "nagori"
    ]
   },
@@ -6776,6 +6798,7 @@
     "kapikad",
     "kuntikana",
     "urwa-store",
+    "urwa",
     "chilimbi",
     "kottara"
    ]
@@ -6981,6 +7004,7 @@
    "nearStopIds": [
     "urwa-store",
     "kottara",
+    "urwa",
     "ashoknagar"
    ]
   },
@@ -7010,6 +7034,7 @@
    "nearStopIds": [
     "urwa-store",
     "kottara",
+    "urwa",
     "ashoknagar",
     "kapikad",
     "chilimbi"
@@ -7176,6 +7201,7 @@
    "lon": 74.83582,
    "nearStopIds": [
     "urwa-store",
+    "urwa",
     "kottara",
     "ashoknagar",
     "kapikad",
@@ -7203,6 +7229,7 @@
    "nearStopIds": [
     "chilimbi",
     "ladyhill",
+    "urwa",
     "bejai",
     "urwa-market",
     "ashoknagar",
@@ -7878,7 +7905,7 @@
    "lat": 12.89977,
    "lon": 74.82613,
    "nearStopIds": [
-    "dambel",
+    "dombel",
     "ashoknagar"
    ],
    "kn": "ಭಾರತೀಯ ಸ್ಟೇಟ್ ಬ್ಯಾಂಕ್"
@@ -7961,6 +7988,7 @@
     "ladyhill",
     "bejai",
     "urwa-market",
+    "urwa",
     "lalbagh"
    ],
    "kn": "ಭಾರತೀಯ ಸ್ಟೇಟ್ ಬ್ಯಾಂಕ್ ಎಟಿಎಂ"
@@ -7975,7 +8003,8 @@
     "kottara",
     "urwa-store",
     "kottara-chowki",
-    "kodikal"
+    "kodikal",
+    "urwa"
    ],
    "kn": "ಭಾರತೀಯ ಸ್ಟೇಟ್ ಬ್ಯಾಂಕ್ ಎಟಿಎಂ"
   },
@@ -8021,6 +8050,7 @@
    "nearStopIds": [
     "urwa-store",
     "kottara",
+    "urwa",
     "ashoknagar"
    ]
   },
@@ -8193,6 +8223,7 @@
    "lon": 74.83585,
    "nearStopIds": [
     "urwa-store",
+    "urwa",
     "kottara",
     "ashoknagar",
     "kapikad",
@@ -8432,6 +8463,7 @@
     "kapikad",
     "kuntikana",
     "urwa-store",
+    "urwa",
     "chilimbi",
     "kottara"
    ]
@@ -8585,6 +8617,7 @@
     "kapikad",
     "kuntikana",
     "urwa-store",
+    "urwa",
     "chilimbi",
     "kottara"
    ]
@@ -8648,7 +8681,7 @@
    "lat": 12.8666,
    "lon": 74.87931,
    "nearStopIds": [
-    "mangalore-jn",
+    "mangalore-junction",
     "nagori"
    ]
   },
@@ -8811,7 +8844,7 @@
    "nearStopIds": [
     "padil",
     "maroli",
-    "mangalore-jn"
+    "mangalore-junction"
    ]
   },
   {
@@ -8902,6 +8935,7 @@
    "lon": 74.83605,
    "nearStopIds": [
     "urwa-store",
+    "urwa",
     "kottara",
     "ashoknagar",
     "kapikad",
@@ -9081,6 +9115,7 @@
     "kapikad",
     "kuntikana",
     "chilimbi",
+    "urwa",
     "bejai",
     "urwa-store"
    ],
@@ -9095,6 +9130,7 @@
    "nearStopIds": [
     "urwa-store",
     "kottara",
+    "urwa",
     "ashoknagar",
     "kapikad"
    ],
@@ -9141,7 +9177,8 @@
    "lon": 74.82878,
    "nearStopIds": [
     "ashoknagar",
-    "dambel",
+    "dombel",
+    "urwa",
     "urwa-store"
    ],
    "kn": "ವಿಜಯ ಬ್ಯಾಂಕು"
@@ -11667,6 +11704,7 @@
    "lon": 74.83549,
    "nearStopIds": [
     "urwa-store",
+    "urwa",
     "kottara",
     "ashoknagar",
     "chilimbi",
@@ -11812,6 +11850,7 @@
    "nearStopIds": [
     "kottara",
     "urwa-store",
+    "urwa",
     "ashoknagar"
    ]
   },
@@ -12357,7 +12396,7 @@
    "lat": 12.87856,
    "lon": 74.93238,
    "nearStopIds": [
-    "merlapadavu"
+    "merlapadav"
    ]
   },
   {
@@ -12383,6 +12422,7 @@
    "nearStopIds": [
     "urwa-store",
     "kottara",
+    "urwa",
     "ashoknagar"
    ]
   },
@@ -12435,7 +12475,7 @@
    "lat": 12.87928,
    "lon": 74.93265,
    "nearStopIds": [
-    "merlapadavu"
+    "merlapadav"
    ]
   },
   {

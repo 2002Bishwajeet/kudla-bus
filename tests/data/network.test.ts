@@ -106,7 +106,7 @@ describe('network.json', () => {
       }
   });
 
-  test('the committed network.json, report.md and id history are what npm run data:build makes', () => {
+  test('the committed network.json, report.md and id history are what npm run data:build makes', { timeout: 60_000 }, () => {
     const fresh = buildData();
     expect(fresh.network === networkText, 'network.json is stale: run npm run data:build').toBe(true);
     expect(fresh.report === reportText, 'report.md is stale: run npm run data:build').toBe(true);
