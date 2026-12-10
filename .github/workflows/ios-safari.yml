@@ -1,8 +1,4 @@
 name: iOS Safari
-
-# Real Mobile Safari in the iOS Simulator (#292): e2e/ios/safari-check.ts drives the built app
-# through Appium's XCUITest driver, screenshots each flow and fails on the layout problems the
-# Linux WebKit project can't see. Not a required check (macOS runners are slow). See AGENTS.md.
 on:
   workflow_dispatch:
   pull_request:
@@ -54,13 +50,11 @@ jobs:
           echo "IOS_UDID=$UDID" >> "$GITHUB_ENV"
           echo "Booted iPhone 15 on $RUNTIME ($UDID)"
 
-      # Global, not in package.json: only this job needs Appium's tree.
       - name: Install Appium and the XCUITest driver
         run: |
           npm install -g appium@3
           appium driver install xcuitest
 
-      # Compiled here, not inside the first session request, which would time out.
       - name: Prebuild WebDriverAgent
         run: |
           WDA=$(find "$(npm root -g)/appium" ~/.appium -type d -name WebDriverAgent.xcodeproj -prune -print 2>/dev/null | head -1)

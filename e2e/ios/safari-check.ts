@@ -1,7 +1,4 @@
-// Real iOS Safari check (#292): drives the built app in Mobile Safari on an iOS Simulator through
-// Appium's XCUITest driver, screenshots each flow and fails on the problems in ./checks.ts.
-// CI only (.github/workflows/ios-safari.yml); see "iOS Safari" in AGENTS.md. Run with Node 22.18+,
-// which strips the types; not tsx, whose renaming helpers break the functions sent to Safari.
+// Run with Node 22.18+, which strips the types; not tsx, whose renaming helpers break the functions sent to Safari.
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { remote } from 'webdriverio';
 import {
@@ -45,8 +42,6 @@ let shots = 0;
 
 mkdirSync(OUT, { recursive: true });
 
-// WebDriverAgent is prebuilt by the workflow (WDA_DERIVED_DATA), so a session start only
-// launches it. A slow start fails fast and is retried with a fresh session.
 const ATTEMPTS = 3;
 const capabilities = {
   platformName: 'iOS',
@@ -94,12 +89,11 @@ async function report(step: string, problems: string[], note = '') {
   console.log(`${problems.length ? '✗' : '✓'} ${step}${problems.map((p) => `\n    ${p}`).join('')}`);
 }
 
-// Every script below runs only after this: the job must never drive a real origin.
 const assertTestOrigin = (origin: string) => {
   if (origin !== BASE) throw new Error(`Refusing to run on ${origin}`);
 };
 
-/** Screenshots the current state and records what is wrong with the named elements' layout. */
+
 async function check(step: string, targets: Record<string, string>, judge: (m: Measured) => string[] = () => []) {
   const m = (await browser.execute(measure, targets)) as Measured;
   assertTestOrigin(m.origin);
@@ -120,7 +114,7 @@ async function tap(selector: string, index = 0) {
   await el.click();
 }
 
-/** Runs `then` in the native context, where Safari's own alerts live, and returns to the web view. */
+
 async function natively(then: () => Promise<void>) {
   const webview = await browser.getContext();
   await browser.switchContext('NATIVE_APP');
@@ -131,7 +125,7 @@ async function natively(then: () => Promise<void>) {
   }
 }
 
-/** Allows location in Safari's prompts: the app-level one (if the grant didn't cover it), then the site's. */
+
 const allowLocation = () =>
   natively(async () => {
     for (let prompt = 0; prompt < 2; prompt++) {
@@ -157,7 +151,7 @@ async function closeSearch() {
   await waitGone(SEARCH_BOX);
 }
 
-/** Taps a tab and checks its screen shows within the limit, without any scroll (#271). */
+
 async function switchTab(name: string) {
   await browser.execute(watchScreen, SCREENS[name]);
   await tap(`nav.nav-bar a[href="#/${name}"]`);
@@ -168,7 +162,7 @@ async function switchTab(name: string) {
   await report(`tab-${name}`, problem ? [problem] : [], p.shown ? `shown ${Math.round(p.shown - p.tapped)} ms after the tap` : '');
 }
 
-/** A real one-finger swipe up the middle of the screen, which scrolls the page down. */
+
 async function swipeUp() {
   await browser
     .action('pointer', { parameters: { pointerType: 'touch' } })
@@ -178,7 +172,6 @@ async function swipeUp() {
     .move({ origin: 'viewport', x: 200, y: 250, duration: 500 })
     .up()
     .perform();
-  // Lets the momentum scroll finish.
   await browser.pause(1_000);
 }
 
@@ -196,7 +189,6 @@ try {
   await browser.url(`${BASE}/`);
   assertTestOrigin(await browser.execute(() => location.origin));
 
-  // 1. Nearby with the simulator's location (State Bank bus stand).
   await waitFor('main .location-prompt .btn, main .stop-card', 120_000);
   if (await browser.execute(isShown, 'main .location-prompt .btn')) {
     await tap('main .location-prompt .btn');
@@ -205,7 +197,6 @@ try {
   await waitFor(STOP_CARD, 60_000);
   await check('nearby', { 'stop card': STOP_CARD, 'top bar': TOP_BAR, 'search bar': SEARCH_BAR });
 
-  // 2. Search from Nearby: the search box is above the app bar and the keyboard types into it (#273).
   await tap(SEARCH_BAR);
   await waitFor(SEARCH_BOX);
   await browser.pause(1_000);
@@ -221,30 +212,25 @@ try {
   await closeSearch();
   await check('search-closed', { 'search bar': SEARCH_BAR, 'top bar': TOP_BAR });
 
-  // 3. Tab switches, no scrolling in between.
   for (const name of ['plan', 'routes', 'plan']) await switchTab(name);
 
-  // 4. Plan's From field opens the search above the app bar.
   await tap('main .plan-end button');
   await waitFor(SEARCH_BOX);
   await browser.pause(1_000);
   await check('plan-from-search', { 'search box': SEARCH_BOX });
   await closeSearch();
 
-  // 5. Fix this stop, opened with Nearby scrolled down, sits on the bottom edge (#287).
   await tap('nav.nav-bar a[href="#/nearby"]');
   await waitFor(STOP_CARD);
   await swipeUp();
   const fix = 'main .stop-card button[aria-haspopup="dialog"]';
   await tap(fix, (await browser.$$(fix)).length - 1);
   await waitFor('dialog[open] .sheet');
-  // The sheet slides up for 200 ms.
   await browser.pause(600);
   await check('fix-stop-sheet', { sheet: 'dialog[open] .sheet', 'close button': 'dialog[open] .sheet-head .icon-btn' }, sheetProblems);
   await tap('dialog[open] .sheet-head .icon-btn');
   await waitGone('dialog[open]');
 
-  // 6. Settings → About names the app version and the commit it was built from.
   await tap(`${TOP_BAR} a[href="#/settings"]`);
   const versionNote = () =>
     browser.execute((prefix) => {
@@ -256,7 +242,6 @@ try {
   const shown = await versionNote();
   await report('settings-about', shown.includes(APP_VERSION) ? [] : [`About shows "${shown}", not "${APP_VERSION}"`]);
 
-  // 7. A launch image for this iPhone, in light and in dark.
   const found = (await browser.execute(launchImages)) as LaunchImages;
   const images = ['light', 'dark'].map((s) => `${s}: ${launchImageFor(found, s)?.href ?? 'none'}`).join('<br>');
   await report('launch-images', await launchImageProblems(found), `${found.device}<br>${images}`);

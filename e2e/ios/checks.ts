@@ -1,4 +1,4 @@
-// Checks for the iOS Safari job (#292). `measure`, `isShown`, `watchScreen`, `screenProbe` and
+// `measure`, `isShown`, `watchScreen`, `screenProbe` and
 // `launchImages` run in Safari: WebdriverIO sends their source, so they must not use anything
 // from outside their own body. The other functions judge what they return, in Node.
 
@@ -49,26 +49,23 @@ export function isShown(selector: string): boolean {
   return [...document.querySelectorAll(selector)].some((e) => e.getClientRects().length);
 }
 
-// Sub-pixel rounding differs between properties, so allow one pixel.
-const SLACK = 1;
+const SUBPIXEL_SLACK = 1;
 const span = (r: Rect) => `${Math.round(r.top)}–${Math.round(r.bottom)}`;
 
-/** No sideways scroll, and every measured element shown, on screen and topmost at its centre. */
 export function layoutProblems(m: Measured): string[] {
   const problems = m.scrollWidth > m.innerWidth ? [`the page scrolls sideways: scrollWidth ${m.scrollWidth} > innerWidth ${m.innerWidth}`] : [];
   for (const [name, s] of Object.entries(m.seen)) {
     if (!s) problems.push(`the ${name} is not shown`);
-    else if (s.rect.top < -SLACK || s.rect.bottom > m.innerHeight + SLACK) problems.push(`the ${name} (${span(s.rect)}) is off screen (0–${m.innerHeight})`);
+    else if (s.rect.top < -SUBPIXEL_SLACK || s.rect.bottom > m.innerHeight + SUBPIXEL_SLACK) problems.push(`the ${name} (${span(s.rect)}) is off screen (0–${m.innerHeight})`);
     else if (!s.topmost) problems.push(`the ${name} is covered: a tap at its centre hits ${s.hit}`);
   }
   return problems;
 }
 
-/** Fix this stop: the sheet sits flush on the bottom edge, and opening it by touch leaves its close button unfocused (#287). */
 export function sheetProblems(m: Measured): string[] {
   const { sheet, 'close button': close } = m.seen;
   const problems: string[] = [];
-  if (sheet && Math.abs(sheet.rect.bottom - m.innerHeight) > SLACK) {
+  if (sheet && Math.abs(sheet.rect.bottom - m.innerHeight) > SUBPIXEL_SLACK) {
     problems.push(`the sheet ends at ${Math.round(sheet.rect.bottom)}, not on the bottom edge (${m.innerHeight})`);
   }
   if (close?.focused) problems.push('the close button has focus right after the sheet opened');
@@ -78,10 +75,6 @@ export function sheetProblems(m: Measured): string[] {
 /** Page-clock times of the tap that switched tabs and of the first frame the new screen showed; 0 when not seen. */
 export type ScreenProbe = { tapped: number; shown: number };
 
-/**
- * Watches, frame by frame, for the next tap and then for `selector` to be on screen and topmost.
- * Measured on the page's own clock: Appium's round trips are too slow to time 2 s.
- */
 export function watchScreen(selector: string): void {
   const probe: ScreenProbe = { tapped: 0, shown: 0 };
   (window as unknown as { __screen: ScreenProbe }).__screen = probe;
@@ -112,7 +105,6 @@ export function screenProblem(p: ScreenProbe, limit: number): string | null {
 export type LaunchImage = { scheme: string; href: string; matches: boolean };
 export type LaunchImages = { device: string; images: LaunchImage[] };
 
-/** Each apple-touch-startup-image, and whether its media query without the colour scheme matches this device. */
 export function launchImages(): LaunchImages {
   const links = [...document.querySelectorAll<HTMLLinkElement>('link[rel="apple-touch-startup-image"]')];
   return {
