@@ -244,3 +244,26 @@ export async function shootPhases(
     await after?.(colorScheme);
   }
 }
+
+export const REPORTS_ORIGIN = 'https://reports.test';
+export const answerReports = (context: BrowserContext, status: number) =>
+  context.route(`${REPORTS_ORIGIN}/**`, (r) => r.fulfill({ status, headers: { 'access-control-allow-origin': '*' }, body: '' }));
+export const queuedReports = (page: Page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem('mb:v1:reports') || '[]').map((q: { report: unknown }) => q.report));
+
+export async function markHere(page: Page, context: BrowserContext) {
+  await page.goto('./');
+  const card = page.getByRole('main').locator('.stop-card').filter({ hasText: stopName(STATE_BANK) });
+  await card.getByRole('button', { name: en['fix.button'], exact: true }).click();
+  const sheet = fixSheet(page, STATE_BANK);
+  await sheet.getByRole('button', { name: fixStrings['fix.here'], exact: true }).click();
+  // A watchPosition started while Nearby's watch runs gets no fix until the position changes, and the sheet's
+  // watch can start after a single nudge (seen in WebKit), so nudge until it reports.
+  let nudge = 0;
+  await expect(async () => {
+    nudge++;
+    await context.setGeolocation({ ...STATE_BANK_BUS_STAND, latitude: STATE_BANK_BUS_STAND.latitude + 0.00001 * (nudge % 2 ? 1 : 2), accuracy: 12 });
+    await expect(sheet.getByRole('status')).toHaveText(fill('here.found', { m: 12 }), { timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
+  return sheet;
+}

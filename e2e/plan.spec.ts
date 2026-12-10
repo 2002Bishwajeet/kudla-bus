@@ -1,7 +1,9 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { mapsLink } from '../src/maps-link';
 import { plan, type TripOption } from '../src/routing/plan';
-import { evidence, NEAR_BUS_STAND, STATE_BANK_BUS_STAND, cards, DESKTOP, en, fill, KAIKAMBA, net, pickStop, planEnd, planUrl, plate, STATE_BANK, stillMap, stopName } from './helpers';
+import { evidence, NEAR_BUS_STAND, STATE_BANK_BUS_STAND, cards, DESKTOP, en, fill, KAIKAMBA, net, pickStop, planEnd, planUrl, plate, STATE_BANK, stillMap, stopName, answerReports } from './helpers';
+
+test.beforeEach(({ context }) => answerReports(context, 503));
 
 function findPair(wanted: (options: TripOption[]) => boolean) {
   for (const a of net.stops)

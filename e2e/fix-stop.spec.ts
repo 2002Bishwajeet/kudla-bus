@@ -1,7 +1,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { DESKTOP, detailPane, en, evidenceBoth, fixSheet, fixStrings, net, shootBoth, STATE_BANK, STATE_BANK_BUS_STAND, stillMap, stopName } from './helpers';
+import { DESKTOP, detailPane, en, evidenceBoth, fixSheet, fixStrings, net, shootBoth, STATE_BANK, STATE_BANK_BUS_STAND, stillMap, stopName, answerReports, queuedReports } from './helpers';
 
-const queued = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('mb:v1:reports') || '[]').map((q: { report: unknown }) => q.report));
+test.beforeEach(({ context }) => answerReports(context, 503));
 
 async function pickOnMap(page: Page, testInfo: TestInfo, size: string) {
   await fixSheet(page, STATE_BANK).getByRole('button', { name: fixStrings['fix.map'] }).click();
@@ -10,7 +10,7 @@ async function pickOnMap(page: Page, testInfo: TestInfo, size: string) {
   await evidenceBoth(page, testInfo, `fix-stop-map-${size}`, () => stillMap(pick));
   await pick.getByRole('button', { name: en['search.useSpot'] }).click();
   await expect(page.getByText(en['report.queued'])).toBeVisible();
-  const [report] = await queued(page);
+  const [report] = await queuedReports(page);
   expect(report).toMatchObject({ kind: 'stop-mark', stopId: STATE_BANK, source: 'map' });
   expect(report).not.toHaveProperty('accuracy');
 }
@@ -109,7 +109,7 @@ test.describe('phone', () => {
     await sheet.getByRole('textbox', { name: en['report.what'] }).fill('The stop has moved across the road');
     await sheet.getByRole('button', { name: en['report.send'] }).click();
     await expect(sheet).toBeHidden();
-    const [report] = await queued(page);
+    const [report] = await queuedReports(page);
     expect(report).toMatchObject({ kind: 'problem', stopId: STATE_BANK, text: 'The stop has moved across the road' });
   });
 
@@ -121,7 +121,7 @@ test.describe('phone', () => {
     await page.getByRole('textbox', { name: en['report.what'] }).fill('Buses skip this stop at night');
     await page.getByRole('button', { name: en['report.send'] }).click();
     await expect(page.getByText(en['report.queued'])).toBeVisible();
-    const [report] = await queued(page);
+    const [report] = await queuedReports(page);
     expect(report).toMatchObject({ kind: 'problem', stopId: STATE_BANK, text: 'Buses skip this stop at night' });
   });
 });
