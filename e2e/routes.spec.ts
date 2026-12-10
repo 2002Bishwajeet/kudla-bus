@@ -16,7 +16,10 @@ import {
   read,
   shootGapRow,
   stopName,
+  answerReports,
 } from './helpers';
+
+test.beforeEach(({ context }) => answerReports(context, 503));
 
 const kn = read<Record<string, string>>('src/i18n/kn.json');
 const hi = read<Record<string, string>>('src/i18n/hi.json');

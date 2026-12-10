@@ -17,8 +17,10 @@ export default defineConfig({
     { name: 'iphone-webkit', use: { ...devices['iPhone 13'] } },
   ],
   webServer: {
-    command: 'npm run preview -- --port 4173 --strictPort',
+    command: 'npx vite build && npm run preview -- --port 4173 --strictPort',
+    env: { VITE_REPORTS_URL: 'https://reports.test' },
+    timeout: 180_000,
     url: 'http://localhost:4173/',
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
   },
 });
