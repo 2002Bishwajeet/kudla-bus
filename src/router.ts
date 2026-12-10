@@ -112,17 +112,21 @@ export function navKind(from: AppRoute, to: AppRoute, back: boolean): Nav | unde
 }
 
 let batch: (() => void)[] | undefined
+const STUCK_MS = 1500
 
 export function transition(update: () => void, nav = ''): void {
   if (!document.startViewTransition || reducedMotion()) return update()
   document.documentElement.dataset.nav = nav
   if (batch) return void batch.push(update)
   const updates = (batch = [update])
-  document.startViewTransition(async () => {
+  const running = document.startViewTransition(async () => {
     batch = undefined
     clearMorph()
     updates.forEach((u) => u())
   })
+  // An iPhone home-screen app was left mid transition, its search bar and screen hidden behind the snapshot; end any that outlives every animation.
+  const stuck = setTimeout(() => running.skipTransition(), STUCK_MS)
+  void running.finished.finally(() => clearTimeout(stuck))
 }
 
 export function navigated(oldURL: string, show: (to: AppRoute) => void): void {

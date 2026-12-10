@@ -158,11 +158,46 @@ describe('navKind', () => {
   })
 })
 
+const running = (finished = new Promise<void>(() => {})) => ({ finished, skipTransition: vi.fn() })
+
 describe('transition', () => {
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  })
   const motion = (reduce: boolean) => vi.stubGlobal('matchMedia', () => ({ matches: reduce }))
-  const page = (startViewTransition?: (cb: () => Promise<void>) => void, querySelector: (s: string) => unknown = () => null) =>
-    vi.stubGlobal('document', { documentElement: { dataset: {} }, startViewTransition, querySelector })
+  const page = (
+    start?: (cb: () => Promise<void>) => void,
+    querySelector: (s: string) => unknown = () => null,
+    vt = running(),
+  ) =>
+    vi.stubGlobal('document', {
+      documentElement: { dataset: {} },
+      startViewTransition: start && ((cb: () => Promise<void>) => (start(cb), vt)),
+      querySelector,
+    })
+
+  it('ends a transition still running after every animation should have finished', async () => {
+    vi.useFakeTimers()
+    motion(false)
+    const stuck = running()
+    page((capture) => void capture(), undefined, stuck)
+    transition(vi.fn())
+    await vi.advanceTimersByTimeAsync(1400)
+    expect(stuck.skipTransition).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(200)
+    expect(stuck.skipTransition).toHaveBeenCalledOnce()
+  })
+
+  it('leaves a finished transition alone', async () => {
+    vi.useFakeTimers()
+    motion(false)
+    const done = running(Promise.resolve())
+    page((capture) => void capture(), undefined, done)
+    transition(vi.fn())
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(done.skipTransition).not.toHaveBeenCalled()
+  })
 
   it('falls back to a plain update without startViewTransition', () => {
     page()
@@ -228,7 +263,7 @@ describe('navigated', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }))
     vi.stubGlobal('document', {
       documentElement: html,
-      startViewTransition: vi.fn(),
+      startViewTransition: vi.fn(() => running()),
       querySelector: (s: string) => (s === '[data-morph]' ? morph ?? null : null),
     })
     vi.resetModules()
