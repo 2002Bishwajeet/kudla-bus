@@ -90,13 +90,15 @@ export function StandardSheet({ labelledBy, peek, children, open = false }: Stan
   );
 }
 
-/** A modal dialog's ref: shown on mount, closed on unmount, giving focus back to what opened it. */
+/** A modal dialog's ref: shown on mount with focus on its `.sheet-title`, closed on unmount, giving focus back to what opened it. */
 export function useModal() {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = dialog.current!;
     const opener = document.activeElement as HTMLElement | null;
     d.showModal();
+    // showModal() focuses the close button, which WebKit rings even after a tap (issue 287).
+    d.querySelector<HTMLElement>('.sheet-title')!.focus({ preventScroll: true });
     return () => {
       d.close();
       opener?.focus();
@@ -107,7 +109,7 @@ export function useModal() {
 
 export const SheetHead = ({ id, title, onClose }: { id: string; title: ComponentChildren; onClose: () => void }) => (
   <div class="sheet-head">
-    <h2 class="sheet-title" id={id}>
+    <h2 class="sheet-title" id={id} tabIndex={-1}>
       {title}
     </h2>
     <button class="icon-btn" type="button" aria-label={t('action.close')} onClick={onClose}>
