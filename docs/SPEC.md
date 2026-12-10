@@ -19,7 +19,7 @@ Why it should exist: Google Maps has no bus data for Mangalore, Chalo is not ava
 7. **Get-off alert:** during a trip, the phone vibrates and shows a notification one stop before you need to get off.
 8. **Report:** a "this is wrong" button that sends the report to the report worker, which files it as a GitHub issue for the owner. Riders never need GitHub or email; offline, a report waits on the phone and goes when the phone is back online.
 
-**Non-goals (do not build):** live bus positions or live arrival predictions, server-sent push notifications, ticketing, accounts, analytics, turn-by-turn walking directions, a backend of any kind except the report worker (owner decision 2026-12-09: a small backend for crowdsourced reports is allowed; see Report worker). No real-time feed of Mangalore city buses is public, so the app shows scheduled departure times where a timetable exists and frequency ("about every 10 min") everywhere else, never a predicted arrival.
+**Non-goals (do not build):** live bus positions or live arrival predictions, server-sent push notifications, ticketing, accounts, analytics beyond cookieless visit counts (Cloudflare Web Analytics, owner decision 2026-12-10), turn-by-turn walking directions, a backend of any kind except the report worker (owner decision 2026-12-09: a small backend for crowdsourced reports is allowed; see Report worker). No real-time feed of Mangalore city buses is public, so the app shows scheduled departure times where a timetable exists and frequency ("about every 10 min") everywhere else, never a predicted arrival.
 
 ## Hard constraints
 
