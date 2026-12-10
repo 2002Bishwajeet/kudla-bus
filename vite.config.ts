@@ -8,6 +8,7 @@ import { VitePWA, type VitePWAOptions } from 'vite-plugin-pwa';
 import { MAP_CACHE } from './src/map/offline';
 import type { Network } from './src/types';
 import { buildPages, PAGE_DIRS } from './scripts/pages/pages';
+import { appVersion } from './scripts/app-version';
 
 const base = process.env.BASE ?? '/';
 const siteUrl = new URL(base, process.env.ORIGIN ?? 'https://mangalorebus.in').href;
@@ -69,7 +70,10 @@ function searchPages(): Plugin {
 
 export default defineConfig({
   base,
-  define: { 'import.meta.env.SITE_URL': JSON.stringify(siteUrl) },
+  define: {
+    'import.meta.env.SITE_URL': JSON.stringify(siteUrl),
+    'import.meta.env.APP_VERSION': JSON.stringify(appVersion()),
+  },
   build: { target: 'es2019' },
   worker: { format: 'es' },
   plugins: [

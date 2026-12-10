@@ -1,4 +1,4 @@
-import { version as appVersion } from '../../package.json';
+import { APP_VERSION as appVersion } from '../version';
 import { BRAND } from '../brand';
 import { useLoad } from '../data';
 import { longDate } from '../format';

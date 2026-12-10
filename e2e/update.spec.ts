@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { appVersion } from '../scripts/app-version';
 import { DESKTOP, en, evidence, fill, read } from './helpers';
 
 const update = read<{ en: Record<string, string> }>('src/i18n/update.json').en;
-const { version } = read<{ version: string }>('package.json');
+const version = appVersion();
 
 for (const [size, use] of [['phone', {}], ['desktop', DESKTOP]] as const) {
   test.describe(size, () => {
