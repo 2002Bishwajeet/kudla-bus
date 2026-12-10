@@ -41,15 +41,26 @@ test('from 1600 px the pane map stands beside the stops, so focus reaches it las
   expect(order(true, true)).toEqual([RouteStops, WrongBus, ShowMap]);
 });
 
-test('a route only the Mangalore India blog lists says so instead of "number may have changed" (#283)', () => {
-  const notes = (route: Partial<(typeof toyNetwork.routes)[number]>) => {
-    const routes = toyNetwork.routes.map((r) => (r.id === 'r1' ? { ...r, ...route } : r));
-    return nodes(RouteDetail({ id: 'r1', data: indexNetwork({ ...toyNetwork, routes }) }) as Node)
-      .filter((n) => n.type === 'span')
-      .map((n) => n.props.children);
-  };
-  expect(notes({ numberConfidence: 'old' })).toContain('number may have changed');
-  const blog = notes({ numberConfidence: 'old', source: 'blog' });
-  expect(blog).toContain('From an older community list; check the board on the bus');
-  expect(blog).not.toContain('number may have changed');
+const render = (route: Partial<(typeof toyNetwork.routes)[number]>) => {
+  Object.assign(screen, { inPane: false, ultrawide: false });
+  const routes = toyNetwork.routes.map((r) => (r.id === 'r1' ? { ...r, ...route } : r));
+  return nodes(RouteDetail({ id: 'r1', data: indexNetwork({ ...toyNetwork, routes }) }) as Node);
+};
+const bannerOf = (tree: Node[]) => tree.find((n) => n.props.class === 'banner');
+
+test('a route only old lists give opens with the unconfirmed banner, holding Wrong bus? (#305)', () => {
+  const tree = render({ numberConfidence: 'old' });
+  const banner = nodes(bannerOf(tree));
+  expect(banner.find((n) => n.type === 'p')!.props.children).toBe('Unconfirmed: from old lists. This bus may no longer run.');
+  expect(banner.filter((n) => n.type === WrongBus)).toHaveLength(1);
+  expect(tree.filter((n) => n.type === WrongBus)).toHaveLength(1);
+  expect(tree.map((n) => n.type).filter((type) => [ShowMap, RouteStops].includes(type as never))).toEqual([ShowMap, RouteStops]);
+  expect(bannerOf(render({}))).toBeUndefined();
+});
+
+test('a route only the Mangalore India blog lists says so as well (#283)', () => {
+  const spans = render({ numberConfidence: 'old', source: 'blog' })
+    .filter((n) => n.type === 'span')
+    .map((n) => n.props.children);
+  expect(spans).toContain('From an older community list; check the board on the bus');
 });

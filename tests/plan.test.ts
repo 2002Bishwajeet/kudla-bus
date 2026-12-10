@@ -99,8 +99,9 @@ describe('from where you stand (#256)', () => {
   const boards = (options: TripOption[]) => options.map((o) => firstRide(o).boardStopId);
   const at = (boardStopId: string, scoreMin: number): TripOption => ({ legs: [ride(boardStopId, 'z')], changes: 0, walkMetres: 0, scoreMin });
 
-  test('standing at Valencia, the first option boards there rather than after a walk to Kankanady, without its direct 47D (#284)', () => {
-    const [best] = plan({ ...network, routes: network.routes.filter((r) => r.number !== '47D') }, atValencia, kapikad);
+  test('standing at Valencia, the first option boards there rather than after a walk to Kankanady, without its direct 47D (#284), with every route confirmed (#305)', () => {
+    const routes = network.routes.filter((r) => r.number !== '47D').map((r) => ({ ...r, numberConfidence: 'current' as const }));
+    const [best] = plan({ ...network, routes }, atValencia, kapikad);
     expect(firstRide(best).boardStopId).toBe('valencia');
     const [first] = best.legs;
     expect(first.kind === 'ride' || first.metres < 50).toBe(true);
@@ -192,5 +193,25 @@ describe('plan with an operator filter', () => {
   test('no operator means every route', () => {
     expect(plan(ksrtc2, s('a'), s('d')).map(routeIds)).toEqual([['r1']]);
     expect(plan(ksrtc2, s('a'), s('d'), 'private').map(routeIds)).toEqual([['r1']]);
+  });
+});
+
+const old = (r: Route): Route => ({ ...r, numberConfidence: 'old' });
+
+describe('routes only old lists give (#305)', () => {
+  test('a trip on confirmed routes wins, even with two changes against a direct unconfirmed bus', () => {
+    const net: Network = { ...toyNetwork, routes: [...toyNetwork.routes, old(route('k1', 'K1', ['a', 'i'], 10))] };
+    const options = plan(net, s('a'), s('i'));
+    expect(options.map(routeIds)).toEqual([['r1', 'r2', 'r3']]);
+    expect(options.some((o) => o.unconfirmed)).toBe(false);
+  });
+
+  test('with no trip on confirmed routes, the unconfirmed ones are offered, flagged', () => {
+    const net: Network = { ...toyNetwork, routes: toyNetwork.routes.map((r) => (r.id === 'r2' ? old(r) : r)) };
+    const [trip, ...rest] = plan(net, s('a'), s('f'));
+    expect(rest).toEqual([]);
+    expect(routeIds(trip)).toEqual(['r1', 'r2']);
+    expect(trip.unconfirmed).toBe(true);
+    expect(plan(net, s('a'), s('d'))[0].unconfirmed).toBeUndefined();
   });
 });

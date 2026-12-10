@@ -53,6 +53,11 @@ describe('routesAt', () => {
     expect(routesAt(toyNetwork, 'c').map((r) => r.number)).toEqual(['1', '2']);
     expect(routesAt(toyNetwork, 'm')).toEqual([]);
   });
+
+  it('puts routes only old lists give after the confirmed ones (#305)', () => {
+    const routes = toyNetwork.routes.map((r) => (r.id === 'r1' ? { ...r, numberConfidence: 'old' as const } : r));
+    expect(routesAt({ ...toyNetwork, routes }, 'a').map((r) => r.number)).toEqual(['5', '1']);
+  });
 });
 
 describe('last fix', () => {

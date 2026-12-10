@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { isIos } from './ios';
+import { isUnconfirmed } from './route-labels';
 import { stopsWithin, type LatLon } from './routing/geo';
 import { read, write } from './storage';
 import type { Network, Route, Stop } from './types';
@@ -30,7 +31,9 @@ export function routesAt(network: Network, stopId: string): Route[] {
   let m = byStop.get(network);
   if (!m) {
     m = new Map();
-    const sorted = network.routes.slice().sort((a, b) => a.number.localeCompare(b.number, 'en', { numeric: true }));
+    const sorted = network.routes
+      .slice()
+      .sort((a, b) => Number(isUnconfirmed(a)) - Number(isUnconfirmed(b)) || a.number.localeCompare(b.number, 'en', { numeric: true }));
     for (const r of sorted) {
       for (const id of new Set(r.stopIds)) {
         const list = m.get(id);

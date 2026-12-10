@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
 test('a route only the Mangalore India blog lists says it is from an older community list (#283)', async ({ page }, testInfo) => {
   await page.goto(`./#/route/${atStateBank.id}`);
   await expect(main(page).getByText(en['route.fromBlog'], { exact: true })).toBeVisible();
-  await expect(main(page).getByText(en['numberChanged'], { exact: true })).toHaveCount(0);
+  await expect(main(page).getByText(en['route.unconfirmed'], { exact: true })).toBeVisible();
   if (testInfo.project.name !== 'android-chromium') return;
   await evidenceBoth(page, testInfo, 'route-from-blog');
 });

@@ -45,6 +45,10 @@ describe('RoutePlate', () => {
     expect((RoutePlate({ number: '2', size: 'small' }) as Node).props.class).toBe('plate plate-small');
   });
 
+  test('an outline plate for a route only old lists give (#305)', () => {
+    expect((RoutePlate({ number: '7', unconfirmed: true }) as Node).props.class).toBe('plate plate-unconfirmed');
+  });
+
   test('label follows the language, number stays as printed', () => {
     setLang('kn');
     expect((RoutePlate({ number: '45F' }) as Node).props['aria-label']).toBe('ಬಸ್ 45F');

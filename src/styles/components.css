@@ -210,6 +210,11 @@ button.list-item:focus-visible::before {
   font-size: 14px;
   line-height: 14px;
 }
+.plate-unconfirmed {
+  border-color: var(--outline);
+  background: none;
+  color: var(--on-surface-variant);
+}
 
 .brand-mark {
   display: inline-flex;
@@ -1000,6 +1005,14 @@ label.list-item {
 .banner > p {
   flex: 1 1 200px;
 }
+.banner > .report {
+  flex: 1 1 100%;
+  justify-content: flex-end;
+  padding: 0;
+}
+.route-head .banner {
+  margin: 12px 0 0;
+}
 .banner > p svg {
   width: 18px;
   height: 18px;
@@ -1396,6 +1409,10 @@ body[data-snackbar] .nearby-fab {
 }
 .trip-cards + .plan-note {
   margin-top: var(--gap);
+}
+.plan-unconfirmed {
+  padding-right: 0;
+  padding-left: 0;
 }
 
 .trip-pinned {

@@ -1,5 +1,14 @@
 import type { Route, Stop } from './types';
 
+/** A number only old lists give (Wikipedia, the old CSV, the blog): no current source and no correction confirms it (issue 305). */
+export const isUnconfirmed = (route: Route): boolean => route.numberConfidence === 'old';
+
+/** The routes split into confirmed and unconfirmed, each in its order. */
+export const byConfirmed = (routes: Route[]): { confirmed: Route[]; unconfirmed: Route[] } => ({
+  confirmed: routes.filter((r) => !isUnconfirmed(r)),
+  unconfirmed: routes.filter(isUnconfirmed),
+});
+
 /** For each route that shares both ends with another: a stop only it calls at, nearest its middle (1B via Mannagudda, 1C via Lalbagh). */
 export function viaStops(routes: Route[]): Map<string, string> {
   const byEnds = new Map<string, Route[]>();

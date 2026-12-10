@@ -12,7 +12,7 @@ Every entry has a `type`, a `source` and a `date` (`YYYY-MM-DD`, the day the sou
 | `type` | Fields | Does |
 |---|---|---|
 | `addRoute` | `number`, `stopIds`, `operator` (`private` by default, or `ksrtc`) | Adds a route the sources do not list. |
-| `replaceStops` | `routeId`, `stopIds` | Replaces a route's stops. |
+| `replaceStops` | `routeId`, `stopIds` | Replaces a route's stops and marks it current. |
 | `renumber` | `routeId`, `number` | Gives a route the number on the bus and marks it current. The route id follows the new number; the old one still works (see Old ids). |
 | `discontinue` | `routeId` | Removes a route that no longer runs. |
 

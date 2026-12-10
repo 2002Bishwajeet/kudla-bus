@@ -591,9 +591,10 @@ describe('corrections.json', () => {
     expect(search(n.searchIndex, '41A')[0]).toMatchObject({ kind: 'route', id: '41a' });
   });
 
-  test('replaceStops wins over the Wikipedia and CSV stops', () => {
+  test('replaceStops wins over the Wikipedia and CSV stops and confirms the route (#305)', () => {
+    expect(correct().routes.find((r) => r.id === '7')).toMatchObject({ number: '7', numberConfidence: 'old' });
     const n = correct({ type: 'replaceStops', routeId: '7', stopIds: along, ...cited });
-    expect(n.routes.find((r) => r.id === '7')).toMatchObject({ number: '7', stopIds: along, from: 'state-bank', to: 'kaikamba' });
+    expect(n.routes.find((r) => r.id === '7')).toMatchObject({ number: '7', numberConfidence: 'current', stopIds: along, from: 'state-bank', to: 'kaikamba' });
   });
 
   test('renumber gives a route the number on the bus, marks it current and names it after the number', () => {

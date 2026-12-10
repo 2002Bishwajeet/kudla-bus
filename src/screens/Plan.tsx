@@ -200,14 +200,11 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
     const message = t(key, { operator: t(`operator.${filter}`), other: t(`operator.${OTHER[filter]}`), n: number(others, lang) });
     body = emptyState(message, t('filter.showAll'), () => setFilter('all'));
   } else if (!options.length) body = emptyState(t('state.noRoute'), t('plan.changeTo'), () => setSearching('to'));
-  else
-    body = (
-      <section aria-labelledby="plan-options">
-        <h2 id="plan-options" class="visually-hidden">
-          {t('plan.options')}
-        </h2>
+  else {
+    const cards = (list: TripOption[]) =>
+      list.length > 0 && (
         <ol class="trip-cards">
-          {options.map((o) => (
+          {list.map((o) => (
             <li key={tripKey(o)}>
               {card(
                 o,
@@ -217,11 +214,26 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
             </li>
           ))}
         </ol>
+      );
+    const unconfirmed = options.filter((o) => o.unconfirmed);
+    body = (
+      <section aria-labelledby="plan-options">
+        <h2 id="plan-options" class="visually-hidden">
+          {t('plan.options')}
+        </h2>
+        {cards(options.filter((o) => !o.unconfirmed))}
+        {unconfirmed.length > 0 && (
+          <>
+            <h3 class="list-header plan-unconfirmed">{t('plan.unconfirmed')}</h3>
+            {cards(unconfirmed)}
+          </>
+        )}
         <p class="plan-note">
           {t('notice.data')}
         </p>
       </section>
     );
+  }
 
   const page = (
     <div class="page">

@@ -6,9 +6,11 @@ import en from '../src/i18n/en.json';
 import type { LocationState } from '../src/location';
 import { ShowMap } from '../src/map/ShowMap';
 import { Nearby } from '../src/screens/Nearby';
+import { AllBusesToggle } from '../src/ui/AllBuses';
+import { RoutePlate } from '../src/ui/RoutePlate';
 import { StopCard } from '../src/ui/StopCard';
 import { TwoPane } from '../src/ui/TwoPane';
-import { toyNetwork } from './fixtures/toy-network';
+import { route, toyNetwork } from './fixtures/toy-network';
 import { nodes, type Node } from './helpers/vnodes';
 
 const location = vi.hoisted(() => ({ state: {} as LocationState }));
@@ -254,4 +256,22 @@ test('the list pane is titled for desktop, where no app bar names the screen (#2
   const page = Nearby({ data, wide: true, pins: [], onPins: () => {}, onSearch: () => {}, searchOverlay: () => null }) as Node;
   const twoPane = nodes(page).find((n) => n.type === (TwoPane as unknown))!;
   expect(twoPane.props.title).toBe('Nearby stops');
+});
+
+test('a stop card shows unconfirmed routes last as outline plates, and counts only the confirmed ones (#305)', () => {
+  const sure = ['1', '2', '3', '4', '5', '6'].map((n) => route(`r${n}`, n, ['a', 'b']));
+  const old = ['7', '8', '9'].map((n) => ({ ...route(`r${n}`, n, ['a', 'b']), numberConfidence: 'old' as const }));
+  const routes = [...sure, ...old];
+  hooks.i = 0;
+  const card = (wide: boolean) =>
+    nodes(StopCard({ stop: a, metres: 0, routes, stopHref: '#', wide, selected: false, pinned: false, onPin: () => {}, data }) as Node);
+  hooks.state = [true];
+  const phone = card(false);
+  expect(phone.filter((n) => n.type === (RoutePlate as unknown)).map((n) => [n.props.number, n.props.unconfirmed])).toEqual([
+    ...sure.map((r) => [r.number, false]),
+    ...old.map((r) => [r.number, true]),
+  ]);
+  expect(phone.find((n) => n.type === (AllBusesToggle as unknown))!.props.count).toBe(6);
+  hooks.i = 0;
+  expect(card(true).find((n) => n.props.class === 'btn-text all-routes')!.props.children).toBe('All 6 buses');
 });

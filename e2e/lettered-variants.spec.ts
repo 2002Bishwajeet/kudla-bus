@@ -24,11 +24,11 @@ test('43, 43A, 43B, 45B and 45C are separate rows in the Routes list (#284)', as
   }
 });
 
-test('the 43A route screen shows 43A under its own number, marked as an old number (#284)', async ({ page }, testInfo) => {
+test('the 43A route screen shows 43A under its own number, marked as unconfirmed (#284, #305)', async ({ page }, testInfo) => {
   const [route] = withNumber('43A');
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto(`./#/route/${route.id}`);
   await expect(page.getByRole('heading', { level: 1, name: plate('43A') })).toBeVisible();
-  await expect(main(page).getByText(en['numberChanged'], { exact: true })).toBeVisible();
+  await expect(main(page).getByText(en['route.unconfirmed'], { exact: true })).toBeVisible();
   if (phone(testInfo.project.name)) await evidence(page, testInfo, 'route-43a-light');
 });

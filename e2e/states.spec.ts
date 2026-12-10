@@ -257,12 +257,12 @@ test.describe('Routes', () => {
     await evidenceBoth(page, testInfo, 'route-detail-320');
   });
 
-  test('a number that may have changed', async ({ page }, testInfo) => {
+  test('a route only old lists give (#305)', async ({ page }, testInfo) => {
     const route = net.routes.find((r) => r.numberConfidence === 'old');
-    test.skip(!route, 'No route has an old number');
+    test.skip(!route, 'No route comes only from old lists');
     await page.goto(`./#/route/${route!.id}`);
-    await expect(main(page).getByText(en.numberChanged)).toBeVisible();
-    await evidenceBoth(page, testInfo, 'route-number-changed');
+    await expect(main(page).getByText(en['route.unconfirmed'])).toBeVisible();
+    await evidenceBoth(page, testInfo, 'route-unconfirmed');
   });
 
   test.describe('the I am here panel', () => {
