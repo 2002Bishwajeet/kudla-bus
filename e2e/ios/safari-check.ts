@@ -29,7 +29,7 @@ const SEARCH_BAR = '.top-field .search-bar';
 const SEARCH_BOX = '.search-panel input[type="search"]';
 const SEARCH_BACK = `.search-panel [aria-label="${en['action.back']}"]`;
 const TOP_BAR = 'header.top-area';
-const STOP_CARD = 'main .stop-card .card-title';
+const STOP_CARD = 'main .stop-card .stop-card-link';
 const SCREENS: Record<string, string> = {
   plan: 'main .plan-ends',
   routes: 'main .screen-search input',
