@@ -64,7 +64,7 @@ export function layoutProblems(m: Measured): string[] {
 
 export function sheetProblems(m: Measured): string[] {
   const { sheet, 'close button': close } = m.seen;
-  const problems: string[] = [];
+  const problems = m.scrollY > 0 ? [] : ['the page was not scrolled, so the sheet was not checked on a scrolled page (#287)'];
   if (sheet && Math.abs(sheet.rect.bottom - m.innerHeight) > SUBPIXEL_SLACK) {
     problems.push(`the sheet ends at ${Math.round(sheet.rect.bottom)}, not on the bottom edge (${m.innerHeight})`);
   }

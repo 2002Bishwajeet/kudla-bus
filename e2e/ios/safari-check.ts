@@ -1,6 +1,7 @@
 // Run with Node 22.18+, which strips the types; not tsx, whose renaming helpers break the functions sent to Safari.
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { remote } from 'webdriverio';
+import { appVersion } from '../../scripts/app-version.ts';
 import {
   isShown,
   launchImageFor,
@@ -22,8 +23,7 @@ const OUT = 'test-results/ios-safari';
 const TYPED = 'State Bank';
 const TAB_LIMIT_MS = 2_000;
 const en = JSON.parse(readFileSync('src/i18n/en.json', 'utf8')) as Record<string, string>;
-const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
-const APP_VERSION = en['settings.appVersion'].replace('{version}', `${version}+${process.env.GITHUB_SHA?.slice(0, 7)}`);
+const APP_VERSION = en['settings.appVersion'].replace('{version}', appVersion());
 
 const SEARCH_BAR = '.top-field .search-bar';
 const SEARCH_BOX = '.search-panel input[type="search"]';
@@ -31,7 +31,6 @@ const SEARCH_BACK = `.search-panel [aria-label="${en['action.back']}"]`;
 const TOP_BAR = 'header.top-area';
 const STOP_CARD = 'main .stop-card .card-title';
 const SCREENS: Record<string, string> = {
-  nearby: STOP_CARD,
   plan: 'main .plan-ends',
   routes: 'main .screen-search input',
 };

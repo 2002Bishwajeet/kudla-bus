@@ -51,12 +51,19 @@ test('layoutProblems allows a pixel of sub-pixel rounding at the edges', () => {
 
 test('sheetProblems wants the sheet flush on the bottom edge and its close button unfocused (#287)', () => {
   const close = seen(300, 348);
-  expect(sheetProblems(page({ sheet: seen(290, 659.4), 'close button': close }))).toEqual([]);
-  expect(sheetProblems(page({ sheet: seen(200, 440), 'close button': { ...close, focused: true } }))).toEqual([
+  const scrolled = { scrollY: 240 };
+  expect(sheetProblems(page({ sheet: seen(290, 659.4), 'close button': close }, scrolled))).toEqual([]);
+  expect(sheetProblems(page({ sheet: seen(200, 440), 'close button': { ...close, focused: true } }, scrolled))).toEqual([
     'the sheet ends at 440, not on the bottom edge (659)',
     'the close button has focus right after the sheet opened',
   ]);
-  expect(sheetProblems(page({ sheet: null, 'close button': null }))).toEqual([]);
+  expect(sheetProblems(page({ sheet: null, 'close button': null }, scrolled))).toEqual([]);
+});
+
+test('sheetProblems fails when the page under the sheet was not scrolled (#287)', () => {
+  expect(sheetProblems(page({ sheet: seen(290, 659), 'close button': seen(300, 348) }))).toEqual([
+    'the page was not scrolled, so the sheet was not checked on a scrolled page (#287)',
+  ]);
 });
 
 test('screenProblem allows 2 s from the tap to the screen showing (#271)', () => {
