@@ -226,7 +226,7 @@ export function buildNetwork(
   });
   const groupByKey = new Map(stopGroups.flatMap((g) => g.keys.map((k) => [k, g] as const)));
 
-  // Routes: matched stops in order; drop the stops a > 5 km hop marks as wrong; a route needs ≥ 2 stops, a blog route all of them.
+  // Routes: matched stops in order; drop the stops a > 5 km hop marks as wrong; a route needs ≥ 2 stops.
   const wrongMatches: Report['wrongMatches'] = [];
   const dropped: Report['dropped'] = [];
   const partial: Report['partial'] = [];
@@ -415,7 +415,7 @@ export function buildNetwork(
     (stop.points ??= []).push(point);
   }
 
-  // Places: named landmarks and place names within 800 m of a stop, minus the features already used as stops; a stop only blog routes use takes no place (#283).
+  // Places: named landmarks and place names within 800 m of a stop, minus the features already used as stops.
   const usedElements = new Set(Array.from(groups.values()).flatMap((g) => (g.keys.some((k) => sourcedKeys.has(k)) ? g.m.elements : [])));
   const placeTags: Record<string, string>[] = [];
   const places: Place[] = [];

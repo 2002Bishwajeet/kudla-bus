@@ -37,7 +37,6 @@ function splitStops(cell: string): string[] {
   return stops.map((s) => s.trim().replace(/\.$/, '')).filter(Boolean);
 }
 
-/** The rows of its "City Bus Route No." table, one entry per number ("17A,17B" is two); its KSRTC timing and distance sections are skipped. */
 export function parseBlog(html: string): BlogRoute[] {
   const table = Array.from(html.matchAll(/<table[\s\S]*?<\/table>/gi), (m) => m[0]).find((t) => /City Bus Route No/i.test(text(t)));
   if (!table) throw new Error('Mangalore India page has no "City Bus Route No." table');

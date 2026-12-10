@@ -25,7 +25,6 @@ export interface Sources {
   unconfirmed: { wiki: string; csv: string }[];
   comparison: Comparison;
   unusedFrequencies: UnusedFrequency[];
-  /** Wikipedia and CSV numbers whose route MangaluruBus runs under another number → those MangaluruBus numbers. */
   sameCorridor: Map<string, string[]>;
 }
 

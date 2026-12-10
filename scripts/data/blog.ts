@@ -11,7 +11,6 @@ export interface BlogDisagreement {
   differs: 'ends' | 'stop order' | 'not in our data';
 }
 
-/** A route as the report names it, with the places its stops are at. */
 export interface Shown {
   number: string;
   label: string;
@@ -36,10 +35,6 @@ export function blogDrafts(blog: BlogRoute[], shown: Set<string>): { drafts: Dra
   };
 }
 
-/**
- * Entries under a number we show that none of our routes with that number runs like (`sameRoute`), over the stops
- * `place` locates: it turns a stop name into the value `ours` lists for that place, or undefined.
- */
 export function blogDisagreements(known: BlogRoute[], ours: Shown[], place: (name: string) => string | undefined): BlogDisagreement[] {
   return known.flatMap((b): BlogDisagreement[] => {
     const mine = ours.filter((o) => o.number === b.number);
@@ -51,10 +46,6 @@ export function blogDisagreements(known: BlogRoute[], ours: Shown[], place: (nam
   });
 }
 
-/**
- * Each added blog route next to our routes under another number on its corridor: they run like it (`sameRoute`), or
- * MangaluruBus runs the Wikipedia or CSV route of its number under theirs (`sameCorridor`).
- */
 export function corridorPairs(added: Shown[], ours: Shown[], sameCorridor: Map<string, string[]>): { blog: string; ours: string }[] {
   return added.flatMap((b) =>
     ours
