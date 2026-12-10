@@ -1,4 +1,3 @@
-import { towards } from './report';
 import { boardingPoint, type Spot } from './routing/boarding';
 import type { Ride } from './trip';
 import type { Route } from './types';
@@ -19,11 +18,14 @@ export interface DirectionGroup {
 
 export function headings(route: Route, stopId: string): Heading[] {
   const ids = route.stopIds;
-  const i = ids.indexOf(stopId);
-  return towards(route, stopId).map((next) => {
-    const back = next !== ids[i + 1];
-    return { route, next, back, after: back ? ids.slice(0, i).reverse() : ids.slice(i + 1) };
+  const out: Heading[] = [];
+  ids.forEach((id, k) => {
+    if (id !== stopId) return;
+    const ways = [{ route, next: ids[k + 1], back: false, after: ids.slice(k + 1) }];
+    if (!route.oneWay) ways.push({ route, next: ids[k - 1], back: true, after: ids.slice(0, k).reverse() });
+    for (const way of ways) if (way.next && !out.some((h) => h.next === way.next)) out.push(way);
   });
+  return out;
 }
 
 export const headsign = ({ route, back }: Heading): string => (back ? route.from : route.to);

@@ -37,6 +37,18 @@ describe('headings', () => {
     expect(brief(r1, 'd')).toEqual([{ next: 'c', to: 'a' }]);
     expect(brief(oneWay, 'l')).toEqual([]);
   });
+
+  it('a route that passes a stop twice leaves it every way it goes, each next stop once', () => {
+    const loop = route('r5', '5', ['a', 'k', 'm', 'n', 'k']);
+    expect(brief(loop, 'k')).toEqual([
+      { next: 'm', to: 'k' },
+      { next: 'a', to: 'a' },
+      { next: 'n', to: 'a' },
+    ]);
+    const back = rideHeading(loop, ride('r5', ['k', 'n']))!;
+    expect([back.next, back.after]).toEqual(['n', ['n', 'm', 'k', 'a']]);
+    expect(byDirection([loop], 'k').map((g) => g.next)).toEqual(['m', 'a', 'n']);
+  });
 });
 
 describe('rideHeading', () => {
