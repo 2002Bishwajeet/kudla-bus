@@ -41,6 +41,7 @@ test.describe('with WebGL', () => {
 
   test('the sheet keeps focus while open; Escape and Close dismiss it', async ({ page }) => {
     await openRouteMap(page);
+    await expect(sheet(page).getByRole('heading', { level: 2 }), 'it opens on its title, with no ring on a button (#287)').toBeFocused();
     for (let i = 0; i < 8; i++) {
       await page.keyboard.press('Tab');
       expect(await page.evaluate(() => document.activeElement === document.body || !!document.activeElement?.closest('dialog'))).toBe(true);
