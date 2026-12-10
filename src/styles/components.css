@@ -1794,6 +1794,10 @@ p.map-float {
 .shell-main {
   view-transition-name: main;
 }
+/* A view-transition-name makes a stacking context, which would trap the search view under the sticky app bar. */
+.shell-main:has(.search-view) {
+  view-transition-name: none;
+}
 button.search-bar,
 .search-panel {
   view-transition-name: search;
