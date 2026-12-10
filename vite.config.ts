@@ -68,6 +68,23 @@ function searchPages(): Plugin {
   };
 }
 
+export function beacon(token: string | undefined): Plugin {
+  return {
+    name: 'cf-beacon',
+    apply: 'build',
+    transformIndexHtml: () =>
+      token
+        ? [
+            {
+              tag: 'script',
+              attrs: { defer: true, src: 'https://static.cloudflareinsights.com/beacon.min.js', 'data-cf-beacon': JSON.stringify({ token }) },
+              injectTo: 'body',
+            },
+          ]
+        : [],
+  };
+}
+
 export default defineConfig({
   base,
   define: {
@@ -99,6 +116,7 @@ export default defineConfig({
     }),
     offlineMapList(),
     searchPages(),
+    beacon(process.env.CF_BEACON_TOKEN),
   ],
   test: {
     include: ['tests/**/*.test.ts', 'src/**/*.test.ts'],
