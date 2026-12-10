@@ -7,6 +7,7 @@ import { getLang, t } from '../i18n/t';
 import { routeAnswer } from '../map/answer';
 import { ShowMap } from '../map/ShowMap';
 import { stopLabel } from '../names';
+import { isUnconfirmed } from '../route-labels';
 import { href } from '../router';
 import { recents } from '../storage';
 import type { Departures } from '../types';
@@ -50,6 +51,13 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
   const fare = fareText(data.network.fares, route.operator);
   const often = frequency(route);
   const mapBeside = inPane && ultrawide;
+  const unconfirmed = isUnconfirmed(route);
+  const report = (
+    <WrongBus
+      report={{ route: route.id, routes: [route.number], version: data.network.version }}
+      beside={<NoLongerRuns route={route.id} number={route.number} />}
+    />
+  );
   const map = (
     <ShowMap
       outlined
@@ -69,11 +77,17 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
         <h2 class="title">
           {name(route.from)} → {name(route.to)}
         </h2>
+        {unconfirmed && (
+          <div class="banner">
+            <p>{t('route.unconfirmed')}</p>
+            {report}
+          </div>
+        )}
         <div class="route-meta">
           <OperatorBadge operator={route.operator} />
           {often && <span>{often}</span>}
           {fare && <span>{fare.student ? `${fare.fare} · ${fare.student}` : fare.fare}</span>}
-          {route.source === 'blog' ? <span>{t('route.fromBlog')}</span> : route.numberConfidence === 'old' && <span>{t('numberChanged')}</span>}
+          {route.source === 'blog' && <span>{t('route.fromBlog')}</span>}
           {!mapBeside && map}
         </div>
       </header>
@@ -91,10 +105,7 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
 
       <RouteStops key={route.id} route={route} data={data} name={name} />
 
-      <WrongBus
-        report={{ route: route.id, routes: [route.number], version: data.network.version }}
-        beside={<NoLongerRuns route={route.id} number={route.number} />}
-      />
+      {!unconfirmed && report}
       {mapBeside && map}
     </article>
   );

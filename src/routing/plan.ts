@@ -1,4 +1,5 @@
 // Trip planner (docs/SPEC.md → Routing). Pure functions, no DOM: runs in the worker and in Node.
+import { isUnconfirmed } from '../route-labels';
 import type { Network, Operator, Route, Stop } from '../types';
 import { rideEnds } from './boarding';
 import { haversine, stopsWithin, walkMetres, type LatLon } from './geo';
@@ -18,6 +19,8 @@ export interface TripOption {
   changes: number;
   walkMetres: number;
   scoreMin: number;
+  /** Rides a route only old lists give: offered only when no trip on confirmed routes exists (issue 305). */
+  unconfirmed?: true;
 }
 
 const ORIGIN_RADII = [800, 1500];
@@ -125,11 +128,19 @@ function endpointStops(network: Network, nearby: Index['nearby'], e: Endpoint, r
   return [];
 }
 
-/** With `operator`, only that operator's routes are searched, so transfers between them are still found. */
+/**
+ * With `operator`, only that operator's routes are searched, so transfers between them are still found. Routes only old
+ * lists give are searched only when no trip on confirmed routes, walking included, exists (issue 305).
+ */
 export function plan(network: Network, from: Endpoint, to: Endpoint, operator?: Operator): TripOption[] {
+  const ours = (route: Route) => !operator || route.operator === operator;
+  const confirmed = search(network, from, to, (route) => ours(route) && !isUnconfirmed(route));
+  return confirmed.length ? confirmed : search(network, from, to, ours);
+}
+
+function search(network: Network, from: Endpoint, to: Endpoint, uses: (route: Route) => boolean): TripOption[] {
   const ix = indexFor(network);
   const { nearby } = ix;
-  const uses = (route: Route) => !operator || route.operator === operator;
   const visits = (stopId: string) => (ix.visits.get(stopId) ?? []).filter((v) => uses(v.route));
   const origins = endpointStops(network, nearby, from, ORIGIN_RADII);
   const dests = endpointStops(network, nearby, to, DEST_RADII);
@@ -252,5 +263,6 @@ function toOption(ix: Index, segments: Segment[], walkEnd: number, start: LatLon
   if (metresEnd > 0) legs.push({ kind: 'walk', fromStop: prev, metres: metresEnd });
   const walk = walks.reduce((sum, m) => sum + m, metresEnd);
   const rides = segments.map(({ ride }) => ({ stops: Math.abs(ride.j - ride.i), metres: ride.metres, headwayMin: ride.route.headwayMin }));
-  return { legs, changes: segments.length - 1, walkMetres: walk, scoreMin: scoreTrip(walk, rides) };
+  const unconfirmed = segments.some(({ ride }) => isUnconfirmed(ride.route));
+  return { legs, changes: segments.length - 1, walkMetres: walk, scoreMin: scoreTrip(walk, rides), ...(unconfirmed && { unconfirmed }) };
 }

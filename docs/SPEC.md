@@ -111,11 +111,18 @@ Data quality is the whole product. A Node script (scripts/build-data.ts, run wit
 1. Snapshot raw inputs into data/raw/ (Wikipedia page HTML, the CSV, Overpass JSON) with the fetch date. Builds read only from data/raw/, so they are reproducible.
 2. Parse the Wikipedia table into routes. Its numbers are current; the CSV's numbers look like the pre-renumbering set (its "1A State Bank – Tannirbhavi" matches a 2013 list).
 3. Join CSV stop sequences onto Wikipedia routes by csv.busNumber == wiki.oldNumber, then confirm the endpoints roughly match (fuzzy name match on first and last stop). Unconfirmed joins go to the report, not the output.
-4. CSV routes with no Wikipedia match: keep them with numberConfidence: "old" and show "number may have changed" in the UI.
+4. CSV routes with no Wikipedia match: keep them with numberConfidence: "old" and show them as unconfirmed (see Unconfirmed routes).
 5. Add KSRTC city routes from data/manual/ksrtc.json (empty at first; filled by hand from news and from what you see on the street).
 6. Apply data/manual/corrections.json last. Then add the boarding points in data/manual/boarding.json to their stops (see Boarding points).
 7. Assume every route also runs in reverse unless oneWay: true is set manually.
 8. Since April 2023 all city buses start from the service bus stand, not the State Bank city stand. Map the stop name "State Bank" to the service bus stand's coordinates.
+
+**Unconfirmed routes** (#305): a route with numberConfidence "old" comes only from old lists (Wikipedia, the old CSV, the blog), with no current source (MangaluruBus, KSRTC) and no correction. An `addRoute`, `renumber` or `replaceStops` in corrections.json, which is what riders and the boards at the bus stands tell us, marks it "current". The app never deletes them (the owner removes routes with `discontinue`) but never passes them off as running:
+
+- Routes list: confirmed routes first; unconfirmed ones in their own searchable section at the end, "Unconfirmed: from old lists", with one line saying they may no longer run.
+- Route screen: a banner at the top, "Unconfirmed: from old lists. This bus may no longer run.", holding "Wrong bus?" and "Doesn't run anymore".
+- Stop screen and Nearby card: unconfirmed plates after the confirmed ones, as outline plates read out as "Bus N, unconfirmed"; a direction only unconfirmed routes take comes after the confirmed directions. "All N buses" counts confirmed routes only; when every confirmed plate already shows, the fold reads "+N unconfirmed".
+- Plan: trips on unconfirmed routes are offered only when no trip on confirmed routes exists, walking included, under a heading saying so.
 
 **Stop matching (name → coordinates)**
 

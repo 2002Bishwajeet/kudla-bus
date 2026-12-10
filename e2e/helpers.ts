@@ -13,6 +13,8 @@ export const fill = (key: string, vars: Record<string, string | number>) =>
   en[key].replace(/\{(\w+)\}/g, (_, k) => String(vars[k]));
 export const prefix = (key: string) => new RegExp('^' + en[key].split('{')[0]);
 export const plate = (number: string) => fill('route.plate', { number });
+export const plateUnconfirmed = (number: string) => fill('route.plateUnconfirmed', { number });
+export const anyPlate = (number: string) => new RegExp(`^(${plate(number)}|${plateUnconfirmed(number)})$`);
 export const stop = (id: string) => net.stops.find((s) => s.id === id)!;
 export const coords = (id: string) => ({ latitude: stop(id).lat, longitude: stop(id).lon });
 export const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('mb:v1:trip')!));

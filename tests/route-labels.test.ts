@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mostlyApprox, viaStops } from '../src/route-labels';
+import { byConfirmed, isUnconfirmed, mostlyApprox, viaStops } from '../src/route-labels';
 import type { Stop } from '../src/types';
 import { route } from './fixtures/toy-network';
 
@@ -42,5 +42,16 @@ describe('mostlyApprox', () => {
     expect(mostlyApprox(route('r', 'R', ['a', 'b', 'c']), stopById)).toBe(true);
     expect(mostlyApprox(route('r', 'R', ['a', 'b', 'c', 'd']), stopById)).toBe(false);
     expect(mostlyApprox(route('r', 'R', ['a', 'd']), stopById)).toBe(false);
+  });
+});
+
+describe('byConfirmed (#305)', () => {
+  it('splits off the routes only old lists give, keeping each group in its order', () => {
+    const old = (id: string, number: string) => ({ ...route(id, number, ['a', 'b']), numberConfidence: 'old' as const });
+    const routes = [old('7', '7'), route('2', '2', ['a', 'b']), old('99', '99'), route('14', '14', ['a', 'b'])];
+    const { confirmed, unconfirmed } = byConfirmed(routes);
+    expect(confirmed.map((r) => r.id)).toEqual(['2', '14']);
+    expect(unconfirmed.map((r) => r.id)).toEqual(['7', '99']);
+    expect(routes.filter(isUnconfirmed).map((r) => r.id)).toEqual(['7', '99']);
   });
 });

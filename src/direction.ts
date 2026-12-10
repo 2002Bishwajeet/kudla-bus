@@ -1,3 +1,4 @@
+import { isUnconfirmed } from './route-labels';
 import { boardingPoint, type Spot } from './routing/boarding';
 import type { Ride } from './trip';
 import type { Route } from './types';
@@ -58,8 +59,9 @@ export function byDirection(routes: Route[], stopId: string): DirectionGroup[] {
       ways.set(h.next, group);
     }
   }
+  const confirmed = (hs: Heading[]) => hs.filter((h) => !isUnconfirmed(h.route)).length;
   const groups: DirectionGroup[] = [...ways]
-    .sort(([, a], [, b]) => b.length - a.length)
+    .sort(([, a], [, b]) => confirmed(b) - confirmed(a) || b.length - a.length)
     .map(([next, hs]) => ({
       next,
       far: furthestShared(hs),

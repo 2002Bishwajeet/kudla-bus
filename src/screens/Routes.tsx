@@ -2,7 +2,7 @@ import { useRef, useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
 import { getLang, t } from '../i18n/t';
 import { stopLabel } from '../names';
-import { viaStops } from '../route-labels';
+import { byConfirmed, isUnconfirmed, viaStops } from '../route-labels';
 import { href } from '../router';
 import { filterRoutes } from '../routes-filter';
 import { busFilter } from '../storage';
@@ -38,7 +38,7 @@ export function RouteList({ routes, data, selected, label, back }: RouteListProp
               href={href({ name: 'route', params: { id: r.id } })}
               aria-current={r.id === selected ? 'true' : undefined}
             >
-              <RoutePlate number={r.number} />
+              <RoutePlate number={r.number} unconfirmed={isUnconfirmed(r)} />
               {r.operator === 'ksrtc' && <OperatorBadge operator={r.operator} />}
               <span class="list-item-text">
                 {stopLabel(data, start, lang)} → {stopLabel(data, end, lang)}
@@ -58,6 +58,7 @@ export function Routes({ data, selected }: { data: NetworkData; selected?: strin
   const input = useRef<HTMLInputElement>(null);
   const matches = filterRoutes(data.network.routes, data.stopById, query);
   const list = matches.filter((r) => busFilter.shows(filter, r.operator));
+  const { confirmed, unconfirmed } = byConfirmed(list);
 
   const update = (q: string) => {
     lastQuery = q;
@@ -98,7 +99,18 @@ export function Routes({ data, selected }: { data: NetworkData; selected?: strin
         {t('notice.data')}
       </p>
       {list.length ? (
-        <RouteList routes={list} data={data} selected={selected} />
+        <>
+          {confirmed.length > 0 && <RouteList routes={confirmed} data={data} selected={selected} />}
+          {unconfirmed.length > 0 && (
+            <section aria-labelledby="routes-unconfirmed">
+              <h2 id="routes-unconfirmed" class="list-header">
+                {t('routes.unconfirmed')}
+              </h2>
+              <p class="list-note">{t('routes.unconfirmedNote')}</p>
+              <RouteList routes={unconfirmed} data={data} selected={selected} label={t('routes.unconfirmed')} />
+            </section>
+          )}
+        </>
       ) : matches.length ? (
         empty(t('filter.noRoutes', { operator: t(`operator.${filter}`) }), t('filter.showAll'), () => setFilter('all'))
       ) : (

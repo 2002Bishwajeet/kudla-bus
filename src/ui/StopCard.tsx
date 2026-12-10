@@ -1,10 +1,11 @@
 import { useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
-import { atStop, distance, minutes, walkMinutes } from '../format';
+import { atStop, distance, minutes, number, walkMinutes } from '../format';
 import { getLang, t } from '../i18n/t';
 import { stopAnswer } from '../map/answer';
 import { ShowMap } from '../map/ShowMap';
 import { stopName } from '../names';
+import { isUnconfirmed } from '../route-labels';
 import { href } from '../router';
 import type { Route, Stop } from '../types';
 import { AllBusesToggle, allBusesLabel, BUS_FOLD } from './AllBuses';
@@ -30,6 +31,8 @@ export function StopCard({ stop, metres, routes, stopHref, wide, selected, pinne
   const lang = getLang();
   const [open, setOpen] = useState(false);
   const name = stopName(stop, lang);
+  const confirmed = routes.filter((r) => !isUnconfirmed(r)).length;
+  const more = confirmed > BUS_FOLD ? allBusesLabel(confirmed) : t('nearby.moreUnconfirmed', { n: number(routes.length - BUS_FOLD, lang) });
   return (
     <li class="card stop-card" data-stop={stop.id}>
       <div class="stop-card-head">
@@ -64,7 +67,7 @@ export function StopCard({ stop, metres, routes, stopHref, wide, selected, pinne
           {routes.slice(0, open ? undefined : BUS_FOLD).map((r) => (
             <li key={r.id}>
               <a class="plate-link" href={href({ name: 'route', params: { id: r.id } })}>
-                <RoutePlate number={r.number} />
+                <RoutePlate number={r.number} unconfirmed={isUnconfirmed(r)} />
               </a>
             </li>
           ))}
@@ -72,10 +75,10 @@ export function StopCard({ stop, metres, routes, stopHref, wide, selected, pinne
             <li>
               {wide ? (
                 <a class="btn-text all-routes" href={stopHref}>
-                  {allBusesLabel(routes.length)}
+                  {more}
                 </a>
               ) : (
-                <AllBusesToggle open={open} count={routes.length} onToggle={setOpen} />
+                <AllBusesToggle open={open} label={more} onToggle={setOpen} />
               )}
             </li>
           )}

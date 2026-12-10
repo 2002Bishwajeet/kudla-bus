@@ -1,8 +1,16 @@
 import { t } from '../i18n/t';
 
-export function RoutePlate({ number, size }: { number: string; size?: 'large' | 'small' }) {
+interface RoutePlateProps {
+  number: string;
+  size?: 'large' | 'small';
+  /** The outline plate of a route only old lists give (issue 305). */
+  unconfirmed?: boolean;
+}
+
+export function RoutePlate({ number, size, unconfirmed }: RoutePlateProps) {
+  const cls = ['plate', size && `plate-${size}`, unconfirmed && 'plate-unconfirmed'].filter(Boolean).join(' ');
   return (
-    <span class={size ? `plate plate-${size}` : 'plate'} role="img" aria-label={t('route.plate', { number })}>
+    <span class={cls} role="img" aria-label={t(unconfirmed ? 'route.plateUnconfirmed' : 'route.plate', { number })}>
       {number}
     </span>
   );

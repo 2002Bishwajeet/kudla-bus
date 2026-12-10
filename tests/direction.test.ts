@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { boardsAtPoint, byDirection, headings, headsign, rideHeading } from '../src/direction';
 import type { Ride } from '../src/trip';
-import type { BoardingPoint, Stop } from '../src/types';
+import type { BoardingPoint, Route, Stop } from '../src/types';
 import { route, stop } from './fixtures/toy-network';
 
 const r1 = route('r1', '1', ['a', 'b', 'c', 'd']);
@@ -86,6 +86,15 @@ describe('byDirection', () => {
       { next: 'n', far: undefined, routes: ['r7'], back: [] },
       { next: 'm', far: undefined, routes: ['r7'], back: ['r7'] },
       { next: undefined, far: undefined, routes: ['r4'], back: [] },
+    ]);
+  });
+
+  it('puts a direction only unconfirmed routes take after the confirmed ones, however many there are (#305)', () => {
+    const old = (id: string, stopIds: string[]): Route => ({ ...route(id, id, stopIds, undefined, true), numberConfidence: 'old' });
+    const groups = byDirection([route('r7', '7', ['l', 'n'], undefined, true), old('o1', ['l', 'm']), old('o2', ['l', 'm'])], 'l');
+    expect(ids(groups).map((g) => [g.next, g.routes])).toEqual([
+      ['n', ['r7']],
+      ['m', ['o1', 'o2']],
     ]);
   });
 

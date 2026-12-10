@@ -356,7 +356,7 @@ export function buildNetwork(
     else if (c.type === 'renumber') Object.assign(r, { number: c.number, numberConfidence: 'current' });
     else if (c.type === 'replaceStops') {
       const stopIds = c.stopIds.map(stopNow);
-      Object.assign(r, { stopIds, from: stopIds[0], to: last(stopIds) });
+      Object.assign(r, { stopIds, from: stopIds[0], to: last(stopIds), numberConfidence: 'current' });
     } else throw new Error(`${what}: unknown type`);
   };
 

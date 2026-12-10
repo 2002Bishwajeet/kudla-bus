@@ -76,7 +76,7 @@ test.describe('near the service bus stand', () => {
     await expect(plates).toHaveCount(8);
 
     await toggle.click();
-    await expect(plates).toHaveCount(n);
+    await expect(plates.and(page.locator(':not(.plate-unconfirmed)'))).toHaveCount(n);
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await expect(toggle).toHaveText(en['nearby.fewerRoutes']);
     await expect(page, 'phones have no stop screen, so the buses open here').not.toHaveURL(/#\/plan/);

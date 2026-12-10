@@ -206,6 +206,7 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
         <h2 id="plan-options" class="visually-hidden">
           {t('plan.options')}
         </h2>
+        {options[0].unconfirmed && <h3 class="list-header plan-unconfirmed">{t('plan.unconfirmed')}</h3>}
         <ol class="trip-cards">
           {options.map((o) => (
             <li key={tripKey(o)}>
