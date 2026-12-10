@@ -1,6 +1,6 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { plan } from '../src/routing/plan';
-import { anyPlate, cards, en, evidenceBoth, net, planUrl, plateUnconfirmed, prefix, shootBoth, STATE_BANK, STATE_BANK_BUS_STAND, stopName } from './helpers';
+import { anyPlate, cards, en, evidenceBoth, fill, net, planUrl, plateUnconfirmed, prefix, shootBoth, STATE_BANK, STATE_BANK_BUS_STAND, stopName } from './helpers';
 
 const main = (page: Page) => page.getByRole('main');
 const phone = (testInfo: TestInfo) => testInfo.project.name === 'android-chromium';
@@ -19,7 +19,7 @@ test('the Routes list ends with the unconfirmed routes in their own section, sti
   await page.getByRole('searchbox', { name: en['routes.search'] }).fill(query);
   const section = main(page).getByRole('region', { name: en['routes.unconfirmed'] });
   await expect(section.getByText(en['routes.unconfirmedNote'])).toBeVisible();
-  await expect(section.getByRole('img', { name: plateUnconfirmed(route!.number), exact: true })).toBeVisible();
+  await expect(section.getByRole('img', { name: plateUnconfirmed(route!.number), exact: true }).first()).toBeVisible();
   const lists = main(page).getByRole('list');
   await expect(lists.last(), 'the unconfirmed section comes last').toHaveAccessibleName(en['routes.unconfirmed']);
   await expect(lists.first().locator('.plate-unconfirmed')).toHaveCount(0);
@@ -47,9 +47,9 @@ test.describe('at State Bank', () => {
     test.skip(confirmed === here.length, 'Every bus at State Bank is confirmed');
     await page.goto('./');
     const card = main(page).locator('.stop-card').filter({ hasText: stopName(STATE_BANK) }).first();
-    const toggle = card.locator('button.all-routes');
-    if (await toggle.count()) {
-      await expect(toggle).toHaveText(new RegExp(`\\b${confirmed}\\b`));
+    if (here.length > 8) {
+      const toggle = card.locator('button.all-routes');
+      await expect(toggle).toHaveText(confirmed > 8 ? fill('nearby.allRoutes', { n: confirmed }) : fill('nearby.moreUnconfirmed', { n: here.length - 8 }));
       await toggle.click();
     }
     const plates = card.getByRole('list', { name: prefix('nearby.routesAt') }).getByRole('img');
