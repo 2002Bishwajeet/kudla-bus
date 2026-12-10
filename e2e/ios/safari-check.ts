@@ -127,6 +127,22 @@ async function natively(then: () => Promise<void>) {
 }
 
 
+// Appium attaches to the first page Safari's remote debugger lists, which can be a hidden page
+// rather than the tab on screen: open the app through iOS and attach to the page that loaded it.
+async function openApp() {
+  await browser.execute('mobile: deepLink', { url: `${BASE}/`, bundleId: 'com.apple.mobilesafari' });
+  let pages: { id: string; url?: string }[] = [];
+  const page = await browser
+    .waitUntil(async () => {
+      pages = (await browser.getContexts({ returnDetailedContexts: true })) as typeof pages;
+      return pages.find((c) => c.url?.startsWith(BASE));
+    }, { timeout: 60_000, interval: 1_000 })
+    .catch(() => {
+      throw new Error(`no web view at ${BASE} after 60 s: ${JSON.stringify(pages)}`);
+    });
+  await browser.switchContext(page.id);
+}
+
 const allowLocation = () =>
   natively(async () => {
     for (let prompt = 0; prompt < 2; prompt++) {
@@ -189,7 +205,7 @@ async function launchImageProblems(found: LaunchImages) {
 try {
   // Appium can reboot the simulator while starting the session, which drops a location set beforehand.
   await natively(() => browser.setGeoLocation(STATE_BANK));
-  await browser.url(`${BASE}/`);
+  await openApp();
   assertTestOrigin(await browser.execute(() => location.origin));
 
   await waitFor('main .location-prompt .btn, main .stop-card', 120_000);
