@@ -6,8 +6,10 @@ const fromBlog = net.routes.filter((r) => r.source === 'blog');
 const atStateBank = fromBlog.find((r) => r.stopIds.includes(STATE_BANK))!;
 const main = (page: Page) => page.getByRole('main');
 
+const noBlogRoute = 'every blog route joins a route another source lists under its number (#284)';
+
 test('a route only the Mangalore India blog lists says it is from an older community list (#283)', async ({ page }, testInfo) => {
-  expect(fromBlog.length).toBeGreaterThan(0);
+  test.skip(!atStateBank, noBlogRoute);
   await page.goto(`./#/route/${atStateBank.id}`);
   await expect(main(page).getByText(en['route.fromBlog'], { exact: true })).toBeVisible();
   await expect(main(page).getByText(en['numberChanged'], { exact: true })).toHaveCount(0);
@@ -28,6 +30,7 @@ test.describe('at State Bank', () => {
   test.use({ geolocation: STATE_BANK_BUS_STAND, permissions: ['geolocation'] });
 
   test('Nearby lists the buses only the blog adds among the buses at State Bank (#283)', async ({ page }, testInfo) => {
+    test.skip(!atStateBank, noBlogRoute);
     await page.goto('./');
     const card = main(page).locator('.stop-card').filter({ hasText: stopName(STATE_BANK) }).first();
     await card.locator('button.all-routes').click();

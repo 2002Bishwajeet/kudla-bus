@@ -25,7 +25,7 @@ export interface Draft {
 
 export const last = <T>(a: T[]) => a[a.length - 1];
 export type Fit = { d: Draft; p: Draft; fit: number[] };
-const byFit = (a: Fit, b: Fit) => b.fit[0] - a.fit[0] || b.fit[1] - a.fit[1] || b.fit[2] - a.fit[2];
+const byFit = (a: Fit, b: Fit) => b.fit[0] - a.fit[0] || b.fit[1] - a.fit[1];
 export const best = (fits: Fit[]) => fits.sort(byFit).filter((f, _, [top]) => byFit(f, top) === 0);
 export const ends = (d: Pick<Draft, 'names'>) => `${d.names[0]} → ${last(d.names)}`;
 

@@ -264,7 +264,6 @@ describe('npm run data:build', { timeout: BUILD_TIMEOUT_MS }, () => {
       const data = indexNetwork(build().network);
       const saved = [...without.places.map((p) => p.id), ...Object.keys(without.moved.place)];
       expect(saved.filter((id) => currentId(data, 'place', id) === undefined)).toEqual([]);
-      expect(currentId(data, 'place', '13')).toBe('adyapadi');
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

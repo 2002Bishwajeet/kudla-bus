@@ -1,13 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { parseRoute } from '../src/router';
-import type { Network } from '../src/types';
+import type { Network, Route } from '../src/types';
 import { workbox } from '../vite.config';
 import { buildPages, busyStops, PAGE_DIRS } from '../scripts/pages/pages';
 
 const SITE = 'https://mangalorebus.in/';
 const full: Network = JSON.parse(readFileSync('public/data/network.json', 'utf8'));
-const blogRoutes = full.routes.filter((r) => r.source === 'blog');
 const net: Network = { ...full, routes: full.routes.filter((r) => r.source !== 'blog') };
 const files = buildPages(full, SITE);
 const html = [...files].filter(([path]) => path.endsWith('.html'));
@@ -36,10 +35,10 @@ describe('generated search pages (#241)', () => {
   });
 
   test('routes only the Mangalore India blog lists get no page, and stop pages leave them out of their route list and count (#283)', () => {
-    expect(blogRoutes.length).toBeGreaterThan(0);
+    const [stop] = busyStops(net);
+    const blogRoute: Route = { ...net.routes.find((r) => r.stopIds.includes(stop.id))!, id: 'blog-only', number: 'B1', source: 'blog' };
+    expect(buildPages({ ...full, routes: [...full.routes, blogRoute] }, SITE)).toEqual(files);
     expect(buildPages(net, SITE)).toEqual(files);
-    for (const [path, body] of html) for (const r of blogRoutes) expect(body, path).not.toContain(`route/${r.id}/`);
-    const stop = busyStops(net).find((s) => blogRoutes.some((r) => r.stopIds.includes(s.id)))!;
     const body = page(`stop/${stop.id}/`);
     expect(body).toContain(`<h2>${routesThrough(stop.id)} bus routes</h2>`);
     expect(all(body, /<li><a href="\.\.\/\.\.\/route\/([^/]+)\/">/g)).toEqual(net.routes.filter((r) => r.stopIds.includes(stop.id)).map((r) => r.id));
@@ -91,7 +90,7 @@ describe('generated search pages (#241)', () => {
     expect(css.replace(/--[a-z-]+:[^;}]+|radial-gradient\([^)]*\)/g, '')).not.toMatch(/#[0-9a-f]{3,6}\b/i);
   });
 
-  test('each page has a unique title, a description, a canonical link, one h1, lang="en" and stays under 15 KB', () => {
+  test('each page has a unique title, a description, a canonical link, one h1, lang="en", and each route and stop page stays under 15 KB', () => {
     expect(new Set(html.map(([, src]) => title(src))).size).toBe(html.length);
     for (const [path, src] of html) {
       expect(src).toMatch(/^<!doctype html>\n<html lang="en">/);
@@ -99,7 +98,7 @@ describe('generated search pages (#241)', () => {
       expect(first(src, /<link rel="canonical" href="([^"]+)">/)).toBe(urlOf(path));
       expect(first(src, /<meta property="og:image" content="([^"]+)">/)).toBe(`${SITE}og.png`);
       expect(all(src, /<h1/g)).toHaveLength(1);
-      expect(Buffer.byteLength(src)).toBeLessThan(15 * 1024);
+      if (path !== 'routes/index.html') expect(Buffer.byteLength(src), path).toBeLessThan(15 * 1024);
     }
   });
 

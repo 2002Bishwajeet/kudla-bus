@@ -83,8 +83,9 @@ export function renderReport(r: Report): string {
     '',
     `MangaluruBus (mangaluru-bus.in, ${c.mbusPlaces} places, ${c.mbusBusStops} with bus-stop coordinates) is the main route source, ` +
       'taken from its public website with credit: its route numbers and stop orders win (#83). The buses carry the old numbers, so a ' +
-      `Wikipedia route goes by its old number where it has one. A Wikipedia or CSV route is a MangaluruBus route when the two share ` +
-      `their ends or ${SAME_ROUTE_SHARE * 100}% of its stops run in MangaluruBus's order, and merges into that route (see Frequencies).`,
+      `Wikipedia route goes by its old number where it has one. A Wikipedia or CSV route is a MangaluruBus route when it has its ` +
+      `number, letters included, and the two share their ends or ${SAME_ROUTE_SHARE * 100}% of its stops run in MangaluruBus's order; ` +
+      'it merges into that route (see Frequencies). A route under any other number stays its own route, even on a MangaluruBus corridor (#284).',
     '',
     '41A: MangaluruBus and Wikipedia agree on State Bank → Chelairpadavu; a rider reported Kinya/Talapady → Valencia. Unresolved.',
     '',
@@ -96,30 +97,31 @@ export function renderReport(r: Report): string {
     'Kept, marked "number may have changed" in the app.',
     '',
     table(['Route'], r.comparison.kept.map((x) => [x]), 'none'),
-    '### In both, with a different number or different ends',
+    '### In both, between different ends',
     '',
     'The disagreements riders should check. The app follows MangaluruBus.',
     '',
-    table(['MangaluruBus', 'Wikipedia or CSV', 'Differs'], r.comparison.differ.map((d) => [d.mbus, d.other, d.differs]), 'none'),
+    table(['MangaluruBus', 'Wikipedia or CSV'], r.comparison.differ.map((d) => [d.mbus, d.other]), 'none'),
     '### Left out: the number is a different MangaluruBus route',
     '',
     table(['Wikipedia or CSV', 'MangaluruBus'], r.comparison.taken.map((t) => [t.other, t.mbus]), 'none'),
+    '### Same corridor, different numbers: check the board',
+    '',
+    'A Wikipedia, CSV or blog route kept next to one of ours under another number on its corridor: ours runs like it (the same ends and ' +
+      `${SAME_ROUTE_SHARE * 100}% of its stops in our order), or it shares MangaluruBus's ends or ${SAME_ROUTE_SHARE * 100}% of its stops. ` +
+      'Both are kept: check which number the bus carries.',
+    '',
+    table(['Route', 'Ours'], r.corridors.map((c) => [c.route, c.ours]), 'none'),
     '## Mangalore India blog',
     '',
     `Its old city bus list (#283) is the lowest-priority source: owner and manual corrections, MangaluruBus, Wikipedia and the CSV, ` +
       'and KSRTC data all win. Route numbers are identities, letters included (#284): a number one of them has keeps their stops, ' +
-      'and a number none has becomes a route of the stops that match, marked "from an older community list" in the app.',
+      'and a number none has becomes a route of the stops that match, marked "from an older community list" in the app. ' +
+      'Its routes on the corridor of one of ours under another number are under "Same corridor, different numbers" above.',
     '',
     '### Routes added only by it',
     '',
     table(['Route'], r.blog.added.map((x) => [x]), 'none'),
-    '### Same corridor, different numbers: check the board',
-    '',
-    `A route the blog adds next to one of ours under another number on its corridor: ours runs like it (the same ends and ` +
-      `${SAME_ROUTE_SHARE * 100}% of its stops in our order), or MangaluruBus runs the Wikipedia or CSV route of the blog's number under ours. ` +
-      'Both are kept: check which number the bus carries.',
-    '',
-    table(['Blog', 'Ours'], r.blog.corridors.map((c) => [c.blog, c.ours]), 'none'),
     '### Blog disagrees with our data',
     '',
     'Its route numbers are often wrong, so check these at the stands. "ends" or "stop order": none of our routes with its number ' +
@@ -130,10 +132,10 @@ export function renderReport(r: Report): string {
     '',
     "The buses carry the old numbers, so Wikipedia's old number is a match and its new number never is (#141). A MangaluruBus " +
       "route takes the most frequent Wikipedia row with its old number whose ends both lie on it, either way round: a shorter " +
-      'trip of the same bus counts. Any other row goes by its ends and stops: a row is the route it fits best, the same ends ' +
-      'first, then the most stops in order, the same old number only breaking a tie. A row that fits several routes equally ' +
-      'gives none. A route with no row by old number takes the best fit of the rows that are it; rows that fit it equally do ' +
-      'so only when they agree. Otherwise the route shows none. ' +
+      'trip of the same bus counts. Any other row with its old number goes by its ends and stops: the same ends first, then ' +
+      'the most stops in order. A route with no row whose ends both lie on it takes the best fit of those rows; rows that fit ' +
+      'it equally do so only when they agree. A row under another number is its own route with its own frequency (#284). ' +
+      'Otherwise the route shows none. ' +
       `${c.routesWithFrequency} routes out have a frequency; the rule before #141 would give ${c.routesWithFrequencyByNumber}.`,
     '',
     '### Frequency from a shorter trip of the same bus',
