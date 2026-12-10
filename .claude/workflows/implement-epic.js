@@ -211,19 +211,21 @@ const LAND_SCHEMA = {
     outcome: { type: 'string', enum: ['merged', 'ci-failed', 'held', 'rejected'] },
     pr: { type: 'string', description: 'PR URL' },
     reason: { type: 'string', description: 'why not merged; for ci-failed, the failing job, step and the key error lines' },
+    screenshots: {
+      type: 'array',
+      items: { type: 'string' },
+      description: 'one line per screenshot you opened: "<file>: what it shows — matches | wrong: <why>"',
+    },
   },
-  required: ['outcome', 'reason'],
+  required: ['outcome', 'reason', 'screenshots'],
 }
 
-const SCREENSHOT_AREAS = /ui|pwa|e2e/
-
 function landPrompt(issue, impl, prUrl) {
-  const shots = SCREENSHOT_AREAS.test((issue.area || '').toLowerCase())
   return `You land PR ${prUrl} (issue #${issue.number} of ${REPO}, branch ${impl.branch}). Work from ${repoRoot} for gh commands. Never edit code. ${NO_ATTRIBUTION}
 
 1. Hold check: \`gh pr view ${prUrl} --json isDraft,labels,body,mergeable,mergeStateStatus\`. If the body has any attribution line (Co-Authored-By, "Generated with", a claude.ai link or any session link), write the body without those lines to a file and \`gh pr edit ${prUrl} --body-file <file>\` before anything else. Only a draft or a \`hold\` label stops you (outcome "held"). Unchecked owner-only boxes in the body (visual taste, field test, real device, native-speaker review, data quality calls) do NOT block: the owner reviews screenshots and data after merge. Copy each one as a \`- [ ]\` line into a comment on the owner checklist (\`gh issue comment ${OWNER_ISSUE} -R ${REPO} --body-file <file>\`, heading "From ${prUrl}"), then continue.
 2. Wait for CI: \`gh pr checks ${prUrl} --watch --interval 30\` in the foreground with a 600000 ms timeout; repeat until no check is pending (at most 40 minutes in total). Any failed check → outcome "ci-failed": get the log with \`gh run view <run-id> --log-failed | tail -80\` and put the failing job, step and the decisive error lines in reason. Stop there.
-3. ${shots ? `Screenshots: \`gh run download <the CI run id for this PR's head> -n e2e-evidence -D /tmp/kb-land-${issue.number}\` and open every .png under it with the Read tool. Each must show what the issue asks for, rendered properly (not blank, not an error page, no clipped or overlapping text, readable contrast in light and dark). A missing, blank or wrong one → outcome "rejected" with what is wrong.` : 'This issue has no screenshots to check.'}
+3. Screenshots, for every PR whatever its area: a passing test is not proof, the pictures are. \`gh run download <the CI run id for this PR's head> -n e2e-evidence -D /tmp/kb-land-${issue.number}\` (no artifact: say so in screenshots and go on). Read the issue's Goal, then open with the Read tool every .png whose name or spec relates to the change (the PR's e2e diff names them), and at least one phone and one desktop shot of each screen the diff touches. For each, write one line in screenshots: what it actually shows, then "matches" or "wrong: <why>". Judge against the Goal literally: if the issue says X must be visible, on top, or gone, look for exactly that in the picture (an element hidden behind a bar, a missing control, a blank or error page, clipped or overlapping text, unreadable contrast in light or dark all count). One wrong shot → outcome "rejected" with the file and what is wrong; do not merge. Never merge on green checks while a shot contradicts the Goal.
 4. Read \`gh pr diff ${prUrl}\` once, and for UI changes check it follows docs/DESIGN.md (route numbers through RoutePlate, yellow only as a field or plate, one near-black primary). Reject (outcome "rejected", concrete reason) only for: files outside the issue's Scope that the change does not need (forced changes to callers, tests, e2e, i18n, CSS or docs are fine) (\`gh issue view ${issue.number} -R ${REPO}\`), a broken spec hard constraint (docs/SPEC.md), committed secrets, or attribution lines. Taste is not a reason.
 5. Merge with auto-merge, so the PR lands the moment its checks pass and no other merge can slip in between: \`gh pr merge ${prUrl} --squash --auto --delete-branch\`. Branch protection requires the PR to be up to date with main; if \`mergeStateStatus\` is BEHIND, run \`gh pr update-branch ${prUrl}\` (auto-merge stays queued). Then wait in the foreground: poll \`gh pr view ${prUrl} --json state,mergeStateStatus\` every 30 s for up to 40 minutes; whenever it is BEHIND again, update the branch again (up to 8 times). A failed check → outcome "ci-failed" as in step 2. A real conflict (DIRTY) → outcome "ci-failed" with reason "merge conflict with main: <files>".
 6. When \`state\` is MERGED, clean up: \`git -C ${repoRoot} worktree remove --force ${impl.worktreePath} 2>/dev/null; git -C ${repoRoot} branch -D ${impl.branch} 2>/dev/null; git -C ${repoRoot} worktree prune\`. Outcome "merged".`
@@ -237,13 +239,13 @@ Fix it within the issue's Scope. For a merge conflict, \`git merge origin/main\`
 
 async function land(issue, impl, prUrl, model, effort) {
   const tag = `#${issue.number}`
-  const ui = SCREENSHOT_AREAS.test((issue.area || '').toLowerCase())
   for (let round = 0; ; round++) {
     const res = await agent(landPrompt(issue, impl, prUrl), {
       label: `land ${tag}${round ? ` (round ${round + 1})` : ''}`, phase: 'Land', schema: LAND_SCHEMA,
-      model: ui ? 'opus' : 'sonnet', effort: 'medium',
+      model: 'opus', effort: 'high',
     })
     if (!res) return 'land agent died'
+    for (const line of res.screenshots || []) log(`${tag}: screenshot ${line}`)
     if (res.outcome === 'merged' || res.outcome === 'held') return `${res.outcome}: ${prUrl}${res.reason ? ` — ${res.reason}` : ''}`
     if (round === MAX_CI_ROUNDS) return `not merged (${res.outcome}): ${prUrl} — ${res.reason}`
     log(`${tag}: ${res.outcome} — ${res.reason.slice(0, 160)}; fix round ${round + 1}`)
