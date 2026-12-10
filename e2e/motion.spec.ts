@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
-import { DESKTOP, STATE_BANK_BUS_STAND, detailPane, en, evidence, listPane, net, prefix, searchDialog, settle, stopCardLink } from './helpers';
+import { DESKTOP, KAIKAMBA, STATE_BANK_BUS_STAND, detailPane, en, evidence, listPane, net, planEnd, prefix, searchDialog, settle, stopCardLink } from './helpers';
 
 const route = net.routes.find((r) => r.number === '45C')!;
 const searchBar = (page: Page) => page.getByRole('button', { name: en['search.hint'] });
@@ -7,6 +7,11 @@ const searchBox = (page: Page) => searchDialog(page).getByRole('searchbox', { na
 const pinButton = (page: Page) => page.getByRole('button', { name: prefix('nearby.pin') }).first();
 const busesAt = (scope: Locator) => scope.getByRole('list', { name: prefix('nearby.routesAt') }).first();
 const running = (page: Page) => page.evaluate(() => document.getAnimations().length);
+const onTop = (el: Locator) =>
+  el.evaluate((box) => {
+    const r = box.getBoundingClientRect();
+    return box.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+  });
 const SCHEMES = ['light', 'dark'] as const;
 
 async function shot(page: Page, testInfo: TestInfo, name: string) {
@@ -36,6 +41,24 @@ for (const [size, device] of [
         await page.keyboard.press('Escape');
         await expect(searchDialog(page)).toHaveCount(0);
         await shot(page, testInfo, `search-closed-${size}-${colorScheme}`);
+      }
+    });
+
+    test('the search box opened from Nearby or Plan sits above the app bar (#273)', async ({ page }, testInfo) => {
+      await page.goto('./');
+      await searchBar(page).click();
+      await expect.poll(() => onTop(searchBox(page))).toBe(true);
+      await page.keyboard.press('Escape');
+      await expect(searchDialog(page)).toHaveCount(0);
+
+      await page.goto(`./#/plan?to=stop:${KAIKAMBA}`);
+      for (const colorScheme of SCHEMES) {
+        await page.emulateMedia({ colorScheme });
+        await planEnd(page, 'plan.from').click();
+        await expect.poll(() => onTop(searchBox(page))).toBe(true);
+        await shot(page, testInfo, `search-open-plan-${size}-${colorScheme}`);
+        await page.keyboard.press('Escape');
+        await expect(searchDialog(page)).toHaveCount(0);
       }
     });
 
