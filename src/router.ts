@@ -2,6 +2,7 @@
 // #/route/<id>, #/settings, #/privacy, #/trip. stop and trip select the detail shown beside the list on wide screens.
 import { useEffect, useState } from 'preact/hooks'
 import { reducedMotion } from './haptics'
+import { isIos } from './ios'
 import { clearMorph } from './ui/morph'
 
 export interface Ref {
@@ -112,17 +113,25 @@ export function navKind(from: AppRoute, to: AppRoute, back: boolean): Nav | unde
 }
 
 let batch: (() => void)[] | undefined
+const STUCK_MS = 1500
+
+// iOS WebKit stalls a view transition until the next scroll, leaving the old screen frozen over the new one.
+const transitionsWork = (): boolean =>
+  !!document.startViewTransition && !reducedMotion() && !isIos(navigator.userAgent, navigator.maxTouchPoints || 0)
 
 export function transition(update: () => void, nav = ''): void {
-  if (!document.startViewTransition || reducedMotion()) return update()
+  if (!transitionsWork()) return update()
   document.documentElement.dataset.nav = nav
   if (batch) return void batch.push(update)
   const updates = (batch = [update])
-  document.startViewTransition(async () => {
+  const running = document.startViewTransition(async () => {
     batch = undefined
     clearMorph()
     updates.forEach((u) => u())
   })
+  // A transition left running hides every named element behind its snapshot; end any that outlives every animation.
+  const stuck = setTimeout(() => running.skipTransition(), STUCK_MS)
+  void running.finished.finally(() => clearTimeout(stuck))
 }
 
 export function navigated(oldURL: string, show: (to: AppRoute) => void): void {
