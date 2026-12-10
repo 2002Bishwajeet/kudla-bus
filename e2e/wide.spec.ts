@@ -823,7 +823,7 @@ test.describe('ultrawide 2048×1080 (#208)', () => {
     await stopCardLink(listPane(page)).click();
     await expect(detailPane(page).getByRole('button', { name: en['nearby.planFrom'] })).toBeVisible();
     await expect(paneMap(page)).toBeVisible();
-    await beside(detailPane(page).getByRole('list', { name: prefix('nearby.routesAt') }), paneMap(page));
+    await beside(busList(detailPane(page)), paneMap(page));
     await expect(detailPane(page).getByRole('button', { name: en['map.centre'] })).toBeVisible();
     await expectWidthUsed(rail(page), listPane(page), detail(page), paneMap(page));
   });

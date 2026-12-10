@@ -458,11 +458,8 @@ button.list-item:focus-visible::before {
   gap: 4px;
   margin-top: 4px;
 }
-.board-direction > p:first-child {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
+.board-direction .plate {
+  margin-inline-end: 8px;
 }
 
 .alert {
