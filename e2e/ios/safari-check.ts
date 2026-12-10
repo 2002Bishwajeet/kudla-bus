@@ -222,12 +222,14 @@ try {
   await tap('nav.nav-bar a[href="#/nearby"]');
   await waitFor(STOP_CARD);
   await swipeUp();
-  const fix = 'main .stop-card button[aria-haspopup="dialog"]';
+  const fix = 'main .stop-card .stop-card-head button[aria-haspopup="dialog"]';
+  const fixSheet = 'dialog[open][aria-labelledby="fix-stop-title"] .sheet';
+  const fixClose = `${fixSheet} .sheet-head .icon-btn`;
   await tap(fix, (await browser.$$(fix)).length - 1);
-  await waitFor('dialog[open] .sheet');
+  await waitFor(fixSheet);
   await browser.pause(600);
-  await check('fix-stop-sheet', { sheet: 'dialog[open] .sheet', 'close button': 'dialog[open] .sheet-head .icon-btn' }, sheetProblems);
-  await tap('dialog[open] .sheet-head .icon-btn');
+  await check('fix-stop-sheet', { sheet: fixSheet, 'close button': fixClose }, sheetProblems);
+  await tap(fixClose);
   await waitGone('dialog[open]');
 
   await tap(`${TOP_BAR} a[href="#/settings"]`);
