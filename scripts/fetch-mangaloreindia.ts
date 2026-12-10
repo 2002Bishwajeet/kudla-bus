@@ -50,7 +50,6 @@ export function parseBlog(html: string): BlogRoute[] {
   });
 }
 
-/** Fetch the one page once, then write it, its parsed routes and its manifest entry. */
 export async function run(dir: string = RAW_DIR, deps: FetchDeps = {}): Promise<BlogRoute[]> {
   const html = await (await fetchWithRetry(BLOG_URL, {}, deps)).text();
   const routes = parseBlog(html);

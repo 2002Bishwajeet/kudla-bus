@@ -1,4 +1,3 @@
-// The Mangalore India blog's old city bus list: the lowest-priority route source (#283).
 import type { BlogRoute } from '../fetch-mangaloreindia';
 import { sameRoute } from './drafts';
 import { ends, sameEnds, UNKNOWN_HEADWAY, type Draft } from './route-draft';
@@ -12,7 +11,6 @@ export interface BlogDisagreement {
   differs: 'number' | 'ends' | 'stop order' | 'not in our data';
 }
 
-/** Entries whose number no other source has become drafts; the rest are only compared with what we show. */
 export function blogDrafts(blog: BlogRoute[], taken: Set<string>): { drafts: Draft[]; known: BlogRoute[] } {
   return {
     drafts: blog

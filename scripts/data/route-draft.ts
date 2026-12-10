@@ -20,7 +20,6 @@ export interface Draft {
   shorterTrip?: boolean;
   /** The frequency Wikipedia's old number alone gave it, where that differs (the rule before #141). */
   byNumber?: Pick<Draft, 'headwayText' | 'headwayMin' | 'frequencyFrom'>;
-  /** Only the Mangalore India blog lists it (#283). */
   blog?: true;
 }
 

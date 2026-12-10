@@ -99,7 +99,6 @@ export interface Report {
   dropped: { route: string; matched: number; total: number }[];
   partial: { route: string; missing: string[] }[];
   timetable?: TimetableReport;
-  /** Routes only the blog has, and its entries under a number we show that run otherwise. */
   blog: { added: string[]; disagree: BlogDisagreement[] };
 }
 
