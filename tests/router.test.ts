@@ -207,6 +207,17 @@ describe('transition', () => {
     expect(update).toHaveBeenCalledOnce()
   })
 
+  it('updates plainly on iOS, where WebKit stalls view transitions until a scroll', () => {
+    const start = vi.fn()
+    page(start)
+    motion(false)
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)', maxTouchPoints: 5 })
+    const update = vi.fn()
+    transition(update, 'tab')
+    expect(update).toHaveBeenCalledOnce()
+    expect(start).not.toHaveBeenCalled()
+  })
+
   it('updates plainly under reduced motion', () => {
     const start = vi.fn()
     page(start)

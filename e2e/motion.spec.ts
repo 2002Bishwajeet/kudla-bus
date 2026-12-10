@@ -98,6 +98,7 @@ test('the search input takes focus before the open transition ends, so the keybo
         const start = document.startViewTransition?.bind(document);
         if (start) {
           document.startViewTransition = ((update: () => Promise<void>) => {
+            seen.push('transition start');
             const transition = start(update);
             transition.finished.then(() => seen.push('transition end'));
             return transition;
@@ -107,11 +108,12 @@ test('the search input takes focus before the open transition ends, so the keybo
           if ((e.target as Element).matches('input[type="search"]')) seen.push('focus');
         });
         document.querySelector<HTMLButtonElement>('button.search-bar')!.click();
-        const check = () => (seen.includes('focus') && (!start || seen.includes('transition end')) ? resolve(seen) : setTimeout(check, 16));
+        const settled = () => !seen.includes('transition start') || seen.includes('transition end');
+        const check = () => (seen.includes('focus') && settled() ? resolve(seen) : setTimeout(check, 16));
         check();
       }),
   );
-  expect(order[0]).toBe('focus');
+  expect(order.filter((e) => e !== 'transition start')[0]).toBe('focus');
 });
 
 test.describe('reduced motion (#245)', () => {

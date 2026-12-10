@@ -1,5 +1,6 @@
 // Service worker and home-screen rules (docs/SPEC.md → Offline caching).
 import { registerSW } from 'virtual:pwa-register'
+import { isIos } from './ios'
 import { read, write } from './storage'
 import { loadTrip } from './trip'
 
@@ -130,10 +131,6 @@ export function applyUpdate(): void {
     void update?.()
   }
 }
-
-/** iPhone, iPod or iPad; iPadOS reports a Mac, so a Mac with a touch screen counts too. */
-export const isIos = (ua: string, touchPoints: number): boolean =>
-  /iP(hone|od|ad)/.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1)
 
 /** iOS may clear site storage after a week without a visit unless the app is on the home screen. */
 export function wantsIosBanner(): boolean {

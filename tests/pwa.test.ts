@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import type { RegisterSWOptions } from 'vite-plugin-pwa/types'
 import type { ActiveTrip } from '../src/trip'
+import { isIos } from '../src/ios'
 
 const sw = vi.hoisted(() => ({ options: {} as RegisterSWOptions, update: vi.fn(async () => {}) }))
 vi.mock('virtual:pwa-register', () => ({
@@ -316,8 +317,7 @@ describe('an active trip', () => {
 })
 
 describe('iOS home-screen banner', () => {
-  it('recognises iPhone and iPadOS, not Android or a desktop Mac', async () => {
-    const { isIos } = await load()
+  it('recognises iPhone and iPadOS, not Android or a desktop Mac', () => {
     expect(isIos(IPHONE, 5)).toBe(true)
     expect(isIos(MAC, 5)).toBe(true)
     expect(isIos(MAC, 0)).toBe(false)

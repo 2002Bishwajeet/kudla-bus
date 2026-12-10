@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { isIos } from './pwa';
+import { isIos } from './ios';
 import { stopsWithin, type LatLon } from './routing/geo';
 import { read, write } from './storage';
 import type { Network, Route, Stop } from './types';
