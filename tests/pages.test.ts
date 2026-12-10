@@ -6,8 +6,10 @@ import { workbox } from '../vite.config';
 import { buildPages, busyStops, PAGE_DIRS } from '../scripts/pages/pages';
 
 const SITE = 'https://mangalorebus.in/';
-const net: Network = JSON.parse(readFileSync('public/data/network.json', 'utf8'));
-const files = buildPages(net, SITE);
+const full: Network = JSON.parse(readFileSync('public/data/network.json', 'utf8'));
+const blogRoutes = full.routes.filter((r) => r.source === 'blog');
+const net: Network = { ...full, routes: full.routes.filter((r) => r.source !== 'blog') };
+const files = buildPages(full, SITE);
 const html = [...files].filter(([path]) => path.endsWith('.html'));
 const page = (path: string) => files.get(`${path}index.html`)!;
 const urlOf = (path: string) => SITE + path.replace(/index\.html$/, '');
@@ -33,13 +35,14 @@ describe('generated search pages (#241)', () => {
     );
   });
 
-  test('routes only the Mangalore India blog lists get no page and count on no stop page (#283)', () => {
-    const [stop] = busyStops(net);
-    const through = net.routes.find((r) => r.stopIds.includes(stop.id))!;
-    const withBlog = buildPages({ ...net, routes: [...net.routes, { ...through, id: 'blog-only', number: 'B1', source: 'blog' }] }, SITE);
-    expect([...withBlog.keys()]).toEqual([...files.keys()]);
-    for (const [path, body] of withBlog) if (path.endsWith('.html')) expect(body, path).not.toContain('route/blog-only/');
-    expect(withBlog.get(`stop/${stop.id}/index.html`)).toBe(page(`stop/${stop.id}/`));
+  test('routes only the Mangalore India blog lists get no page, and stop pages leave them out of their route list and count (#283)', () => {
+    expect(blogRoutes.length).toBeGreaterThan(0);
+    expect(buildPages(net, SITE)).toEqual(files);
+    for (const [path, body] of html) for (const r of blogRoutes) expect(body, path).not.toContain(`route/${r.id}/`);
+    const stop = busyStops(net).find((s) => blogRoutes.some((r) => r.stopIds.includes(s.id)))!;
+    const body = page(`stop/${stop.id}/`);
+    expect(body).toContain(`<h2>${routesThrough(stop.id)} bus routes</h2>`);
+    expect(all(body, /<li><a href="\.\.\/\.\.\/route\/([^/]+)\/">/g)).toEqual(net.routes.filter((r) => r.stopIds.includes(stop.id)).map((r) => r.id));
   });
 
   test('the sitemap lists the home page and every page by absolute, lower-case URL with a lastmod', () => {

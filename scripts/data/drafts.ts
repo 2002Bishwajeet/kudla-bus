@@ -25,8 +25,8 @@ export interface Sources {
   unconfirmed: { wiki: string; csv: string }[];
   comparison: Comparison;
   unusedFrequencies: UnusedFrequency[];
-  /** Wikipedia and CSV numbers whose route MangaluruBus runs under another number → those MangaluruBus routes. */
-  retired: Map<string, string[]>;
+  /** Wikipedia and CSV numbers whose route MangaluruBus runs under another number → those MangaluruBus numbers. */
+  sameCorridor: Map<string, string[]>;
 }
 
 function longestCommonRun<T>(a: T[], b: T[], same: Same<T>): number {
@@ -140,7 +140,7 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
   const fits: Fit[] = [];
   const byNumber = new Map<Draft, Draft>();
   const takenBy = new Map<Draft, Draft>();
-  const retired = new Map<string, string[]>();
+  const sameCorridor = new Map<string, string[]>();
   for (const d of secondary) {
     const k = keys(d);
     const same = primary.flatMap((p, i): Fit[] => {
@@ -156,11 +156,10 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
         fits.push(...same);
         if (namesake && !byNumber.has(namesake)) byNumber.set(namesake, d);
       }
-      const mbusRoute = `${into.number}: ${ends(into)}`;
       const differs = [into.number !== d.number && 'number', !sameEnds(k, keys(into), sameKey) && 'ends'].filter(Boolean).join(', ');
-      if (differs) comparison.differ.push({ mbus: mbusRoute, other: `${d.label}: ${ends(d)}`, differs });
-      const to = retired.get(d.number) ?? [];
-      if (into.number !== d.number && !to.includes(mbusRoute)) retired.set(d.number, [...to, mbusRoute]);
+      if (differs) comparison.differ.push({ mbus: `${into.number}: ${ends(into)}`, other: `${d.label}: ${ends(d)}`, differs });
+      const runAs = sameCorridor.get(d.number) ?? [];
+      if (into.number !== d.number && !runAs.includes(into.number)) sameCorridor.set(d.number, [...runAs, into.number]);
       continue;
     }
     const clash = primary.find((p) => p.number === d.number);
@@ -197,6 +196,6 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
     unconfirmed,
     comparison,
     unusedFrequencies,
-    retired,
+    sameCorridor,
   };
 }

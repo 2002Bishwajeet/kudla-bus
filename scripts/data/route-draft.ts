@@ -34,3 +34,9 @@ export const equal = <T>(a: T, b: T) => a === b;
 
 export const sameEnds = <T>(a: T[], b: T[], same: Same<T> = equal) =>
   (same(a[0], b[0]) && same(last(a), last(b))) || (same(a[0], last(b)) && same(last(a), b[0]));
+
+/** Route numbers are identities, letters included (#284): a lower-priority route joins one of `shown` only under its exact number. */
+export const joinByNumber = <T extends { number: string }>(lower: T[], shown: Set<string>) => ({
+  joined: lower.filter((r) => shown.has(r.number)),
+  own: lower.filter((r) => !shown.has(r.number)),
+});

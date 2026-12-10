@@ -6,13 +6,13 @@ import type { BoardingPoint, Departures, Fare, Network, Operator, Place, Route, 
 import type { BlogRoute } from '../fetch-mangaloreindia';
 import type { MbusSnapshot } from '../fetch-mangalurubus';
 import type { SlimElement } from '../fetch-raw';
-import { blogDisagreements, blogDrafts, type BlogDisagreement } from './blog';
-import { sameRoute, sourceDrafts, type Comparison, type Sources } from './drafts';
+import { blogDisagreements, blogDrafts, corridorPairs, type BlogDisagreement } from './blog';
+import { sourceDrafts, type Comparison, type Sources } from './drafts';
 import { keptIds, keptRouteIds, movedIds, record, routeSuccessors, successors, type IdChange } from './ids';
 import { matchTimetable, newerTimings, parseTimetable, type TimetableReport } from './ksrtc-timetable';
 import { createMatcher, isLandmark, SAME_STOP_M, TIERS, type Aliases, type ManualStop, type Match, type Tier } from './match';
 import { parseCsv, parseWikipedia } from './parse';
-import { ends, last, UNKNOWN_HEADWAY, type Draft } from './route-draft';
+import { last, UNKNOWN_HEADWAY, type Draft } from './route-draft';
 import { snapStops } from './snap';
 
 /** Consecutive stops farther apart than this are a likely wrong match (spec → Testing → Data validation). */
@@ -99,7 +99,7 @@ export interface Report {
   dropped: { route: string; matched: number; total: number }[];
   partial: { route: string; missing: string[] }[];
   timetable?: TimetableReport;
-  blog: { added: string[]; disagree: BlogDisagreement[] };
+  blog: { added: string[]; disagree: BlogDisagreement[]; corridors: { blog: string; ours: string }[] };
 }
 
 export const round5 = (x: number) => Math.round(x * 1e5) / 1e5;
@@ -183,10 +183,7 @@ export function buildNetwork(
       }),
     ),
   ];
-  const blog = blogDrafts(
-    raw.blog,
-    new Set([...higher.map((d) => d.number), ...sources.retired.keys(), ...manual.corrections.flatMap((c) => ('number' in c ? [c.number] : []))]),
-  );
+  const blog = blogDrafts(raw.blog, new Set([...higher.map((d) => d.number), ...manual.corrections.flatMap((c) => ('number' in c ? [c.number] : []))]));
   const drafts = [...higher, ...blog.drafts].map((d) => ({ ...d, names: bridge(d.names) }));
   // Identical drafts (two Wikipedia rows joined to one CSV row, repeated CSV rows) become one route.
   const signature = (d: Draft) => [d.number, d.operator, d.numberConfidence, ...d.names].join('|');
@@ -197,6 +194,7 @@ export function buildNetwork(
   const spellings = new Map<string, Map<string, number>>(); // key → raw spelling → routes using it
   const routesUsing = new Map<string, number>();
   const sourced = new Set(unique.filter((d) => !d.blog).flatMap((d) => d.names));
+  const sourcedKeys = new Set(Array.from(sourced, key));
   for (const d of unique) {
     for (const rawName of new Set(d.names)) {
       const s = spellings.get(key(rawName)) ?? new Map<string, number>();
@@ -235,7 +233,6 @@ export function buildNetwork(
   const dedupe = <T>(xs: T[]) => xs.filter((x, i) => x !== xs[i - 1]);
   const chains: { d: Draft; stops: Group[] }[] = [];
   const unusedFrequencies = [...sources.unusedFrequencies];
-  const blogTwins: BlogDisagreement[] = [];
   for (const d of unique) {
     const matched = dedupe(d.names.flatMap((n) => groupByKey.get(key(n)) ?? []));
     const chain = longestChain(matched);
@@ -248,11 +245,6 @@ export function buildNetwork(
     if (stops.length < 2 || (d.blog && chain.length < matched.length)) {
       dropped.push({ route: d.label, matched: stops.length, total: d.names.length });
       if (d.headwayText !== UNKNOWN_HEADWAY) unusedFrequencies.push({ row: d.frequencyFrom ?? d.label, frequency: d.headwayText, why: `${d.label} dropped: fewer than 2 located stops` });
-      continue;
-    }
-    const twin = d.blog && chains.find((c) => !c.d.blog && sameRoute(stops, c.stops));
-    if (twin) {
-      blogTwins.push({ route: d.number, blog: ends(d), ours: `${twin.d.number}: ${twin.stops[0].en} → ${last(twin.stops).en}`, differs: 'number' });
       continue;
     }
     const missing = Array.from(new Set(d.names.filter((n) => !groupByKey.has(key(n)))));
@@ -388,8 +380,12 @@ export function buildNetwork(
     return m.kind === 'matched' ? identity(m) : undefined;
   };
   const routeLabel = (r: Route) => `${r.number} (${r.id}): ${groupOf.get(r.from)!.en} → ${groupOf.get(r.to)!.en}`;
-  const ours = routes.map((r) => ({ number: r.number, label: routeLabel(r), places: r.stopIds.map((id) => identity(groupOf.get(id)!.m)) }));
-  const disagree = [...blogTwins, ...blogDisagreements(blog.known, ours, placeOfName, sources.retired)].sort((a, b) => a.route.localeCompare(b.route, 'en', { numeric: true }));
+  const shown = (rs: Route[]) => rs.map((r) => ({ number: r.number, label: routeLabel(r), places: r.stopIds.map((id) => identity(groupOf.get(id)!.m)) }));
+  const ours = shown(routes.filter((r) => r.source !== 'blog'));
+  const blogOut = routes.filter((r) => r.source === 'blog');
+  const byRoute = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true });
+  const disagree = blogDisagreements(blog.known, ours, placeOfName).sort((a, b) => byRoute(a.route, b.route));
+  const corridors = corridorPairs(shown(blogOut), ours, sources.sameCorridor).sort((a, b) => byRoute(a.blog, b.blog) || byRoute(a.ours, b.ours));
 
   const used = new Set(routes.flatMap((r) => r.stopIds));
   const stops = allStops.filter((s) => used.has(s.id));
@@ -419,8 +415,8 @@ export function buildNetwork(
     (stop.points ??= []).push(point);
   }
 
-  // Places: named landmarks and place names within 800 m of a stop, minus the features already used as stops.
-  const usedElements = new Set(Array.from(groups.values()).flatMap((g) => g.m.elements));
+  // Places: named landmarks and place names within 800 m of a stop, minus the features already used as stops; a stop only blog routes use takes no place (#283).
+  const usedElements = new Set(Array.from(groups.values()).flatMap((g) => (g.keys.some((k) => sourcedKeys.has(k)) ? g.m.elements : [])));
   const placeTags: Record<string, string>[] = [];
   const places: Place[] = [];
   const candidates = raw.overpass.elements
@@ -495,7 +491,7 @@ export function buildNetwork(
       ksrtcRoutes: manual.ksrtc.length,
       blogRows: raw.blog.length,
       blogNew: blog.drafts.length,
-      blogRoutesOut: routes.filter((r) => r.source === 'blog').length,
+      blogRoutesOut: blogOut.length,
       duplicates: drafts.length - unique.length,
       routesOut: routes.length,
       ksrtcRoutesOut: routes.filter((r) => r.operator === 'ksrtc').length,
@@ -564,7 +560,7 @@ export function buildNetwork(
       }),
     ),
     approx: byImpact(stops.filter((s) => s.approx).map((s) => ({ name: s.name.en, routes: routesAt(s.id), from: origin(s.id) }))),
-    blog: { added: routes.filter((r) => r.source === 'blog').map(routeLabel), disagree },
+    blog: { added: blogOut.map(routeLabel), disagree, corridors },
     ...(timetable && { timetable: { rows: timetable.rows, matched: timetable.matched, unmatched: timetable.unmatched, conflicts: timings.conflicts } }),
   };
   return { network, report, idHistory: history };

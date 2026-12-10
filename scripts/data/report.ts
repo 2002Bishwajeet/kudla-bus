@@ -107,18 +107,23 @@ export function renderReport(r: Report): string {
     '## Mangalore India blog',
     '',
     `Its old city bus list (#283) is the lowest-priority source: owner and manual corrections, MangaluruBus, Wikipedia and the CSV, ` +
-      'and KSRTC data all win. A number one of them has keeps their stops. A number none has becomes a route of the stops ' +
-      `that match, marked "from an older community list" in the app, unless it runs like one of ours: the same ends and ` +
-      `${SAME_ROUTE_SHARE * 100}% of its stops in our order.`,
+      'and KSRTC data all win. Route numbers are identities, letters included (#284): a number one of them has keeps their stops, ' +
+      'and a number none has becomes a route of the stops that match, marked "from an older community list" in the app.',
     '',
     '### Routes added only by it',
     '',
     table(['Route'], r.blog.added.map((x) => [x]), 'none'),
+    '### Same corridor, different numbers: check the board',
+    '',
+    `A route the blog adds next to one of ours under another number on its corridor: ours runs like it (the same ends and ` +
+      `${SAME_ROUTE_SHARE * 100}% of its stops in our order), or MangaluruBus runs the Wikipedia or CSV route of the blog's number under ours. ` +
+      'Both are kept: check which number the bus carries.',
+    '',
+    table(['Blog', 'Ours'], r.blog.corridors.map((c) => [c.blog, c.ours]), 'none'),
     '### Blog disagrees with our data',
     '',
-    'Its route numbers are often wrong, so check these at the stands. "number": it runs like our route under another ' +
-      'number, or MangaluruBus runs that number\'s Wikipedia or CSV route under another number. "ends" or "stop order": none of our routes with its number has its ends, or its stops in our order. ' +
-      '"not in our data": another source has its number, but no route of ours kept it.',
+    'Its route numbers are often wrong, so check these at the stands. "ends" or "stop order": none of our routes with its number ' +
+      'has its ends, or its stops in our order. "not in our data": another source has its number, but no route of ours kept it.',
     '',
     table(['Route', 'Blog', 'Ours', 'Differs'], r.blog.disagree.map((d) => [d.route, d.blog, d.ours, d.differs]), 'none'),
     '## Frequencies',
