@@ -9,7 +9,7 @@ import { stopName } from '../names';
 import { feedback, mapMark } from '../report';
 import { clientId } from '../report-queue';
 import type { Route, Stop } from '../types';
-import { SheetHead, useModal } from '../ui/BottomSheet';
+import { SheetPanel, useModal } from '../ui/BottomSheet';
 import { Flag, MapIcon, MyLocation } from '../ui/icons';
 import { ListRow } from '../ui/ListRow';
 import { deliver, ReportForm, useRefocus } from '../ui/Report';
@@ -39,7 +39,7 @@ export function FixStop({ stop, route, data, onClose }: FixStopProps) {
   return (
     <dialog
       ref={dialog}
-      class={step === 'map' ? 'sheet-dialog' : 'sheet-dialog fix-stop'}
+      class={step === 'map' ? 'sheet-dialog' : 'sheet-dialog modal-sheet'}
       aria-label={step === 'map' ? t('fix.map') : undefined}
       aria-labelledby={step === 'map' ? undefined : 'fix-stop-title'}
       onCancel={(e) => {
@@ -59,23 +59,17 @@ export function FixStop({ stop, route, data, onClose }: FixStopProps) {
           onBack={() => setStep('choose')}
         />
       ) : (
-        <>
-          <div class="sheet-behind" onClick={onClose} />
-          <section class="sheet">
-            <SheetHead id="fix-stop-title" title={`${t('fix.button')}: ${stopName(stop, getLang())}`} onClose={onClose} />
-            <div class="sheet-body" ref={body} tabIndex={-1}>
-              {step === 'choose' && (
-                <ul class="list">
-                  <ListRow icon={MyLocation} label={t('fix.here')} onClick={choose('here')} />
-                  {canMap && <ListRow icon={MapIcon} label={t('fix.map')} note={t('fix.mapNote')} onClick={choose('map')} />}
-                  <ListRow icon={Flag} label={t('fix.other')} note={t('fix.otherNote')} onClick={choose('other')} />
-                </ul>
-              )}
-              {step === 'here' && <HereReport stopId={stop.id} name={stop.name.en} route={route} data={data} onSent={onClose} />}
-              {step === 'other' && <ReportForm toReport={(text, client) => feedback(text, client, { stopId: stop.id, route: route?.id })} onSent={onClose} />}
-            </div>
-          </section>
-        </>
+        <SheetPanel id="fix-stop-title" title={`${t('fix.button')}: ${stopName(stop, getLang())}`} onClose={onClose} bodyRef={body}>
+          {step === 'choose' && (
+            <ul class="list">
+              <ListRow icon={MyLocation} label={t('fix.here')} onClick={choose('here')} />
+              {canMap && <ListRow icon={MapIcon} label={t('fix.map')} note={t('fix.mapNote')} onClick={choose('map')} />}
+              <ListRow icon={Flag} label={t('fix.other')} note={t('fix.otherNote')} onClick={choose('other')} />
+            </ul>
+          )}
+          {step === 'here' && <HereReport stopId={stop.id} name={stop.name.en} route={route} data={data} onSent={onClose} />}
+          {step === 'other' && <ReportForm toReport={(text, client) => feedback(text, client, { stopId: stop.id, route: route?.id })} onSent={onClose} />}
+        </SheetPanel>
       )}
     </dialog>
   );

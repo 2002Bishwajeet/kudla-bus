@@ -2,6 +2,7 @@ import type { ComponentChildren, FunctionComponent } from 'preact';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { APP_VERSION as version } from '../src/version';
 import { indexNetwork } from '../src/data';
+import { NO_LONGER_RUNS } from '../src/no-longer-runs';
 import fix from '../src/i18n/fix.json';
 import { addStrings, setLang, t } from '../src/i18n/t';
 import { MapPick } from '../src/map/MapPick';
@@ -12,7 +13,7 @@ import { Pick, ProblemReport } from '../src/screens/ProblemReport';
 import { RouteStops } from '../src/screens/RouteStops';
 import { StopDetail } from '../src/screens/StopDetail';
 import { FixStopButton } from '../src/ui/FixStopButton';
-import { Report, ReportForm } from '../src/ui/Report';
+import { NoLongerRuns, Report, ReportForm } from '../src/ui/Report';
 import { StopCard } from '../src/ui/StopCard';
 import { toyNetwork } from './fixtures/toy-network';
 import { nodes, type Node } from './helpers/vnodes';
@@ -208,6 +209,25 @@ describe('where Fix this stop is found (#244)', () => {
     const rows = tree.filter((n) => (n.type as unknown) === FixStopButton);
     expect(rows.map((n) => n.props.label)).toEqual(['Fix this stop: Stop A', 'Fix this stop: Stop B', 'Fix this stop: Stop C', 'Fix this stop: Stop D']);
     expect(rows[1].props).toMatchObject({ stop: stopB, route: r1 });
+  });
+});
+
+describe("Doesn't run anymore sheet (#304)", () => {
+  it('asks about the route in a modal sheet whose note is optional, and sends with or without one', () => {
+    hooks = [true];
+    const tree = draw(NoLongerRuns, { route: 'r1', number: '1' });
+    expect(text(tree.find((n) => n.type === 'h2' && n.props.id === 'gone-title')!.props.children)).toBe('Tell us route 1 no longer runs?');
+    expect(tree.find((n) => n.type === 'dialog')!.props.class).toBe('sheet-dialog modal-sheet');
+    expect(tree.find((n) => n.type === 'textarea')!.props.required).toBe(false);
+    const submit = tree.find((n) => n.type === 'form')!.props.onSubmit as (e: unknown) => void;
+    const send = (value: string) => submit({ preventDefault: () => {}, currentTarget: { text: { value }, reportValidity: () => false } });
+    send('   ');
+    send(' Stopped in March. ');
+    expect(queue.sent).toEqual([
+      { kind: 'problem', appVersion: version, clientId: 'c-test', route: 'r1', text: NO_LONGER_RUNS },
+      { kind: 'problem', appVersion: version, clientId: 'c-test', route: 'r1', text: `${NO_LONGER_RUNS}\n\nStopped in March.` },
+    ]);
+    expect(hooks[0]).toBe(false);
   });
 });
 

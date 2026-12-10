@@ -214,8 +214,10 @@ export async function postNoLongerRuns(env: GitHubEnv, known: number | undefined
   const bodyFor = (issue?: number) => noLongerRunsIssue(routeId, number, riders, date, issue).body
   const reopened = await reopen(env, known, { body: bodyFor(known) })
   if (reopened === false) return undefined
-  const issue = reopened ? known : await createIssue(env, noLongerRunsIssue(routeId, number, riders, date), [LABEL, DATA_LABEL])
+  if (reopened) return (await comment(env, known!, report)) ? known : undefined
+  const issue = await createIssue(env, noLongerRunsIssue(routeId, number, riders, date), [LABEL, DATA_LABEL])
   if (!issue) return undefined
-  if (!reopened) await send(env, 'PATCH', `/issues/${issue}`, { body: bodyFor(issue) })
-  return (await comment(env, issue, report)) ? issue : undefined
+  await send(env, 'PATCH', `/issues/${issue}`, { body: bodyFor(issue) })
+  await comment(env, issue, report)
+  return issue
 }

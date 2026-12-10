@@ -847,8 +847,7 @@ label.list-item {
   resize: vertical;
 }
 .report .here,
-.fix-stop .here,
-.confirm-sheet .here {
+.modal-sheet .here {
   margin: 0;
 }
 
@@ -1488,17 +1487,15 @@ body[data-snackbar] .nearby-fab {
 .sheet-dialog.closing {
   opacity: 0;
 }
-.fix-stop,
-.confirm-sheet {
+.modal-sheet {
   background: none;
 }
-.fix-stop > .sheet-behind,
-.confirm-sheet > .sheet-behind,
+.modal-sheet > .sheet-behind,
 .search-view::before {
   background: var(--plate);
   opacity: 0.32;
 }
-.fix-stop .list {
+.modal-sheet .list {
   margin: 0;
 }
 .sheet-behind {

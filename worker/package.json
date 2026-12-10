@@ -2,6 +2,9 @@
   "name": "mangalore-bus-reports",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test": "cd .. && vitest run tests/worker.test.ts"
+  },
   "devDependencies": {
     "wrangler": "^4.172.1"
   }

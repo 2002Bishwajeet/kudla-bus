@@ -4,7 +4,7 @@ import { haptic } from '../haptics';
 import { t } from '../i18n/t';
 import { noLongerRuns, problem, type Correction, type WorkerReport } from '../report';
 import { clientId, sendReport, type Outcome } from '../report-queue';
-import { SheetHead, useModal } from './BottomSheet';
+import { ModalSheet } from './BottomSheet';
 import { Flag } from './icons';
 import { showSnackbar } from './Snackbar';
 
@@ -46,54 +46,18 @@ export const WrongBus = ({ report, beside }: { report: Correction; beside?: Comp
   <Report label="report.wrongBus" toReport={(text, client) => problem(report, text, client)} beside={beside} />
 );
 
-interface NoLongerRunsProps {
-  route: string;
-  number: string;
-}
-
-function NoLongerRunsSheet({ route, number, onClose }: NoLongerRunsProps & { onClose: () => void }) {
-  const dialog = useModal();
-  const field = useId();
-  const send = (e: Event) => {
-    e.preventDefault();
-    deliver(noLongerRuns(route, (e.currentTarget as HTMLFormElement).note.value, clientId()));
-    onClose();
-  };
-  return (
-    <dialog
-      ref={dialog}
-      class="sheet-dialog confirm-sheet"
-      aria-labelledby="gone-title"
-      onCancel={(e) => {
-        e.preventDefault();
-        onClose();
-      }}
-    >
-      <div class="sheet-behind" onClick={onClose} />
-      <section class="sheet">
-        <SheetHead id="gone-title" title={t('report.goneAsk', { number })} onClose={onClose} />
-        <div class="sheet-body">
-          <form class="here" onSubmit={send}>
-            <label for={field}>{t('report.note')}</label>
-            <textarea id={field} name="note" rows={3} maxLength={800} />
-            <button class="btn" type="submit">
-              {t('report.send')}
-            </button>
-          </form>
-        </div>
-      </section>
-    </dialog>
-  );
-}
-
-export function NoLongerRuns(props: NoLongerRunsProps) {
+export function NoLongerRuns({ route, number }: { route: string; number: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <button class="btn-text" type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}>
         {t('report.gone')}
       </button>
-      {open && <NoLongerRunsSheet {...props} onClose={() => setOpen(false)} />}
+      {open && (
+        <ModalSheet id="gone-title" title={t('report.goneAsk', { number })} onClose={() => setOpen(false)}>
+          <ReportForm label="report.note" optional toReport={(note, client) => noLongerRuns(route, note, client)} onSent={() => setOpen(false)} />
+        </ModalSheet>
+      )}
     </>
   );
 }
@@ -101,17 +65,19 @@ export function NoLongerRuns(props: NoLongerRunsProps) {
 interface ReportFormProps {
   toReport: (text: string, clientId: string) => WorkerReport;
   onSent: () => void;
+  label?: string;
+  optional?: boolean;
   children?: ComponentChildren;
 }
 
-export function ReportForm({ toReport, onSent, children }: ReportFormProps) {
+export function ReportForm({ toReport, onSent, label = 'report.what', optional = false, children }: ReportFormProps) {
   const field = useId();
   const send = (e: Event) => {
     e.preventDefault();
     const form = e.currentTarget as HTMLFormElement;
     const input = form.text as HTMLTextAreaElement;
     const text = input.value.trim();
-    if (!text) {
+    if (!text && !optional) {
       input.value = '';
       return void form.reportValidity();
     }
@@ -121,8 +87,8 @@ export function ReportForm({ toReport, onSent, children }: ReportFormProps) {
   return (
     <form class="here" onSubmit={send}>
       {children}
-      <label for={field}>{t('report.what')}</label>
-      <textarea id={field} name="text" rows={3} maxLength={800} required />
+      <label for={field}>{t(label)}</label>
+      <textarea id={field} name="text" rows={3} maxLength={800} required={!optional} />
       <button class="btn" type="submit">
         {t('report.send')}
       </button>

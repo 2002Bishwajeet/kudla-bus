@@ -370,6 +370,8 @@ describe('GitHub issues for rider reports', () => {
   function fakeGitHub() {
     const state = {
       down: false,
+      failComments: 0,
+      slowIssueMs: 0,
       tries: 0,
       networkFetches: 0,
       issues: [] as Issue[],
@@ -394,6 +396,7 @@ describe('GitHub issues for rider reports', () => {
         if (path === '/issues') state.tries++;
         if (state.down) return new Response('down', { status: 502 });
         if (path === '/issues') {
+          await new Promise((done) => setTimeout(done, state.slowIssueMs));
           const issue = { number: 100 + state.issues.length, ...body };
           state.issues.push(issue);
           return Response.json({ number: issue.number }, { status: 201 });
@@ -408,6 +411,10 @@ describe('GitHub issues for rider reports', () => {
         }
         const comment = /^\/issues\/(\d+)\/comments$/.exec(path);
         if (!comment) return new Response(null, { status: 404 });
+        if (state.failComments > 0) {
+          state.failComments--;
+          return new Response('secondary rate limit', { status: 403 });
+        }
         state.comments.push({ issue: Number(comment[1]), body: body.body });
         return Response.json({}, { status: 201 });
       }),
@@ -674,6 +681,34 @@ describe('GitHub issues for rider reports', () => {
       expect(gh.issues[0].body).toContain('**Riders who reported it:** 2');
       expect(gh.issues[0].body).toContain('"source":"#100"');
       expect([1, 2, 3].map((id) => issueOf(app.db, id).issue)).toEqual([100, 100, 100]);
+    });
+
+    it('keeps the issue it opened when the first comment fails, so a retry adds to it instead of opening another', async () => {
+      const gh = fakeGitHub();
+      const app = setup({ github: true });
+      gh.failComments = 1;
+      await gone(app, 'r9', 'Stopped running in March.');
+      expect(gh.issues).toHaveLength(1);
+      expect(issueOf(app.db, 1)).toEqual({ issue: 100, tries: 1 });
+      await worker.scheduled(undefined, app.env);
+      await gone(app, 'r9', 'Still gone', 'c-another-phone');
+      expect(gh.issues.map((i) => i.title)).toEqual(['Route 9 reported as no longer running']);
+      expect(gh.comments.map((c) => c.issue)).toEqual([100]);
+    });
+
+    it('opens one issue when two riders report the route at once, and adds the later report to it on the daily run', async () => {
+      const gh = fakeGitHub();
+      const app = setup({ github: true });
+      gh.slowIssueMs = 50;
+      const statuses = await Promise.all([app.post(noLongerRuns('r9', 'First', mark.clientId)), app.post(noLongerRuns('r9', 'Second', 'c-another-phone'))]);
+      expect(statuses.map((r) => r.status)).toEqual([201, 201]);
+      await app.settle();
+      expect(gh.issues.map((i) => i.title)).toEqual(['Route 9 reported as no longer running']);
+      await worker.scheduled(undefined, app.env);
+      expect(gh.issues).toHaveLength(1);
+      expect(gh.comments.map((c) => c.issue)).toEqual([100, 100]);
+      expect([1, 2].map((id) => issueOf(app.db, id).issue)).toEqual([100, 100]);
+      expect(gh.issues[0].body).toContain('**Riders who reported it:** 2');
     });
 
     it('gives another route its own issue, and leaves a Wrong bus? report about the route to its own issue', async () => {
