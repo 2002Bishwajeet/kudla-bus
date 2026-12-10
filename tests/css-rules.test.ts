@@ -213,6 +213,19 @@ describe('layout rules in components.css', () => {
     expect(ruleBodies(components, /\.shell-main:has\(\.search-view\)\s*$/).join()).toMatch(/view-transition-name:\s*none/);
   });
 
+  test('outside a running transition (data-nav) nothing gives main a stacking context that would trap the search view (#275)', () => {
+    const uncommented = components.replace(/\/\*[\s\S]*?\*\//g, '');
+    const onMain = /\.shell-main(?::[\w-]+\((?:[^()]|\([^()]*\))*\))*$/;
+    for (const [, selectors, body] of uncommented.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+      for (const selector of selectors.split(',').map((s) => s.trim()).filter((s) => onMain.test(s))) {
+        expect(body, selector).not.toMatch(/(?:^|[;\s])(?:transform|filter|contain|animation[\w-]*|isolation|will-change)\s*:/);
+        if (/view-transition-name/.test(body) && !/^\.shell-main(?::has\(\.search-view\))?$/.test(selector)) {
+          expect(selector).toMatch(/^\[data-nav=/);
+        }
+      }
+    }
+  });
+
   test('a stop row clips its overflow, so the focus ring on its I am here and maps buttons sits inside them', () => {
     expect(ruleBodies(components, /^\s*\.stop-actions > :focus-visible\s*$/).join()).toMatch(/outline-offset:\s*-3px/);
   });

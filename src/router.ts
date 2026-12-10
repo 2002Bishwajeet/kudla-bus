@@ -113,6 +113,7 @@ export function navKind(from: AppRoute, to: AppRoute, back: boolean): Nav | unde
 }
 
 let batch: (() => void)[] | undefined
+let latest: ViewTransition | undefined
 const STUCK_MS = 1500
 
 // iOS WebKit stalls a view transition until the next scroll, leaving the old screen frozen over the new one.
@@ -124,14 +125,17 @@ export function transition(update: () => void, nav = ''): void {
   document.documentElement.dataset.nav = nav
   if (batch) return void batch.push(update)
   const updates = (batch = [update])
-  const running = document.startViewTransition(async () => {
+  const running = (latest = document.startViewTransition(async () => {
     batch = undefined
     clearMorph()
     updates.forEach((u) => u())
-  })
+  }))
   // A transition left running hides every named element behind its snapshot; end any that outlives every animation.
   const stuck = setTimeout(() => running.skipTransition(), STUCK_MS)
-  void running.finished.finally(() => clearTimeout(stuck))
+  void running.finished.finally(() => {
+    clearTimeout(stuck)
+    if (latest === running) delete document.documentElement.dataset.nav
+  })
 }
 
 export function navigated(oldURL: string, show: (to: AppRoute) => void): void {
