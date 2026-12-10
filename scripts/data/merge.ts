@@ -423,12 +423,15 @@ export function buildNetwork(
     (stop.points ??= []).push(point);
   }
 
-  // Places: named landmarks and place names within 800 m of a stop, minus the features already used as stops.
+  // Places: named landmarks and place names within 800 m of a stop, minus the features already used as stops unless
+  // the previous build had the place, so a saved place keeps resolving (#284).
   const usedElements = new Set(Array.from(groups.values()).flatMap((g) => (g.keys.some((k) => sourcedKeys.has(k)) ? g.m.elements : [])));
+  const placeBase = (p: { name: string }) => slug(p.name);
+  const placeBefore = (e: SlimElement) => previous.places.some((q) => placeBase(q) === slug(e.tags.name) && haversine(q, { lat: e.lat!, lon: e.lon! }) <= SAME_STOP_M);
   const placeTags: Record<string, string>[] = [];
   const places: Place[] = [];
   const candidates = raw.overpass.elements
-    .filter((e) => e.lat !== undefined && e.lon !== undefined && e.tags.name && (e.tags.place || isLandmark(e.tags)) && !usedElements.has(e))
+    .filter((e) => e.lat !== undefined && e.lon !== undefined && e.tags.name && (e.tags.place || isLandmark(e.tags)) && (!usedElements.has(e) || placeBefore(e)))
     .sort((a, b) => byText(a.tags.name, b.tags.name) || a.lat! - b.lat! || a.lon! - b.lon!);
   for (const e of candidates) {
     const p = { lat: e.lat!, lon: e.lon! };
@@ -437,7 +440,6 @@ export function buildNetwork(
     places.push({ id: '', name: e.tags.name, lat: round5(p.lat), lon: round5(p.lon), nearStopIds: near });
     placeTags.push(e.tags);
   }
-  const placeBase = (p: Place) => slug(p.name);
   const keptPlaces = keptIds(previous.places, placeBase, places, placeBase);
   const takenPlaces = new Set(keptPlaces.values());
   for (const p of [...places].sort((a, b) => byText(placeBase(a), placeBase(b)) || a.lat - b.lat || a.lon - b.lon)) p.id = keptPlaces.get(p) ?? claim(takenPlaces, placeBase(p));

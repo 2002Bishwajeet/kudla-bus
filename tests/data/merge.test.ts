@@ -414,6 +414,14 @@ describe('stable ids and the id history', () => {
     keepsEveryId(after.network);
   });
 
+  test('keeps a place under its id when a route makes its OSM feature a stop, so a saved place still resolves (#284)', () => {
+    const toTownHall = { routes: [mbusRoute('94', ['p-bank', 'p-th'])], places: [{ id: 'p-th', name: 'Town Hall', slug: 'town-hall' }] };
+    const after = build(toTownHall).network;
+    expect(after.routes.find((r) => r.number === '94')!.stopIds).toEqual(['state-bank', 'town-hall']);
+    keepsEveryId(after);
+    expect(build(toTownHall, {}, { ...network, places: [] }).network.places).toEqual([]);
+  });
+
   test('gives namesake places farther apart than one stop -2, -3 from south to north', () => {
     const elements = [node(23, 12.9, 74.841, { name: 'Town Hall', amenity: 'townhall' }), node(24, 12.866, 74.841, { name: 'Town Hall', amenity: 'townhall' })];
     expect(build({ elements }).network.places.map((p) => `${p.id} ${p.lat}`)).toEqual(['town-hall 12.861', 'town-hall-2 12.866', 'town-hall-3 12.9']);

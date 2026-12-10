@@ -7476,6 +7476,16 @@
    ]
   },
   {
+   "id": "adyapadi",
+   "name": "Adyapadi",
+   "lat": 12.94902,
+   "lon": 74.88416,
+   "nearStopIds": [
+    "adyapadi",
+    "kenjar-airport"
+   ]
+  },
+  {
    "id": "adyar-plaza",
    "name": "Adyar Plaza",
    "lat": 12.87104,
@@ -12575,6 +12585,20 @@
    ]
   },
   {
+   "id": "urva",
+   "name": "Urva",
+   "lat": 12.89827,
+   "lon": 74.83552,
+   "nearStopIds": [
+    "urwa",
+    "urwa-store",
+    "kottara",
+    "ashoknagar",
+    "chilimbi",
+    "kapikad"
+   ]
+  },
+  {
    "id": "urva-store-market",
    "name": "Urva Store Market",
    "lat": 12.90049,
@@ -13071,6 +13095,7 @@
    "10": "adarsh-lodge",
    "11": "adimar",
    "12": "adimayee-temple",
+   "13": "adyapadi",
    "14": "adyar-plaza",
    "15": "air-india-memorial-park",
    "16": "ak-international-lodge",
@@ -13497,6 +13522,7 @@
    "437": "university-guest-house",
    "438": "university-medical-center-kmc",
    "439": "urban-health-centre",
+   "440": "urva",
    "441": "urva-store-market",
    "442": "urwa-marigudi",
    "443": "urwa-market",
@@ -13538,7 +13564,7 @@
   }
  },
  "searchIndex": {
-  "k": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+  "k": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
   "ids": [
    "addoor",
    "adyapadi",
@@ -13704,6 +13730,7 @@
    "adarsh-lodge",
    "adimar",
    "adimayee-temple",
+   "adyapadi",
    "adyar-plaza",
    "air-india-memorial-park",
    "ak-international-lodge",
@@ -14144,6 +14171,7 @@
    "university-guest-house",
    "university-medical-center-kmc",
    "urban-health-centre",
+   "urva",
    "urva-store-market",
    "urwa-marigudi",
    "urwa-market",
@@ -14566,6 +14594,7 @@
    "adarsh lodge",
    "adimar|ಅಡಿಮಾರ್",
    "adimayee temple",
+   "adyapadi|ಅದ್ಯಪಾಡಿ",
    "adyar plaza",
    "air india memorial park",
    "ak international lodge",
@@ -15006,6 +15035,7 @@
    "university guest house",
    "university medical center kmc",
    "urban health centre|ಗ್ರಾಮಂತಾರ ಆರೋಗ್ಯ ಕೇಂದ್ರ",
+   "urva|ಉರ್ವ",
    "urva store market",
    "urwa marigudi|ಉರ್ವ ಮಾರಿಗುಡಿ",
    "urwa market|ಉರ್ವ ಮೈದಾನ",
