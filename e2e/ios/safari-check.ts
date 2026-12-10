@@ -27,6 +27,7 @@ const APP_VERSION = en['settings.appVersion'].replace('{version}', appVersion())
 
 const SEARCH_BAR = '.top-field .search-bar';
 const SEARCH_BOX = '.search-panel input[type="search"]';
+const SEARCH_RESULT = '.search-panel .search-results .list-item';
 const SEARCH_BACK = `.search-panel [aria-label="${en['action.back']}"]`;
 const TOP_BAR = 'header.top-area';
 const STOP_CARD = 'main .stop-card .stop-card-link';
@@ -95,10 +96,10 @@ const assertTestOrigin = (origin: string) => {
 };
 
 
-async function check(step: string, targets: Record<string, string>, judge: (m: Measured) => string[] = () => []) {
+async function check(step: string, targets: Record<string, string>, judge: (m: Measured) => string[] = () => [], note = '') {
   const m = (await browser.execute(measure, targets)) as Measured;
   assertTestOrigin(m.origin);
-  await report(step, [...layoutProblems(m), ...judge(m)], `scrollY ${Math.round(m.scrollY)}`);
+  await report(step, [...layoutProblems(m), ...judge(m)], [`scrollY ${Math.round(m.scrollY)}`, note].filter(Boolean).join('<br>'));
 }
 
 const waitFor = (selector: string, timeout = 30_000) =>
@@ -223,11 +224,20 @@ try {
   await tap(SEARCH_BOX);
   await browser.pause(1_000);
   await typeOnKeyboard(TYPED);
-  await browser.pause(1_000);
-  await check('search-typed', { 'search box': SEARCH_BOX }, (m) => {
+  const typedAt = Date.now();
+  // On a busy CI runner the simulator's web view can take seconds to receive keys the keyboard already took.
+  const caughtUp = await browser
+    .waitUntil(
+      async () =>
+        (await browser.execute((box, typed) => document.querySelector<HTMLInputElement>(box)?.value === typed, SEARCH_BOX, TYPED)) &&
+        (await browser.execute(isShown, SEARCH_RESULT)),
+      { timeout: 15_000, interval: 250 },
+    )
+    .then(() => true, () => false);
+  await check('search-typed', { 'search box': SEARCH_BOX, 'first result': SEARCH_RESULT }, (m) => {
     const typed = m.seen['search box']?.text;
     return typed === TYPED ? [] : [`typing "${TYPED}" on the keyboard left "${typed}" in the search box`];
-  });
+  }, caughtUp ? `text and results in ${Date.now() - typedAt} ms` : '');
   await closeSearch();
   await check('search-closed', { 'search bar': SEARCH_BAR, 'top bar': TOP_BAR });
 
