@@ -49,7 +49,6 @@ export const gapRow = (page: Page) =>
     .first();
 export const imHere = (page: Page) => gapRow(page).getByRole('button', { name: `${en['here.button']}: ${gapName()}`, exact: true });
 
-/** A stop's bus list: "Buses at …" on a card or a one-way stop, "Toward …" per direction on the stop screen (#297). */
 export const busList = (scope: Locator) =>
   scope.getByRole('list', { name: new RegExp(`^(${en['nearby.routesAt'].split('{')[0]}|${en['nearby.toward'].split('{')[0]})`) }).first();
 

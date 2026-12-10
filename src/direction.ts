@@ -6,19 +6,14 @@ import type { Route } from './types';
 export interface Heading {
   route: Route;
   next: string;
-  /** Runs from the route's `to` back to its `from`. */
   back: boolean;
-  /** The stops still ahead, in the order the bus reaches them. */
   after: string[];
 }
 
 export interface DirectionGroup {
-  /** Undefined for the routes that end here. */
   next?: string;
-  /** The furthest stop past `next` that every route in the group reaches. */
   far?: string;
   routes: Route[];
-  /** Ids of the routes in this group that run back from `to` to `from`. */
   back: Set<string>;
 }
 
@@ -36,7 +31,6 @@ export const headsign = ({ route, back }: Heading): string => (back ? route.from
 export const rideHeading = (route: Route, ride: Ride): Heading | undefined =>
   headings(route, ride.boardStopId).find((h) => h.next === ride.stopIds[1]);
 
-/** True when the stop has its own boarding point for this ride's bus and direction (docs/SPEC.md → Boarding points). */
 export const boardsAtPoint = (stop: Spot, ride: Ride): boolean => boardingPoint(stop, ride.routeId, ride.stopIds[1]) !== stop;
 
 function furthestShared(group: Heading[]): string | undefined {
@@ -50,7 +44,6 @@ function furthestShared(group: Heading[]): string | undefined {
   return n > 1 ? first.after[n - 1] : undefined;
 }
 
-/** The routes at a stop, one group per next stop, the biggest first; routes that end here come last. */
 export function byDirection(routes: Route[], stopId: string): DirectionGroup[] {
   const ways = new Map<string, Heading[]>();
   const ending: Route[] = [];

@@ -20,7 +20,6 @@ interface RouteListProps {
   data: NetworkData;
   selected?: string;
   label?: string;
-  /** Ids of routes to show running from `to` back to `from`. */
   back?: Set<string>;
 }
 

@@ -98,7 +98,6 @@ export function RidePlates({ data, rides, linked }: { data: NetworkData; rides: 
   );
 }
 
-/** Which way the ride's bus goes from where you board it, and which side of the road to wait on. */
 export function BoardDirection({ data, ride }: { data: NetworkData; ride: Ride }) {
   const route = data.routeById.get(ride.routeId)!;
   const heading = rideHeading(route, ride);
