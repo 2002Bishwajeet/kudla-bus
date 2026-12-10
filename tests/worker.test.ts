@@ -371,6 +371,7 @@ describe('GitHub issues for rider reports', () => {
     const state = {
       down: false,
       failComments: 0,
+      failPatches: 0,
       slowIssueMs: 0,
       tries: 0,
       networkFetches: 0,
@@ -405,6 +406,10 @@ describe('GitHub issues for rider reports', () => {
         if (issue && init.method === 'PATCH') {
           const found = state.issues.find((i) => i.number === Number(issue[1]));
           if (!found) return new Response(null, { status: 404 });
+          if (state.failPatches > 0) {
+            state.failPatches--;
+            return new Response('secondary rate limit', { status: 403 });
+          }
           if (body.state === 'open') state.closed.delete(found.number);
           if (body.body) found.body = body.body;
           return Response.json({});
@@ -661,9 +666,10 @@ describe('GitHub issues for rider reports', () => {
       expect(labels).toEqual(['rider-report', 'data']);
       expect(body).toContain(JSON.stringify({ type: 'discontinue', routeId: 'r9', source: `#${number}`, date: today() }));
       expect(body).toContain('**Riders who reported it:** 1');
-      expect(gh.comments).toEqual([{ issue: number, body: expect.stringContaining('Stopped running in March.') }]);
-      expect(gh.comments[0].body).not.toContain('98450');
-      expect(gh.comments[0].body).not.toContain('[no longer runs]');
+      expect(body).toContain('Stopped running in March.');
+      expect(body).not.toContain('98450');
+      expect(body).not.toContain('[no longer runs]');
+      expect(gh.comments).toEqual([]);
       expect(issueOf(app.db, 1)).toEqual({ issue: number, tries: 1 });
     });
 
@@ -676,37 +682,46 @@ describe('GitHub issues for rider reports', () => {
       await gone(app, 'r9', 'Still gone');
       expect(gh.issues.map((i) => i.title)).toEqual(['Route 9 reported as no longer running']);
       expect(gh.closed.has(100)).toBe(false);
-      expect(gh.comments.map((c) => c.issue)).toEqual([100, 100, 100]);
-      expect(gh.comments[1].body).toContain('Not since Diwali');
+      expect(gh.comments.map((c) => c.issue)).toEqual([100, 100]);
+      expect(gh.comments[0].body).toContain('Not since Diwali');
       expect(gh.issues[0].body).toContain('**Riders who reported it:** 2');
+      expect(gh.issues[0].body).toContain('## First report');
       expect(gh.issues[0].body).toContain('"source":"#100"');
       expect([1, 2, 3].map((id) => issueOf(app.db, id).issue)).toEqual([100, 100, 100]);
     });
 
-    it('keeps the issue it opened when the first comment fails, so a retry adds to it instead of opening another', async () => {
+    it("opens the issue with the first rider's note in it, and a later report adds the discontinue line a failed update left out", async () => {
       const gh = fakeGitHub();
       const app = setup({ github: true });
       gh.failComments = 1;
+      gh.failPatches = 1;
       await gone(app, 'r9', 'Stopped running in March.');
       expect(gh.issues).toHaveLength(1);
+      expect(gh.issues[0].body).toContain('Stopped running in March.');
+      expect(gh.issues[0].body).not.toContain('discontinue');
       expect(issueOf(app.db, 1)).toEqual({ issue: 100, tries: 1 });
-      await worker.scheduled(undefined, app.env);
       await gone(app, 'r9', 'Still gone', 'c-another-phone');
+      await worker.scheduled(undefined, app.env);
       expect(gh.issues.map((i) => i.title)).toEqual(['Route 9 reported as no longer running']);
-      expect(gh.comments.map((c) => c.issue)).toEqual([100]);
+      expect(gh.issues[0].body).toContain('Stopped running in March.');
+      expect(gh.issues[0].body).toContain('"source":"#100"');
+      expect(gh.comments).toEqual([{ issue: 100, body: expect.stringContaining('Still gone') }]);
+      expect(issueOf(app.db, 2)).toEqual({ issue: 100, tries: 2 });
     });
 
     it('opens one issue when two riders report the route at once, and adds the later report to it on the daily run', async () => {
       const gh = fakeGitHub();
       const app = setup({ github: true });
       gh.slowIssueMs = 50;
-      const statuses = await Promise.all([app.post(noLongerRuns('r9', 'First', mark.clientId)), app.post(noLongerRuns('r9', 'Second', 'c-another-phone'))]);
+      const statuses = await Promise.all([app.post(noLongerRuns('r9', 'Gone since March', mark.clientId)), app.post(noLongerRuns('r9', 'Gone since April', 'c-another-phone'))]);
       expect(statuses.map((r) => r.status)).toEqual([201, 201]);
       await app.settle();
       expect(gh.issues.map((i) => i.title)).toEqual(['Route 9 reported as no longer running']);
       await worker.scheduled(undefined, app.env);
       expect(gh.issues).toHaveLength(1);
-      expect(gh.comments.map((c) => c.issue)).toEqual([100, 100]);
+      expect(gh.comments.map((c) => c.issue)).toEqual([100]);
+      const filed = [gh.issues[0].body, gh.comments[0].body].join();
+      for (const note of ['Gone since March', 'Gone since April']) expect(filed.split(note)).toHaveLength(2);
       expect([1, 2].map((id) => issueOf(app.db, id).issue)).toEqual([100, 100]);
       expect(gh.issues[0].body).toContain('**Riders who reported it:** 2');
     });
@@ -724,7 +739,7 @@ describe('GitHub issues for rider reports', () => {
         'Rider report: 9 — Runs only till Pumpwell now.',
         'Route 15 reported as no longer running',
       ]);
-      expect(gh.comments.map((c) => c.issue)).toEqual([100, 102, 100]);
+      expect(gh.comments.map((c) => c.issue)).toEqual([100]);
     });
 
     it('leaves a report past the daily limit to the digest, and files the next one under its own issue', async () => {
@@ -739,7 +754,7 @@ describe('GitHub issues for rider reports', () => {
       app.db.exec("UPDATE reports SET filed_at = date('now', '-1 day') WHERE filed_at IS NOT NULL");
       await gone(app, 'r9');
       expect(gh.issues.map((i) => i.title)).toEqual(['Rider stop marks', 'Route 9 reported as no longer running']);
-      expect(gh.comments.map((c) => c.issue)).toEqual([101]);
+      expect(gh.comments).toEqual([]);
     });
   });
 });

@@ -192,32 +192,37 @@ export type NoLongerRunsRow = ProblemRow & { route: string; text: string }
 
 export const isNoLongerRuns = (row: ProblemRow): row is NoLongerRunsRow => !!row.route && !!row.text?.startsWith(NO_LONGER_RUNS)
 
-function noLongerRunsIssue(routeId: string, number: string, riders: number, date: string, issue?: number): Issue {
+function noLongerRunsIssue(routeId: string, number: string, riders: number, date: string, first: string, issue?: number): Issue {
   const correction = { type: 'discontinue', routeId, source: `#${issue}`, date }
   return {
     title: `Route ${number} reported as no longer running`,
     body: [
-      `Riders say route ${code(number)} no longer runs. Each report is a comment below.`,
+      `Riders say route ${code(number)} no longer runs. The first report is below; each later one is a comment.`,
       `**Riders who reported it:** ${riders}`,
       issue && `Once it is confirmed, add this to \`data/manual/corrections.json\`:\n\n${fenced(JSON.stringify(correction))}`,
+      `## First report\n\n${first}`,
     ]
       .filter(Boolean)
       .join('\n\n'),
   }
 }
 
-export async function postNoLongerRuns(env: GitHubEnv, known: number | undefined, row: NoLongerRunsRow, riders: number, net: Names): Promise<number | undefined> {
+interface KnownIssue {
+  issue: number
+  first: NoLongerRunsRow
+}
+
+export async function postNoLongerRuns(env: GitHubEnv, known: KnownIssue | undefined, row: NoLongerRunsRow, riders: number, net: Names): Promise<number | undefined> {
   const routeId = scrub(row.route)
   const number = net.routes.get(row.route) ?? routeId
   const date = row.createdAt.slice(0, 10)
-  const report = problemIssue({ ...row, text: row.text.slice(NO_LONGER_RUNS.length).trim() || null }, net).body
-  const bodyFor = (issue?: number) => noLongerRunsIssue(routeId, number, riders, date, issue).body
-  const reopened = await reopen(env, known, { body: bodyFor(known) })
-  if (reopened === false) return undefined
-  if (reopened) return (await comment(env, known!, report)) ? known : undefined
-  const issue = await createIssue(env, noLongerRunsIssue(routeId, number, riders, date), [LABEL, DATA_LABEL])
-  if (!issue) return undefined
-  await send(env, 'PATCH', `/issues/${issue}`, { body: bodyFor(issue) })
-  await comment(env, issue, report)
+  const report = (r: NoLongerRunsRow) => problemIssue({ ...r, text: r.text.slice(NO_LONGER_RUNS.length).trim() || null }, net).body
+  const issueFor = (first: NoLongerRunsRow, issue?: number) => noLongerRunsIssue(routeId, number, riders, date, report(first), issue)
+  if (known) {
+    const reopened = await reopen(env, known.issue, { body: issueFor(known.first, known.issue).body })
+    if (reopened !== undefined) return reopened && (await comment(env, known.issue, report(row))) ? known.issue : undefined
+  }
+  const issue = await createIssue(env, issueFor(row), [LABEL, DATA_LABEL])
+  if (issue) await send(env, 'PATCH', `/issues/${issue}`, { body: issueFor(row, issue).body })
   return issue
 }

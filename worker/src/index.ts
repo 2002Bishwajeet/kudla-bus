@@ -80,6 +80,7 @@ const SAME_ROUTE_GONE = "kind = 'problem' AND route = ?1 AND instr(text, ?2) = 1
 const CLAIMED_BEFORE = `filed_at > ${ago('-5 minutes')} AND (filed_at, id) < (SELECT filed_at, id FROM reports WHERE id = ?3)`
 const ROUTE_ISSUE_OR_EARLIER_CLAIM = `SELECT issue FROM reports WHERE ${SAME_ROUTE_GONE} AND filed_at IS NOT NULL AND (issue IS NOT NULL OR ${CLAIMED_BEFORE})
   ORDER BY issue IS NULL, id DESC LIMIT 1`
+const FIRST_ON_ISSUE = `SELECT ${PROBLEM_FIELDS} FROM reports WHERE issue = ?1 ORDER BY filed_at, id LIMIT 1`
 const ROUTE_RIDERS = `SELECT COUNT(DISTINCT rider) AS riders FROM reports WHERE ${SAME_ROUTE_GONE}`
 
 const isText = (v: unknown, max: number) => typeof v === 'string' && v.length > 0 && v.length <= max
@@ -132,8 +133,10 @@ async function fileNoLongerRuns(env: Env, row: NoLongerRunsRow, net: NetworkName
   const same = [row.route, NO_LONGER_RUNS]
   const known = await env.DB.prepare(ROUTE_ISSUE_OR_EARLIER_CLAIM).bind(...same, row.id).first<{ issue: number | null }>()
   if (known && !known.issue) return undefined
+  const issue = known?.issue
+  const first = issue ? await env.DB.prepare(FIRST_ON_ISSUE).bind(issue).first<NoLongerRunsRow>() : null
   const { riders } = (await env.DB.prepare(ROUTE_RIDERS).bind(...same).first<{ riders: number }>())!
-  return postNoLongerRuns(env, known?.issue ?? undefined, row, riders, await net())
+  return postNoLongerRuns(env, issue && first ? { issue, first } : undefined, row, riders, await net())
 }
 
 async function fileProblem(env: Env, id: number, net: NetworkNames): Promise<void> {
