@@ -44,7 +44,8 @@ describe('generated search pages (#241)', () => {
     for (const [path] of html) expect(PAGE_DIRS.some((d) => path.startsWith(`${d}/`))).toBe(true);
     for (const d of PAGE_DIRS) expect(workbox?.globIgnores).toContain(`${d}/**`);
     const denied = (path: string) => workbox?.navigateFallbackDenylist?.some((re) => re.test(path));
-    for (const path of ['/route/45c/', '/stop/x/', '/routes/']) expect(denied(path), path).toBe(true);
+    for (const path of ['/route/45c/', '/stop/x/', '/routes/', '/sitemap.xml', '/robots.txt'])
+      expect(denied(path), path).toBe(true);
     for (const path of ['/', '/index.html']) expect(denied(path), path).toBe(false);
   });
 
