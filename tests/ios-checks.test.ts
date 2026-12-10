@@ -1,9 +1,11 @@
-import { expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import {
   launchProblems,
   layoutProblems,
+  screenProbe,
   screenProblem,
   sheetProblems,
+  watchScreen,
   type Measured,
   type Seen,
 } from '../e2e/ios/checks.ts';
@@ -71,6 +73,39 @@ test('screenProblem allows 2 s from the tap to the screen showing (#271)', () =>
   expect(screenProblem({ tapped: 1000, shown: 3400 }, 2000)).toBe('the screen showed 2400 ms after the tap, over 2000 ms');
   expect(screenProblem({ tapped: 1000, shown: 0 }, 2000)).toBe('the screen never showed after the tap');
   expect(screenProblem({ tapped: 0, shown: 0 }, 2000)).toBe('the tap never reached the page');
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+test('watchScreen times its 10 s window from the tap, which can come long after it started', () => {
+  let now = 0;
+  let nextFrame: FrameRequestCallback | undefined;
+  let onClick = () => {};
+  let planShown = false;
+  const plan = { getBoundingClientRect: () => ({ top: 100, bottom: 200, left: 0, right: 300, height: 100 }), contains: (e: unknown) => e === plan };
+  vi.spyOn(performance, 'now').mockImplementation(() => now);
+  vi.stubGlobal('window', {});
+  vi.stubGlobal('innerHeight', 800);
+  vi.stubGlobal('addEventListener', (_: string, listener: () => void) => (onClick = listener));
+  vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => (nextFrame = f));
+  vi.stubGlobal('document', { querySelector: () => (planShown ? plan : null), elementFromPoint: () => plan });
+  const frameAt = (ms: number) => {
+    now = ms;
+    const f = nextFrame;
+    nextFrame = undefined;
+    f?.(ms);
+  };
+
+  watchScreen('main .plan-ends');
+  for (let t = 16; t <= 14_000; t += 16) frameAt(t);
+  onClick();
+  planShown = true;
+  frameAt(14_016);
+
+  expect(screenProbe()).toEqual({ tapped: 14_000, shown: 14_016 });
 });
 
 test('launchProblems wants a matching launch image in light and in dark', () => {

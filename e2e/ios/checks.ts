@@ -79,14 +79,13 @@ export function watchScreen(selector: string): void {
   const probe: ScreenProbe = { tapped: 0, shown: 0 };
   (window as unknown as { __screen: ScreenProbe }).__screen = probe;
   addEventListener('click', () => (probe.tapped = performance.now()), { capture: true, once: true });
-  const until = performance.now() + 10_000;
   const look = (now: number) => {
     const el = document.querySelector(selector);
     const r = el?.getBoundingClientRect();
     const onScreen = !!r && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight;
     const hit = onScreen ? document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2) : null;
     if (probe.tapped && el && hit && el.contains(hit)) probe.shown = now;
-    else if (now < until) requestAnimationFrame(look);
+    else if (!probe.tapped || now < probe.tapped + 10_000) requestAnimationFrame(look);
   };
   requestAnimationFrame(look);
 }
