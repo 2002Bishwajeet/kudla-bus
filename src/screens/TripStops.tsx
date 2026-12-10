@@ -7,6 +7,7 @@ import type { TripOption } from '../routing/plan';
 import { rides, type Ride } from '../trip';
 import { ApproxMark } from '../ui/ApproxMark';
 import { RideStop, RideStrip } from '../ui/RideStrip';
+import { BoardDirection } from '../ui/TripCard';
 
 interface TripStopsProps {
   option: TripOption;
@@ -28,7 +29,7 @@ export function TripStops({ option, gone, near, data }: TripStopsProps) {
       const name = stopLabel(data, id, lang);
       const text =
         i === 0 ? t('plan.board', { stop: name }) : isExit ? t(l < all.length - 1 ? 'plan.changeAt' : 'plan.getOff', { stop: name }) : name;
-      return { key: `${l}-${i}`, text, isExit, marked: isExit || (planning && i === 0), mark: isExit && r === near && r };
+      return { key: `${l}-${i}`, text, isExit, marked: isExit || (planning && i === 0), mark: isExit && r === near && r, board: i === 0 && r };
     }),
   );
 
@@ -42,7 +43,7 @@ export function TripStops({ option, gone, near, data }: TripStopsProps) {
         </RideStop>
       )}
       {rows
-        .map(({ key, text, isExit, marked, mark }, k) => {
+        .map(({ key, text, isExit, marked, mark, board }, k) => {
           const next = !planning && k === passed;
           return (
             <RideStop
@@ -52,6 +53,7 @@ export function TripStops({ option, gone, near, data }: TripStopsProps) {
               current={next}
             >
               {next || marked ? <strong>{text}</strong> : text}
+              {board && !planning && k >= passed && <BoardDirection data={data} ride={board} />}
               {mark && <ApproxMark data={data} ride={mark} end="alight" />}
             </RideStop>
           );

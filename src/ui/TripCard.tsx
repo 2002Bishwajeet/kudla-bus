@@ -1,6 +1,7 @@
 import { Fragment, type ComponentChildren } from 'preact';
 import type { NetworkData } from '../data';
 import { timing } from '../departures';
+import { boardsAtPoint, headsign, rideHeading } from '../direction';
 import { fareText } from '../fares';
 import { distance, minutes, number, stopDistance, walkMinutes } from '../format';
 import { getLang, t, type Lang } from '../i18n/t';
@@ -97,6 +98,25 @@ export function RidePlates({ data, rides, linked }: { data: NetworkData; rides: 
   );
 }
 
+export function BoardDirection({ data, ride }: { data: NetworkData; ride: Ride }) {
+  const route = data.routeById.get(ride.routeId)!;
+  const heading = rideHeading(route, ride);
+  if (!heading) return null;
+  const lang = getLang();
+  const name = (id: string) => stopLabel(data, id, lang);
+  return (
+    <div class="board-direction">
+      <p>
+        <RoutePlate number={route.number} size="small" />
+        <span>{withBoldParts('plan.heading', { to: name(headsign(heading)), next: name(heading.next) })}</span>
+      </p>
+      <p class="card-meta">
+        {boardsAtPoint(data.stopById.get(ride.boardStopId)!, ride) ? t('plan.boardHere') : t('plan.side', { stop: name(heading.next) })}
+      </p>
+    </div>
+  );
+}
+
 interface TripCardProps {
   option: TripOption;
   data: NetworkData;
@@ -134,10 +154,12 @@ export function TripCard({ option, data, fromName, toName, select, inPane, child
       return [line, min ? `${away} · ${minutes(min, lang)}` : away] as const;
     }
     if (s.kind === 'board') {
+      const ride = tripRides.find((r) => r.boardStopId === s.stopId)!;
       const line = (
         <>
           {withBoldParts('plan.board', { stop: stop(s.stopId) })}
-          <ApproxMark data={data} ride={tripRides.find((r) => r.boardStopId === s.stopId)!} end="board" />
+          <BoardDirection data={data} ride={ride} />
+          <ApproxMark data={data} ride={ride} end="board" />
         </>
       );
       return [line, timing(routeOf(s.routeId), s.stopId, now)] as const;

@@ -1,12 +1,13 @@
 import type { ComponentChildren } from 'preact';
 import { useId, useState } from 'preact/hooks';
 import type { NetworkData } from '../data';
+import { headings } from '../direction';
 import { number } from '../format';
 import { getLang, t } from '../i18n/t';
 import { askOnNextScreen, routesAt, useLocation } from '../location';
 import { stopLabel } from '../names';
 import { PRIVACY_HREF } from '../router';
-import { isRough, stopMark, towards } from '../report';
+import { isRough, stopMark } from '../report';
 import { clientId, firstStopMark } from '../report-queue';
 import type { Route } from '../types';
 import { AllBusesToggle, BUS_FOLD } from '../ui/AllBuses';
@@ -35,7 +36,7 @@ export function HereReport({ stopId, name, route, toward: next, data, onSent }: 
   const routes = stopId ? routesAt(data.network, stopId) : route ? [route] : [];
   const shown = routes.filter((r, i) => allBuses || i < BUS_FOLD || r.id === bus);
   const picked = routes.find((r) => r.id === bus);
-  const ways = picked && stopId ? towards(picked, stopId) : [];
+  const ways = picked && stopId ? headings(picked, stopId).map((h) => h.next) : [];
   const pickBus = (b: string) => {
     setBus(b);
     setToward(undefined);

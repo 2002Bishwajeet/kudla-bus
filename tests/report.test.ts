@@ -2,8 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { APP_VERSION as version } from '../src/version';
 import { NO_LONGER_RUNS } from '../src/no-longer-runs';
-import { feedback, isRough, mapMark, noLongerRuns, problem, stopMark, towards } from '../src/report';
-import type { Route } from '../src/types';
+import { feedback, isRough, mapMark, noLongerRuns, problem, stopMark } from '../src/report';
 import { files, srcDir } from './helpers/files';
 
 describe('rider reports', () => {
@@ -117,21 +116,5 @@ describe('mapMark', () => {
 
   it('keeps the bus when the pick comes from its route page', () => {
     expect(mapMark('balebail', '9', fix, 'c-1').route).toBe('9');
-  });
-});
-
-describe('towards', () => {
-  const route = (stopIds: string[], oneWay = false) => ({ id: 'r', number: '1', stopIds, oneWay }) as Route;
-
-  it('offers the next stop and, on a two-way route, the one before', () => {
-    expect(towards(route(['a', 'b', 'c']), 'b')).toEqual(['c', 'a']);
-    expect(towards(route(['a', 'b', 'c'], true), 'b')).toEqual(['c']);
-  });
-
-  it('offers only the way on from a route end, and nothing for a stop the route misses', () => {
-    expect(towards(route(['a', 'b', 'c']), 'a')).toEqual(['b']);
-    expect(towards(route(['a', 'b', 'c']), 'c')).toEqual(['b']);
-    expect(towards(route(['a', 'b', 'c'], true), 'c')).toEqual([]);
-    expect(towards(route(['a', 'b']), 'z')).toEqual([]);
   });
 });

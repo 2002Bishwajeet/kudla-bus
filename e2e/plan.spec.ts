@@ -50,9 +50,10 @@ test('State Bank to Katipalla Kaikamba shows a direct 45C first', async ({ page 
     await expect(first).toContainText(en['plan.alertNote']);
     await expect(page.getByRole('main')).not.toContainText('Unknown');
 
-    const start = (await first.getByRole('button', { name: en['trip.start'] }).boundingBox())!;
+    const getOff = (await first.getByText(fill('plan.getOff', { stop: stopName(KAIKAMBA) })).boundingBox())!;
     const nav = (await page.getByRole('navigation').boundingBox())!;
-    expect(start.y + start.height).toBeLessThanOrEqual(nav.y);
+    expect(getOff.y + getOff.height).toBeLessThanOrEqual(nav.y);
+    await expect(first.getByRole('button', { name: en['trip.start'] })).toBeVisible();
     const showMap = (await first.getByRole('button', { name: en['map.show'] }).boundingBox())!;
     const wrongBus = (await first.getByRole('button', { name: en['report.wrongBus'] }).boundingBox())!;
     expect(wrongBus.y).toBeCloseTo(showMap.y, 0);

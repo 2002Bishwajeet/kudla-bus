@@ -4,11 +4,11 @@ import { indexNetwork } from '../src/data';
 import { setLang } from '../src/i18n/t';
 import { ShowMap } from '../src/map/ShowMap';
 import { plan, type TripOption } from '../src/routing/plan';
-import { rides } from '../src/trip';
+import { rides, type Ride } from '../src/trip';
 import { RideStop } from '../src/ui/RideStrip';
 import { WrongBus } from '../src/ui/Report';
 import { RoutePlate } from '../src/ui/RoutePlate';
-import { aboutMinutes, RidePlates, steps, TripCard, tripName, WalkCard } from '../src/ui/TripCard';
+import { aboutMinutes, BoardDirection, RidePlates, steps, TripCard, tripName, WalkCard } from '../src/ui/TripCard';
 import { stop, toyNetwork } from './fixtures/toy-network';
 import { nodes, type Node } from './helpers/vnodes';
 
@@ -211,5 +211,26 @@ describe('TripCard with two buses', () => {
         .map((n) => n.type);
     expect(order(false)).toEqual([ShowMap, WrongBus]);
     expect(order(true)).toEqual([WrongBus, ShowMap]);
+  });
+});
+
+describe('BoardDirection (#297)', () => {
+  const back = ride('r1', ['c', 'b', 'a']);
+  const say = (net = toyNetwork) => text(BoardDirection({ data: indexNetwork(net), ride: back }) as Node);
+
+  it('names where the bus is going, its next stop, and the side of the road to wait on', () => {
+    expect(say()).toBe('Bus going to Stop A · next stop Stop BWait on the side where traffic goes toward Stop B.');
+  });
+
+  it('says to board at the marked spot when the stop has a boarding point for this direction', () => {
+    const point = { lat: 12.85, lon: 74.851, toward: 'b', source: 'test' };
+    const stops = toyNetwork.stops.map((s) => (s.id === 'c' ? { ...s, points: [point] } : s));
+    expect(say({ ...toyNetwork, stops })).toContain('Board here: the spot marked on the map.');
+  });
+
+  it('sits under the board step of the plan', () => {
+    const [trip] = plan(toyNetwork, { stopId: 'a' }, { stopId: 'f' });
+    const card = TripCard({ option: trip, data: indexNetwork(toyNetwork), fromName: 'Stop A', toName: 'Stop F' }) as Node;
+    expect(nodes(card).filter(is(BoardDirection)).map((n) => (n.props.ride as Ride).boardStopId)).toEqual(['a', 'c']);
   });
 });
