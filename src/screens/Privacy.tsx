@@ -13,7 +13,7 @@ interface Doc {
   sections: [heading: string | null, paragraphs: string[]][];
 }
 
-const UPDATED = new Date('2026-12-09');
+const UPDATED = new Date('2026-12-10');
 
 export const updated = (lang: Lang): string => longDate(UPDATED, lang, 'UTC');
 

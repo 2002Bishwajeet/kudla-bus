@@ -279,6 +279,7 @@ test.describe('Routes', () => {
 
       test('offline, it still sends, and the mark waits on the phone', async ({ context, page }, testInfo) => {
         await page.goto(`./#/route/${gapRoute.id}`);
+        await expect(imHere(page)).toBeVisible();
         await context.setOffline(true);
         await imHere(page).click();
         const send = gapRow(page).getByRole('button', { name: en['here.send'] });

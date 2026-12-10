@@ -30,6 +30,7 @@ jobs:
           BASE: /
           ORIGIN: https://mangalorebus.in
           VITE_REPORTS_URL: ${{ vars.VITE_REPORTS_URL }}
+          CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with: { path: dist }

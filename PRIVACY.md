@@ -1,8 +1,8 @@
 # Privacy policy
 
-Last updated December 9, 2026
+Last updated December 10, 2026
 
-No account, no ads, no analytics or tracking, no cookies. Your settings, pinned places, recent searches and downloaded map stay on your phone. You can clear them in Settings.
+No account, no ads, no cookies. We count visits with Cloudflare Web Analytics, which sets no cookies and doesn't identify you or follow you across sites. Your settings, pinned places, recent searches and downloaded map stay on your phone. You can clear them in Settings.
 
 Your location is used on your phone to find nearby stops and follow your trip. It is never sent anywhere, except in a stop mark you choose to send.
 

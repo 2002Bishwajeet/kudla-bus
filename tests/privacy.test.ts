@@ -52,7 +52,7 @@ test('the privacy policy names every outside host the app contacts (#225)', () =
 
 test('the policy and terms name no hosting provider, contact or email address (#225)', () => {
   for (const doc of [privacyEn, keys(TERMS).map((k) => (en as Record<string, string>)[k]).join('\n'), md('PRIVACY.md'), md('TERMS.md')]) {
-    expect(doc).not.toMatch(/GitHub|Cloudflare|contact us|@\w/i);
+    expect(doc).not.toMatch(/GitHub|Cloudflare(?! Web Analytics)|contact us|@\w/i);
   }
 });
 
