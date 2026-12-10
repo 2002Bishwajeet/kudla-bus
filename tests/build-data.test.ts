@@ -113,10 +113,13 @@ describe('npm run data:build', { timeout: BUILD_TIMEOUT_MS }, () => {
     for (const g of read('data/manual/gaps.json') as Gap[]) expect(g.source, g.between.join(' > ')).toMatch(/\S/);
   });
 
-  test('takes every MangaluruBus route under its own number, and credits the snapshot it came from', () => {
+  test('takes every MangaluruBus route still running under its own number, and credits the snapshot it came from', () => {
     const { network } = build();
     const current = network.routes.filter((r) => r.numberConfidence === 'current').map((r) => r.number);
-    expect(current).toEqual(expect.arrayContaining(mbus.routes.map((r) => r.name)));
+    const discontinued = new Set(
+      (read('data/manual/corrections.json') as { type: string; routeId?: string }[]).flatMap((c) => (c.type === 'discontinue' ? [c.routeId!.toUpperCase()] : [])),
+    );
+    expect(current).toEqual(expect.arrayContaining(mbus.routes.map((r) => r.name).filter((n) => !discontinued.has(n.toUpperCase()))));
     const entry = (read('data/raw/manifest.json') as { sources: { name: string; sha256: string; file?: string }[] }).sources.find((s) => s.name === MBUS_SOURCE);
     expect(entry?.file).toBe(MBUS_FILE);
     expect(sha256(readFileSync(path.join(ROOT, 'data/raw', MBUS_FILE), 'utf8'))).toBe(entry!.sha256);
