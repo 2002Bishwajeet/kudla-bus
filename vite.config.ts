@@ -40,7 +40,7 @@ function offlineMapList(): Plugin {
 export const workbox: VitePWAOptions['workbox'] = {
   globPatterns: ['**/*.{js,css,html,svg,png,json,webmanifest}'],
   globIgnores: ['map/**', 'og.png', 'splash/**', ...MAP_CHUNKS.map((c) => `${c}*`), ...PAGE_DIRS.map((d) => `${d}/**`)],
-  navigateFallbackDenylist: [new RegExp(`^${base}(${PAGE_DIRS.join('|')})/`), new RegExp(`^${base}(sitemap\\.xml|robots\\.txt)$`)],
+  navigateFallbackDenylist: [new RegExp(`^${base}(${PAGE_DIRS.join('|')})/`), /\/(?!index\.html$)[^/]+\.[a-z0-9]+$/i],
   runtimeCaching: [
     {
       urlPattern: new RegExp(`${base}(map/|${MAP_CHUNKS.join('|')})`),
