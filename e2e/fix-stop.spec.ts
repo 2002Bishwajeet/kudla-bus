@@ -47,7 +47,7 @@ test.describe('phone', () => {
 
     await main.locator('.stop-card').last().getByRole('button', { name: en['fix.button'], exact: true }).click();
     const sheet = page.getByRole('dialog');
-    const close = sheet.getByRole('button', { name: en['action.close'] });
+    const close = sheet.getByRole('button', { name: en['action.close'], exact: true });
     await expect(sheet).toBeVisible();
     await expect(close).not.toBeFocused();
     await expect(sheet.getByRole('heading', { level: 2 })).toBeFocused();
