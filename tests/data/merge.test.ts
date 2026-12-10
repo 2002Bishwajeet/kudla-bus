@@ -309,6 +309,15 @@ describe('the Mangalore India blog (#283)', () => {
     expect(withBlog.network.routes.filter((r) => r.source).map((r) => r.id)).toEqual(['99', '98', '96', '19', '43b', '94']);
   });
 
+  test('keeps every search alias of a higher source, so a blog number that is another route’s Wikipedia number finds both', () => {
+    const aliased = buildNetwork({ ...raw, blog: [...blog, { number: '1A', stops: ['Ladyhill', 'Bondel'] }, { number: '37A', stops: ['Urwa Store', 'Bondel'] }] }, manual).network;
+    const routeTerms = (n: Network) => new Map(n.searchIndex.ids.flatMap((id, i) => (n.searchIndex.k[i] === 'r' ? [[id, n.searchIndex.t[i]] as const] : [])));
+    const withAliases = routeTerms(aliased);
+    for (const [id, terms] of routeTerms(network)) expect(withAliases.get(id)).toBe(terms);
+    expect(search(aliased.searchIndex, '1A').map((r) => r.id)).toEqual(expect.arrayContaining(['7', '1a']));
+    expect(search(aliased.searchIndex, '37A').map((r) => r.id)).toEqual(expect.arrayContaining(['45c', '37a']));
+  });
+
   test('takes a number as an identity, letters included: 43B is added next to 43A, and 19 and 96 next to the 14 that runs their corridor', () => {
     expect(blogRoute('43b')).toMatchObject({ number: '43B', source: 'blog', stopIds: ['surathkal', 'kaikamba'] });
     expect(blogRoute('19')).toMatchObject({ number: '19', source: 'blog', stopIds: ['urwa-store', 'kaikamba'] });

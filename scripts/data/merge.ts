@@ -442,7 +442,7 @@ export function buildNetwork(
     ...successors('place', previous.places, places, (p) => [p.name]),
   ]);
 
-  const numbers = new Set(routes.map((r) => r.number));
+  const numbers = new Set(ours.map((r) => r.number));
   const entries: SearchEntry[] = [
     ...stops.map((s): SearchEntry => ({ kind: 'stop', id: s.id, names: [s.name.en, s.name.kn ?? '', s.name.hi ?? '', ...s.aliases] })),
     ...places.map((p, i): SearchEntry => ({ kind: 'place', id: p.id, names: [p.name, placeTags[i]['name:kn'] ?? '', placeTags[i]['name:hi'] ?? ''] })),
