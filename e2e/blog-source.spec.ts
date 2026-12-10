@@ -30,10 +30,10 @@ test.describe('at State Bank', () => {
   test('Nearby lists the buses only the blog adds among the buses at State Bank (#283)', async ({ page }, testInfo) => {
     await page.goto('./');
     const card = main(page).locator('.stop-card').filter({ hasText: stopName(STATE_BANK) }).first();
-    const toggle = card.locator('button.all-routes');
-    if (await toggle.count()) await toggle.click();
-    await expect(card.getByRole('img', { name: plate(atStateBank.number), exact: true }).first()).toBeVisible();
+    await card.locator('button.all-routes').click();
+    const blogPlate = card.getByRole('img', { name: plate(atStateBank.number), exact: true }).first();
+    await expect(blogPlate).toBeVisible();
     if (testInfo.project.name !== 'android-chromium') return;
-    await evidenceBoth(page, testInfo, 'nearby-state-bank-blog-routes');
+    await evidenceBoth(page, testInfo, 'nearby-state-bank-blog-routes', () => blogPlate.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' })));
   });
 });
