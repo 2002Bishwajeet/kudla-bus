@@ -49,6 +49,9 @@ export const gapRow = (page: Page) =>
     .first();
 export const imHere = (page: Page) => gapRow(page).getByRole('button', { name: `${en['here.button']}: ${gapName()}`, exact: true });
 
+export const busList = (scope: Locator) =>
+  scope.getByRole('list', { name: new RegExp(`^(${en['nearby.routesAt'].split('{')[0]}|${en['nearby.toward'].split('{')[0]})`) }).first();
+
 export const cards = (page: Page) => page.getByRole('main').getByRole('article');
 export const listPane = (page: Page) => page.locator('.pane-list');
 export const detailPane = (page: Page) => page.locator('.pane-detail');

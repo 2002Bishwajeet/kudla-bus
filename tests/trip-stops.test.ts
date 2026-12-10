@@ -3,8 +3,10 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { indexNetwork } from '../src/data';
 import { setLang } from '../src/i18n/t';
 import type { TripOption } from '../src/routing/plan';
+import type { Ride } from '../src/trip';
 import { TripStops } from '../src/screens/TripStops';
 import { RideStop } from '../src/ui/RideStrip';
+import { BoardDirection } from '../src/ui/TripCard';
 import { toyNetwork } from './fixtures/toy-network';
 import { nodes, type Node } from './helpers/vnodes';
 
@@ -50,5 +52,15 @@ describe('TripStops', () => {
     expect(next).toEqual({ text: 'Board at Stop A', bold: true, aside: 'next', current: true });
     expect(change.bold).toBe(true);
     expect(board).toEqual({ text: 'Board at Stop C', bold: false, aside: undefined, current: false });
+  });
+
+  it('on a trip, says which way each bus goes under the board stops still ahead, and not while planning (#297)', () => {
+    const boards = (gone?: number) =>
+      nodes(TripStops({ option: twoBuses, gone, data }) as Node)
+        .filter((n) => n.type === (BoardDirection as unknown))
+        .map((n) => (n.props.ride as Ride).boardStopId);
+    expect(boards()).toEqual([]);
+    expect(boards(0)).toEqual(['a', 'c']);
+    expect(boards(1)).toEqual(['c']);
   });
 });
