@@ -282,6 +282,8 @@ describe('the Mangalore India blog (#283)', () => {
     { number: '45C', stops: ['State Bank', 'Urwa Store', 'Surathkal', 'Nowhere Lane', 'Kaikamba'] },
     { number: '43A', stops: ['Kaikamba', 'Urwa Store', 'Surathkal'] },
     { number: '31B', stops: ['State Bank', 'Dambel'] },
+    { number: '19', stops: ['Urwa Store', 'Kaikamba'] },
+    { number: '95', stops: ['State Bank', 'Ladyhill', 'Kunjathbail'] },
   ];
   const withBlog = buildNetwork({ ...raw, blog }, manual);
   const blogRoute = (id: string) => withBlog.network.routes.find((r) => r.id === id);
@@ -303,6 +305,17 @@ describe('the Mangalore India blog (#283)', () => {
     expect(withBlog.network.routes.some((r) => r.number === '97')).toBe(false);
   });
 
+  test('adds nothing under a number MangaluruBus already runs as another route, and reports it as differing by number', () => {
+    expect(withBlog.network.routes.some((r) => r.number === '19')).toBe(false);
+    expect(withBlog.report.blog.disagree).toContainEqual({ route: '19', blog: 'Urwa Store → Kaikamba', ours: '14: State Bank → Bondel', differs: 'number' });
+  });
+
+  test('drops a blog route whose sparse stops the 5 km hop rule would cut to a fragment', () => {
+    expect(withBlog.report.wrongMatches).toContainEqual(expect.objectContaining({ route: '95 (Mangalore India blog)', stop: 'Kunjathbail' }));
+    expect(withBlog.report.dropped).toContainEqual({ route: '95 (Mangalore India blog)', matched: 2, total: 3 });
+    expect(withBlog.network.routes.some((r) => r.number === '95')).toBe(false);
+  });
+
   test('never names a stop by a spelling only the blog uses', () => {
     expect(withBlog.network.stops.find((s) => s.id === 'ladyhill')!.name.en).toBe('Ladyhill');
   });
@@ -310,17 +323,18 @@ describe('the Mangalore India blog (#283)', () => {
   test('reports where it disagrees with what we show: another number, other ends, another stop order, or a number we do not show', () => {
     expect(withBlog.report.blog.disagree).toEqual([
       { route: '14', blog: 'State Bank → Surathkal', ours: '14 (14): State Bank → Bondel', differs: 'ends' },
+      { route: '19', blog: 'Urwa Store → Kaikamba', ours: '14: State Bank → Bondel', differs: 'number' },
       { route: '31B', blog: 'State Bank → Dambel', ours: '—', differs: 'not in our data' },
       { route: '43A', blog: 'Kaikamba → Surathkal', ours: '43A (43a): Surathkal → Kaikamba', differs: 'stop order' },
       { route: '96', blog: 'State Bank → Bondel', ours: '14: State Bank → Bondel', differs: 'number' },
     ]);
     expect(withBlog.network.routes.some((r) => r.number === '96')).toBe(false);
-    expect(withBlog.report.counts).toMatchObject({ blogRows: 8, blogNew: 4, blogRoutesOut: 2 });
+    expect(withBlog.report.counts).toMatchObject({ blogRows: 10, blogNew: 5, blogRoutesOut: 2 });
   });
 
   test('renders its counts, its routes and its disagreements in the report', () => {
     const md = renderReport(withBlog.report);
-    expect(md).toContain('| Routes in: Mangalore India blog (a number listed twice counts twice) | 8 |');
+    expect(md).toContain('| Routes in: Mangalore India blog (a number listed twice counts twice) | 10 |');
     expect(md).toContain('### Routes added only by it\n\n| Route |\n| --- |\n| 99 (99): State Bank → Bondel |');
     expect(md).toContain('### Blog disagrees with our data');
     expect(md).toContain('| 96 | State Bank → Bondel | 14: State Bank → Bondel | number |');

@@ -32,17 +32,21 @@ export function blogDrafts(blog: BlogRoute[], taken: Set<string>): { drafts: Dra
 
 /**
  * Entries under a number we show that none of our routes with that number runs like (`sameRoute`), over the stops
- * `place` locates: it turns a stop name into the value `ours` lists for that place, or undefined.
+ * `place` locates: it turns a stop name into the value `ours` lists for that place, or undefined. An entry under a
+ * number `retired` maps to the MangaluruBus routes that run it, and we show none, differs by number.
  */
 export function blogDisagreements(
   known: BlogRoute[],
   ours: { number: string; label: string; places: string[] }[],
   place: (name: string) => string | undefined,
+  retired: Map<string, string[]>,
 ): BlogDisagreement[] {
   return known.flatMap((b): BlogDisagreement[] => {
     const mine = ours.filter((o) => o.number === b.number);
     const blog = b.stops.flatMap((n) => place(n) ?? []).filter((p, i, all) => p !== all[i - 1]);
     const shown = { route: b.number, blog: ends({ names: b.stops }), ours: mine.map((o) => o.label).join('; ') || '—' };
+    const runBy = retired.get(b.number);
+    if (!mine.length && runBy) return [{ ...shown, ours: runBy.join('; '), differs: 'number' }];
     if (!mine.length) return [{ ...shown, differs: 'not in our data' }];
     if (!mine.some((o) => sameEnds(blog, o.places))) return [{ ...shown, differs: 'ends' }];
     return mine.some((o) => sameRoute(blog, o.places)) ? [] : [{ ...shown, differs: 'stop order' }];

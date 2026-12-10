@@ -6,9 +6,8 @@ import { workbox } from '../vite.config';
 import { buildPages, busyStops, PAGE_DIRS } from '../scripts/pages/pages';
 
 const SITE = 'https://mangalorebus.in/';
-const full: Network = JSON.parse(readFileSync('public/data/network.json', 'utf8'));
-const net: Network = { ...full, routes: full.routes.filter((r) => r.source !== 'blog') };
-const files = buildPages(full, SITE);
+const net: Network = JSON.parse(readFileSync('public/data/network.json', 'utf8'));
+const files = buildPages(net, SITE);
 const html = [...files].filter(([path]) => path.endsWith('.html'));
 const page = (path: string) => files.get(`${path}index.html`)!;
 const urlOf = (path: string) => SITE + path.replace(/index\.html$/, '');
@@ -35,10 +34,12 @@ describe('generated search pages (#241)', () => {
   });
 
   test('routes only the Mangalore India blog lists get no page and count on no stop page (#283)', () => {
-    const blog = full.routes.filter((r) => r.source === 'blog');
-    expect(blog.length).toBeGreaterThan(0);
-    for (const r of blog) expect(files.has(`route/${r.id}/index.html`), r.id).toBe(false);
-    expect(page('routes/')).not.toContain(`route/${blog[0].id}/`);
+    const [stop] = busyStops(net);
+    const through = net.routes.find((r) => r.stopIds.includes(stop.id))!;
+    const withBlog = buildPages({ ...net, routes: [...net.routes, { ...through, id: 'blog-only', number: 'B1', source: 'blog' }] }, SITE);
+    expect([...withBlog.keys()]).toEqual([...files.keys()]);
+    for (const [path, body] of withBlog) if (path.endsWith('.html')) expect(body, path).not.toContain('route/blog-only/');
+    expect(withBlog.get(`stop/${stop.id}/index.html`)).toBe(page(`stop/${stop.id}/`));
   });
 
   test('the sitemap lists the home page and every page by absolute, lower-case URL with a lastmod', () => {

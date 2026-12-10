@@ -183,7 +183,10 @@ export function buildNetwork(
       }),
     ),
   ];
-  const blog = blogDrafts(raw.blog, new Set([...higher.map((d) => d.number), ...manual.corrections.flatMap((c) => ('number' in c ? [c.number] : []))]));
+  const blog = blogDrafts(
+    raw.blog,
+    new Set([...higher.map((d) => d.number), ...sources.retired.keys(), ...manual.corrections.flatMap((c) => ('number' in c ? [c.number] : []))]),
+  );
   const drafts = [...higher, ...blog.drafts].map((d) => ({ ...d, names: bridge(d.names) }));
   // Identical drafts (two Wikipedia rows joined to one CSV row, repeated CSV rows) become one route.
   const signature = (d: Draft) => [d.number, d.operator, d.numberConfidence, ...d.names].join('|');
@@ -225,7 +228,7 @@ export function buildNetwork(
   });
   const groupByKey = new Map(stopGroups.flatMap((g) => g.keys.map((k) => [k, g] as const)));
 
-  // Routes: matched stops in order; drop the stops a > 5 km hop marks as wrong; a route needs ≥ 2 stops.
+  // Routes: matched stops in order; drop the stops a > 5 km hop marks as wrong; a route needs ≥ 2 stops, a blog route all of them.
   const wrongMatches: Report['wrongMatches'] = [];
   const dropped: Report['dropped'] = [];
   const partial: Report['partial'] = [];
@@ -242,7 +245,7 @@ export function buildNetwork(
       wrongMatches.push({ route: d.label, stop: p.en, km: Math.round(Math.min(...hops) / 100) / 10 });
     });
     const stops = dedupe(chain.map((i) => matched[i]));
-    if (stops.length < 2) {
+    if (stops.length < 2 || (d.blog && chain.length < matched.length)) {
       dropped.push({ route: d.label, matched: stops.length, total: d.names.length });
       if (d.headwayText !== UNKNOWN_HEADWAY) unusedFrequencies.push({ row: d.frequencyFrom ?? d.label, frequency: d.headwayText, why: `${d.label} dropped: fewer than 2 located stops` });
       continue;
@@ -386,7 +389,7 @@ export function buildNetwork(
   };
   const routeLabel = (r: Route) => `${r.number} (${r.id}): ${groupOf.get(r.from)!.en} → ${groupOf.get(r.to)!.en}`;
   const ours = routes.map((r) => ({ number: r.number, label: routeLabel(r), places: r.stopIds.map((id) => identity(groupOf.get(id)!.m)) }));
-  const disagree = [...blogTwins, ...blogDisagreements(blog.known, ours, placeOfName)].sort((a, b) => a.route.localeCompare(b.route, 'en', { numeric: true }));
+  const disagree = [...blogTwins, ...blogDisagreements(blog.known, ours, placeOfName, sources.retired)].sort((a, b) => a.route.localeCompare(b.route, 'en', { numeric: true }));
 
   const used = new Set(routes.flatMap((r) => r.stopIds));
   const stops = allStops.filter((s) => used.has(s.id));

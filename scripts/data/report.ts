@@ -58,7 +58,7 @@ export function renderReport(r: Report): string {
         ['Routes out', c.routesOut],
         ['… of which KSRTC (unmatched stops under "Partial routes")', c.ksrtcRoutesOut],
         ['… only from the Mangalore India blog', c.blogRoutesOut],
-        ['Routes dropped (< 2 matched stops)', c.routesDropped],
+        ['Routes dropped (< 2 matched stops, or a blog route with a wrong match)', c.routesDropped],
         ['Routes out with unmatched stops (partial)', c.routesPartial],
         ['Stop names', c.stopNames],
         [`Stop names matched (${pct(c.stopNamesMatched, c.stopNames)})`, c.stopNamesMatched],
@@ -117,7 +117,7 @@ export function renderReport(r: Report): string {
     '### Blog disagrees with our data',
     '',
     'Its route numbers are often wrong, so check these at the stands. "number": it runs like our route under another ' +
-      'number. "ends" or "stop order": none of our routes with its number has its ends, or its stops in our order. ' +
+      'number, or MangaluruBus runs that number\'s Wikipedia or CSV route under another number. "ends" or "stop order": none of our routes with its number has its ends, or its stops in our order. ' +
       '"not in our data": another source has its number, but no route of ours kept it.',
     '',
     table(['Route', 'Blog', 'Ours', 'Differs'], r.blog.disagree.map((d) => [d.route, d.blog, d.ours, d.differs]), 'none'),
@@ -220,6 +220,8 @@ export function renderReport(r: Report): string {
     '',
     table(['Route', 'Stop', 'km to nearest neighbour'], r.wrongMatches.map((w) => [w.route, w.stop, w.km]), 'none'),
     '## Dropped routes',
+    '',
+    'Routes with fewer than 2 matched stops, and Mangalore India blog routes that lost a stop to a wrong match: its sparse list would leave a fragment between the wrong ends.',
     '',
     table(['Route', 'Matched stops', 'Stops in source'], r.dropped.map((d) => [d.route, d.matched, d.total]), 'none'),
     '## Partial routes',
