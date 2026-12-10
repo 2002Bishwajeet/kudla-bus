@@ -208,6 +208,11 @@ describe('layout rules in components.css', () => {
     expect(components).not.toMatch(/\.top-area::after/);
   });
 
+  test('main drops its view-transition name while a search view is open inside it, so the search view is not trapped under the sticky app bar', () => {
+    expect(ruleBodies(components, /^\s*\.shell-main\s*$/).join()).toMatch(/view-transition-name:\s*main/);
+    expect(ruleBodies(components, /\.shell-main:has\(\.search-view\)\s*$/).join()).toMatch(/view-transition-name:\s*none/);
+  });
+
   test('a stop row clips its overflow, so the focus ring on its I am here and maps buttons sits inside them', () => {
     expect(ruleBodies(components, /^\s*\.stop-actions > :focus-visible\s*$/).join()).toMatch(/outline-offset:\s*-3px/);
   });

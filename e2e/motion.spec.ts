@@ -88,6 +88,17 @@ test('the Search online and Choose on map rows slide in, not only fade', async (
   expect(await row.evaluate((li) => getComputedStyle(li).animationName)).toMatch(/\brise\b/);
 });
 
+test('the search box opened from Nearby sits on top, not under the app bar', async ({ page }) => {
+  await page.goto('./');
+  await searchBar(page).click();
+  const box = searchBox(page);
+  await expect(box).toBeVisible();
+  expect(await box.evaluate((input) => {
+    const r = input.getBoundingClientRect();
+    return input.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+  })).toBe(true);
+});
+
 test('the search input takes focus before the open transition ends, so the keyboard never waits', async ({ page }) => {
   await page.goto('./');
   await expect(searchBar(page)).toBeEnabled();
