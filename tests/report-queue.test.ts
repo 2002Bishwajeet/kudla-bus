@@ -36,6 +36,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it('posts to the worker\'s /reports when given only its origin, as the deploy sets it', async () => {
+  vi.stubGlobal('localStorage', mem());
+  const post = answering(201);
+  expect(await sendReport(report('state-bank'), 'https://api.example', post)).toBe('sent');
+  expect(post.mock.calls[0][0]).toBe('https://api.example/reports');
+  vi.unstubAllGlobals();
+});
+
 describe('sendReport', () => {
   it('POSTs the report as JSON to the worker and keeps nothing once it is in', async () => {
     const post = answering(201);
