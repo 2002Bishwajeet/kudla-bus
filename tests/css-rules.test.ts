@@ -65,10 +65,9 @@ describe('theme rules in src', () => {
     }
   });
 
-  test('view-transition names are plain idents: Chromium before 137 reads match-element as one name shared by every match, which skips every transition (#245)', () => {
-    for (const file of files(srcDir, /\.css$/)) {
-      expect(readFileSync(file, 'utf8'), file).not.toMatch(/view-transition-name:\s*(match|auto)-element|view-transition-name:\s*auto\b/);
-    }
+  test('screens change instantly: no view transitions, their names or their navigation marks (#279)', () => {
+    const left = files(srcDir, /\.(css|ts|tsx)$/).filter((f) => /startViewTransition|view-transition|data-nav|data-morph/.test(readFileSync(f, 'utf8')));
+    expect(left).toEqual([]);
   });
 
   test('short-viewport rules stop below the 1024 px side-column layout', () => {
@@ -208,20 +207,12 @@ describe('layout rules in components.css', () => {
     expect(components).not.toMatch(/\.top-area::after/);
   });
 
-  test('main drops its view-transition name while a search view is open inside it, so the sticky app bar cannot cover the search box (#273)', () => {
-    expect(ruleBodies(components, /^\s*\.shell-main\s*$/).join()).toMatch(/view-transition-name:\s*main\b/);
-    expect(ruleBodies(components, /\.shell-main:has\(\.search-view\)\s*$/).join()).toMatch(/view-transition-name:\s*none/);
-  });
-
-  test('outside a running transition (data-nav) nothing gives main a stacking context that would trap the search view (#275)', () => {
+  test('nothing gives main a stacking context that would trap the search view under the sticky app bar (#273, #275)', () => {
     const uncommented = components.replace(/\/\*[\s\S]*?\*\//g, '');
     const onMain = /\.shell-main(?::[\w-]+\((?:[^()]|\([^()]*\))*\))*$/;
     for (const [, selectors, body] of uncommented.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
       for (const selector of selectors.split(',').map((s) => s.trim()).filter((s) => onMain.test(s))) {
         expect(body, selector).not.toMatch(/(?:^|[;\s])(?:transform|filter|contain|animation[\w-]*|isolation|will-change)\s*:/);
-        if (/view-transition-name/.test(body) && !/^\.shell-main(?::has\(\.search-view\))?$/.test(selector)) {
-          expect(selector).toMatch(/^\[data-nav=/);
-        }
       }
     }
   });

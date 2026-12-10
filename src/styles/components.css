@@ -1696,30 +1696,6 @@ p.map-float {
     transform: translateY(-24px);
   }
 }
-@keyframes through {
-  from {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-}
-@keyframes turn {
-  from {
-    opacity: 0;
-    transform: rotate(-90deg);
-  }
-}
-@keyframes axis-in {
-  from {
-    opacity: 0;
-    transform: translateX(var(--axis));
-  }
-}
-@keyframes axis-out {
-  to {
-    opacity: 0;
-    transform: translateX(calc(-1 * var(--axis)));
-  }
-}
 
 .icon-btn[aria-pressed='true'] > svg,
 .alert-stop {
@@ -1788,98 +1764,6 @@ p.map-float {
   }
   :is(.stop-cards, .trip-cards, .stops, .search-view-bar:has(:placeholder-shown) + .search-results .list) > :nth-child(5) {
     animation-delay: calc(4 * var(--step, 0s));
-  }
-}
-
-.shell-main {
-  view-transition-name: main;
-}
-/* A view-transition-name makes a stacking context, which would trap the search view under the sticky app bar. */
-.shell-main:has(.search-view) {
-  view-transition-name: none;
-}
-button.search-bar,
-.search-panel {
-  view-transition-name: search;
-}
-button.search-bar > svg,
-.search-panel .search-bar > :first-child > svg {
-  view-transition-name: search-icon;
-}
-:has(.search-panel) button.search-bar,
-:has(.search-panel) button.search-bar > svg {
-  view-transition-name: none;
-}
-::view-transition {
-  pointer-events: none;
-}
-::view-transition-group(search),
-::view-transition-group(card) {
-  overflow: clip;
-}
-::view-transition-old(search-icon) {
-  animation: fade var(--spring-fast-effects) reverse both;
-}
-::view-transition-new(search-icon) {
-  animation: turn var(--spring-default-effects) both;
-}
-.nav-item[aria-current='page'] .nav-indicator {
-  view-transition-name: nav-pill;
-}
-.nav-item:nth-child(1) .nav-indicator > svg {
-  view-transition-name: nav-icon-1;
-}
-.nav-item:nth-child(2) .nav-indicator > svg {
-  view-transition-name: nav-icon-2;
-}
-.nav-item:nth-child(3) .nav-indicator > svg {
-  view-transition-name: nav-icon-3;
-}
-.nav-item:nth-child(4) .nav-indicator > svg {
-  view-transition-name: nav-icon-4;
-}
-[data-morph='plate'],
-.top-title > .plate,
-.route-head > .plate {
-  view-transition-name: plate;
-}
-[data-morph='card'] {
-  view-transition-name: card;
-}
-[data-nav='tab']::view-transition-old(main) {
-  animation: fade var(--spring-fast-effects) reverse both;
-}
-[data-nav='tab']::view-transition-new(main) {
-  animation: through var(--spring-default-effects) both;
-  animation-delay: 60ms;
-}
-[data-nav='fwd'] {
-  --axis: 30px;
-}
-[data-nav='back'] {
-  --axis: -30px;
-}
-@media (max-width: 1023px) {
-  :is([data-nav='fwd'], [data-nav='back'])::view-transition-old(main) {
-    animation: axis-out var(--spring-fast-effects) both;
-  }
-  :is([data-nav='fwd'], [data-nav='back'])::view-transition-new(main) {
-    animation: axis-in var(--spring-default-effects) both;
-  }
-  [data-nav='open'] .shell-main:not(:has([data-morph='card'])) {
-    view-transition-name: card;
-  }
-  [data-nav='close']::view-transition-old(main) {
-    animation: through var(--spring-fast-effects) reverse both;
-  }
-  [data-nav='close']::view-transition-new(main) {
-    animation: fade var(--spring-default-effects) both;
-  }
-}
-@media (min-width: 1024px) {
-  [data-nav='open'] .two-pane:not(:has([data-morph='card'])) > .pane-detail,
-  [data-nav='close'] .pane-detail {
-    view-transition-name: card;
   }
 }
 

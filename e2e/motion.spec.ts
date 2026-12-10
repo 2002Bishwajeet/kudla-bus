@@ -15,6 +15,11 @@ const onTop = (el: Locator) =>
     return box.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
   });
 const SCHEMES = ['light', 'dark'] as const;
+const TABS = [
+  ['nearby', (page: Page) => stopCardLink(page.getByRole('main'))],
+  ['plan', (page: Page) => planEnd(page, 'plan.to')],
+  ['routes', (page: Page) => page.getByRole('main').getByRole('listitem').first()],
+] as const;
 
 async function searchOnTop(page: Page) {
   await expect.poll(() => ending(page)).toBe(0);
@@ -52,7 +57,7 @@ for (const [size, device] of [
       }
     });
 
-    test('the search box opened from Nearby or Plan sits above the app bar once every transition ends (#273, #275)', async ({ page }, testInfo) => {
+    test('the search box opened from Nearby or Plan sits above the app bar once every animation ends (#273, #275)', async ({ page }, testInfo) => {
       await page.goto('./');
       await searchBar(page).click();
       await searchOnTop(page);
@@ -75,6 +80,26 @@ for (const [size, device] of [
       await expect(page).toHaveURL(/#\/plan/);
       await planEnd(page, 'plan.to').click();
       await searchOnTop(page);
+    });
+
+    test('Nearby, Plan and Routes open at once, and the active tab keeps its icon and label on the pill (#279)', async ({ page }, testInfo) => {
+      await page.goto('./');
+      for (const colorScheme of SCHEMES) {
+        await page.emulateMedia({ colorScheme });
+        for (const [tab, ready] of TABS) {
+          await page.getByRole('navigation').getByRole('link', { name: en[`nav.${tab}`] }).click();
+          await expect(page).toHaveURL(new RegExp(`#/${tab}$`));
+          await expect(ready(page)).toBeVisible();
+          await settle(page);
+          if (size === 'desktop') {
+            const label = page.getByRole('navigation').locator('[aria-current="page"] .nav-label');
+            await expect(label).toHaveText(en[`nav.${tab}`]);
+            await expect(label).toBeVisible();
+            expect(await onTop(label), `${tab} label is topmost on its pill`).toBe(true);
+          }
+          await shot(page, testInfo, `${tab}-${size}-${colorScheme}`);
+        }
+      }
     });
 
     test('the clear button shows only while there is text', async ({ page }) => {
@@ -124,34 +149,6 @@ test('the Search online and Choose on map rows slide in, not only fade', async (
   const row = searchDialog(page).locator('.search-actions > li').first();
   await expect(row).toBeVisible();
   expect(await row.evaluate((li) => getComputedStyle(li).animationName)).toMatch(/\brise\b/);
-});
-
-test('the search input takes focus before the open transition ends, so the keyboard never waits', async ({ page }) => {
-  await page.goto('./');
-  await expect(searchBar(page)).toBeEnabled();
-  const order = await page.evaluate(
-    () =>
-      new Promise<string[]>((resolve) => {
-        const seen: string[] = [];
-        const start = document.startViewTransition?.bind(document);
-        if (start) {
-          document.startViewTransition = ((update: () => Promise<void>) => {
-            seen.push('transition start');
-            const transition = start(update);
-            transition.finished.then(() => seen.push('transition end'));
-            return transition;
-          }) as typeof document.startViewTransition;
-        }
-        addEventListener('focusin', (e) => {
-          if ((e.target as Element).matches('input[type="search"]')) seen.push('focus');
-        });
-        document.querySelector<HTMLButtonElement>('button.search-bar')!.click();
-        const settled = () => !seen.includes('transition start') || seen.includes('transition end');
-        const check = () => (seen.includes('focus') && settled() ? resolve(seen) : setTimeout(check, 16));
-        check();
-      }),
-  );
-  expect(order.filter((e) => e !== 'transition start')[0]).toBe('focus');
 });
 
 test.describe('reduced motion (#245)', () => {
