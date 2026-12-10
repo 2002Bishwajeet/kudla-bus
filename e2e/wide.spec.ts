@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   STATE_BANK_BUS_STAND,
+  busList,
   cardStopId,
   chooseStop,
   detailPane,
@@ -359,7 +360,7 @@ for (const viewport of [
       const heading = detailPane(page).getByRole('heading', { level: 2 });
       await expect(heading).toHaveText(name);
       await expect(heading).toBeFocused();
-      const buses = detailPane(page).getByRole('list', { name: fill('nearby.routesAt', { name }) });
+      const buses = busList(detailPane(page));
       await expect(buses.getByRole('link').first()).toHaveAttribute('href', /^#\/route\/.+$/);
       await expect(detailPane(page).getByRole('button', { name: en['nearby.planFrom'] })).toBeVisible();
 

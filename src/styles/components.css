@@ -453,6 +453,17 @@ button.list-item:focus-visible::before {
 .ride-stop .ride-fold {
   margin: -12px 0 -12px -12px;
 }
+.board-direction {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+}
+.board-direction > p:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
 
 .alert {
   display: flex;

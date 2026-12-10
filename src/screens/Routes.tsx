@@ -20,15 +20,18 @@ interface RouteListProps {
   data: NetworkData;
   selected?: string;
   label?: string;
+  /** Ids of routes to show running from `to` back to `from`. */
+  back?: Set<string>;
 }
 
-export function RouteList({ routes, data, selected, label }: RouteListProps) {
+export function RouteList({ routes, data, selected, label, back }: RouteListProps) {
   const lang = getLang();
   const via = viaStops(data.network.routes);
   return (
     <ul class="list route-list" aria-label={label}>
       {routes.map((r) => {
         const through = via.get(r.id);
+        const [start, end] = back?.has(r.id) ? [r.to, r.from] : [r.from, r.to];
         return (
           <li key={r.id}>
             <a
@@ -39,7 +42,7 @@ export function RouteList({ routes, data, selected, label }: RouteListProps) {
               <RoutePlate number={r.number} />
               {r.operator === 'ksrtc' && <OperatorBadge operator={r.operator} />}
               <span class="list-item-text">
-                {stopLabel(data, r.from, lang)} → {stopLabel(data, r.to, lang)}
+                {stopLabel(data, start, lang)} → {stopLabel(data, end, lang)}
                 {through && <span class="list-item-supporting">{t('routes.via', { stop: stopLabel(data, through, lang) })}</span>}
               </span>
             </a>

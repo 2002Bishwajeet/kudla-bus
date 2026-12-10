@@ -1,11 +1,10 @@
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
-import { DESKTOP, KAIKAMBA, STATE_BANK_BUS_STAND, detailPane, en, evidence, listPane, net, planEnd, prefix, searchDialog, settle, stopCardLink } from './helpers';
+import { busList, DESKTOP, KAIKAMBA, STATE_BANK_BUS_STAND, detailPane, en, evidence, listPane, net, planEnd, prefix, searchDialog, settle, stopCardLink } from './helpers';
 
 const route = net.routes.find((r) => r.number === '45C')!;
 const searchBar = (page: Page) => page.getByRole('button', { name: en['search.hint'] });
 const searchBox = (page: Page) => searchDialog(page).getByRole('searchbox', { name: en['search.hint'] });
 const pinButton = (page: Page) => page.getByRole('button', { name: prefix('nearby.pin') }).first();
-const busesAt = (scope: Locator) => scope.getByRole('list', { name: prefix('nearby.routesAt') }).first();
 const running = (page: Page) => page.evaluate(() => document.getAnimations().length);
 const ending = (page: Page) =>
   page.evaluate(() => document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).length);
@@ -156,7 +155,7 @@ test.describe('reduced motion (#245)', () => {
 
   test('phone: nothing animates from Nearby to a route', async ({ page }) => {
     await page.goto('./');
-    const chip = busesAt(page.getByRole('main')).getByRole('link').first();
+    const chip = busList(page.getByRole('main')).getByRole('link').first();
     await expect(chip).toHaveAttribute('href', /^#\/route\/.+/);
     await expect.poll(() => running(page)).toBe(0);
     await chip.click();
@@ -176,7 +175,7 @@ test.describe('reduced motion (#245)', () => {
 
       await card.click();
       await expect(page).toHaveURL(/#\/nearby\?stop=.+$/);
-      const bus = busesAt(detailPane(page)).getByRole('link').first();
+      const bus = busList(detailPane(page)).getByRole('link').first();
       await expect(bus).toHaveAttribute('href', /^#\/route\/.+$/);
       await expect.poll(() => running(page)).toBe(0);
 
