@@ -1,2 +1,2 @@
-/** package.json version plus the commit it was built from, so every deploy reads as new. */
+/** Set at build time by scripts/app-version.ts. */
 export const APP_VERSION: string = import.meta.env.APP_VERSION
