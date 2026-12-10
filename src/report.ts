@@ -73,7 +73,6 @@ export function problem({ route, routes, trip, version }: Correction, text: stri
   return { kind: 'problem', appVersion, clientId, route, text: `${text.slice(0, MAX_TEXT - shown.length - 2)}\n\n${shown}` }
 }
 
-/** A rider's word that the route with id `route` no longer runs, with their note if any, and no location (issue 304). */
 export const noLongerRuns = (route: string, note: string, clientId: string): WorkerReport => ({
   kind: 'problem',
   appVersion,

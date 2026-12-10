@@ -174,7 +174,6 @@ export async function createIssue(env: GitHubEnv, issue: Issue, labels = [LABEL]
   return res?.ok ? ((await res.json()) as { number: number }).number : undefined
 }
 
-/** Reopens `known`, changing `fields` with it: whether GitHub did, or undefined when there is no such issue. */
 async function reopen(env: GitHubEnv, known: number | undefined, fields = {}): Promise<boolean | undefined> {
   if (!known) return undefined
   const res = await send(env, 'PATCH', `/issues/${known}`, { state: 'open', ...fields })
@@ -207,19 +206,16 @@ function noLongerRunsIssue(routeId: string, number: string, riders: number, date
   }
 }
 
-/**
- * Adds a report that a route no longer runs to the route's issue, `known`, as a comment, as the digest does,
- * or opens that issue. The issue's body keeps the rider count and the correction, which names the issue, up to date.
- */
 export async function postNoLongerRuns(env: GitHubEnv, known: number | undefined, row: NoLongerRunsRow, riders: number, net: Names): Promise<number | undefined> {
   const routeId = scrub(row.route)
   const number = net.routes.get(row.route) ?? routeId
   const date = row.createdAt.slice(0, 10)
   const report = problemIssue({ ...row, text: row.text.slice(NO_LONGER_RUNS.length).trim() || null }, net).body
-  const reopened = await reopen(env, known, { body: noLongerRunsIssue(routeId, number, riders, date, known).body })
+  const bodyFor = (issue?: number) => noLongerRunsIssue(routeId, number, riders, date, issue).body
+  const reopened = await reopen(env, known, { body: bodyFor(known) })
   if (reopened === false) return undefined
   const issue = reopened ? known : await createIssue(env, noLongerRunsIssue(routeId, number, riders, date), [LABEL, DATA_LABEL])
   if (!issue) return undefined
-  if (!reopened) await send(env, 'PATCH', `/issues/${issue}`, { body: noLongerRunsIssue(routeId, number, riders, date, issue).body })
+  if (!reopened) await send(env, 'PATCH', `/issues/${issue}`, { body: bodyFor(issue) })
   return (await comment(env, issue, report)) ? issue : undefined
 }

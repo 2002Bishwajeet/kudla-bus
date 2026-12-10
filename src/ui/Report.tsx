@@ -86,7 +86,6 @@ function NoLongerRunsSheet({ route, number, onClose }: NoLongerRunsProps & { onC
   );
 }
 
-/** "Doesn't run anymore": asks the rider to confirm, with an optional note, before telling us the route no longer runs (issue 304). */
 export function NoLongerRuns(props: NoLongerRunsProps) {
   const [open, setOpen] = useState(false);
   return (
@@ -134,7 +133,6 @@ export function ReportForm({ toReport, onSent, children }: ReportFormProps) {
 interface ReportProps {
   label: string;
   toReport: ReportFormProps['toReport'];
-  /** Shown next to the button, above its form. */
   beside?: ComponentChildren;
   children?: ComponentChildren;
 }
