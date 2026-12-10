@@ -7,12 +7,20 @@ const searchBox = (page: Page) => searchDialog(page).getByRole('searchbox', { na
 const pinButton = (page: Page) => page.getByRole('button', { name: prefix('nearby.pin') }).first();
 const busesAt = (scope: Locator) => scope.getByRole('list', { name: prefix('nearby.routesAt') }).first();
 const running = (page: Page) => page.evaluate(() => document.getAnimations().length);
+const ending = (page: Page) =>
+  page.evaluate(() => document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).length);
 const onTop = (el: Locator) =>
   el.evaluate((box) => {
     const r = box.getBoundingClientRect();
     return box.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
   });
 const SCHEMES = ['light', 'dark'] as const;
+
+async function searchOnTop(page: Page) {
+  await expect.poll(() => ending(page)).toBe(0);
+  await settle(page);
+  expect(await onTop(searchBox(page))).toBe(true);
+}
 
 async function shot(page: Page, testInfo: TestInfo, name: string) {
   if (testInfo.project.name !== 'android-chromium') return;
@@ -44,22 +52,29 @@ for (const [size, device] of [
       }
     });
 
-    test('the search box opened from Nearby or Plan sits above the app bar (#273)', async ({ page }, testInfo) => {
+    test('the search box opened from Nearby or Plan sits above the app bar once every transition ends (#273, #275)', async ({ page }, testInfo) => {
       await page.goto('./');
       await searchBar(page).click();
-      await expect.poll(() => onTop(searchBox(page))).toBe(true);
+      await searchOnTop(page);
       await page.keyboard.press('Escape');
       await expect(searchDialog(page)).toHaveCount(0);
 
       await page.goto(`./#/plan?to=stop:${KAIKAMBA}`);
+      await expect(planEnd(page, 'plan.from')).toBeVisible();
       for (const colorScheme of SCHEMES) {
         await page.emulateMedia({ colorScheme });
         await planEnd(page, 'plan.from').click();
-        await expect.poll(() => onTop(searchBox(page))).toBe(true);
+        await searchOnTop(page);
         await shot(page, testInfo, `search-open-plan-${size}-${colorScheme}`);
         await page.keyboard.press('Escape');
         await expect(searchDialog(page)).toHaveCount(0);
       }
+
+      await page.goto('./');
+      await page.getByRole('navigation').getByRole('link', { name: en['nav.plan'] }).click();
+      await expect(page).toHaveURL(/#\/plan/);
+      await planEnd(page, 'plan.to').click();
+      await searchOnTop(page);
     });
 
     test('the clear button shows only while there is text', async ({ page }) => {

@@ -256,6 +256,44 @@ describe('transition', () => {
     expect(start).toHaveBeenCalledOnce()
     transition(() => order.push('next'))
     expect(start).toHaveBeenCalledTimes(2)
+    await capture!()
+  })
+
+  const settled = () => new Promise((r) => setTimeout(r))
+
+  it('drops the navigation kind once its transition ends, even after a batched update changed it, so direction rules never outlive it (#275)', async () => {
+    let capture: (() => Promise<void>) | undefined
+    let end!: () => void
+    page((cb) => void (capture = cb), undefined, running(new Promise<void>((r) => (end = r))))
+    motion(false)
+    transition(vi.fn(), 'open')
+    transition(vi.fn(), 'fwd')
+    await capture!()
+    expect(document.documentElement.dataset.nav).toBe('fwd')
+    end()
+    await settled()
+    expect(document.documentElement.dataset).not.toHaveProperty('nav')
+  })
+
+  it('keeps the kind a newer transition set when an older one ends (#275)', async () => {
+    const ends: (() => void)[] = []
+    vi.stubGlobal('document', {
+      documentElement: { dataset: {} },
+      startViewTransition: (cb: () => Promise<void>) => {
+        void cb()
+        return running(new Promise<void>((r) => ends.push(r)))
+      },
+      querySelector: () => null,
+    })
+    motion(false)
+    transition(vi.fn(), 'open')
+    transition(vi.fn(), 'tab')
+    ends[0]()
+    await settled()
+    expect(document.documentElement.dataset.nav).toBe('tab')
+    ends[1]()
+    await settled()
+    expect(document.documentElement.dataset).not.toHaveProperty('nav')
   })
 })
 
