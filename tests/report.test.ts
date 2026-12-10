@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { version } from '../package.json';
+import { APP_VERSION as version } from '../src/version';
 import { feedback, isRough, mapMark, problem, stopMark, towards } from '../src/report';
 import type { Route } from '../src/types';
 import { files, srcDir } from './helpers/files';

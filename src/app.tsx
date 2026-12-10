@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { BRAND, HOME_TITLE } from './brand';
-import { version } from '../package.json';
+import { APP_VERSION } from './version';
 import { currentId, useNetwork, withCurrentIds } from './data';
 import { getLang, loadLang, setLang, t, type Lang } from './i18n/t';
 import { autoDownloadOfflineMap } from './map/offline';
@@ -57,7 +57,7 @@ export function App() {
   useEffect(autoDownloadOfflineMap, []);
   useEffect(() => {
     startPwa(showUpdateSnackbar);
-    if (isNewVersion(version)) showSnackbar({ message: 'pwa.updatedTo', vars: { version } });
+    if (isNewVersion(APP_VERSION)) showSnackbar({ message: 'pwa.updatedTo', vars: { version: APP_VERSION } });
   }, []);
   useEffect(startReportQueue, []);
   useEffect(trackPress, []);

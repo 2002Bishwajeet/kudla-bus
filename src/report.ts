@@ -1,4 +1,4 @@
-import { version as appVersion } from '../package.json'
+import { APP_VERSION as appVersion } from './version'
 import { round5, type LatLon } from './routing/geo'
 import type { Route } from './types'
 

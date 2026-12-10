@@ -4,6 +4,7 @@ import { afterEach, expect, test } from 'vitest';
 import en from '../src/i18n/en.json';
 import { setLang, type Lang } from '../src/i18n/t';
 import { version } from '../package.json';
+import { APP_VERSION } from '../src/version';
 import { About, Credits, LazySupport, REPO, SITE, SOURCE, VersionNote, dataVersion } from '../src/screens/About';
 import { OfflineMapCard } from '../src/screens/Settings';
 import { ProblemReport } from '../src/screens/ProblemReport';
@@ -77,7 +78,11 @@ test('data version shows only the long date', () => {
 });
 
 test('the data date is followed by the app version from package.json (#170)', () => {
-  expect(text(VersionNote({ version: '2026-03-05T10:20:30Z', lang: 'en' }))).toBe(`Updated March 5, 2026 · App ${version}`);
+  expect(text(VersionNote({ version: '2026-03-05T10:20:30Z', lang: 'en' }))).toBe(`Updated March 5, 2026 · App ${APP_VERSION}`);
+});
+
+test('the app version carries the build commit, so each deploy shows a new version', () => {
+  expect(APP_VERSION).toMatch(new RegExp(`^${version.replace(/\./g, '\\.')}\\+[0-9a-f]{7}$`));
 });
 
 test('offline map card: not downloaded offers Download with size and no progress bar', () => {

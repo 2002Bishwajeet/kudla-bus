@@ -1,6 +1,6 @@
 import type { ComponentChildren, FunctionComponent } from 'preact';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { version } from '../package.json';
+import { APP_VERSION as version } from '../src/version';
 import { indexNetwork } from '../src/data';
 import fix from '../src/i18n/fix.json';
 import { addStrings, setLang, t } from '../src/i18n/t';

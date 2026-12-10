@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -8,9 +9,11 @@ import { VitePWA, type VitePWAOptions } from 'vite-plugin-pwa';
 import { MAP_CACHE } from './src/map/offline';
 import type { Network } from './src/types';
 import { buildPages, PAGE_DIRS } from './scripts/pages/pages';
+import { version } from './package.json';
 
 const base = process.env.BASE ?? '/';
 const siteUrl = new URL(base, process.env.ORIGIN ?? 'https://mangalorebus.in').href;
+const commit = (process.env.GITHUB_SHA ?? execSync('git rev-parse HEAD', { encoding: 'utf8' })).slice(0, 7);
 const MAP_CHUNKS = ['map', 'maplibre-gl-worker'].map((name) => `assets/${name}-`);
 const MAP_PUBLIC = 'public/map';
 
@@ -69,7 +72,10 @@ function searchPages(): Plugin {
 
 export default defineConfig({
   base,
-  define: { 'import.meta.env.SITE_URL': JSON.stringify(siteUrl) },
+  define: {
+    'import.meta.env.SITE_URL': JSON.stringify(siteUrl),
+    'import.meta.env.APP_VERSION': JSON.stringify(`${version}+${commit}`),
+  },
   build: { target: 'es2019' },
   worker: { format: 'es' },
   plugins: [
