@@ -200,42 +200,29 @@ function PlanScreen({ data, wide, pins, onPins }: PlanProps & { data: NetworkDat
     const message = t(key, { operator: t(`operator.${filter}`), other: t(`operator.${OTHER[filter]}`), n: number(others, lang) });
     body = emptyState(message, t('filter.showAll'), () => setFilter('all'));
   } else if (!options.length) body = emptyState(t('state.noRoute'), t('plan.changeTo'), () => setSearching('to'));
-  else {
-    const confirmed = options.filter((o) => !o.unconfirmed);
-    const unconfirmed = options.filter((o) => o.unconfirmed);
-    const [primary] = [...confirmed, ...unconfirmed];
-    const cards = (list: TripOption[]) =>
-      list.length > 0 && (
-        <ol class="trip-cards">
-          {list.map((o) => (
-            <li key={tripKey(o)}>
-              {card(
-                o,
-                o === primary,
-                wide ? { href: planHref({ ...ends, trip: tripKey(o) }), current: tripKey(o) === trip } : undefined,
-              )}
-            </li>
-          ))}
-        </ol>
-      );
+  else
     body = (
       <section aria-labelledby="plan-options">
         <h2 id="plan-options" class="visually-hidden">
           {t('plan.options')}
         </h2>
-        {cards(confirmed)}
-        {unconfirmed.length > 0 && (
-          <>
-            <h3 class="list-header plan-unconfirmed">{t('plan.unconfirmed')}</h3>
-            {cards(unconfirmed)}
-          </>
-        )}
+        {options[0].unconfirmed && <h3 class="list-header plan-unconfirmed">{t('plan.unconfirmed')}</h3>}
+        <ol class="trip-cards">
+          {options.map((o) => (
+            <li key={tripKey(o)}>
+              {card(
+                o,
+                o === options[0],
+                wide ? { href: planHref({ ...ends, trip: tripKey(o) }), current: tripKey(o) === trip } : undefined,
+              )}
+            </li>
+          ))}
+        </ol>
         <p class="plan-note">
           {t('notice.data')}
         </p>
       </section>
     );
-  }
 
   const page = (
     <div class="page">
