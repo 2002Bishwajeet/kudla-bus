@@ -2507,40 +2507,6 @@
    ]
   },
   {
-   "id": "11c",
-   "number": "11C",
-   "numberConfidence": "current",
-   "operator": "private",
-   "from": "mangaladevi",
-   "to": "padil",
-   "stopIds": [
-    "mangaladevi",
-    "morgans-gate",
-    "nandi-gudda",
-    "kankanady",
-    "nagori",
-    "padil"
-   ],
-   "headwayMin": 60,
-   "headwayText": "Every hour",
-   "oneWay": false,
-   "missing": [
-    {
-     "after": 4,
-     "names": [
-      "Garodi"
-     ]
-    },
-    {
-     "after": 5,
-     "names": [
-      "Bajal Jalligudde Cross",
-      "Jalligudde"
-     ]
-    }
-   ]
-  },
-  {
    "id": "12a",
    "number": "12A",
    "numberConfidence": "current",
@@ -4534,39 +4500,6 @@
    ]
   },
   {
-   "id": "61",
-   "number": "61",
-   "numberConfidence": "current",
-   "operator": "private",
-   "from": "kodikal",
-   "to": "mangalore-junction",
-   "stopIds": [
-    "kodikal",
-    "ladyhill",
-    "kadri-temple",
-    "pumpwell",
-    "padil",
-    "mangalore-junction"
-   ],
-   "headwayMin": 120,
-   "headwayText": "Every 2 hour",
-   "oneWay": false,
-   "missing": [
-    {
-     "after": 0,
-     "names": [
-      "Kodikal Cross"
-     ]
-    },
-    {
-     "after": 1,
-     "names": [
-      "Bejai Museum"
-     ]
-    }
-   ]
-  },
-  {
    "id": "62a",
    "number": "62A",
    "numberConfidence": "current",
@@ -6364,45 +6297,6 @@
    "stopIds": [
     "thokkottu",
     "deralakatte"
-   ],
-   "headwayMin": 120,
-   "headwayText": "Every 2 hour",
-   "oneWay": false
-  },
-  {
-   "id": "65",
-   "number": "65",
-   "numberConfidence": "old",
-   "operator": "private",
-   "from": "surathkal",
-   "to": "katipalla-kaikamba",
-   "stopIds": [
-    "surathkal",
-    "katipalla-kaikamba"
-   ],
-   "headwayMin": 120,
-   "headwayText": "Every 2 hour",
-   "oneWay": false,
-   "missing": [
-    {
-     "after": -1,
-     "names": [
-      "Kankanady Railway Station"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "62",
-   "number": "62",
-   "numberConfidence": "old",
-   "operator": "private",
-   "from": "mangalore-junction",
-   "to": "kavoor",
-   "stopIds": [
-    "mangalore-junction",
-    "nanthoor",
-    "kavoor"
    ],
    "headwayMin": 120,
    "headwayText": "Every 2 hour",
@@ -13564,7 +13458,7 @@
   }
  },
  "searchIndex": {
-  "k": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+  "k": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
   "ids": [
    "addoor",
    "adyapadi",
@@ -14244,7 +14138,6 @@
    "10b",
    "11a",
    "11b",
-   "11c",
    "12a",
    "12b",
    "13",
@@ -14311,7 +14204,6 @@
    "55",
    "59",
    "60",
-   "61",
    "62a",
    "13s-state-bank-urwa",
    "1m",
@@ -14396,8 +14288,6 @@
    "53c",
    "53d",
    "51t",
-   "65",
-   "62",
    "63",
    "3h",
    "4d",
@@ -15108,7 +14998,6 @@
    "10b",
    "11a",
    "11b",
-   "11c|27c",
    "12a",
    "12b",
    "13",
@@ -15175,7 +15064,6 @@
    "55",
    "59",
    "60",
-   "61|56",
    "62a",
    "13s",
    "1m",
@@ -15260,8 +15148,6 @@
    "53c|38g",
    "53d|38h",
    "51t",
-   "65",
-   "62|57",
    "63|58",
    "3h",
    "4d",

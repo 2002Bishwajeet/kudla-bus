@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "type": "discontinue",
+    "routeId": "61",
+    "source": "#302 rider report, Reddit",
+    "date": "2026-12-10"
+  },
+  {
+    "type": "discontinue",
+    "routeId": "62",
+    "source": "#302 rider report, Reddit",
+    "date": "2026-12-10"
+  },
+  {
+    "type": "discontinue",
+    "routeId": "65",
+    "source": "#302 rider report, Reddit",
+    "date": "2026-12-10"
+  },
+  {
+    "type": "discontinue",
+    "routeId": "11c",
+    "source": "#302 rider report, Reddit",
+    "date": "2026-12-10"
+  }
+]
