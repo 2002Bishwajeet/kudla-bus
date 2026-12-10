@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { problem } from '../src/report';
+import { noLongerRuns, problem } from '../src/report';
 import worker, { type Env } from '../worker/src/index';
 
 const APP = 'https://mangalorebus.in';
@@ -342,7 +342,10 @@ describe('GitHub issues for rider reports', () => {
       { id: 'balebail', name: { en: 'Balebail' }, lat: 12.8801, lon: 74.8502 },
       { id: 'kankanady', name: { en: 'Kankanady' }, lat: 12.871, lon: 74.855 },
     ],
-    routes: [{ id: 'r9', number: '9' }],
+    routes: [
+      { id: 'r9', number: '9' },
+      { id: 'r15', number: '15' },
+    ],
   };
   const report = {
     kind: 'problem',
@@ -397,8 +400,10 @@ describe('GitHub issues for rider reports', () => {
         }
         const issue = /^\/issues\/(\d+)$/.exec(path);
         if (issue && init.method === 'PATCH') {
-          if (!state.issues.some((i) => i.number === Number(issue[1]))) return new Response(null, { status: 404 });
-          if (body.state === 'open') state.closed.delete(Number(issue[1]));
+          const found = state.issues.find((i) => i.number === Number(issue[1]));
+          if (!found) return new Response(null, { status: 404 });
+          if (body.state === 'open') state.closed.delete(found.number);
+          if (body.body) found.body = body.body;
           return Response.json({});
         }
         const comment = /^\/issues\/(\d+)\/comments$/.exec(path);
@@ -624,6 +629,83 @@ describe('GitHub issues for rider reports', () => {
     await worker.scheduled(undefined, env);
     expect(gh.networkFetches).toBe(2);
     expect(db.prepare("SELECT COUNT(*) AS n FROM reports WHERE kind = 'problem' AND issue IS NULL").get()).toEqual({ n: 0 });
+  });
+
+  describe("Doesn't run anymore (#304)", () => {
+    const today = () => new Date().toISOString().slice(0, 10);
+    const gone = async (app: ReturnType<typeof setup>, route: string, note = '', clientId = mark.clientId) => {
+      expect((await app.post(noLongerRuns(route, note, clientId))).status).toBe(201);
+      await app.settle();
+    };
+
+    it('stores the report without a location', async () => {
+      const app = setup();
+      await gone(app, 'r9');
+      expect({ ...app.db.prepare('SELECT kind, route, lat, lon, accuracy FROM reports').get() }).toEqual({ kind: 'problem', route: 'r9', lat: null, lon: null, accuracy: null });
+    });
+
+    it('files it as one issue for the route, labelled rider-report and data, with a ready discontinue correction and the rider count', async () => {
+      const gh = fakeGitHub();
+      const app = setup({ github: true });
+      await gone(app, 'r9', 'Stopped running in March. Call 98450 12345');
+      expect(gh.issues).toHaveLength(1);
+      const [{ number, title, labels, body }] = gh.issues;
+      expect(title).toBe('Route 9 reported as no longer running');
+      expect(labels).toEqual(['rider-report', 'data']);
+      expect(body).toContain(JSON.stringify({ type: 'discontinue', routeId: 'r9', source: `#${number}`, date: today() }));
+      expect(body).toContain('**Riders who reported it:** 1');
+      expect(gh.comments).toEqual([{ issue: number, body: expect.stringContaining('Stopped running in March.') }]);
+      expect(gh.comments[0].body).not.toContain('98450');
+      expect(gh.comments[0].body).not.toContain('[no longer runs]');
+      expect(issueOf(app.db, 1)).toEqual({ issue: number, tries: 1 });
+    });
+
+    it('adds repeat reports of the route to its issue as comments, reopening it, and counts each rider once', async () => {
+      const gh = fakeGitHub();
+      const app = setup({ github: true });
+      await gone(app, 'r9');
+      gh.closed.add(100);
+      await gone(app, 'r9', 'Not since Diwali', 'c-another-phone');
+      await gone(app, 'r9', 'Still gone');
+      expect(gh.issues.map((i) => i.title)).toEqual(['Route 9 reported as no longer running']);
+      expect(gh.closed.has(100)).toBe(false);
+      expect(gh.comments.map((c) => c.issue)).toEqual([100, 100, 100]);
+      expect(gh.comments[1].body).toContain('Not since Diwali');
+      expect(gh.issues[0].body).toContain('**Riders who reported it:** 2');
+      expect(gh.issues[0].body).toContain('"source":"#100"');
+      expect([1, 2, 3].map((id) => issueOf(app.db, id).issue)).toEqual([100, 100, 100]);
+    });
+
+    it('gives another route its own issue, and leaves a Wrong bus? report about the route to its own issue', async () => {
+      const gh = fakeGitHub();
+      const app = setup({ github: true });
+      await gone(app, 'r9');
+      await app.post(problem({ route: 'r9', routes: ['9'], version: 'v' }, 'Runs only till Pumpwell now.', mark.clientId));
+      await app.settle();
+      await gone(app, 'r15');
+      await gone(app, 'r9');
+      expect(gh.issues.map((i) => i.title)).toEqual([
+        'Route 9 reported as no longer running',
+        'Rider report: 9 — Runs only till Pumpwell now.',
+        'Route 15 reported as no longer running',
+      ]);
+      expect(gh.comments.map((c) => c.issue)).toEqual([100, 102, 100]);
+    });
+
+    it('leaves a report past the daily limit to the digest, and files the next one under its own issue', async () => {
+      const gh = fakeGitHub();
+      const app = setup({ github: true });
+      const filed = app.db.prepare("INSERT INTO reports (kind, app_version, text, filed_at, issue) VALUES ('problem', '1.0.0', 'x', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), ?)");
+      for (let i = 0; i < 20; i++) filed.run(500 + i);
+      await gone(app, 'r9');
+      expect(gh.issues).toHaveLength(0);
+      await worker.scheduled(undefined, app.env);
+      expect(gh.issues.map((i) => i.title)).toEqual(['Rider stop marks']);
+      app.db.exec("UPDATE reports SET filed_at = date('now', '-1 day') WHERE filed_at IS NOT NULL");
+      await gone(app, 'r9');
+      expect(gh.issues.map((i) => i.title)).toEqual(['Rider stop marks', 'Route 9 reported as no longer running']);
+      expect(gh.comments.map((c) => c.issue)).toEqual([101]);
+    });
   });
 });
 

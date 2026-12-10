@@ -12,7 +12,7 @@ import { recents } from '../storage';
 import type { Departures } from '../types';
 import { EmptyState } from '../ui/EmptyState';
 import { OperatorBadge } from '../ui/OperatorBadge';
-import { WrongBus } from '../ui/Report';
+import { NoLongerRuns, WrongBus } from '../ui/Report';
 import { RoutePlate } from '../ui/RoutePlate';
 import { InDetailPane, useMedia } from '../ui/TwoPane';
 import { RouteStops } from './RouteStops';
@@ -91,7 +91,10 @@ export function RouteDetail({ id, data, children }: { id: string; data: NetworkD
 
       <RouteStops key={route.id} route={route} data={data} name={name} />
 
-      <WrongBus report={{ route: route.id, routes: [route.number], version: data.network.version }} />
+      <WrongBus
+        report={{ route: route.id, routes: [route.number], version: data.network.version }}
+        beside={<NoLongerRuns route={route.id} number={route.number} />}
+      />
       {mapBeside && map}
     </article>
   );

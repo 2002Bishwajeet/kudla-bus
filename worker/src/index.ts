@@ -1,5 +1,20 @@
 import { directionsTo, isShortLink, MANGALURU, parseLocation } from '../../src/geocode'
-import { createIssue, digest, type GitHubEnv, type MarkRow, type Names, names, NO_NAMES, postDigest, problemIssue, type ProblemRow } from './issues'
+import { NO_LONGER_RUNS } from '../../src/no-longer-runs'
+import {
+  createIssue,
+  digest,
+  type GitHubEnv,
+  isNoLongerRuns,
+  type MarkRow,
+  type Names,
+  names,
+  NO_NAMES,
+  type NoLongerRunsRow,
+  postDigest,
+  postNoLongerRuns,
+  problemIssue,
+  type ProblemRow,
+} from './issues'
 
 const APP_ORIGINS = ['https://mangalorebus.in', 'https://www.mangalorebus.in', 'http://localhost:5173']
 const REPORTS_PER_CLIENT_HOUR = 30
@@ -61,6 +76,9 @@ const RETRIES = `SELECT id FROM reports WHERE kind = 'problem' AND issue IS NULL
 const UNDIGESTED = 'issue IS NULL AND issue_tries = 0'
 const DIGEST = `SELECT kind, lat, lon, rider, source, ${PROBLEM_FIELDS} FROM reports WHERE ${UNDIGESTED} AND status = 'new' ORDER BY id`
 const DIGEST_ISSUE = 'SELECT issue FROM reports WHERE issue IS NOT NULL AND filed_at IS NULL ORDER BY id DESC LIMIT 1'
+const SAME_ROUTE_GONE = "kind = 'problem' AND route = ?1 AND instr(text, ?2) = 1"
+const ROUTE_ISSUE = `SELECT issue FROM reports WHERE ${SAME_ROUTE_GONE} AND issue IS NOT NULL AND filed_at IS NOT NULL ORDER BY id DESC LIMIT 1`
+const ROUTE_RIDERS = `SELECT COUNT(DISTINCT rider) AS riders FROM reports WHERE ${SAME_ROUTE_GONE}`
 
 const isText = (v: unknown, max: number) => typeof v === 'string' && v.length > 0 && v.length <= max
 const inRange = (v: unknown, [min, max]: readonly [number, number]) => typeof v === 'number' && v >= min && v <= max
@@ -108,10 +126,19 @@ function once(load: NetworkNames): NetworkNames {
   return () => (loaded ??= load())
 }
 
+async function fileNoLongerRuns(env: Env, row: NoLongerRunsRow, net: NetworkNames): Promise<number | undefined> {
+  const same = [row.route, NO_LONGER_RUNS]
+  const known = await env.DB.prepare(ROUTE_ISSUE).bind(...same).first<{ issue: number }>()
+  const { riders } = (await env.DB.prepare(ROUTE_RIDERS).bind(...same).first<{ riders: number }>())!
+  return postNoLongerRuns(env, known?.issue, row, riders, await net())
+}
+
 async function fileProblem(env: Env, id: number, net: NetworkNames): Promise<void> {
   const row = await env.DB.prepare(CLAIM_ISSUE_SLOT).bind(id).first<ProblemRow>()
   if (!row) return
-  const issue = await createIssue(env, problemIssue(row, row.stopId || row.route || row.toward ? await net() : NO_NAMES))
+  const issue = isNoLongerRuns(row)
+    ? await fileNoLongerRuns(env, row, net)
+    : await createIssue(env, problemIssue(row, row.stopId || row.route || row.toward ? await net() : NO_NAMES))
   if (issue) await env.DB.prepare('UPDATE reports SET issue = ?2 WHERE id = ?1').bind(id, issue).run()
   else await env.DB.prepare('UPDATE reports SET filed_at = NULL WHERE id = ?1').bind(id).run()
 }

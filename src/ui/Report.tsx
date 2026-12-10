@@ -2,8 +2,9 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { haptic } from '../haptics';
 import { t } from '../i18n/t';
-import { problem, type Correction, type WorkerReport } from '../report';
+import { noLongerRuns, problem, type Correction, type WorkerReport } from '../report';
 import { clientId, sendReport, type Outcome } from '../report-queue';
+import { SheetHead, useModal } from './BottomSheet';
 import { Flag } from './icons';
 import { showSnackbar } from './Snackbar';
 
@@ -41,9 +42,62 @@ export const deliver = (report: WorkerReport): void =>
     showSnackbar({ message: OUTCOME_MESSAGE[outcome], done });
   });
 
-export const WrongBus = ({ report }: { report: Correction }) => (
-  <Report label="report.wrongBus" toReport={(text, client) => problem(report, text, client)} />
+export const WrongBus = ({ report, beside }: { report: Correction; beside?: ComponentChildren }) => (
+  <Report label="report.wrongBus" toReport={(text, client) => problem(report, text, client)} beside={beside} />
 );
+
+interface NoLongerRunsProps {
+  route: string;
+  number: string;
+}
+
+function NoLongerRunsSheet({ route, number, onClose }: NoLongerRunsProps & { onClose: () => void }) {
+  const dialog = useModal();
+  const field = useId();
+  const send = (e: Event) => {
+    e.preventDefault();
+    deliver(noLongerRuns(route, (e.currentTarget as HTMLFormElement).note.value, clientId()));
+    onClose();
+  };
+  return (
+    <dialog
+      ref={dialog}
+      class="sheet-dialog confirm-sheet"
+      aria-labelledby="gone-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+    >
+      <div class="sheet-behind" onClick={onClose} />
+      <section class="sheet">
+        <SheetHead id="gone-title" title={t('report.goneAsk', { number })} onClose={onClose} />
+        <div class="sheet-body">
+          <form class="here" onSubmit={send}>
+            <label for={field}>{t('report.note')}</label>
+            <textarea id={field} name="note" rows={3} maxLength={800} />
+            <button class="btn" type="submit">
+              {t('report.send')}
+            </button>
+          </form>
+        </div>
+      </section>
+    </dialog>
+  );
+}
+
+/** "Doesn't run anymore": asks the rider to confirm, with an optional note, before telling us the route no longer runs (issue 304). */
+export function NoLongerRuns(props: NoLongerRunsProps) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button class="btn-text" type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        {t('report.gone')}
+      </button>
+      {open && <NoLongerRunsSheet {...props} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
 
 interface ReportFormProps {
   toReport: (text: string, clientId: string) => WorkerReport;
@@ -80,10 +134,12 @@ export function ReportForm({ toReport, onSent, children }: ReportFormProps) {
 interface ReportProps {
   label: string;
   toReport: ReportFormProps['toReport'];
+  /** Shown next to the button, above its form. */
+  beside?: ComponentChildren;
   children?: ComponentChildren;
 }
 
-export function Report({ label, toReport, children }: ReportProps) {
+export function Report({ label, toReport, beside, children }: ReportProps) {
   const [open, setOpen] = useState(false);
   const toggle = useRefocus<HTMLButtonElement>(open);
   return (
@@ -92,6 +148,7 @@ export function Report({ label, toReport, children }: ReportProps) {
         <Flag />
         {t(label)}
       </button>
+      {beside}
       {open && (
         <ReportForm toReport={toReport} onSent={() => setOpen(false)}>
           {children}

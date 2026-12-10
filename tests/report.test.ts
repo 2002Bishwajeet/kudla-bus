@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { APP_VERSION as version } from '../src/version';
-import { feedback, isRough, mapMark, problem, stopMark, towards } from '../src/report';
+import { NO_LONGER_RUNS } from '../src/no-longer-runs';
+import { feedback, isRough, mapMark, noLongerRuns, problem, stopMark, towards } from '../src/report';
 import type { Route } from '../src/types';
 import { files, srcDir } from './helpers/files';
 
@@ -85,6 +86,19 @@ describe('feedback', () => {
       route: '9',
       text: 'Stop closed',
     });
+  });
+});
+
+describe('noLongerRuns', () => {
+  it('is a problem report about the route, opening on the marker the worker files as a discontinue correction, without a location (#304)', () => {
+    expect(noLongerRuns('r9', '', 'c-1')).toEqual({ kind: 'problem', appVersion: version, clientId: 'c-1', route: 'r9', text: NO_LONGER_RUNS });
+  });
+
+  it("adds the rider's note after the marker, trimmed and cut to the 1000 characters the worker takes", () => {
+    expect(noLongerRuns('r9', '  Stopped in March.\n', 'c-1').text).toBe(`${NO_LONGER_RUNS}\n\nStopped in March.`);
+    const { text } = noLongerRuns('r9', 'x'.repeat(2000), 'c-1');
+    expect(text).toHaveLength(1000);
+    expect(text!.startsWith(NO_LONGER_RUNS)).toBe(true);
   });
 });
 

@@ -1,8 +1,10 @@
+import { NO_LONGER_RUNS } from '../../src/no-longer-runs'
 import { medianPoint } from '../../src/routing/geo'
 
 const API = 'https://api.github.com/repos/'
 const APP_URL = 'https://mangalorebus.in/'
 const LABEL = 'rider-report'
+const DATA_LABEL = 'data'
 const DIGEST_TITLE = 'Rider stop marks'
 const MAX_BODY_CHARS = 65_000
 const CONTACT = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\+?\d(?:[\s-]?\d){9,}/g
@@ -166,19 +168,58 @@ async function send(env: GitHubEnv, method: 'POST' | 'PATCH', path: string, body
   }
 }
 
-export async function createIssue(env: GitHubEnv, issue: Issue): Promise<number | undefined> {
+export async function createIssue(env: GitHubEnv, issue: Issue, labels = [LABEL]): Promise<number | undefined> {
   await send(env, 'POST', '/labels', { name: LABEL, color: 'fbca04', description: 'Sent by a rider through the report worker' })
-  const res = await send(env, 'POST', '/issues', { ...issue, labels: [LABEL] })
+  const res = await send(env, 'POST', '/issues', { ...issue, labels })
   return res?.ok ? ((await res.json()) as { number: number }).number : undefined
 }
 
+/** Reopens `known`, changing `fields` with it: whether GitHub did, or undefined when there is no such issue. */
+async function reopen(env: GitHubEnv, known: number | undefined, fields = {}): Promise<boolean | undefined> {
+  if (!known) return undefined
+  const res = await send(env, 'PATCH', `/issues/${known}`, { state: 'open', ...fields })
+  return res?.status === 404 || res?.status === 410 ? undefined : !!res?.ok
+}
+
+const comment = async (env: GitHubEnv, issue: number, body: string) => (await send(env, 'POST', `/issues/${issue}/comments`, { body }))?.ok
+
 export async function postDigest(env: GitHubEnv, known: number | undefined, body: string): Promise<number | undefined> {
-  if (known) {
-    const reopened = await send(env, 'PATCH', `/issues/${known}`, { state: 'open' })
-    if (reopened?.status !== 404 && reopened?.status !== 410) {
-      if (!reopened?.ok) return undefined
-      return (await send(env, 'POST', `/issues/${known}/comments`, { body }))?.ok ? known : undefined
-    }
+  const reopened = await reopen(env, known)
+  if (reopened === undefined) return createIssue(env, { title: DIGEST_TITLE, body })
+  return reopened && (await comment(env, known!, body)) ? known : undefined
+}
+
+export type NoLongerRunsRow = ProblemRow & { route: string; text: string }
+
+export const isNoLongerRuns = (row: ProblemRow): row is NoLongerRunsRow => !!row.route && !!row.text?.startsWith(NO_LONGER_RUNS)
+
+function noLongerRunsIssue(routeId: string, number: string, riders: number, date: string, issue?: number): Issue {
+  const correction = { type: 'discontinue', routeId, source: `#${issue}`, date }
+  return {
+    title: `Route ${number} reported as no longer running`,
+    body: [
+      `Riders say route ${code(number)} no longer runs. Each report is a comment below.`,
+      `**Riders who reported it:** ${riders}`,
+      issue && `Once it is confirmed, add this to \`data/manual/corrections.json\`:\n\n${fenced(JSON.stringify(correction))}`,
+    ]
+      .filter(Boolean)
+      .join('\n\n'),
   }
-  return createIssue(env, { title: DIGEST_TITLE, body })
+}
+
+/**
+ * Adds a report that a route no longer runs to the route's issue, `known`, as a comment, as the digest does,
+ * or opens that issue. The issue's body keeps the rider count and the correction, which names the issue, up to date.
+ */
+export async function postNoLongerRuns(env: GitHubEnv, known: number | undefined, row: NoLongerRunsRow, riders: number, net: Names): Promise<number | undefined> {
+  const routeId = scrub(row.route)
+  const number = net.routes.get(row.route) ?? routeId
+  const date = row.createdAt.slice(0, 10)
+  const report = problemIssue({ ...row, text: row.text.slice(NO_LONGER_RUNS.length).trim() || null }, net).body
+  const reopened = await reopen(env, known, { body: noLongerRunsIssue(routeId, number, riders, date, known).body })
+  if (reopened === false) return undefined
+  const issue = reopened ? known : await createIssue(env, noLongerRunsIssue(routeId, number, riders, date), [LABEL, DATA_LABEL])
+  if (!issue) return undefined
+  if (!reopened) await send(env, 'PATCH', `/issues/${issue}`, { body: noLongerRunsIssue(routeId, number, riders, date, issue).body })
+  return (await comment(env, issue, report)) ? issue : undefined
 }

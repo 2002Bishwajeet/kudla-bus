@@ -847,7 +847,8 @@ label.list-item {
   resize: vertical;
 }
 .report .here,
-.fix-stop .here {
+.fix-stop .here,
+.confirm-sheet .here {
   margin: 0;
 }
 
@@ -1487,10 +1488,12 @@ body[data-snackbar] .nearby-fab {
 .sheet-dialog.closing {
   opacity: 0;
 }
-.fix-stop {
+.fix-stop,
+.confirm-sheet {
   background: none;
 }
 .fix-stop > .sheet-behind,
+.confirm-sheet > .sheet-behind,
 .search-view::before {
   background: var(--plate);
   opacity: 0.32;
