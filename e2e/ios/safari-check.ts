@@ -42,6 +42,8 @@ let shots = 0;
 mkdirSync(OUT, { recursive: true });
 
 const ATTEMPTS = 3;
+const WDA_LAUNCH_MS = 240_000;
+const STATE_BANK = { latitude: 12.86317, longitude: 74.83735, altitude: 0 };
 const capabilities = {
   platformName: 'iOS',
   browserName: 'Safari',
@@ -51,8 +53,8 @@ const capabilities = {
   'appium:nativeWebTap': true,
   'appium:forceSimulatorSoftwareKeyboardPresence': true,
   ...(process.env.WDA_DERIVED_DATA && { 'appium:usePrebuiltWDA': true, 'appium:derivedDataPath': process.env.WDA_DERIVED_DATA }),
-  'appium:wdaLaunchTimeout': 240_000,
-  'appium:wdaConnectionTimeout': 240_000,
+  'appium:wdaLaunchTimeout': WDA_LAUNCH_MS,
+  'appium:wdaConnectionTimeout': WDA_LAUNCH_MS,
   'appium:newCommandTimeout': 300,
 };
 
@@ -61,7 +63,7 @@ async function startSession() {
     console.log(`Starting the Appium session (attempt ${attempt} of ${ATTEMPTS})`);
     let session: Awaited<ReturnType<typeof remote>> | undefined;
     try {
-      session = await remote({ hostname: '127.0.0.1', port: 4723, path: '/', logLevel: 'warn', connectionRetryTimeout: 240_000, connectionRetryCount: 0, capabilities });
+      session = await remote({ hostname: '127.0.0.1', port: 4723, path: '/', logLevel: 'warn', connectionRetryTimeout: WDA_LAUNCH_MS + 180_000, connectionRetryCount: 0, capabilities });
       const s = session;
       // Safari can open before its remote debugger lists any web view.
       await s.waitUntil(async () => (await s.getContexts()).some((c) => String(typeof c === 'string' ? c : c.id).startsWith('WEBVIEW')), {
@@ -185,6 +187,8 @@ async function launchImageProblems(found: LaunchImages) {
 }
 
 try {
+  // Appium can reboot the simulator while starting the session, which drops a location set beforehand.
+  await natively(() => browser.setGeoLocation(STATE_BANK));
   await browser.url(`${BASE}/`);
   assertTestOrigin(await browser.execute(() => location.origin));
 

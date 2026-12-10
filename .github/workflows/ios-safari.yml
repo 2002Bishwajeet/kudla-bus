@@ -20,7 +20,7 @@ jobs:
       (contains(github.event.pull_request.labels.*.name, 'ios-check') &&
        (github.event.action != 'labeled' || github.event.label.name == 'ios-check'))
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -34,7 +34,7 @@ jobs:
           for _ in $(seq 60); do curl -sf http://127.0.0.1:4173/ > /dev/null && exit 0; sleep 1; done
           cat preview.log; exit 1
 
-      - name: Boot an iPhone 15 simulator at State Bank bus stand
+      - name: Boot an iPhone 15 simulator
         run: |
           RUNTIME=$(xcrun simctl list runtimes available -j | jq -r '[.runtimes[] | select(.platform == "iOS" and (.version | test("^1[78]\\.")))] | sort_by(.version | split(".") | map(tonumber)) | last | .identifier // empty')
           if [ -z "$RUNTIME" ]; then xcrun simctl list runtimes; echo "::error::No iOS 17 or 18 simulator runtime on this image"; exit 1; fi
@@ -45,8 +45,9 @@ jobs:
           defaults write com.apple.iphonesimulator DevicePreferences -dict-add "$UDID" '<dict><key>ConnectHardwareKeyboard</key><false/></dict>'
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
+          # Appium reboots a simulator whose window isn't open, which costs a minute of the session start.
+          open -a Simulator --args -CurrentDeviceUDID "$UDID"
           xcrun simctl privacy "$UDID" grant location com.apple.mobilesafari
-          xcrun simctl location "$UDID" set 12.86317,74.83735
           echo "IOS_UDID=$UDID" >> "$GITHUB_ENV"
           echo "Booted iPhone 15 on $RUNTIME ($UDID)"
 
