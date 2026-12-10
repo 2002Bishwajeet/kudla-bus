@@ -11,10 +11,11 @@ import { HereReport } from '../src/screens/HereReport';
 import { Pick, ProblemReport } from '../src/screens/ProblemReport';
 import { RouteStops } from '../src/screens/RouteStops';
 import { StopDetail } from '../src/screens/StopDetail';
+import { ChipGroup } from '../src/ui/ChipGroup';
 import { FixStopButton } from '../src/ui/FixStopButton';
 import { Report, ReportForm } from '../src/ui/Report';
 import { StopCard } from '../src/ui/StopCard';
-import { toyNetwork } from './fixtures/toy-network';
+import { route, toyNetwork } from './fixtures/toy-network';
 import { nodes, type Node } from './helpers/vnodes';
 
 const queue = vi.hoisted(() => ({ sent: [] as unknown[] }));
@@ -132,6 +133,14 @@ describe('Fix this stop sheet (#244)', () => {
     ]);
     expect(queue.sent[0]).not.toHaveProperty('source', 'map');
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('at the stop: offers every way a bus that passes the stop twice leaves it (#297)', () => {
+    const loop = { ...toyNetwork, routes: [route('r7', '7', ['a', 'b', 'c', 'd', 'b', 'x'])] };
+    hooks = ['r7'];
+    const tree = draw(HereReport, { stopId: 'b', name: 'Stop B', data: indexNetwork(loop), onSent: () => {} });
+    const ways = tree.find((n) => n.type === (ChipGroup as unknown) && n.props.name === 'id-toward')!.props.options as [string, unknown][];
+    expect(ways.map(([id]) => id)).toEqual(['c', 'a', 'x', 'd']);
   });
 
   it('on the map: starts on the stop and sends only the picked point, as a map mark', () => {

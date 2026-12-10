@@ -1,6 +1,5 @@
 import { APP_VERSION as appVersion } from './version'
 import { round5, type LatLon } from './routing/geo'
-import type { Route } from './types'
 
 const ROUGH_FIX_M = 50
 const MAX_ACCURACY_M = 10_000
@@ -80,10 +79,3 @@ export const feedback = (text: string, clientId: string, about: { stopId?: strin
   ...about,
   text: text.slice(0, MAX_TEXT),
 })
-
-/** The stops a bus on `route` heads for from `stopId`: the next one, and on a two-way route the one before. */
-export function towards(route: Route, stopId: string): string[] {
-  const i = route.stopIds.indexOf(stopId)
-  if (i < 0) return []
-  return [route.stopIds[i + 1], route.oneWay ? undefined : route.stopIds[i - 1]].filter((id): id is string => !!id)
-}
