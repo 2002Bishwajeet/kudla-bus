@@ -57,6 +57,7 @@ const raw: RawData = {
     ],
   },
   mangalurubus: mbus,
+  blog: [],
   manifest: {
     sources: [
       { name: 'Wikipedia', url: 'https://w', licence: 'CC BY-SA 4.0', fetched: '2026-12-07' },
@@ -268,6 +269,108 @@ describe('buildNetwork', () => {
 
   test('is deterministic', () => {
     expect(JSON.stringify(buildNetwork(raw, manual))).toBe(JSON.stringify(built));
+  });
+});
+
+describe('the Mangalore India blog (#283)', () => {
+  const blog = [
+    { number: '99', stops: ['STATE BANK', 'LADYHILL', 'Bondel'] },
+    { number: '98', stops: ['LADYHILL', 'Urwa Store'] },
+    { number: '97', stops: ['LADYHILL', 'Nowhere Lane'] },
+    { number: '96', stops: ['State Bank', 'Urwa Store', 'Bondel'] },
+    { number: '14', stops: ['State Bank', 'Surathkal'] },
+    { number: '45C', stops: ['State Bank', 'Urwa Store', 'Surathkal', 'Nowhere Lane', 'Kaikamba'] },
+    { number: '43A', stops: ['Kaikamba', 'Urwa Store', 'Surathkal'] },
+    { number: '31B', stops: ['State Bank', 'Dambel'] },
+    { number: '19', stops: ['Urwa Store', 'Kaikamba'] },
+    { number: '95', stops: ['State Bank', 'Ladyhill', 'Kunjathbail'] },
+    { number: '43B', stops: ['Surathkal', 'Kaikamba'] },
+    { number: '94', stops: ['State Bank', 'Town Hall'] },
+  ];
+  const withBlog = buildNetwork({ ...raw, blog }, manual);
+  const blogRoute = (id: string) => withBlog.network.routes.find((r) => r.id === id);
+
+  test('adds a route under a number no other source has, from its located stops, marked as from the blog with an old number', () => {
+    expect(blogRoute('99')).toMatchObject({ number: '99', numberConfidence: 'old', source: 'blog', operator: 'private', headwayText: UNKNOWN_HEADWAY, stopIds: ['state-bank', 'ladyhill', 'bondel'] });
+    expect(blogRoute('98')).toMatchObject({ source: 'blog', stopIds: ['ladyhill', 'urwa-store'] });
+    expect(withBlog.report.blog.added).toEqual([
+      '99 (99): State Bank → Bondel',
+      '98 (98): Ladyhill → Urwa Store',
+      '96 (96): State Bank → Bondel',
+      '19 (19): Urwa Store → Kaikamba',
+      '43B (43b): Surathkal → Kaikamba',
+      '94 (94): State Bank → Town Hall',
+    ]);
+    expect(search(withBlog.network.searchIndex, '99')[0]).toMatchObject({ kind: 'route', id: '99' });
+  });
+
+  test('leaves every route of a higher source as it was, and marks none of them as from the blog', () => {
+    for (const r of network.routes) expect(withBlog.network.routes.find((x) => x.id === r.id)).toEqual(r);
+    expect(withBlog.network.routes.filter((r) => r.source).map((r) => r.id)).toEqual(['99', '98', '96', '19', '43b', '94']);
+  });
+
+  test('keeps every search alias of a higher source, so a blog number that is another route’s Wikipedia number finds both', () => {
+    const aliased = buildNetwork({ ...raw, blog: [...blog, { number: '1A', stops: ['Ladyhill', 'Bondel'] }, { number: '37A', stops: ['Urwa Store', 'Bondel'] }] }, manual).network;
+    const routeTerms = (n: Network) => new Map(n.searchIndex.ids.flatMap((id, i) => (n.searchIndex.k[i] === 'r' ? [[id, n.searchIndex.t[i]] as const] : [])));
+    const withAliases = routeTerms(aliased);
+    for (const [id, terms] of routeTerms(network)) expect(withAliases.get(id)).toBe(terms);
+    expect(search(aliased.searchIndex, '1A').map((r) => r.id)).toEqual(expect.arrayContaining(['7', '1a']));
+    expect(search(aliased.searchIndex, '37A').map((r) => r.id)).toEqual(expect.arrayContaining(['45c', '37a']));
+  });
+
+  test('takes a number as an identity, letters included: 43B is added next to 43A, and 19 and 96 next to the 14 that runs their corridor', () => {
+    expect(blogRoute('43b')).toMatchObject({ number: '43B', source: 'blog', stopIds: ['surathkal', 'kaikamba'] });
+    expect(blogRoute('19')).toMatchObject({ number: '19', source: 'blog', stopIds: ['urwa-store', 'kaikamba'] });
+    expect(blogRoute('96')).toMatchObject({ number: '96', source: 'blog', stopIds: ['state-bank', 'urwa-store', 'bondel'] });
+  });
+
+  test('pairs each added route with ours under another number on its corridor: one that runs like it, or MangaluruBus running its Wikipedia number', () => {
+    expect(withBlog.report.blog.corridors).toEqual([
+      { blog: '19 (19): Urwa Store → Kaikamba', ours: '14 (14): State Bank → Bondel' },
+      { blog: '43B (43b): Surathkal → Kaikamba', ours: '43A (43a): Surathkal → Kaikamba' },
+      { blog: '43B (43b): Surathkal → Kaikamba', ours: 'Kaikamba (kaikamba): Surathkal → Kaikamba' },
+      { blog: '96 (96): State Bank → Bondel', ours: '14 (14): State Bank → Bondel' },
+    ]);
+  });
+
+  test('drops a blog route with fewer than 2 located stops, like any other', () => {
+    expect(withBlog.report.dropped).toContainEqual({ route: '97 (Mangalore India blog)', matched: 1, total: 2 });
+    expect(withBlog.network.routes.some((r) => r.number === '97')).toBe(false);
+  });
+
+  test('drops a blog route whose sparse stops the 5 km hop rule would cut to a fragment', () => {
+    expect(withBlog.report.wrongMatches).toContainEqual(expect.objectContaining({ route: '95 (Mangalore India blog)', stop: 'Kunjathbail' }));
+    expect(withBlog.report.dropped).toContainEqual({ route: '95 (Mangalore India blog)', matched: 2, total: 3 });
+    expect(withBlog.network.routes.some((r) => r.number === '95')).toBe(false);
+  });
+
+  test('never names a stop by a spelling only the blog uses', () => {
+    expect(withBlog.network.stops.find((s) => s.id === 'ladyhill')!.name.en).toBe('Ladyhill');
+  });
+
+  test('keeps a place whose OSM feature only a blog stop is at, under its id', () => {
+    expect(blogRoute('94')!.stopIds).toEqual(['state-bank', 'town-hall']);
+    expect(withBlog.network.places.map((p) => p.id)).toEqual(network.places.map((p) => p.id));
+    expect(withBlog.network.places[0]).toMatchObject({ id: 'town-hall', name: 'Town Hall', lat: 12.861, lon: 74.841 });
+  });
+
+  test('reports where it disagrees with a route we show under its number: other ends, another stop order, or a number we do not show', () => {
+    expect(withBlog.report.blog.disagree).toEqual([
+      { route: '14', blog: 'State Bank → Surathkal', ours: '14 (14): State Bank → Bondel', differs: 'ends' },
+      { route: '31B', blog: 'State Bank → Dambel', ours: '—', differs: 'not in our data' },
+      { route: '43A', blog: 'Kaikamba → Surathkal', ours: '43A (43a): Surathkal → Kaikamba', differs: 'stop order' },
+    ]);
+    expect(withBlog.report.counts).toMatchObject({ blogRows: 12, blogNew: 8, blogRoutesOut: 6 });
+  });
+
+  test('renders its counts, its routes, its corridor pairs and its disagreements in the report', () => {
+    const md = renderReport(withBlog.report);
+    expect(md).toContain('| Routes in: Mangalore India blog (a number listed twice counts twice) | 12 |');
+    expect(md).toContain('### Routes added only by it\n\n| Route |\n| --- |\n| 99 (99): State Bank → Bondel |');
+    expect(md).toContain('### Same corridor, different numbers: check the board');
+    expect(md).toContain('| 96 (96): State Bank → Bondel | 14 (14): State Bank → Bondel |');
+    expect(md).toContain('### Blog disagrees with our data');
+    expect(md).toContain('| 43A | Kaikamba → Surathkal | 43A (43a): Surathkal → Kaikamba | stop order |');
   });
 });
 

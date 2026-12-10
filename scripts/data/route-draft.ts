@@ -20,16 +20,22 @@ export interface Draft {
   shorterTrip?: boolean;
   /** The frequency Wikipedia's old number alone gave it, where that differs (the rule before #141). */
   byNumber?: Pick<Draft, 'headwayText' | 'headwayMin' | 'frequencyFrom'>;
+  blog?: true;
 }
 
 export const last = <T>(a: T[]) => a[a.length - 1];
 export type Fit = { d: Draft; p: Draft; fit: number[] };
 const byFit = (a: Fit, b: Fit) => b.fit[0] - a.fit[0] || b.fit[1] - a.fit[1] || b.fit[2] - a.fit[2];
 export const best = (fits: Fit[]) => fits.sort(byFit).filter((f, _, [top]) => byFit(f, top) === 0);
-export const ends = (d: Draft) => `${d.names[0]} → ${last(d.names)}`;
+export const ends = (d: Pick<Draft, 'names'>) => `${d.names[0]} → ${last(d.names)}`;
 
 export type Same<T> = (a: T, b: T) => boolean;
 export const equal = <T>(a: T, b: T) => a === b;
 
 export const sameEnds = <T>(a: T[], b: T[], same: Same<T> = equal) =>
   (same(a[0], b[0]) && same(last(a), last(b))) || (same(a[0], last(b)) && same(last(a), b[0]));
+
+export const joinByNumber = <T extends { number: string }>(lower: T[], shown: Set<string>) => ({
+  joined: lower.filter((r) => shown.has(r.number)),
+  own: lower.filter((r) => !shown.has(r.number)),
+});

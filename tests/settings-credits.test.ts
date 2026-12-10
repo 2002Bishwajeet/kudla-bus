@@ -15,13 +15,15 @@ const text = (n: ComponentChildren): string =>
 
 afterEach(() => setLang('en'));
 
-test.each(['en', 'kn', 'hi'] as Lang[])('Settings credits MangaluruBus, Wikipedia and Mangalore-Bus-Routes, and links to mangaluru-bus.in (%s)', (lang) => {
+test.each(['en', 'kn', 'hi'] as Lang[])('Settings credits MangaluruBus, Wikipedia, Mangalore-Bus-Routes and the Mangalore India blog, and links to mangaluru-bus.in and the blog (%s)', (lang) => {
   setLang(lang);
   const all = nodes(Credits({ sources: [] }));
   const routes = all.filter((n) => n.type === 'p').map((n) => text(n.props.children)).find((s) => s.includes('MangaluruBus (mangaluru-bus.in)'));
-  expect(routes).toMatch(/Wikipedia .*\(CC BY-SA 4\.0\), Mangalore-Bus-Routes \(MIT\)$/);
+  expect(routes).toMatch(/Wikipedia .*\(CC BY-SA 4\.0\), Mangalore-Bus-Routes \(MIT\), Mangalore India .* \(mangaloreindia\.blogspot\.com\)$/);
   const link = all.find((n) => n.type === 'a' && n.props.href === 'https://mangaluru-bus.in/');
   expect(text(link?.props.children)).toContain('MangaluruBus');
+  const blog = all.find((n) => n.type === 'a' && n.props.href === 'https://mangaloreindia.blogspot.com/p/local-bus-transport.html');
+  expect(text(blog?.props.children)).toContain('Mangalore India');
 });
 
 test('Settings credits KSRTC for timings only once network.json lists its timetable (#142)', () => {

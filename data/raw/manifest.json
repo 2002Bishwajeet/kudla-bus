@@ -60,6 +60,14 @@
       "licence": "ODbL 1.0",
       "fetched": "2026-12-09",
       "sha256": "4a13992ec000e146de0a9896bdd29cb1f64d27656d4e1aeba52c3c7b28f81007"
+    },
+    {
+      "name": "Mangalore India blog: Local bus transport",
+      "url": "https://mangaloreindia.blogspot.com/p/local-bus-transport.html",
+      "licence": "Taken from its public page, with credit; not under an open licence",
+      "fetched": "2026-12-10",
+      "sha256": "29a4fae75ae1e820902eebb91ca3ad6694c3c0eb55c9a759be587372a3c70e9b",
+      "file": "mangaloreindia/local-bus-transport.html"
     }
   ]
 }

@@ -8,7 +8,9 @@ import { KSRTC_FILE } from '../scripts/fetch-ksrtc';
 import { SAME_STOP_M, type ManualStop } from '../scripts/data/match';
 import { ISO_DATE, type Correction, type Gap, type ManualData, type ManualRoute, type Timing } from '../scripts/data/merge';
 import { MBUS_FILE, MBUS_SOURCE, type MbusSnapshot } from '../scripts/fetch-mangalurubus';
+import { BLOG_FILE } from '../scripts/fetch-mangaloreindia';
 import { busStopFilter, sha256, type SlimElement } from '../scripts/fetch-raw';
+import { currentId, indexNetwork } from '../src/data';
 import { haversine, type LatLon } from '../src/routing/geo';
 import { plan } from '../src/routing/plan';
 import { timing } from '../src/departures';
@@ -29,8 +31,10 @@ const ROUTES_FIVE_STOPS_BEFORE = 75;
 const manifest = read('data/raw/manifest.json') as { sources: { url: string; sha256: string; file?: string }[] };
 const manifestEntry = (source: string) => manifest.sources.find((s) => s.url === /https:\/\/\S+/.exec(source)?.[0]);
 const snapshot = (source: string) => readFileSync(path.join(ROOT, 'data/raw', manifestEntry(source)!.file!), 'utf8');
+/** Each test runs the whole build once or more, about 3 s apiece, and a loaded machine slows that past vitest's 5 s default (#283). */
+const BUILD_TIMEOUT_MS = 60_000;
 
-describe('npm run data:build', () => {
+describe('npm run data:build', { timeout: BUILD_TIMEOUT_MS }, () => {
   test('locates at least 78% of route-stop references: matched and kept by the 5 km check', () => {
     const { counts } = build().report;
     expect(counts.stopRefsLocated / counts.stopRefs).toBeGreaterThanOrEqual(0.78);
@@ -249,9 +253,25 @@ describe('npm run data:build', () => {
     const [a, b] = [buildData(), buildData()];
     expect(a.network === b.network && a.report === b.report).toBe(true);
   });
+
+  test('keeps every place id a build without the Mangalore India blog has, so saved places still resolve (#283)', () => {
+    const root = mkdtempSync(path.join(os.tmpdir(), 'kb-blog-'));
+    try {
+      cpSync(path.join(ROOT, 'data'), path.join(root, 'data'), { recursive: true });
+      cpSync(path.join(ROOT, NETWORK_FILE), path.join(root, NETWORK_FILE));
+      writeFileSync(path.join(root, 'data/raw', BLOG_FILE), '[]');
+      const without = build(root).network;
+      const data = indexNetwork(build().network);
+      const saved = [...without.places.map((p) => p.id), ...Object.keys(without.moved.place)];
+      expect(saved.filter((id) => currentId(data, 'place', id) === undefined)).toEqual([]);
+      expect(currentId(data, 'place', '13')).toBe('adyapadi');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
 });
 
-describe('places.json (#203)', () => {
+describe('places.json (#203)', { timeout: BUILD_TIMEOUT_MS }, () => {
   const ROUNDED_LAT_LON_M = 2;
 
   test('lists Shetty Lunch Home as a restaurant with its nearest stops, and search finds it', () => {

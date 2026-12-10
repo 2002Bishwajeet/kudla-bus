@@ -25,6 +25,7 @@ export interface Sources {
   unconfirmed: { wiki: string; csv: string }[];
   comparison: Comparison;
   unusedFrequencies: UnusedFrequency[];
+  sameCorridor: Map<string, string[]>;
 }
 
 function longestCommonRun<T>(a: T[], b: T[], same: Same<T>): number {
@@ -42,7 +43,7 @@ export const shareInOrder = <T>(a: T[], b: T[], same: Same<T> = equal) =>
   Math.max(longestCommonRun(a, b, same), longestCommonRun(a, [...b].reverse(), same)) / a.length;
 
 /** Stop id sequences of one route, whatever its number: the same ends and SAME_ROUTE_SHARE of `a` in order. */
-export const sameRoute = (a: string[], b: string[]) => sameEnds(a, b) && shareInOrder(a, b) >= SAME_ROUTE_SHARE;
+export const sameRoute = <T>(a: T[], b: T[]) => sameEnds(a, b) && shareInOrder(a, b) >= SAME_ROUTE_SHARE;
 
 /**
  * Merge rule 3: names "roughly match" when the shorter is a run of words in the longer ("Mukka" in "NITK Mukka",
@@ -138,6 +139,7 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
   const fits: Fit[] = [];
   const byNumber = new Map<Draft, Draft>();
   const takenBy = new Map<Draft, Draft>();
+  const sameCorridor = new Map<string, string[]>();
   for (const d of secondary) {
     const k = keys(d);
     const same = primary.flatMap((p, i): Fit[] => {
@@ -155,6 +157,8 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
       }
       const differs = [into.number !== d.number && 'number', !sameEnds(k, keys(into), sameKey) && 'ends'].filter(Boolean).join(', ');
       if (differs) comparison.differ.push({ mbus: `${into.number}: ${ends(into)}`, other: `${d.label}: ${ends(d)}`, differs });
+      const runAs = sameCorridor.get(d.number) ?? [];
+      if (into.number !== d.number && !runAs.includes(into.number)) sameCorridor.set(d.number, [...runAs, into.number]);
       continue;
     }
     const clash = primary.find((p) => p.number === d.number);
@@ -191,5 +195,6 @@ export function sourceDrafts(wiki: WikiRoute[], csv: CsvRoute[], mbus: MbusSnaps
     unconfirmed,
     comparison,
     unusedFrequencies,
+    sameCorridor,
   };
 }
