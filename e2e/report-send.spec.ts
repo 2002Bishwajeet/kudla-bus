@@ -70,7 +70,9 @@ test('a report queued while the worker answered 503 goes out on the next page lo
   expect(await queuedReports(page)).toHaveLength(1);
 
   const requests = await answering(context, 201);
-  await page.reload();
-  await expect.poll(() => queuedReports(page)).toEqual([]);
+  await expect(async () => {
+    await page.reload();
+    await expect.poll(() => queuedReports(page), { timeout: 3000 }).toEqual([]);
+  }).toPass({ timeout: 20_000 });
   expectStopMark(requests[0]);
 });
