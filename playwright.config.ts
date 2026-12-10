@@ -1,7 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // Specs run against the production build (vite preview) so the service worker and precache are real.
-// It is rebuilt here with a fake report worker origin, which specs answer through context.route.
 export default defineConfig({
   testDir: 'e2e',
   outputDir: 'test-results',

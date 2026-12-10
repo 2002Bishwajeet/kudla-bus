@@ -251,11 +251,15 @@ export const answerReports = (context: BrowserContext, status: number) =>
 export const queuedReports = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('mb:v1:reports') || '[]').map((q: { report: unknown }) => q.report));
 
-export async function markHere(page: Page, context: BrowserContext) {
+export async function openFixSheet(page: Page) {
   await page.goto('./');
   const card = page.getByRole('main').locator('.stop-card').filter({ hasText: stopName(STATE_BANK) });
   await card.getByRole('button', { name: en['fix.button'], exact: true }).click();
-  const sheet = fixSheet(page, STATE_BANK);
+  return fixSheet(page, STATE_BANK);
+}
+
+export async function markHere(page: Page, context: BrowserContext) {
+  const sheet = await openFixSheet(page);
   await sheet.getByRole('button', { name: fixStrings['fix.here'], exact: true }).click();
   // A watchPosition started while Nearby's watch runs gets no fix until the position changes, and the sheet's
   // watch can start after a single nudge (seen in WebKit), so nudge until it reports.
