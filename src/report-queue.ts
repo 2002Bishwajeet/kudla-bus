@@ -8,7 +8,7 @@ const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
 const MAX_FAILURES = 5
 const TIMEOUT_MS = 15_000
 
-/** POST /reports on the report worker; unset, as in local builds, reports wait on the phone. */
+/** The report worker's origin; reports go to its /reports. Unset, as in local builds, reports wait on the phone. */
 export const REPORTS_URL: string | undefined = import.meta.env.VITE_REPORTS_URL || undefined
 
 type Post = (url: string, init: RequestInit) => Promise<Response>
@@ -52,7 +52,7 @@ async function deliver(url: string, post: Post, report: WorkerReport): Promise<A
   const timer = setTimeout(() => abort.abort(), TIMEOUT_MS)
   try {
     const body = JSON.stringify(report)
-    const res = await post(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: abort.signal })
+    const res = await post(new URL('/reports', url).href, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: abort.signal })
     return res.ok ? 'sent' : res.status === 400 ? 'rejected' : 'busy'
   } catch {
     return 'offline'
