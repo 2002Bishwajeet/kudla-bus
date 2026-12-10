@@ -1,0 +1,94 @@
+name: iOS Safari
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+
+concurrency:
+  # A run the job `if` skips (some other label added) gets its own group, so it can't cancel a real run.
+  group: ios-safari-${{ github.ref }}-${{ github.event.action == 'labeled' && github.event.label.name != 'ios-check' && github.run_id || 'run' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ios-safari:
+    # PRs run only with the ios-check label, and adding some other label doesn't rerun it.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.pull_request.labels.*.name, 'ios-check') &&
+       (github.event.action != 'labeled' || github.event.label.name == 'ios-check'))
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+
+      - name: Serve the build on 127.0.0.1:4173
+        run: |
+          nohup npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > preview.log 2>&1 &
+          for _ in $(seq 60); do curl -sf http://127.0.0.1:4173/ > /dev/null && exit 0; sleep 1; done
+          cat preview.log; exit 1
+
+      - name: Boot an iPhone 15 simulator
+        run: |
+          RUNTIME=$(xcrun simctl list runtimes available -j | jq -r '[.runtimes[] | select(.platform == "iOS" and (.version | test("^1[78]\\.")))] | sort_by(.version | split(".") | map(tonumber)) | last | .identifier // empty')
+          if [ -z "$RUNTIME" ]; then xcrun simctl list runtimes; echo "::error::No iOS 17 or 18 simulator runtime on this image"; exit 1; fi
+          UDID=$(xcrun simctl create ios-check com.apple.CoreSimulator.SimDeviceType.iPhone-15 "$RUNTIME")
+          # The software keyboard only shows with the hardware keyboard disconnected
+          # (the global setting, and the per-device one newer Simulators read).
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          defaults write com.apple.iphonesimulator DevicePreferences -dict-add "$UDID" '<dict><key>ConnectHardwareKeyboard</key><false/></dict>'
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          # Appium reboots a simulator whose window isn't open, which costs a minute of the session start.
+          open -a Simulator --args -CurrentDeviceUDID "$UDID"
+          xcrun simctl privacy "$UDID" grant location com.apple.mobilesafari
+          echo "IOS_UDID=$UDID" >> "$GITHUB_ENV"
+          echo "Booted iPhone 15 on $RUNTIME ($UDID)"
+
+      - name: Install Appium and the XCUITest driver
+        run: |
+          npm install -g appium@3
+          appium driver install xcuitest
+
+      - name: Prebuild WebDriverAgent
+        run: |
+          WDA=$(find "$(npm root -g)/appium" ~/.appium -type d -name WebDriverAgent.xcodeproj -prune -print 2>/dev/null | head -1)
+          if [ -z "$WDA" ]; then echo "::error::WebDriverAgent.xcodeproj not found"; exit 1; fi
+          xcodebuild build-for-testing -project "$WDA" -scheme WebDriverAgentRunner \
+            -destination "id=$IOS_UDID" -derivedDataPath "$RUNNER_TEMP/wda" CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/wda-build.log" 2>&1 \
+            || { tail -60 "$RUNNER_TEMP/wda-build.log"; exit 1; }
+          echo "WDA_DERIVED_DATA=$RUNNER_TEMP/wda" >> "$GITHUB_ENV"
+
+      - name: Start Appium
+        run: |
+          nohup appium --address 127.0.0.1 --port 4723 --log-level info > appium.log 2>&1 &
+          for _ in $(seq 60); do curl -sf http://127.0.0.1:4723/status > /dev/null && exit 0; sleep 1; done
+          cat appium.log; exit 1
+
+      - name: Run the iOS Safari check
+        run: node e2e/ios/safari-check.ts
+
+      - name: Upload screenshots
+        id: upload
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: ios-safari
+          overwrite: true
+          path: |
+            test-results/ios-safari/
+            appium.log
+            preview.log
+          retention-days: 14
+
+      - name: Link the screenshots in the summary
+        if: always() && steps.upload.outputs.artifact-url
+        env:
+          URL: ${{ steps.upload.outputs.artifact-url }}
+        run: echo "Screenshots and logs - $URL" >> "$GITHUB_STEP_SUMMARY"
