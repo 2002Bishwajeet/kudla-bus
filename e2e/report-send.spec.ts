@@ -1,7 +1,7 @@
 import { expect, test, type BrowserContext, type Page, type Request } from '@playwright/test';
 import { answerReports, en, markHere, openFixMap, openFixSheet, queuedReports, REPORTS_ORIGIN, STATE_BANK, STATE_BANK_BUS_STAND } from './helpers';
 
-test.use({ geolocation: { ...STATE_BANK_BUS_STAND, accuracy: 12 }, permissions: ['geolocation'] });
+test.use({ geolocation: { ...STATE_BANK_BUS_STAND, accuracy: 12 }, permissions: ['geolocation'], serviceWorkers: 'block' });
 
 async function answering(context: BrowserContext, status: number) {
   const requests: Request[] = [];
